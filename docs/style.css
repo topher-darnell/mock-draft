@@ -3402,3 +3402,5 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-right: 6px; vertical-align: 1px; }
 .fr-allpicks li.upcoming { opacity: .55; }
 .fr-allpicks { margin-top: 12px; }
+.fr-games-live { height: min(52vh, 460px); overflow-y: auto; overscroll-behavior: contain; margin-top: 10px; }
+#fr-skip { margin-top: 4px; }

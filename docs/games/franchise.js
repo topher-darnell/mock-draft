@@ -355,10 +355,11 @@
         ${HAS_GM ? `<div class="fr-clock-gm" id="fr-sgm">${GM.img(NAME[me], "neutral", 84)}</div>` : ""}
       </div>
       <div class="fr-record"><b id="fr-rec">0-0</b><span>Offense ${Math.round(STR[me].off)} · Defense ${Math.round(STR[me].def)}</span></div>
-      <ol class="fr-games" id="fr-games"></ol>
-      <button class="secondary gm-wide" id="fr-skip">Skip to the end</button>`;
+      <button class="secondary gm-wide" id="fr-skip">Skip to the end</button>
+      <ol class="fr-games fr-games-live" id="fr-games"></ol>`;
     let i = 0, w = 0, l = 0, timer = null;
     const list = $("fr-games");
+    app.scrollIntoView({ block: "start" });
     const step = () => {
       if (i >= mine.length) return finishSeason();
       const g = mine[i++];
@@ -369,7 +370,7 @@
       $("fr-rec").textContent = `${w}-${l}`;
       if (HAS_GM) GM.setMood(app.querySelector("#fr-sgm .gm"), won ? "happy" : (us + 14 <= them ? "angry" : "disappointed"));
       $("fr-sline").textContent = won ? pickOne(["Too easy.", "That's how we do it.", "Book it.", "Next."]) : pickOne(["Unacceptable.", "Film room. Now.", "We'll be back.", "Somebody's getting cut."]);
-      list.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });   // scroll the games box, not the page
       timer = setTimeout(step, 420);
     };
     $("fr-skip").addEventListener("click", () => { clearTimeout(timer); finishSeason(); });
