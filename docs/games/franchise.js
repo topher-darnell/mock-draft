@@ -53,6 +53,7 @@
   let lastRec = null;        // last season's records, for the offseason order
   let viewTeam = null;
 
+  const pos = (s) => `<span class="fr-pos" data-p="${s}">${s}</span>`;   // a colored position tag
   const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -175,7 +176,11 @@
     showSeason();
   }
 
-  function renderDraft(justTook) {
+  // stay: re-draw in place (a filter, sort, tab or team change) without jumping back to the top
+  function renderDraft(justTook, stay) {
+    const anchor = stay && app.querySelector(".fr-tabs");
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const chipsLeft = stay && app.querySelector(".fr-chips") ? app.querySelector(".fr-chips").scrollLeft : 0;
     const done = pickNo >= 32 * ROUNDS;
     const round = roundOf(Math.min(pickNo, 32 * ROUNDS - 1));
     const left = open[me];
@@ -205,33 +210,37 @@
       </div>
       ${view === "players" ? `
       <div class="fr-chips" role="group" aria-label="Filter by position">
-        ${["All", ...slots].map((s) => `<button class="fr-chip${s === filter ? " on" : ""}" data-f="${s}">${s}${s === "All" ? "" : ` <i>${left[s]}</i>`}</button>`).join("")}
+        ${["All", ...slots].map((s) => `<button class="fr-chip${s === filter ? " on" : ""}" data-f="${s}">${s === "All" ? "" : `<b class="fr-dot" data-p="${s}"></b>`}${s}${s === "All" ? "" : ` <i>${left[s]}</i>`}</button>`).join("")}
       </div>
       <div class="fr-sort" role="group" aria-label="Sort by">Sort: ${[["rating", "Rating"], ["pot", "Potential"]].map(([k, l]) => `<button class="fr-sortb${sortBy === k ? " on" : ""}" data-s="${k}">${l}</button>`).join("")}</div>
       <ol class="fr-board">
         ${list.map((p) => `
           <li class="fr-row">
             <span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>
-            <span class="fr-who"><b>${esc(p.name)}</b><span>${p.slot} · ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span>${esc(p.line)}</span></span>
+            <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span>${esc(p.line)}</span></span>
             <button class="fr-draft" data-id="${p.id}">Draft</button>
           </li>`).join("")}
       </ol>
       <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "board" ? boardHTML() : teamsHTML()}`}
-      <h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>
-      ${lineupHTML(me)}
-      ${lastPicks.length && view === "players" ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${esc(x.p.name)} · ${x.p.slot} ${x.p.rating}</span></li>`).join("")}</ol>` : ""}`;
-    app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; renderDraft(); }));
+      ${justTook || done ? `<h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}` : ""}
+      ${lastPicks.length && view === "players" ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : ""}`;
+    app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; renderDraft(null, true); }));
     const sel = $("fr-team-pick");
-    if (sel) sel.addEventListener("change", () => { viewTeam = sel.value; renderDraft(); });
-    app.querySelectorAll(".fr-sortb").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderDraft(); }));
-    app.querySelectorAll(".fr-chip").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; renderDraft(); }));
+    if (sel) sel.addEventListener("change", () => { viewTeam = sel.value; renderDraft(null, true); });
+    app.querySelectorAll(".fr-sortb").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderDraft(null, true); }));
+    app.querySelectorAll(".fr-chip").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; renderDraft(null, true); }));
     app.querySelectorAll(".fr-draft").forEach((b) => b.addEventListener("click", () => {
       const p = pool.find((x) => x.id === Number(b.dataset.id));
       if (p && teamAt(pickNo) === me) myPick(p);
     }));
     const auto = $("fr-auto");
     if (auto) auto.addEventListener("click", autoRest);
-    if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
+    if (stay) {
+      const chips = app.querySelector(".fr-chips");
+      if (chips) chips.scrollLeft = chipsLeft;
+      const now = app.querySelector(".fr-tabs");
+      if (anchor && now) window.scrollBy(0, now.getBoundingClientRect().top - before);
+    } else if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
   }
 
   // every pick so far, newest first, grouped by round
@@ -240,7 +249,7 @@
     let html = "", round = 0;
     for (const x of allPicks.slice().reverse()) {
       if (x.round !== round) { if (round) html += "</ol>"; round = x.round; html += `<h3 class="fr-round">Round ${round}</h3><ol class="fr-feed fr-allpicks">`; }
-      html += `<li class="${x.t === me ? "mine" : ""}">${gm(x.t, "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${esc(x.p.name)} · ${x.p.slot} · <span class="fr-r">${x.p.rating}</span></span></li>`;
+      html += `<li class="${x.t === me ? "mine" : ""}">${gm(x.t, "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span></span></li>`;
     }
     return html + "</ol>";
   }
@@ -248,10 +257,11 @@
   // any team's lineup so far
   function teamsHTML() {
     const teams = order.slice().sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
-    if (!viewTeam || viewTeam === me) viewTeam = teams.find((t) => t !== me);
+    if (!viewTeam) viewTeam = me;                     // your own team first
+    const opt = (t) => `<option value="${t}"${t === viewTeam ? " selected" : ""}>${t === me ? "Your team · " : ""}${esc(NAME[t] || t)} · picks #${order.indexOf(t) + 1}</option>`;
     return `<label class="fr-pick-label" for="fr-team-pick">Team</label>
-      <select class="fr-select" id="fr-team-pick">${teams.filter((t) => t !== me).map((t) => `<option value="${t}"${t === viewTeam ? " selected" : ""}>${esc(NAME[t] || t)} · picks #${order.indexOf(t) + 1}</option>`).join("")}</select>
-      <h2 class="fr-h2">${esc(NAME[viewTeam] || viewTeam)} · ${rosters[viewTeam].length}/22</h2>
+      <select class="fr-select" id="fr-team-pick">${opt(me)}${teams.filter((t) => t !== me).map(opt).join("")}</select>
+      <h2 class="fr-h2">${viewTeam === me ? "Your lineup" : esc(NAME[viewTeam] || viewTeam)} · ${rosters[viewTeam].length}/22</h2>
       ${lineupHTML(viewTeam)}`;
   }
 
@@ -268,7 +278,7 @@
       const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating);
       for (let i = 0; i < D.slots[s]; i++) {
         const p = mine[i];
-        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${s}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
+        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
       }
     }
     return `<ol class="fr-lineup">${rows.join("")}</ol>`;
@@ -544,7 +554,7 @@
     const avgChange = mine.reduce((n, p) => n + p.change, 0) / Math.max(1, mine.length);
     const mood = gone.length >= 3 ? "shocked" : avgChange >= 1 ? "happy" : avgChange <= -1 ? "disappointed" : "neutral";
     const line = holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
-    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${p.slot} · Age ${p.age} · ${potTag(p)}</span></span>${extra}</li>`;
+    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span></span>${extra}</li>`;
     const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
 
     let signHTML = "";

@@ -3391,3 +3391,12 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-hist li b { width: 48px; }
 .fr-hist li.champ { border-color: #F2A93B; }
 #fr-next { margin-bottom: 10px; }
+
+/* a color for each position */
+[data-p=QB] { --pc: #ef4444; } [data-p=RB] { --pc: #22c55e; } [data-p=WR] { --pc: #818cf8; } [data-p=TE] { --pc: #eab308; }
+[data-p=OT] { --pc: #c084fc; } [data-p=IOL] { --pc: #e9d5ff; } [data-p=EDGE] { --pc: #ec4899; } [data-p=IDL] { --pc: #f97316; }
+[data-p=LB] { --pc: #14b8a6; } [data-p=CB] { --pc: #0ea5e9; } [data-p=S] { --pc: #94a3b8; }
+.fr-pos { display: inline-block; min-width: 30px; padding: 1px 5px; border-radius: 5px; background: var(--pc); color: #12151C !important; font: 800 10.5px/1.5 Inter, sans-serif; text-align: center; vertical-align: 1px; letter-spacing: .02em; }
+.fr-who > span .fr-pos { margin-right: 2px; }
+.fr-slot .fr-pos { min-width: 34px; }
+.fr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-right: 6px; vertical-align: 1px; }
