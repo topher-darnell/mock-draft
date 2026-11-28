@@ -1,6 +1,6 @@
 player,team,rating,potential
 Jared Goff,DET,87,87
-Bijan Robinson,ATL,98,
+Bijan Robinson,ATL,97,99
 Kamari Lassiter,HOU,88,
 Josh Allen,BUF,99,
 Amon-Ra St. Brown,DET,97,
@@ -11,23 +11,23 @@ Brock Bowers,LV,98,
 Malik Nabers,NYG,89,
 Davante Adams,LAR,87,
 Puka Nacua,LAR,98,
-Jahmyr Gibbs,DET,99,
-Christian McCaffrey,SF,95,
+Jahmyr Gibbs,DET,99,99
+Christian McCaffrey,SF,96,96
 Garett Bolles,DEN,95,
 Joe Burrow,CIN,98,
-Kyren Williams,LAR,87,
+Kyren Williams,LAR,90,90
 Tyler Warren,IND,87,
 DK Metcalf,PIT,86,
 Micah Parsons,GB,94,
 A.J. Brown,NE,86,
-James Cook,BUF,92,
+James Cook,BUF,93,94
 Brock Purdy,SF,93,93
 Christian Gonzalez,NE,94,
 Brian Thomas Jr.,JAX,83,
 Stefon Diggs,WAS,84,
 Terry McLaurin,WAS,90,
 Pat Surtain II,DEN,97,
-De'Von Achane,MIA,93,
+De'Von Achane,MIA,89,89
 Drake Maye,NE,89,95
 Lane Johnson,PHI,retired,
 Matthew Stafford,LAR,95,98
@@ -75,3 +75,63 @@ Carson Wentz,MIN,69,69
 Carson Beck,ARI,67,73
 Joshua Dobbs,DET,65,65
 Jalen Milroe,SEA,66,76
+Kenneth Walker III,KC,95,96
+Derrick Henry,BAL,93,93
+Jonathan Taylor,IND,94,94
+Bucky Irving,TB,89,91
+Saquon Barkley,PHI,88,88
+Chuba Hubbard,CAR,89,89
+D'Andre Swift,CHI,87,87
+Jaylen Warren,PIT,86,86
+Breece Hall,NYJ,85,85
+Josh Jacobs,GB,84,84
+Javonte Williams,DAL,86,86
+Tony Pollard,TEN,83,83
+Bhayshul Tuten,JAX,84,87
+Chase Brown,CIN,84,84
+Rhamondre Stevenson,NE,80,80
+Aaron Jones,MIN,79,79
+Cam Skattebo,NYG,85,89
+Zach Charbonnet,SEA,82,82
+Ashton Jeanty,LV,83,95
+Blake Corum,LAR,81,84
+Braelon Allen,NYJ,80,82
+Omarion Hampton,LAC,80,85
+Travis Etienne,NO,82,82
+David Montgomery,HOU,76,76
+Jeremiyah Love,ARI,79,95
+Quinshon Judkins,CLE,81,86
+Rico Dowdle,PIT,76,76
+Tyler Allgeier,ARI,79,79
+Emmett Johnson,KC,80,89
+Jacory Croskey-Merritt,WAS,81,83
+Jordan Mason,MIN,78,78
+TreVeyon Henderson,NE,80,80
+Woody Marks,HOU,80,80
+Alvin Kamara,NO,78,78
+Jonah Coleman,DEN,77,84
+Kenny Gainwell,TB,75,75
+Kyle Monangai,CHI,81,81
+RJ Harvey,DEN,78,82
+Brian Robinson,ATL,76,76
+James Conner,ARI,74,74
+Justice Hill,BAL,76,76
+Ollie Gordon II,MIA,77,77
+Tyrone Tracy Jr.,NYG,77,77
+J.K. Dobbins,DEN,75,75
+Kimani Vidal,LAC,75,75
+Rachaad White,WAS,77,77
+Tank Bigsby,PHI,75,75
+Tyjae Spears,TEN,75,75
+Emanuel Wilson,SEA,76,76
+Jadarian Price,SEA,77,87
+Keaton Mitchell,LAC,75,75
+Samaje Perine,CIN,77,77
+Ty Johnson,BUF,75,75
+Devin Singletary,NYG,75,75
+Dylan Sampson,CLE,75,77
+Isiah Pacheco,DET,74,74
+Jonathon Brooks,CAR,73,76
+Kaelon Black,SF,72,74
+Mike Washington Jr.,LV,75,83
+Audric Estime,NO,72,78
