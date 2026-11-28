@@ -3400,3 +3400,5 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-who > span .fr-pos { margin-right: 2px; }
 .fr-slot .fr-pos { min-width: 34px; }
 .fr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-right: 6px; vertical-align: 1px; }
+.fr-allpicks li.upcoming { opacity: .55; }
+.fr-allpicks { margin-top: 12px; }

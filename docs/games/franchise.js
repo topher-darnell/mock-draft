@@ -109,7 +109,7 @@
     pool = D.players.map(([name, team, slot, rating, age, line, pot], i) => ({ id: i, name, team, slot, rating, age, line, pot: pot || rating }));
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
-    pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null;
+    pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
     year = D.season; history = []; lastRec = null;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
@@ -224,9 +224,11 @@
       <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "board" ? boardHTML() : teamsHTML()}`}
       ${justTook || done ? `<h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}` : ""}
       ${lastPicks.length && view === "players" ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : ""}`;
-    app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; renderDraft(null, true); }));
+    app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; if (view === "board") boardRound = null; renderDraft(null, true); }));
     const sel = $("fr-team-pick");
     if (sel) sel.addEventListener("change", () => { viewTeam = sel.value; renderDraft(null, true); });
+    const rsel = $("fr-round-pick");
+    if (rsel) rsel.addEventListener("change", () => { boardRound = Number(rsel.value); renderDraft(null, true); });
     app.querySelectorAll(".fr-sortb").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderDraft(null, true); }));
     app.querySelectorAll(".fr-chip").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; renderDraft(null, true); }));
     app.querySelectorAll(".fr-draft").forEach((b) => b.addEventListener("click", () => {
@@ -243,13 +245,20 @@
     } else if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
   }
 
-  // every pick so far, newest first, grouped by round
+  // one round of picks, in order, top to bottom; picks not made yet show who's up
+  let boardRound = null;
   function boardHTML() {
-    if (!allPicks.length) return `<p class="in-note">No picks yet.</p>`;
-    let html = "", round = 0;
-    for (const x of allPicks.slice().reverse()) {
-      if (x.round !== round) { if (round) html += "</ol>"; round = x.round; html += `<h3 class="fr-round">Round ${round}</h3><ol class="fr-feed fr-allpicks">`; }
-      html += `<li class="${x.t === me ? "mine" : ""}">${gm(x.t, "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span></span></li>`;
+    const cur = roundOf(Math.min(pickNo, 32 * ROUNDS - 1));
+    if (!boardRound || boardRound > cur) boardRound = cur;
+    const r = boardRound;
+    let html = `<label class="fr-pick-label" for="fr-round-pick">Round</label>
+      <select class="fr-select" id="fr-round-pick">${Array.from({ length: cur }, (_, i) => i + 1).map((n) => `<option value="${n}"${n === r ? " selected" : ""}>Round ${n}${n === cur && pickNo < 32 * ROUNDS ? " · now" : ""}</option>`).join("")}</select>
+      <ol class="fr-feed fr-allpicks">`;
+    for (let n = (r - 1) * 32; n < r * 32; n++) {
+      const x = allPicks[n], t = x ? x.t : teamAt(n);
+      html += x
+        ? `<li class="${t === me ? "mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span></span></li>`
+        : `<li class="upcoming${t === me ? " mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}</b> ${n === pickNo ? (t === me ? "You're on the clock" : "On the clock") : "-"}</span></li>`;
     }
     return html + "</ol>";
   }
