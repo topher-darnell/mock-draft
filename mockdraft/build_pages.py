@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "108", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "110", "6", "2"
 FRANCHISE_V = "40"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
@@ -2050,8 +2050,14 @@ def sc_game(g, have, full=True):
     a, h = g["away"], g["home"]
     name = lambda t: esc(FF_TEAM.get(t, t))
     if not g["final"]:
-        return (f'<li class="sc-game sc-up"><span class="sc-match">{name(a)} @ {name(h)}</span>'
-                f'<span class="sc-when">{sc_when(g)}</span></li>')
+        # not played yet: same card as a final, kickoff time instead of a score
+        t = ""
+        if g.get("time"):
+            hh, mm = (int(x) for x in g["time"].split(":"))
+            t = f"{(hh - 1) % 12 + 1}:{mm:02d} {'PM' if hh >= 12 else 'AM'} ET"
+        return (f'<li class="sc-game sc-up"><p class="sc-when">{t or "Time TBA"}</p>'
+                f'<div class="sc-row"><span>{name(a)}</span><b>-</b></div>'
+                f'<div class="sc-row"><span>@ {name(h)}</span><b>-</b></div></li>')
     sa, sh = g["score"]
     row = lambda t, pts, win, at="": f'<div class="sc-row{" win" if win else ""}"><span>{at}{name(t)}</span><b>{pts}</b></div>'
     rows = row(a, sa, sa > sh) + row(h, sh, sh > sa, "@ ")
@@ -2078,6 +2084,21 @@ def sc_game(g, have, full=True):
     return f'<li class="sc-game"><p class="sc-when">{sc_when(g)}</p>{rows}{tops}</li>'
 
 
+def upcoming_html(up, have):
+    """Games not played yet, first on the page, one heading per day."""
+    import datetime as _dt
+    if not up:
+        return ""
+    out, days = "", {}
+    for g in up:
+        days.setdefault(g["day"], []).append(g)
+    for day, gs in days.items():
+        d = _dt.date.fromisoformat(day)
+        out += (f'<h2 class="home-h2">{d.strftime("%A")}, {d.strftime("%b")} {d.day}</h2>'
+                f'<ol class="sc-list sc-upgrid">{"".join(sc_game(g, have) for g in gs)}</ol>')
+    return out
+
+
 def scores_page():
     cur = fantasy.scores()
     if not cur:
@@ -2091,9 +2112,9 @@ def scores_page():
     <div class="se sc">
       <p class="eyebrow">NFL · 2026 SEASON · WEEK {wk}</p>
       <h1 class="in-title">Week {wk} scores and fantasy stats</h1>
-      <p class="in-sub">Final scores, every player's fantasy points (PPR) and the latest news.</p>
+      <p class="in-sub">Kickoff times for the games still to come, final scores, every player's fantasy points (PPR) and the latest news.</p>
+      {upcoming_html(up, have)}
       {f'<h2 class="home-h2">Final</h2><ol class="sc-list">{"".join(sc_game(g, have) for g in done)}</ol>' if done else ""}
-      {f'<h2 class="home-h2">Still to play</h2><ol class="sc-list sc-small">{"".join(sc_game(g, have) for g in up)}</ol>' if up else ""}
       {f'<h2 class="home-h2">Week {wk - 1}</h2><ol class="sc-list">{"".join(sc_game(g, have) for g in prev["games"][::-1])}</ol>' if prev else ""}
       <div class="home-h2-row nw-head"><h2 class="home-h2">Quick hits</h2><a class="section-note nw-all" href="news.html">All news →</a></div>
       <ol class="nw-list">{"".join(news_li(r) for r in news_items()[:8])}</ol>
