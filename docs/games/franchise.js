@@ -78,7 +78,7 @@
       if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
       return v;
     };
-    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings, leagueHist });
+    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings, leagueHist, statRec });
     return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
   }
   function saveGame(screen) {
@@ -99,6 +99,7 @@
     ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
     picks = st.picks || []; strRank = null;
     leagueHist = st.leagueHist || [];
+    statRec = st.statRec || { game: {}, season: {}, career: {} };
     if (st.settings) settings = Object.assign({ cap: true, trade: "normal" }, st.settings);
     if (!picks.length) { addPickYear(year + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); addPickYear(year + 1 + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); }
     filter = "All"; view = "players"; viewTeam = null; boardRound = null;
@@ -173,7 +174,7 @@
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
-    year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length; leagueHist = [];
+    year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length; leagueHist = []; statRec = { game: {}, season: {}, career: {} };
     picks = []; addPickYear(D.season + 1); addPickYear(D.season + 2); strRank = null;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
@@ -529,14 +530,130 @@
   let STR = {};
   let season = null;
 
+  // ---------- player stats: a box score for every game, season + career totals, records ----------
+  // Built to fit the final score (a 31-point day has the TDs to match) and the players: better QBs throw
+  // for more and pick fewer, top receivers see more of the ball, pass rushers get the sacks.
+  const STATS = [["py", "Passing yards"], ["ptd", "Passing TDs"], ["ry", "Rushing yards"], ["rtd", "Rushing TDs"], ["rec", "Receptions"],
+    ["rcy", "Receiving yards"], ["rctd", "Receiving TDs"], ["sk", "Sacks"], ["dint", "Interceptions"]];
+  let statRec = { game: {}, season: {}, career: {} };   // each: {stat: [{v, id, n, t, y, w, o}] best 10}
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+  const poissonN = (m) => { let k = 0, p = Math.exp(-m), s = p; const u = Math.random(); while (u > s && k < 12) { k++; p *= m / k; s += p; } return k; };
+  function pickW(list) {                                   // [[item, weight]] -> item
+    const tot = list.reduce((n, [, w]) => n + Math.max(0, w), 0);
+    let r = Math.random() * tot;
+    for (const [x, w] of list) { r -= Math.max(0, w); if (r <= 0) return x; }
+    return list.length ? list[list.length - 1][0] : null;
+  }
+  const blank = () => ({ g: 0, py: 0, ptd: 0, int: 0, ry: 0, rtd: 0, rec: 0, rcy: 0, rctd: 0, sk: 0, dint: 0 });
+  function depth(t) {
+    const by = {};
+    for (const s of ORDER) by[s] = rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating);
+    return by;
+  }
+  // one team's offense for one game
+  function offenseBox(t, pts) {
+    const d = depth(t), box = new Map();
+    const add = (p, k, v) => { if (!p || !v) return; if (!box.has(p)) box.set(p, blank()); box.get(p)[k] += v; };
+    const qb = d.QB[0], rb = d.RB[0], rb2 = d.RB[1], wrs = d.WR.slice(0, 3), te = d.TE[0];
+    const qr = qb ? qb.rating : 65;
+    let tds = clampN(Math.round((pts - 3 * Math.max(0, Math.round(rnd(0, 2.6))) ) / 7), 0, Math.floor(pts / 6));
+    const passTd = Array.from({ length: tds }, () => Math.random() < clampN(0.58 + (qr - 82) / 150, 0.35, 0.8)).filter(Boolean).length;
+    const rushTd = tds - passTd;
+    const passYds = Math.round(clampN(178 + (qr - 80) * 3.2 + pts * 1.5 + gauss() * 52, 60, 540));
+    const ints = poissonN(clampN(0.95 - (qr - 80) * 0.025, 0.25, 1.6));
+    const rushYds = Math.round(clampN(88 + ((rb ? rb.rating : 70) - 80) * 1.6 + pts * 1.0 + gauss() * 36, 15, 330));
+    add(qb, "py", passYds); add(qb, "ptd", passTd); add(qb, "int", ints);
+    // carries: the lead back gets most of it
+    const rushers = [[rb, 0.56 + rnd(-0.12, 0.1)], [rb2, 0.22], [qb, 0.1 + ((qr >= 85 && Math.random() < 0.35) ? 0.12 : 0)], [wrs[0], 0.04]].filter(([p]) => p);
+    const rTot = rushers.reduce((n, [, w]) => n + w, 0);
+    rushers.forEach(([p, w]) => add(p, "ry", Math.round(rushYds * w / rTot)));
+    for (let i = 0; i < rushTd; i++) add(pickW([[rb, 0.58], [rb2, 0.2], [qb, 0.14], [te, 0.08]].filter(([p]) => p)), "rtd", 1);
+    // targets: by spot and rating, with game-to-game swing
+    const tgt = [[wrs[0], 0.27], [wrs[1], 0.2], [wrs[2], 0.13], [te, 0.17], [rb, 0.11], [rb2, 0.04], [d.TE[1], 0.04], [d.WR[3], 0.04]]
+      .filter(([p]) => p).map(([p, w]) => [p, w * Math.pow(p.rating / 85, 1.5) * rnd(0.55, 1.45)]);
+    const tTot = tgt.reduce((n, [, w]) => n + w, 0);
+    tgt.forEach(([p, w]) => {
+      const yds = Math.round(passYds * w / tTot);
+      if (yds <= 0) return;
+      add(p, "rcy", yds); add(p, "rec", Math.max(1, Math.round(yds / clampN(12.8 + gauss() * 2.5 + (p.slot === "RB" ? -4.5 : p.slot === "TE" ? -1.5 : 0), 5, 22))));
+    });
+    for (let i = 0; i < passTd; i++) add(pickW(tgt), "rctd", 1);
+    return { box, ints };
+  }
+  // one team's defense: sacks, and the interceptions the other QB threw
+  function defenseBox(t, oppPts, ints, box) {
+    const d = depth(t);
+    const add = (p, k, v) => { if (!p || !v) return; if (!box.has(p)) box.set(p, blank()); box.get(p)[k] += v; };
+    const rushW = [...d.EDGE.slice(0, 2).map((p) => [p, 0.27]), ...d.IDL.slice(0, 2).map((p) => [p, 0.15]), ...d.LB.slice(0, 2).map((p) => [p, 0.08]), ...d.EDGE.slice(2, 3).map((p) => [p, 0.1])]
+      .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 2)]);
+    const pr = rushW.reduce((n, [p]) => n + p.rating, 0) / Math.max(1, rushW.length);
+    const sacks = poissonN(clampN(2.2 + (pr - 80) * 0.05 - oppPts * 0.01, 0.6, 4.5));
+    for (let i = 0; i < sacks; i++) add(pickW(rushW), "sk", 1);
+    const cover = [...d.CB.slice(0, 3).map((p) => [p, 0.16]), ...d.S.slice(0, 2).map((p) => [p, 0.17]), ...d.LB.slice(0, 2).map((p) => [p, 0.05])]
+      .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 2)]);
+    for (let i = 0; i < ints; i++) add(pickW(cover), "dint", 1);
+  }
+  function topList(list, e, n = 10) {
+    const i = list.findIndex((x) => x.key === e.key);
+    if (i >= 0) { if (list[i].v >= e.v) return; list.splice(i, 1); }
+    list.push(e); list.sort((a, b) => b.v - a.v); list.length = Math.min(list.length, n);
+  }
+  // play out the box score of a finished game, and keep the totals and game records
+  function boxGame(g, week) {
+    const A = offenseBox(g.a, g.as), H = offenseBox(g.h, g.hs);
+    defenseBox(g.a, g.hs, H.ints, A.box); defenseBox(g.h, g.as, A.ints, H.box);
+    for (const [side, B, opp] of [[g.a, A.box, g.h], [g.h, H.box, g.a]]) {
+      for (const [p, s] of B) {
+        p.sea = p.sea || blank(); p.car = p.car || blank();
+        for (const k in s) { p.sea[k] += s[k]; p.car[k] += s[k]; }
+        for (const [k] of STATS) if (s[k] > 0) topList(statRec.game[k] = statRec.game[k] || [], { key: `${p.id}-${year}-${week}`, v: s[k], id: p.id, n: p.name, t: side, y: year, w: week, o: opp });
+      }
+      for (const p of rosters[side]) if (!p.expiring) { p.sea = p.sea || blank(); p.car = p.car || blank(); p.sea.g++; p.car.g++; }
+    }
+    // the biggest game of the week for your team, for the results screen
+    const mineBox = g.a === me ? A.box : g.h === me ? H.box : null;
+    if (mineBox) {
+      let best = null, bp = -1;
+      for (const [p, s] of mineBox) { const pts = s.rec + 0.1 * (s.ry + s.rcy) + 6 * (s.rtd + s.rctd) + 0.04 * s.py + 4 * s.ptd - 2 * s.int + 3 * s.sk + 4 * s.dint; if (pts > bp) { bp = pts; best = [p, s]; } }
+      if (best) g.star = `${lastName(best[0].name)}: ${statLine(best[1])}`;
+    }
+  }
+  function statLine(s) {
+    const b = [];
+    if (s.py) b.push(`${s.py} pass yds, ${s.ptd} TD${s.int ? `, ${s.int} INT` : ""}`);
+    if (s.ry >= 10 || s.rtd) b.push(`${s.ry} rush yds${s.rtd ? `, ${s.rtd} TD` : ""}`);
+    if (s.rec) b.push(`${s.rec} catches, ${s.rcy} yds${s.rctd ? `, ${s.rctd} TD` : ""}`);
+    if (s.sk) b.push(`${s.sk} sack${s.sk > 1 ? "s" : ""}`);
+    if (s.dint) b.push(`${s.dint} INT`);
+    return b.join(" · ");
+  }
+  // end of the regular season: leaders, season records, career records
+  function closeSeasonStats() {
+    const leaders = {};
+    const everyone = [];
+    for (const t in rosters) for (const p of rosters[t]) if (p.sea) everyone.push([p, t]);
+    for (const [k] of STATS) {
+      const top = everyone.filter(([p]) => p.sea[k] > 0).sort((a, b) => b[0].sea[k] - a[0].sea[k]);
+      leaders[k] = top.slice(0, 5).map(([p, t]) => ({ n: p.name, t, v: p.sea[k], id: p.id }));
+      top.slice(0, 10).forEach(([p, t]) => topList(statRec.season[k] = statRec.season[k] || [], { key: `${p.id}-${year}`, v: p.sea[k], id: p.id, n: p.name, t, y: year }));
+      everyone.filter(([p]) => p.car && p.car[k] > 0).sort((a, b) => b[0].car[k] - a[0].car[k]).slice(0, 10)
+        .forEach(([p, t]) => topList(statRec.career[k] = statRec.career[k] || [], { key: `${p.id}`, v: p.car[k], id: p.id, n: p.name, t, y: year }));
+    }
+    return leaders;
+  }
+
   function showSeason() {
     STR = {};
     for (const t in rosters) STR[t] = strength(t);
     const rec = {};
     for (const t in rosters) rec[t] = { w: 0, l: 0, pf: 0, pa: 0, dw: 0, dl: 0 };
     const mine = [];
+    for (const t in rosters) for (const p of rosters[t]) p.sea = blank();
+    for (const p of pool) delete p.sea;
     for (const [week, a, h] of D.schedule) {
       const g = playGame(a, h, false);
+      boxGame(g, week);
       const win = g.as > g.hs ? a : h, lose = win === a ? h : a;
       rec[win].w++; rec[lose].l++;
       rec[a].pf += g.as; rec[a].pa += g.hs; rec[h].pf += g.hs; rec[h].pa += g.as;
@@ -642,7 +759,7 @@
       lastRec = rec; lastChamp = po.champ;
       history.push({ year, record, result: short_, champ: po.champ === me });
       const sb = po.log.find((g) => g.round === 3);
-      leagueHist.push({ year, champ: po.champ, runner: sb ? (sb.a === po.champ ? sb.h : sb.a) : null,
+      leagueHist.push({ year, champ: po.champ, runner: sb ? (sb.a === po.champ ? sb.h : sb.a) : null, leaders: closeSeasonStats(),
         rec: Object.fromEntries(Object.keys(rec).map((t) => [t, [rec[t].w, rec[t].l, rec[t].pf, rec[t].pa]])) });
       saveBest(text, r.w, po.champ === me, myGames.length);
       season.done = true;
@@ -1135,7 +1252,7 @@
     if (stage === "results") {
       h += `<div class="bz-buttons"><button class="secondary" id="fr-share">Share</button><button class="secondary" id="fr-again">New franchise</button></div><p class="in-note" id="fr-share-note" role="status"></p>`;
       const po = season.po, myGames = po.log.filter((g) => g.a === me || g.h === me);
-      const gameRow = (g, label) => { const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${label}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
+      const gameRow = (g, label) => { const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${label}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}${g.star ? `<i class="fh-gstar">${esc(g.star)}</i>` : ""}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
       if (myGames.length) h += `<h2 class="fr-h2">Your playoff run</h2><ol class="fr-games">${myGames.map((g) => gameRow(g, ROUND_NAMES[g.round].replace("Conference Championship", "Conf. title"))).join("")}</ol>`;
       h += `<details class="fh-more"><summary>Your ${year} games</summary><ol class="fr-games">${season.mine.map((g) => gameRow(g, `W${g.week}`)).join("")}</ol></details>`;
     } else {
@@ -1213,6 +1330,14 @@
       ${rows.map((p) => `<tr data-pid="${p.id}" class="${st.has(p) ? "" : "bn"}"><td>${pos(p.slot)}</td><td class="nm">${esc(p.name)}${p.rookieYear === year ? '<em class="fh-r">R</em>' : ""}</td><td class="num o">${p.rating}</td><td class="num">${p.pot}</td><td class="num">${p.age}</td><td class="num">${p.expiring ? "up" : money(p.sal).replace(".0M", "M")}</td><td class="num">${p.expiring ? "-" : p.yrs}</td></tr>`).join("")}
     </tbody></table></div><p class="in-note">Tap a column to sort. Faded rows are on the bench.</p>`;
   }
+  // last season and career in the franchise, or the real stat line before the first season
+  function statsBlock(p) {
+    const lines = [];
+    if (p.sea && p.sea.g) lines.push(`<p class="fh-sl"><span>${stage === "results" ? year : year - 1}</span>${esc(statLine(p.sea) || `${p.sea.g} games`)}</p>`);
+    if (p.car && p.car.g && (!p.sea || p.car.g > p.sea.g)) lines.push(`<p class="fh-sl"><span>Career</span>${esc(statLine(p.car) || `${p.car.g} games`)} <i>(${p.car.g} games)</i></p>`);
+    if (!lines.length && p.line) lines.push(`<p class="in-note">${esc(p.line)}</p>`);
+    return lines.join("");
+  }
   function playerSheet() {
     let p = null, owner = null;
     for (const t in rosters) { const x = rosters[t].find((y) => y.id === hub.sel); if (x) { p = x; owner = t; break; } }
@@ -1226,7 +1351,7 @@
         <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${esc(short(owner))}${/s$/.test(short(owner)) ? "'" : "'s"} ${p.slot} #${rosters[owner].filter((x) => x.slot === p.slot).sort((a, b) => b.rating - a.rating).indexOf(p) + 1}</em></div>
       </div>
-      ${p.line ? `<p class="in-note">${esc(p.line)}</p>` : ""}
+      ${statsBlock(p)}
       ${canAct && !p.expiring ? `<div class="bz-buttons"><button class="start" id="fh-trade-for" data-pid="${p.id}" data-team="${owner}">Trade for him</button><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div>`
         : `<div class="bz-buttons"><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div><p class="in-note">${p.expiring ? "His contract is up: he can't be traded right now." : "Trades open in the offseason."}</p>`}
     </div>`;
@@ -1237,7 +1362,7 @@
         <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${p.change ? `${p.change > 0 ? "+" : ""}${p.change} this offseason` : ""}</em></div>
       </div>
-      ${p.line ? `<p class="in-note">${esc(p.line)}</p>` : ""}
+      ${statsBlock(p)}
       ${canAct ? `<div class="bz-buttons">${p.expiring ? `<button class="start" data-act="tab:signings">Re-sign or let go</button>` : `<button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button><button class="secondary" id="fh-release" data-pid="${p.id}">Release</button>`}</div>` : `<p class="in-note">Trades and releases open in the offseason.</p>`}
     </div>`;
   }
@@ -1332,9 +1457,25 @@
       <div id="fh-plist">${playersTableHTML()}</div>
       <p class="in-note">Tap a player for his details${stage === "offseason" ? " and to trade for him" : ""}. Your players are highlighted.</p>`;
   }
+  function statRecordsHTML() {
+    const types = [["leaders", "Leaders"], ["game", "Game"], ["season", "Season"], ["career", "Career"]];
+    const ty = hub.rtype || "leaders", k = hub.rstat || "py";
+    const last = leagueHist[leagueHist.length - 1];
+    let list;
+    if (ty === "leaders") list = (last && last.leaders && last.leaders[k]) || [];
+    else list = (statRec[ty] && statRec[ty][k]) || [];
+    const label = STATS.find((x) => x[0] === k)[1];
+    const sub = (e) => ty === "game" ? `${e.y} · wk ${e.w} vs ${esc(short(e.o))}` : ty === "season" ? `${e.y}` : ty === "career" ? "career" : `${last ? last.year : ""}`;
+    return `<h2 class="fr-h2">Player stats</h2>
+      <div class="fr-seg fh-seg fh-seg4">${types.map(([x, l]) => `<button class="fr-segb${ty === x ? " on" : ""}" data-rtype="${x}">${l}</button>`).join("")}</div>
+      <div class="fr-chips" role="group" aria-label="Stat">${STATS.map(([x, l]) => `<button class="fr-chip${x === k ? " on" : ""}" data-rstat="${x}">${l}</button>`).join("")}</div>
+      <p class="fh-sub">${ty === "leaders" ? `${last ? last.year : ""} leaders` : ty === "game" ? "Most in a game" : ty === "season" ? "Most in a season" : "Most in a career"} · ${label}</p>
+      ${list.length ? `<ol class="fh-statlist">${list.slice(0, 10).map((e, i) => `<li class="${e.t === me ? "me" : ""}" data-pid="${e.id}"><span>${i + 1}</span><b>${esc(e.n)}</b><em>${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>`
+        : `<div class="fh-empty">${leagueHist.length ? "Nobody yet." : "Stats start with the next season you play."}</div>`}`;
+  }
   function leagueRecords() {
     const seasons = leagueHist.slice();
-    if (!seasons.length) return `<div class="fh-empty">Records start after your first season in this franchise.</div>`;
+    if (!seasons.length) return statRecordsHTML() + `<div class="fh-empty">Team records start after your first season in this franchise.</div>`;
     const last = seasons[seasons.length - 1];
     const titles = {};
     seasons.forEach((x) => { titles[x.champ] = (titles[x.champ] || 0) + 1; });
@@ -1344,9 +1485,9 @@
     const stats = Object.entries(last.rec).map(([t, r]) => ({ t, w: r[0], l: r[1], pf: r[2], pa: r[3] }));
     const rank = (k, lo) => stats.slice().sort((a, b) => (lo ? a[k] - b[k] : b[k] - a[k])).map((x) => x.t);
     const off = rank("pf"), def = rank("pa", true);
-    return `<h2 class="fr-h2">Champions</h2><ol class="fh-champs">${seasons.slice().reverse().map((x) => `<li class="${x.champ === me ? "me" : ""}"><span>${x.year}</span>${gm(x.champ, "happy", 26)}<b>${esc(short(x.champ))}</b><em>${x.runner ? `beat the ${esc(short(x.runner))}` : ""}</em></li>`).join("")}</ol>
+    return statRecordsHTML() + `<h2 class="fr-h2">Champions</h2><ol class="fh-champs">${seasons.slice().reverse().map((x) => `<li class="${x.champ === me ? "me" : ""}"><span>${x.year}</span>${gm(x.champ, "happy", 26)}<b>${esc(short(x.champ))}</b><em>${x.runner ? `beat the ${esc(short(x.runner))}` : ""}</em></li>`).join("")}</ol>
       <h2 class="fr-h2">Titles</h2><ol class="fh-power">${Object.entries(titles).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li class="${t === me ? "me" : ""}">${gm(t, "happy", 24)}<b>${esc(short(t))}</b><em>${n} 🏆</em></li>`).join("")}</ol>
-      <h2 class="fr-h2">League records · since ${seasons[0].year}</h2>
+      <h2 class="fr-h2">Team records · since ${seasons[0].year}</h2>
       <ol class="fh-recs">
         ${recRow("Best record", best((x) => x.w), `${best((x) => x.w).w}-${best((x) => x.w).l}`)}
         ${recRow("Most points", best((x) => x.pf), `${best((x) => x.pf).pf} pts`)}
@@ -1381,6 +1522,8 @@
     app.querySelectorAll("[data-lteam]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); hub.lteam = el.dataset.lteam; hub.league = "rosters"; hub.sel = null; hub.tab = "league"; hub.sort = null; renderHub(true); }));
     const lteam = $("fh-lteam");
     if (lteam) lteam.addEventListener("change", () => { hub.lteam = lteam.value; hub.sort = null; renderHub(); });
+    app.querySelectorAll("[data-rtype]").forEach((b) => b.addEventListener("click", () => { hub.rtype = b.dataset.rtype; renderHub(); }));
+    app.querySelectorAll("[data-rstat]").forEach((b) => b.addEventListener("click", () => { hub.rstat = b.dataset.rstat; renderHub(); }));
     app.querySelectorAll("[data-lpos]").forEach((b) => b.addEventListener("click", () => { hub.lpos = b.dataset.lpos; renderHub(); }));
     const bindPlist = () => {
       app.querySelectorAll("#fh-plist [data-lsort]").forEach((th) => th.addEventListener("click", () => {

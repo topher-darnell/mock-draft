@@ -3626,3 +3626,16 @@ button.fr-offer:hover { border-color: #F2A93B; }
 #fh-plist .fh-table th, #fh-plist .fh-table td { padding-left: 3px; padding-right: 3px; }
 #fh-plist .fh-table td.nm { max-width: 112px; }
 #fh-plist .fh-table td.tm { max-width: 62px; }
+
+/* player stats */
+.fh-statlist { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.fh-statlist li { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--card); cursor: pointer; }
+.fh-statlist li > span { grid-row: 1 / 3; color: var(--muted); font-weight: 800; font-size: 13px; }
+.fh-statlist li b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fh-statlist li em { grid-column: 2; font-style: normal; font-size: 12px; color: var(--muted); }
+.fh-statlist li strong { grid-column: 3; grid-row: 1 / 3; font-size: 17px; color: #F2A93B; }
+.fh-statlist li.me { box-shadow: inset 3px 0 0 #F2A93B; }
+.fh-sl { margin: 8px 0 0; font-size: 13px; line-height: 1.4; }
+.fh-sl span { display: inline-block; min-width: 52px; margin-right: 6px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.fh-sl i { font-style: normal; color: var(--muted); }
+.fh-gstar { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
