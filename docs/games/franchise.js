@@ -78,7 +78,7 @@
       if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
       return v;
     };
-    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks });
+    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings });
     return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
   }
   function saveGame(screen) {
@@ -98,6 +98,7 @@
     const st = dec(sv.state);
     ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
     picks = st.picks || []; strRank = null;
+    if (st.settings) settings = Object.assign({ cap: true, trade: "normal" }, st.settings);
     if (!picks.length) { addPickYear(year + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); addPickYear(year + 1 + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); }
     filter = "All"; view = "players"; viewTeam = null; boardRound = null;
     STR = {};
@@ -133,10 +134,13 @@
           <li><b>Snake draft:</b> you pick where your team picks, then the order flips each round.</li>
         </ul>
         ${best ? `<p class="in-note">Your best: <b>${esc(best.text)}</b></p>` : ""}
+        <h2 class="fr-h2">Settings</h2>
+        ${settingsHTML()}
         <h2 class="fr-h2">${saved ? "Or start a new one" : "Pick your team"}</h2>
         <div class="fr-teams">${teams.map((t) => `<button class="fr-team" data-t="${t}">${gm(t, "neutral", 40)}<span>${esc(short(t))}</span></button>`).join("")}</div>
       </section>`;
     app.querySelectorAll(".fr-team").forEach((b) => b.addEventListener("click", () => startDraft(b.dataset.t)));
+    bindSettings(() => { const y = window.scrollY; showPickTeam(); window.scrollTo(0, y); });
     const cont = $("fr-continue");
     if (cont) cont.addEventListener("click", () => {
       try { resumeGame(saved); } catch (e) { app.insertAdjacentHTML("afterbegin", `<p class="in-note fr-warn">That save couldn't be opened. Start a new franchise below.</p>`); }
@@ -179,6 +183,30 @@
   // Estimated contracts (not real ones): set by position, rating and age, and by draft spot for
   // players still on their first deal. Money is in millions per year.
   const CAP = 225, MIN_SAL = 0.9;
+  // settings: salary cap on/off and how hard the other GMs are in trades (saved with the franchise)
+  const SETTINGS_KEY = "bhg-franchise-settings";
+  const TRADE_LEVELS = { easy: { label: "Easy", margin: -0.08, note: "GMs take deals that are a little worse for them" }, normal: { label: "Normal", margin: 0.08, note: "GMs want to win the deal by a little" }, hard: { label: "Hard", margin: 0.22, note: "GMs want to clearly win every deal" } };
+  let settings = { cap: true, trade: "normal" };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) { /* defaults */ }
+  const tradeMargin = () => (TRADE_LEVELS[settings.trade] || TRADE_LEVELS.normal).margin;
+  function setSetting(k, v) {
+    settings[k] = v;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* fine */ }
+  }
+  function settingsHTML() {
+    const seg = (k, opts) => `<div class="fr-seg" role="group">${opts.map(([v, l]) => `<button class="fr-segb${settings[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+    return `<div class="fr-settings">
+      <div><span>Salary cap</span>${seg("cap", [[true, "On"], [false, "Off"]])}</div>
+      <div><span>Trade difficulty</span>${seg("trade", Object.entries(TRADE_LEVELS).map(([k, x]) => [k, x.label]))}</div>
+      <p class="in-note">${settings.cap ? "$225M for every team." : "No cap: sign and trade for anyone. Contracts still show, they just don't limit you."} ${TRADE_LEVELS[settings.trade].note}.</p>
+    </div>`;
+  }
+  function bindSettings(redraw) {
+    app.querySelectorAll(".fr-segb").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.k, v = k === "cap" ? b.dataset.v === "true" : b.dataset.v;
+      setSetting(k, v); redraw();
+    }));
+  }
   const TOP_PAY = { QB: 58, EDGE: 42, WR: 38, IDL: 34, OT: 30, CB: 28, IOL: 23, LB: 21, S: 20, TE: 19, RB: 18 };
   const hash = (str) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return (Math.abs(h) % 1000) / 1000; };
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -209,7 +237,7 @@
   const askFor = (p) => ({ sal: r1(marketPay(p) * (0.9 + 0.2 * Math.random())), yrs: yearsFor(p.age || 26, Math.random()) });
   const price = (p) => (p.ask ? p.ask.sal : p.sal);
   const payroll = (t) => rosters[t].reduce((n, p) => n + (p.expiring ? 0 : p.sal), 0);
-  const capSpace = (t) => CAP - payroll(t);
+  const capSpace = (t) => (settings.cap ? CAP - payroll(t) : 1e6);
   const spotsLeft = (t) => Object.values(open[t]).reduce((a, b) => a + b, 0);
   // you have to keep enough room to fill every other open spot with a minimum deal
   const canAfford = (t, p) => price(p) <= capSpace(t) - MIN_SAL * Math.max(0, spotsLeft(t) - 1) + 0.001;
@@ -218,6 +246,7 @@
   // a tag for players in their first season
   const rkTag = (p) => (p.rookieYear === year ? ` <span class="fr-rktag">Rookie</span>` : "");
   function capBar(t) {
+    if (!settings.cap) return `<div class="fr-capbar"><div><span>Salary cap</span> <b>Off</b> <span>· payroll ${money(payroll(t))}${spotsLeft(t) ? ` · ${spotsLeft(t)} spot${spotsLeft(t) > 1 ? "s" : ""} to fill` : ""}</span></div></div>`;
     const sp = capSpace(t), pct = Math.max(0, Math.min(100, (payroll(t) / CAP) * 100));
     return `<div class="fr-capbar${sp < 10 ? " low" : ""}"><div><span>Cap space</span> <b>${money(sp)}</b> <span>of ${money(CAP)}${spotsLeft(t) ? ` · ${spotsLeft(t)} spot${spotsLeft(t) > 1 ? "s" : ""} to fill` : ""}</span></div><i style="width:${pct.toFixed(1)}%"></i></div>`;
   }
@@ -805,11 +834,11 @@
     const any = giveP.length + getP.length + giveK.length + getK.length;
     let problem = "";
     if (!any) problem = "Pick players or picks on both sides.";
-    else if (myPay > CAP && myPay > payroll(me)) problem = `You'd be ${money(myPay - CAP)} over the cap.`;
-    else if (theirPay > CAP && theirPay > payroll(t)) problem = `They'd be ${money(theirPay - CAP)} over the cap.`;
+    else if (settings.cap && myPay > CAP && myPay > payroll(me)) problem = `You'd be ${money(myPay - CAP)} over the cap.`;
+    else if (settings.cap && theirPay > CAP && theirPay > payroll(t)) problem = `They'd be ${money(theirPay - CAP)} over the cap.`;
     else if (mySize > 22 + BENCH) problem = `You'd have ${mySize} players (30 max).`;
     else if (theirSize > 22 + BENCH) problem = `They'd have ${theirSize} players (30 max).`;
-    const need = 0.08 * Math.abs(vout) + 0.5;            // they want to win the deal by a little
+    const need = tradeMargin() * Math.abs(vout) + 0.5;   // how much they want to win the deal by (trade difficulty)
     const gap = vout + need - vin;
     const ratio = gap <= 0 ? 1.08 : vout + need > 0 ? Math.max(0, vin) / (vout + need) * 1.08 : 0;
     return { vin, vout, gap, ratio, ok: !problem && any > 0 && gap <= 0, problem, myPay, theirPay };
@@ -839,7 +868,7 @@
       if (!targets.length) continue;
       const want = targets[Math.floor(Math.random() * targets.length)];
       const worth = tradeValue(want) * 1.1;             // what he's worth to them
-      const budget = (worth - 0.5) / 1.08;              // the most they'll give and still win the deal
+      const budget = (worth - 0.5) / (1 + tradeMargin());   // the most they'll give and still win the deal
       const assets = [...rosters[t].filter((p) => !p.expiring && p.slot !== want.slot || (p.slot === want.slot && !p.expiring && p.rating < want.rating - 6)).map((p) => ({ p, v: tradeValue(p) })),
         ...picks.filter((k) => k.owner === t).map((k) => ({ k, v: pickValue(k) }))].filter((a) => a.v > 1 && a.v <= budget).sort((a, b) => b.v - a.v).slice(0, 20);
       let best = null;
@@ -963,12 +992,12 @@
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[tr.t], mood, 84)}</div>` : ""}
       </div>
       <label class="fr-pick-label" for="fr-trade-team">Trade with</label>
-      <select class="fr-select" id="fr-trade-team">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)} · ${money(capSpace(t))} cap space</option>`).join("")}</select>
+      <select class="fr-select" id="fr-trade-team">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)}${settings.cap ? ` · ${money(capSpace(t))} cap space` : ""}</option>`).join("")}</select>
       <div class="fr-tradebox">
         <div><span>You get</span><b>${names(m.get, m.getK)}</b></div>
         <div><span>You give</span><b>${names(m.give, m.giveK)}</b></div>
         <div class="fr-meter${m.ok ? " ok" : ""}"><i style="width:${meter.toFixed(0)}%"></i></div>
-        <div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>
+        ${settings.cap ? `<div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>` : ""}
         <div class="bz-buttons">
           <button class="secondary" id="fr-tr-work"${anything && !m.ok ? "" : " disabled"}>Make it work</button>
           <button class="start" id="fr-tr-go"${anything ? "" : " disabled"}>Propose trade</button>
@@ -1101,7 +1130,7 @@
     return `
       <h2 class="fr-h2">Free agency · day ${day} of ${FA_DAYS}</h2>
       <p class="in-note">Make offers, then finish the day. Other teams are bidding too: the most money usually wins, and good teams get a small edge. Players who don't sign get about 10% cheaper each day.</p>
-      ${mineList.length ? `<div class="fr-myoffers"><b>Your offers: ${mineList.length}</b> · ${money(committed())} · ${money(capSpace(me) - committed())} left</div>` : ""}
+      ${mineList.length ? `<div class="fr-myoffers"><b>Your offers: ${mineList.length}</b> · ${money(committed())}${settings.cap ? ` · ${money(capSpace(me) - committed())} left` : ""}</div>` : ""}
       <button class="start gm-wide" id="fr-endday">Finish day ${day} →</button>
       <div class="fr-chips" role="group" aria-label="Filter by position">
         ${["All", ...ORDER].map((sl) => `<button class="fr-chip fr-fachip${sl === faFilter ? " on" : ""}" data-f="${sl}">${sl === "All" ? "" : `<b class="fr-dot" data-p="${sl}"></b>`}${sl}${sl !== "All" && open[me][sl] ? ` <i>${open[me][sl]}</i>` : ""}</button>`).join("")}
@@ -1172,7 +1201,9 @@
       <p class="in-note fr-mypicks">Your picks: ${picks.filter((k) => k.owner === me).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => `${k.year} R${k.round}${pickFrom(k)}`).join(" · ") || "none"}</p>` : ""}
       <h2 class="fr-h2">Your team · ${Math.min(22, starters(me).length)}/22 starters</h2>
       ${phase === "fa" && rosters[me].length > 22 + BENCH ? `<p class="in-note fr-warn">Too many players: release ${rosters[me].length - 22 - BENCH} from your bench.</p>` : ""}
-      ${lineupHTML(me, { release: phase === "fa" })}`;
+      ${lineupHTML(me, { release: phase === "fa" })}
+      <h2 class="fr-h2">Settings</h2>
+      ${settingsHTML()}`;
     app.querySelectorAll(".fr-sign").forEach((b) => b.addEventListener("click", () => {
       const p = pool.find((x) => x.id === Number(b.dataset.id));
       if (!p || !open[me][p.slot] || !canAfford(me, p)) return;
@@ -1205,6 +1236,7 @@
     const endDay = $("fr-endday");
     if (endDay) endDay.addEventListener("click", resolveFaDay);
     bindOffersIn();
+    bindSettings(() => renderOffseason(true));
     const tradeBtn = $("fr-trade");
     if (tradeBtn) tradeBtn.addEventListener("click", () => openTrade());
     const rookiesBtn = $("fr-rookies");

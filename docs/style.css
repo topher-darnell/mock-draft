@@ -3477,3 +3477,11 @@ button.fr-offer:hover { border-color: #F2A93B; }
 .fr-offerin-btns { display: flex; gap: 8px; }
 .fr-offerin-btns > * { flex: 1; }
 .fr-mypicks { margin-top: 6px; }
+
+/* settings */
+.fr-settings { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); display: grid; gap: 10px; }
+.fr-settings > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; }
+.fr-seg { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--bg, #12151C); }
+.fr-segb { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 700 13px Inter, sans-serif; cursor: pointer; }
+.fr-segb.on { background: #F2A93B; color: #12151C; }
+.fr-settings .in-note { margin: 0; }
