@@ -542,7 +542,8 @@
     S = { v: 1, year: D.season, R: freshLeague(), phase: "college", broke: [], best: {}, moves: [], log: [], stock: 0, flags: {}, journal: [], storyQ: [], done: {}, rep: 0,
       me: { name: f.name, pos: f.pos, arch: f.arch, num: f.num, college: f.college, age: 22, rating: r, pot, xp: 0, team: null, sal: 0, yrs: 0,
         earned: 0, morale: 60, hype: 15, trust: 0, inj: 0, rings: 0, yearsPro: 0, awards: [], seasons: [], sea: blank(), car: blank(), poCar: blank(), draft: null } };
-    S.rival = makeRival();
+    S.me.look = Object.assign({}, f.look || DEFAULT_LOOK);
+    S.rival = makeRival(); S.rival.look = randLook();
     S.storyQ = ["senior", "bowl", "rival"];
     save(); render(true);
   }
@@ -570,6 +571,90 @@
     }
     S.phase = "draft";
     save(); render(true);
+  }
+
+
+  // =================== your character (art: career-art.webp, every part on the same 200x290 frame) ===================
+  const ART = { w: 200, h: 290, cols: 8, img: null, cache: {},
+    base: { outfit: 0, hair: 8, hat: 17, eyes: 23, brows: 29, mouth: 34, beard: 40, glasses: 45 },
+    n: { outfit: 8, hair: 9, hat: 6, eyes: 6, brows: 5, mouth: 6, beard: 5, glasses: 4 },
+    skin: ["#fdce95", "#eab986", "#ca874c", "#9b5e34", "#583216", "#362419"] };
+  const TOPS = [...Array.from({ length: 9 }, (_, i) => ["hair", i]), ...Array.from({ length: 6 }, (_, i) => ["hat", i])];
+  const LOOK_OPTS = [["top", "Hair/hat", TOPS.length], ["eyes", "Eyes", 6], ["brows", "Brows", 5], ["mouth", "Mouth", 6], ["beard", "Beard", 6], ["glasses", "Glasses", 5], ["outfit", "Outfit", 8]];
+  const randLook = (older) => ({ skin: ri(0, 5), top: ri(0, TOPS.length - 1), eyes: pick([0, 0, 1, 3, 4]), brows: ri(0, 4), mouth: pick([0, 1, 3, 3]),
+    beard: older ? ri(1, 5) : pick([0, 0, 0, 1, 2, 3]), glasses: pick([0, 0, 0, 0, 1, 2, 3]), outfit: ri(0, 7) });
+  const DEFAULT_LOOK = { skin: 0, top: 0, eyes: 0, brows: 0, mouth: 3, beard: 0, glasses: 0, outfit: 0 };
+  function moodLook(L, mood) {
+    const x = Object.assign({}, DEFAULT_LOOK, L);
+    if (mood === "happy") x.mouth = 1;
+    else if (mood === "sad") { x.mouth = 5; x.brows = 2; }
+    else if (mood === "mad") { x.mouth = 4; x.brows = 1; }
+    else if (mood === "shocked") { x.mouth = 2; x.eyes = 3; }
+    return x;
+  }
+  function loadArt() {
+    const im = new Image();
+    im.onload = () => { ART.img = im; if (S || ui.f) render(); };
+    im.src = `career-art.webp?v=${app.dataset.art || 1}`;
+  }
+  function avatarURL(look, mood, head) {
+    if (!ART.img) return null;
+    const L = moodLook(look, mood), key = JSON.stringify(L) + (head ? "h" : "f");
+    if (ART.cache[key]) return ART.cache[key];
+    const c = document.createElement("canvas"); c.width = ART.w; c.height = ART.h;
+    const x = c.getContext("2d");
+    const top = TOPS[L.top] || TOPS[0];
+    const layers = [["outfit", L.outfit], [top[0], top[1]], ["eyes", L.eyes], ["brows", L.brows], ["mouth", L.mouth]];
+    if (L.beard > 0) layers.push(["beard", L.beard - 1]);
+    if (L.glasses > 0) layers.push(["glasses", L.glasses - 1]);
+    for (const [k, i] of layers) {
+      const j = ART.base[k] + clamp(i, 0, ART.n[k] - 1);
+      x.drawImage(ART.img, (j % ART.cols) * ART.w, Math.floor(j / ART.cols) * ART.h, ART.w, ART.h, 0, 0, ART.w, ART.h);
+    }
+    // skin tone: the art is drawn in one flat skin color, so swap it
+    if (L.skin) {
+      const t = ART.skin[L.skin].match(/\w\w/g).map((h) => parseInt(h, 16)), d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        const dr = p[i] - 253, dg = p[i + 1] - 206, db = p[i + 2] - 149, dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        const w = clamp(1 - (dist - 20) / 40, 0, 1); if (!w) continue;
+        const lum = (p[i] + p[i + 1] + p[i + 2]) / 608;
+        for (let k = 0; k < 3; k++) p[i + k] = p[i + k] * (1 - w) + Math.min(255, t[k] * lum) * w;
+      }
+      x.putImageData(d, 0, 0);
+    }
+    if (head) {                                   // tight crop around the head
+      const h = document.createElement("canvas"); h.width = h.height = 168;
+      h.getContext("2d").drawImage(c, 16, 22, 168, 168, 0, 0, 168, 168);
+      return (ART.cache[key] = h.toDataURL("image/png"));
+    }
+    return (ART.cache[key] = c.toDataURL("image/png"));
+  }
+  // head: a square head-and-shoulders crop; otherwise the whole body
+  function avatar(look, mood, size, head, fallback) {
+    const u = look && avatarURL(look, mood, head);
+    if (!u) return fallback || "";
+    return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * ART.w / ART.h)}" height="${size}">`;
+  }
+  function lookEditor(L) {
+    const val = (k) => (k === "top" ? L.top : L[k]);
+    return `<div class="cr-look">
+      <div class="cr-look-prev">${avatar(L, "neutral", 190, false, '<div class="cr-look-wait">Loading…</div>')}</div>
+      <div class="cr-look-ctl">
+        <p class="cr-lab">Skin tone</p>
+        <div class="cr-skins">${ART.skin.map((c, i) => `<button class="cr-skin${L.skin === i ? " on" : ""}" style="background:${c}" data-skin="${i}" aria-label="Skin tone ${i + 1}"></button>`).join("")}</div>
+        ${LOOK_OPTS.map(([k, l, n]) => `<div class="cr-pick"><span>${l}</span><button data-lk="${k}" data-d="-1" aria-label="Previous">‹</button><b>${(k === "beard" || k === "glasses") && val(k) === 0 ? "None" : `${val(k) + ((k === "beard" || k === "glasses") ? 0 : 1)}/${(k === "beard" || k === "glasses") ? n - 1 : n}`}</b><button data-lk="${k}" data-d="1" aria-label="Next">›</button></div>`).join("")}
+        <button class="cr-link" data-lk="random">🎲 Random look</button>
+      </div></div>`;
+  }
+  function bindLook(L) {
+    app.querySelectorAll("[data-skin]").forEach((el) => el.addEventListener("click", () => { L.skin = Number(el.dataset.skin); if (S) save(); render(); }));
+    app.querySelectorAll("[data-lk]").forEach((el) => el.addEventListener("click", () => {
+      const k = el.dataset.lk;
+      if (k === "random") Object.assign(L, randLook());
+      else { const n = LOOK_OPTS.find((o) => o[0] === k)[2]; L[k] = (L[k] + Number(el.dataset.d) + n) % n; }
+      if (S) save(); render();
+    }));
   }
 
   // =================== the story ===================
@@ -606,7 +691,7 @@
     let n = genName(); while (n === m.name || (S.rival && n === S.rival.name)) n = genName();
     const p = { n, s: m.pos, r: ri(80, 87), a: ri(30, 32), p: 88, fict: true };
     S.R[m.team].push(p);
-    return { n: p.n, s: p.s, a: p.a, t: m.team };
+    return { n: p.n, s: p.s, a: p.a, t: m.team, look: randLook(true) };
   }
   const mentorHere = () => S.mentor && S.flags.mentor && S.R[S.me.team].some((p) => p.n === S.mentor.n);
   const chance = (p) => Math.random() < p;
@@ -751,6 +836,8 @@
   }
 
   function speaker(who) {
+    if (who === "rival" && S.rival && S.rival.look && ART.img) return `<span class="cr-head" style="width:56px;height:56px">${avatar(S.rival.look, S.rival.heat >= 2 ? "mad" : "neutral", 56, true)}</span>`;
+    if (who === "mentor" && S.mentor && S.mentor.look && ART.img) return `<span class="cr-head" style="width:56px;height:56px">${avatar(S.mentor.look, "happy", 56, true)}</span>`;
     if (who === "rival" && S.rival) return `<span class="cr-jersey" style="--jt:${tint(S.rival.team || "LV")};width:54px;height:54px;font-size:22px">${esc(S.rival.num)}</span>`;
     if (who === "mentor" && S.mentor) return `<span class="cr-jersey" style="--jt:${tint(S.mentor.t)};width:54px;height:54px;font-size:15px">${esc(S.mentor.s)}</span>`;
     if (S.me.team && WHO[who] && WHO[who][1]) return `<span class="cr-spk">${gmImg(S.me.team, WHO[who][1], 56)}</span>`;
@@ -766,12 +853,13 @@
   }
   function collegeView() {
     const m = S.me;
-    return `<div class="fr-result cr-sum">${jersey(80)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · SENIOR YEAR</span><h2 class="fr-big">${esc(m.name)}</h2>
+    return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · SENIOR YEAR</span><h2 class="fr-big">${esc(m.name)}</h2>
       <p class="in-note">${m.pos} · Rating ${m.rating} · Potential ${m.pot}</p></div>${curStory() ? storyCard() : ""}`;
   }
   function storyTab() {
     const R = S.rival, k = headline();
-    let h = "";
+    if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
+    let h = `<button class="cr-link" id="cr-look">✏️ Change your look</button>`;
     if (R) {
       const rv = S.rivalry || { me: 0, him: 0 };
       h += `<h2 class="fr-h2">Your rival</h2><div class="cr-card cr-rivcard"><div class="cr-say">${speaker("rival")}<div><b>${esc(R.name)}</b><p>${R.pos} · ${R.team ? esc(short(R.team)) : esc(R.college)} · ${R.retired ? "Retired" : `${R.rating} OVR · age ${R.age}`}</p></div></div>
@@ -788,8 +876,10 @@
   }
 
   // =================== rendering ===================
-  function jersey(size) {
+  function jersey(size, mood, full) {
     const m = S.me;
+    const img = m.look && avatar(m.look, mood || "neutral", full ? size * 1.45 : size, !full);
+    if (img) return full ? img : `<span class="cr-head" style="width:${size}px;height:${size}px">${img}</span>`;
     return `<span class="cr-jersey" style="--jt:${tint(m.team || "BUF")};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${esc(m.num)}</span>`;
   }
   function header() {
@@ -818,7 +908,7 @@
     const m = S.me;
     return `<div class="cr-card cr-res ${L.won ? "w" : "l"}">
       <p class="cr-eye">${L.po ? L.po.toUpperCase() : `WEEK ${L.wk}`} · ${L.home ? "vs" : "@"} ${esc(short(L.opp)).toUpperCase()}</p>
-      <div class="cr-score"><b>${L.won ? "W" : "L"} ${L.us}-${L.them}</b>${L.gr ? `<span class="cr-grade g${L.gr[0]}">${L.gr}</span>` : ""}</div>
+      <div class="cr-score">${jersey(48, L.won ? "happy" : L.out ? "sad" : "mad")}<b>${L.won ? "W" : "L"} ${L.us}-${L.them}</b>${L.gr ? `<span class="cr-grade g${L.gr[0]}">${L.gr}</span>` : ""}</div>
       <p class="cr-line">${L.out ? "Out injured" : esc(lineText(L.line))}</p>
       ${L.played && POS[m.pos].off && L.fp ? `<p class="in-note">${L.fp} fantasy points</p>` : ""}
       ${L.riv ? `<p class="cr-rivline">🔥 ${esc(S.rival.name)}: ${esc(lineText(L.riv, S.rival.pos))}</p>` : ""}
@@ -896,7 +986,7 @@
   function retiredView() {
     const m = S.me;
     const cnt = (a) => m.awards.filter((x) => x.a === a).length;
-    return `<div class="fr-result cr-sum">${jersey(90)}<span class="fr-eyebrow">${m.yearsPro + 1} SEASONS · ${S.year - m.yearsPro}-${S.year}</span>
+    return `<div class="fr-result cr-sum">${jersey(110, "happy", true)}<span class="fr-eyebrow">${m.yearsPro + 1} SEASONS · ${S.year - m.yearsPro}-${S.year}</span>
       <h2 class="fr-big cr-hof">${esc(S.hof)}</h2>
       <p class="in-note">Legacy score ${S.hofScore} · ${cnt("Pro Bowl")} Pro Bowls · ${cnt("First-team All-Pro")} All-Pro · ${m.rings} ring${m.rings === 1 ? "" : "s"} · ${money(m.earned)} earned</p></div>
       ${S.epilogue ? `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>` : ""}
@@ -967,8 +1057,9 @@
 
   // ----- setup screens -----
   function createView() {
-    const f = ui.f || (ui.f = { name: "", pos: "WR", arch: "deep", num: "1", college: COLLEGES[0] });
+    const f = ui.f || (ui.f = { name: "", pos: "WR", arch: "deep", num: "1", college: COLLEGES[0], look: randLook() });
     return `<div class="cr-new">
+      ${lookEditor(f.look)}
       <p class="in-note">Create your player, get drafted and play out a whole NFL career, one week at a time.</p>
       <label class="cr-lab">Name<input id="cr-name" maxlength="24" placeholder="Your player's name" value="${esc(f.name)}"></label>
       <p class="cr-lab">Position</p>
@@ -982,7 +1073,7 @@
   }
   function combineView() {
     const m = S.me;
-    return `<div class="fr-result cr-sum">${jersey(80)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · ${m.pos}</span><h2 class="fr-big">${esc(m.name)}</h2>
+    return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · ${m.pos}</span><h2 class="fr-big">${esc(m.name)}</h2>
       <p class="in-note">Rating ${m.rating} · Potential ${m.pot}. ${(S.stock || 0) >= 3 ? "Scouts are buzzing about you." : (S.stock || 0) <= -1 ? "Scouts have some doubts." : "Scouts aren't sure yet where you'll go."}</p></div>
       <h2 class="fr-h2">The combine. How do you prepare?</h2>
       <div class="cr-focus">${[["speed", "⏱ Train for the forty", "Big risk, big reward"], ["interviews", "🧠 Ace the interviews", "Safe bump, coaches trust you"], ["proday", "🏟 Skip it, do a pro day", "Anything can happen"]].map(([k, l, d]) => `<button class="cr-fb" data-comb="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`;
@@ -1017,6 +1108,8 @@
     const by = (id) => document.getElementById(id);
     // create
     const keep = () => { if (by("cr-name")) { ui.f.name = by("cr-name").value; ui.f.num = by("cr-num").value; ui.f.college = by("cr-col").value; } };
+    if (!S && ui.f) { app.querySelectorAll("[data-skin],[data-lk]").forEach((el) => el.addEventListener("click", keep, true)); bindLook(ui.f.look); }
+    else if (S && ui.edit) bindLook(S.me.look);
     on("[data-pos]", (el) => { keep(); ui.f.pos = el.dataset.pos; ui.f.arch = POS[ui.f.pos].arch[0][0]; render(); });
     on("[data-arch]", (el) => { keep(); ui.f.arch = el.dataset.arch; render(); });
     if (by("cr-create")) by("cr-create").addEventListener("click", () => {
@@ -1024,7 +1117,7 @@
       const f = ui.f;
       if (!f.name.trim()) { by("cr-name").focus(); by("cr-name").classList.add("bad"); return; }
       f.num = String(clamp(parseInt(f.num, 10) || 1, 0, 99));
-      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college });
+      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look });
     });
     on("[data-comb]", (el) => combine(el.dataset.comb));
     if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
@@ -1035,6 +1128,8 @@
     on("[data-po]", (el) => playPlayoffRound(el.dataset.po));
     on("[data-ev]", (el) => answerEvent(Number(el.dataset.ev)));
     on("[data-st]", (el) => answerStory(Number(el.dataset.st)));
+    if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; render(); });
+    if (by("cr-lookdone")) by("cr-lookdone").addEventListener("click", () => { ui.edit = false; save(); render(true); });
     if (by("cr-retire2")) by("cr-retire2").addEventListener("click", retire);
     if (by("cr-simall")) by("cr-simall").addEventListener("click", () => {
       // sims until the next story chapter, so you never skip the story
@@ -1064,8 +1159,12 @@
     D = d;
     S = load();
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
+    if (S && S.me && !S.me.look) S.me.look = randLook();
+    if (S && S.rival && !S.rival.look) S.rival.look = randLook();
+    if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
     if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore };
     render();
+    loadArt();
   }).catch(() => { app.innerHTML = `<p class="in-note">Couldn't load the league. Check your connection and refresh.</p>`; });
 })();
