@@ -3529,8 +3529,8 @@ button.fr-offer:hover { border-color: #F2A93B; }
 .fh-more > ol { margin: 0 10px 10px; }
 
 /* team: depth chart */
-.fh-dc { display: grid; gap: 6px; }
-.fh-dcrow { display: flex; gap: 8px; padding: 8px; border-radius: 12px; background: var(--card); }
+.fh-dc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.fh-dcrow { min-width: 0; display: flex; gap: 8px; padding: 8px; border-radius: 12px; background: var(--card); }
 .fh-dcpos { flex: 0 0 42px; display: grid; place-items: center; }
 .fh-dcmain { flex: 1; min-width: 0; }
 .fh-dcst { display: flex; gap: 6px; }

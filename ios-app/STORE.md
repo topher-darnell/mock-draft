@@ -169,3 +169,51 @@ Be any NFL GM. 32 big-head GMs react to every pick, trade and grade. Plus start/
 ```
 
 **Review notes:** none needed (no new permissions or data).
+
+## Version 1.3 (Franchise mode)
+
+Franchise is already in the app: the app shows the live website, so it showed up the moment it went live.
+This version only updates the listing, because Apple needs a new version to change screenshots and the description.
+
+**Right now, no review needed:** App Store Connect → your app → the live version → **Promotional text** → paste, then **Save**:
+
+```
+New: Franchise mode. Draft any NFL players, then run your team for years: contracts, salary cap, rookie drafts, free agency and trades. Free.
+```
+
+**Build it** (after 1.2 is approved): in Terminal, in the `ios-app` folder: `bash update-1.3.sh`. Then in Xcode
+**Product → Archive → Distribute App → App Store Connect → Upload**.
+
+**App Store Connect:** + next to iOS App → **1.3**, pick build **1.3 (12)** once it finishes processing.
+
+**Screenshots:** keep the 6 you have and add the 3 new ones at the end (or drag them to the front to lead with Franchise):
+- 6.9" display: `ios-app/screenshots/appstore-7-franchise.png`, `appstore-8-team.png`, `appstore-9-trades.png` (1320 x 2868)
+- 6.3" display: the same 3 names in `ios-app/screenshots-6.3/` (1206 x 2622)
+
+**What's New in This Version [4000]**
+
+```
+• Franchise mode: draft your team from every NFL player, then run it year after year.
+• Contracts and a salary cap, rookie deals that go up each year, and a rookie draft every offseason.
+• Free agency bidding against the other 31 teams, and trades for players and draft picks. GMs even call you with offers.
+• Players age, grow toward their potential and retire, so every season is different.
+• Settings for the salary cap and trade difficulty, and your franchise saves on its own.
+```
+
+**Description:** add this block right after the DAILY GAMES section:
+
+```
+FRANCHISE MODE
+• Draft a 22-man team from every NFL player, then play the real schedule, the playoffs and the Super Bowl.
+• Keep going for as many seasons as you want: re-sign or let players walk, run the rookie draft, bid in free agency and make trades.
+• Every player has an age, rating and potential. Young players grow, veterans slow down and retire.
+• A $225M salary cap (or turn it off), rookie contracts, and GMs who call you with trade offers.
+```
+
+**Keywords [100]** (swap in franchise; still under 100):
+
+```
+fantasy,football,mock draft,franchise,start sit,trade analyzer,waiver wire,ppr,dynasty,rookie,gm
+```
+
+**Review notes:** none needed (no new permissions or data).
