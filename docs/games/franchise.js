@@ -106,7 +106,7 @@
     // a new random order every draft
     order = Object.keys(DIV_OF);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    pool = D.players.map(([name, team, slot, rating, age, line, pot], i) => ({ id: i, name, team, slot, rating, age, line, pot: pot || rating }));
+    pool = D.players.map(([name, team, slot, rating, age, line, pot, exp, dcap], i) => firstContract({ id: i, name, team, slot, rating, age, line, pot: pot || rating, exp: exp || 0, dcap: dcap || 0 }));
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
@@ -114,6 +114,44 @@
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
     runToMyPick();
+  }
+
+  // ---------- contracts and the salary cap ----------
+  // Estimated contracts (not real ones): set by position, rating and age, and by draft spot for
+  // players still on their first deal. Money is in millions per year.
+  const CAP = 225, MIN_SAL = 0.9;
+  const TOP_PAY = { QB: 58, EDGE: 42, WR: 38, IDL: 34, OT: 30, CB: 28, IOL: 23, LB: 21, S: 20, TE: 19, RB: 18 };
+  const hash = (str) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return (Math.abs(h) % 1000) / 1000; };
+  const r1 = (v) => Math.round(v * 10) / 10;
+  function marketPay(p) {
+    let v = TOP_PAY[p.slot] * Math.pow(Math.max(0, (p.rating - 55) / 44), 2.4);
+    if (p.age >= 31) v *= Math.max(0.5, 1 - 0.07 * (p.age - 30));
+    return Math.max(1.2, v);
+  }
+  const yearsFor = (age, roll) => age <= 28 ? 2 + Math.floor(roll * 4) : age <= 31 ? 1 + Math.floor(roll * 3) : 1 + Math.floor(roll * 2);
+  function firstContract(p) {
+    if ((p.exp <= 3 && p.rating < 88) || p.exp <= 2) {           // still on the rookie deal
+      p.sal = r1(p.dcap ? 0.9 + 10 * Math.pow(p.dcap, 3) : MIN_SAL);
+      p.yrs = Math.max(1, 4 - p.exp);
+    } else {
+      p.sal = r1(marketPay(p) * (0.85 + 0.3 * hash(p.name + "s")));
+      p.yrs = yearsFor(p.age || 26, hash(p.name + "y"));
+    }
+    return p;
+  }
+  // what a player wants on a new deal (free agent or re-sign)
+  const askFor = (p) => ({ sal: r1(marketPay(p) * (0.9 + 0.2 * Math.random())), yrs: yearsFor(p.age || 26, Math.random()) });
+  const price = (p) => (p.ask ? p.ask.sal : p.sal);
+  const payroll = (t) => rosters[t].reduce((n, p) => n + (p.expiring ? 0 : p.sal), 0);
+  const capSpace = (t) => CAP - payroll(t);
+  const spotsLeft = (t) => Object.values(open[t]).reduce((a, b) => a + b, 0);
+  // you have to keep enough room to fill every other open spot with a minimum deal
+  const canAfford = (t, p) => price(p) <= capSpace(t) - MIN_SAL * Math.max(0, spotsLeft(t) - 1) + 0.001;
+  const money = (v) => `$${v.toFixed(1)}M`;
+  const deal = (p) => `${money(price(p))}${p.ask ? ` · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}` : ` · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}`;
+  function capBar(t) {
+    const sp = capSpace(t), pct = Math.max(0, Math.min(100, (payroll(t) / CAP) * 100));
+    return `<div class="fr-capbar${sp < 10 ? " low" : ""}"><div><span>Cap space</span> <b>${money(sp)}</b> <span>of ${money(CAP)}${spotsLeft(t) ? ` · ${spotsLeft(t)} spot${spotsLeft(t) > 1 ? "s" : ""} to fill` : ""}</span></div><i style="width:${pct.toFixed(1)}%"></i></div>`;
   }
 
   const teamAt = (n) => { const r = Math.floor(n / 32), i = n % 32; return order[r % 2 ? 31 - i : i]; };
@@ -136,13 +174,16 @@
     if (pickNo % 8 === 0) updateReplacement();
     let best = null, bestV = -1e9;
     const left = open[t];
+    let cheapest = null;
     for (const p of pool) {
       if (!left[p.slot]) continue;
-      // half positional value, half best player available, so stars at any spot still go early
-      const v = (1 + POS_W[p.slot]) / 2 * (p.rating - repl[p.slot]) + (Math.random() * 6 - 3);
+      if (!cheapest || price(p) < price(cheapest)) cheapest = p;
+      if (!canAfford(t, p)) continue;
+      // half positional value, half best player available, a little for cost, so stars at any spot still go early
+      const v = (1 + POS_W[p.slot]) / 2 * (p.rating - repl[p.slot]) - 0.1 * price(p) + (Math.random() * 6 - 3);
       if (v > bestV) { bestV = v; best = p; }
     }
-    return best;
+    return best || cheapest;
   }
 
   function take(t, p) {
@@ -204,6 +245,7 @@
         </div>
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
       </div>
+      ${done ? "" : capBar(me)}
       ${done || justTook ? "" : `
       <div class="fr-tabs" role="tablist">
         ${[["suggest", "Suggested"], ["players", "Available"], ["board", `Picks (${allPicks.length})`], ["teams", "Teams"]].map(([k, l]) => `<button class="fr-tab${view === k ? " on" : ""}" role="tab" aria-selected="${view === k}" data-v="${k}">${l}</button>`).join("")}
@@ -217,8 +259,8 @@
         ${list.map((p) => `
           <li class="fr-row">
             <span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>
-            <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span>${esc(p.line)}</span></span>
-            <button class="fr-draft" data-id="${p.id}">Draft</button>
+            <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
+            ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
           </li>`).join("")}
       </ol>
       <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
@@ -233,7 +275,7 @@
     app.querySelectorAll(".fr-chip").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; renderDraft(null, true); }));
     app.querySelectorAll(".fr-draft").forEach((b) => b.addEventListener("click", () => {
       const p = pool.find((x) => x.id === Number(b.dataset.id));
-      if (p && teamAt(pickNo) === me) myPick(p);
+      if (p && teamAt(pickNo) === me && canAfford(me, p)) myPick(p);
     }));
     const auto = $("fr-auto");
     if (auto) auto.addEventListener("click", autoRest);
@@ -263,10 +305,12 @@
       // roughly how many of this position go before you pick again
       const gone = Math.round(gap * (needBy[s] / Math.max(1, need)));
       const later = list[Math.min(list.length - 1, gone + 1)] || list[list.length - 1];
-      list.slice(0, 3).forEach((p, i) => {
+      list.filter((p) => canAfford(me, p)).slice(0, 3).forEach((p, i) => {
         const drop = p.rating - later.rating;
-        const v = (1 + POS_W[s]) / 2 * (p.rating - repl[s]) + 0.6 * Math.max(0, drop) + 0.15 * (p.pot - p.rating);
+        const bargain = p.rating >= 80 && price(p) <= marketPay(p) * 0.5;
+        const v = (1 + POS_W[s]) / 2 * (p.rating - repl[s]) + 0.6 * Math.max(0, drop) + 0.15 * (p.pot - p.rating) - 0.12 * price(p) + (bargain ? 3 : 0);
         const why = [];
+        if (bargain) why.push(`Bargain: ${money(price(p))} for ${p.yrs} more yr${p.yrs > 1 ? "s" : ""}`);
         if (i === 0) why.push(`Best ${s} left`);
         if (drop >= 4) why.push(`Big drop: next ${s} is ~${later.rating} by your next pick`);
         else if (i === 0 && drop <= 1) why.push(`Plenty of ${s}s left, could wait`);
@@ -278,11 +322,11 @@
     }
     scored.sort((a, b) => b.v - a.v);
     const top = scored.slice(0, 6);
-    return `<p class="in-note">Picked for your team: value at the position, what's needed and who'll be gone before your next pick (${gap} picks away).</p>
+    return `<p class="in-note">Picked for your team: value at the position, cost against your cap, what's needed and who'll be gone before your next pick (${gap} picks away).</p>
       <ol class="fr-board fr-suggest">${top.map((x, i) => `
         <li class="fr-row${i === 0 ? " top" : ""}">
           <span class="fr-ovr${x.p.rating >= 90 ? " elite" : x.p.rating >= 80 ? " good" : ""}">${x.p.rating}</span>
-          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
+          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
           <button class="fr-draft" data-id="${x.p.id}">Draft</button>
         </li>`).join("")}</ol>`;
   }
@@ -312,7 +356,7 @@
     const opt = (t) => `<option value="${t}"${t === viewTeam ? " selected" : ""}>${t === me ? "Your team · " : ""}${esc(NAME[t] || t)} · picks #${order.indexOf(t) + 1}</option>`;
     return `<label class="fr-pick-label" for="fr-team-pick">Team</label>
       <select class="fr-select" id="fr-team-pick">${opt(me)}${teams.filter((t) => t !== me).map(opt).join("")}</select>
-      <h2 class="fr-h2">${viewTeam === me ? "Your lineup" : esc(NAME[viewTeam] || viewTeam)} · ${rosters[viewTeam].length}/22</h2>
+      <h2 class="fr-h2">${viewTeam === me ? "Your lineup" : esc(NAME[viewTeam] || viewTeam)} · ${rosters[viewTeam].length}/22 · ${money(payroll(viewTeam))}</h2>
       ${lineupHTML(viewTeam)}`;
   }
 
@@ -329,7 +373,7 @@
       const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating);
       for (let i = 0; i < D.slots[s]; i++) {
         const p = mine[i];
-        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
+        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
       }
     }
     return `<ol class="fr-lineup">${rows.join("")}</ol>`;
@@ -537,7 +581,7 @@
   // ---------- 5. the offseason: everyone gets a year older ----------
 
   const PEAK = { QB: 30, RB: 25, WR: 27, TE: 28, OT: 28, IOL: 28, EDGE: 27, IDL: 27, LB: 26, CB: 26, S: 27 };
-  const CAP = { QB: 99, WR: 99, EDGE: 99, RB: 97, TE: 97, OT: 97, CB: 97, IDL: 97, IOL: 95, LB: 95, S: 95 };
+  const MAXR = { QB: 99, WR: 99, EDGE: 99, RB: 97, TE: 97, OT: 97, CB: 97, IDL: 97, IOL: 95, LB: 95, S: 95 };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   function agePlayer(p) {
@@ -546,7 +590,7 @@
     const peak = PEAK[p.slot], past = p.age - peak;
     if (past <= 0 || p.pot > p.rating) {               // still has room to grow (or you said he does)
       // growing: close part of the gap to potential, with some luck either way
-      if (past <= 0) p.pot = Math.min(CAP[p.slot], Math.max(p.rating, p.pot + Math.round(rnd(-3, 3))));
+      if (past <= 0) p.pot = Math.min(MAXR[p.slot], Math.max(p.rating, p.pot + Math.round(rnd(-3, 3))));
       p.rating = Math.min(p.pot, Math.round(p.rating + (p.pot - p.rating) * rnd(0.25, 0.6) + rnd(-1, 2)));
     } else {
       // past the peak: slow at first, then faster (running backs fall off first)
@@ -579,41 +623,75 @@
       });
     }
     pool = pool.filter((p) => { agePlayer(p); return !retires(p); });
+    // contracts: a year comes off every deal; free agents set a new asking price
+    for (const p of pool) p.ask = askFor(p);
+    const expired = [];
+    for (const t in rosters) for (const p of rosters[t]) {
+      p.yrs--;
+      if (p.yrs <= 0) { p.expiring = true; p.ask = askFor(p); }
+    }
+    updateReplacement();
+    for (const t in rosters) {
+      if (t === me) continue;
+      // computer GMs keep the guys worth the money, and let the rest walk
+      for (const p of rosters[t].filter((x) => x.expiring).sort((a, b) => b.rating - a.rating)) {
+        if (p.rating >= repl[p.slot] - 1 && p.ask.sal <= capSpace(t) - MIN_SAL * spotsLeft(t)) resign(p);
+        else { letGo(t, p); expired.push({ t, p }); }
+      }
+    }
     pool.sort((a, b) => b.rating - a.rating);
     // worst record fills its holes first; the teams that finished below you go before you
     const worstFirst = Object.keys(rosters).sort((a, b) => (lastRec[a].w - lastRec[b].w) || (lastRec[a].pf - lastRec[a].pa) - (lastRec[b].pf - lastRec[b].pa));
     const myIdx = worstFirst.indexOf(me);
     updateReplacement();
     for (const t of worstFirst.slice(0, myIdx)) fillTeam(t);
-    offseasonInfo = { retired, after: worstFirst.slice(myIdx + 1) };
+    offseasonInfo = { retired, expired, after: worstFirst.slice(myIdx + 1) };
     renderOffseason();
+  }
+
+  function resign(p) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.expiring; }
+  function letGo(t, p) {
+    rosters[t].splice(rosters[t].indexOf(p), 1); open[t][p.slot]++;
+    delete p.expiring; p.ask = p.ask || askFor(p); p.team = t; pool.push(p);
+  }
+  function sign(t, p) {
+    pool.splice(pool.indexOf(p), 1);
+    if (p.ask) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; }
+    p.change = p.change || 0; rosters[t].push(p); open[t][p.slot]--;
   }
 
   function fillTeam(t) {
     let p;
-    while (Object.values(open[t]).some((n) => n > 0) && (p = cpuChoose(t))) {
-      pool.splice(pool.indexOf(p), 1); rosters[t].push(p); open[t][p.slot]--;
-    }
+    while (Object.values(open[t]).some((n) => n > 0) && (p = cpuChoose(t))) sign(t, p);
   }
 
   function renderOffseason() {
     const mine = rosters[me];
     const gone = offseasonInfo.retired.filter((x) => x.t === me).map((x) => x.p);
     const holes = ORDER.filter((s) => open[me][s] > 0);
+    const expiring = mine.filter((p) => p.expiring).sort((a, b) => b.rating - a.rating);
     const up = mine.filter((p) => p.change > 0).sort((a, b) => b.change - a.change);
     const down = mine.filter((p) => p.change < 0).sort((a, b) => a.change - b.change);
     const bigRet = offseasonInfo.retired.filter((x) => x.t !== me).sort((a, b) => b.p.rating - a.p.rating).slice(0, 5);
     const avgChange = mine.reduce((n, p) => n + p.change, 0) / Math.max(1, mine.length);
     const mood = gone.length >= 3 ? "shocked" : avgChange >= 1 ? "happy" : avgChange <= -1 ? "disappointed" : "neutral";
-    const line = holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
-    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span></span>${extra}</li>`;
+    const line = expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
+    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
+    const contractsHTML = expiring.length ? `<h2 class="fr-h2">Contracts up</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go and fill the spot.</p><ol class="fr-board">${expiring.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>` : "";
     const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
 
     let signHTML = "";
     if (holes.length) {
-      signHTML = `<h2 class="fr-h2">Sign free agents</h2><p class="in-note">Players nobody drafted, a year older too. Pick one for each open spot.</p>` +
-        holes.map((s) => `<h3 class="fr-round">${s} · ${open[me][s]} open</h3><ol class="fr-board">${pool.filter((p) => p.slot === s).slice(0, 6).map((p) => row(p, `<button class="fr-draft fr-sign" data-id="${p.id}">Sign</button>`)).join("")}</ol>`).join("") +
-        `<button class="secondary gm-wide" id="fr-autosign">Sign the best ones for me</button>`;
+      // the best ones you can pay, plus a couple of bigger names to show what's out there
+      const fa = (sl) => {
+        const all = pool.filter((p) => p.slot === sl);
+        const ok = all.filter((p) => canAfford(me, p)).slice(0, 6);
+        const big = all.filter((p) => !canAfford(me, p) && p.rating > (ok[0] ? ok[0].rating : 0)).slice(0, 2);
+        return [...big, ...ok];
+      };
+      signHTML = `<h2 class="fr-h2">Sign free agents</h2><p class="in-note">Every unsigned player, a year older too, and what they're asking for. ${expiring.length ? "Decide on your expiring contracts first so you know your cap space." : "Pick one for each open spot."}</p>` +
+        holes.map((s) => `<h3 class="fr-round">${s} · ${open[me][s]} open</h3><ol class="fr-board">${fa(s).map((p) => row(p, canAfford(me, p) ? `<button class="fr-draft fr-sign" data-id="${p.id}">Sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`)).join("")}</ol>`).join("") +
+        `${expiring.length ? "" : `<button class="secondary gm-wide" id="fr-autosign">Sign the best ones I can afford</button>`}`;
     }
 
     app.innerHTML = `
@@ -625,7 +703,9 @@
         </div>
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
       </div>
-      ${holes.length ? "" : `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>`}
+      ${capBar(me)}
+      ${holes.length || expiring.length ? "" : `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>`}
+      ${contractsHTML}
       ${gone.length ? `<h2 class="fr-h2">Retired</h2><ol class="fr-board">${gone.map((p) => row(p, `<span class="fr-chg down">Retired</span>`)).join("")}</ol>` : ""}
       ${signHTML}
       ${up.length ? `<h2 class="fr-h2">Got better</h2><ol class="fr-board">${up.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
@@ -635,13 +715,25 @@
       ${lineupHTML(me)}`;
     app.querySelectorAll(".fr-sign").forEach((b) => b.addEventListener("click", () => {
       const p = pool.find((x) => x.id === Number(b.dataset.id));
-      if (!p || !open[me][p.slot]) return;
-      pool.splice(pool.indexOf(p), 1); p.change = 0; rosters[me].push(p); open[me][p.slot]--;
+      if (!p || !open[me][p.slot] || !canAfford(me, p)) return;
+      sign(me, p); p.change = 0;
       renderOffseason();
+    }));
+    app.querySelectorAll(".fr-resign").forEach((b) => b.addEventListener("click", () => {
+      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
+      if (p && p.expiring) { resign(p); renderOffseason(); }
+    }));
+    app.querySelectorAll(".fr-letgo").forEach((b) => b.addEventListener("click", () => {
+      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
+      if (p && p.expiring) { letGo(me, p); pool.sort((a, c) => c.rating - a.rating); renderOffseason(); }
     }));
     const auto = $("fr-autosign");
     if (auto) auto.addEventListener("click", () => {
-      for (const s of ORDER) while (open[me][s] > 0) { const p = pool.find((x) => x.slot === s); if (!p) break; pool.splice(pool.indexOf(p), 1); p.change = 0; rosters[me].push(p); open[me][s]--; }
+      // best player you can still pay at each open spot, most important spots first
+      for (const s of ORDER.slice().sort((a, b) => POS_W[b] - POS_W[a])) while (open[me][s] > 0) {
+        const p = pool.find((x) => x.slot === s && canAfford(me, x)) || pool.filter((x) => x.slot === s).sort((a, b) => price(a) - price(b))[0];
+        if (!p) break; sign(me, p); p.change = 0;
+      }
       renderOffseason();
     });
     const play = $("fr-play");

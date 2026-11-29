@@ -3407,3 +3407,13 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-suggest .fr-why { color: var(--text) !important; white-space: normal !important; overflow: visible !important; line-height: 1.35; }
 .fr-suggest li.top { border-color: #F2A93B; }
 .fr-tabs .fr-tab { white-space: nowrap; }
+
+/* salary cap */
+.fr-capbar { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13px; color: var(--muted); }
+.fr-capbar b { color: var(--text); font-size: 15px; }
+.fr-capbar.low b { color: #e5605a; }
+.fr-capbar i { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: #F2A93B; max-width: 100%; }
+.fr-who > span.fr-money { color: #3fbf6f; font-weight: 600; }
+.fr-nocap { flex: 0 0 auto; min-width: 64px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2; color: #e5605a; }
+.fr-deal { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.fr-letgo { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: 600 13px Inter, sans-serif; cursor: pointer; }

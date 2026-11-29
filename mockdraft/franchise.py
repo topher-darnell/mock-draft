@@ -320,7 +320,10 @@ def main():
         line = short_line(x["slot"], x["s"], x["g"])
         if x["hurt"]:
             line = "Injured · " + line
-        out.append([p["full_name"], TEAM.get(p["team"], p["team"]), x["slot"], x["rating"], age, line, pot])
+        exp = int(num(p["years_exp"]) or 0)
+        # [.., potential, years in the league, draft capital 0-1 (1 = first overall, 0 = undrafted)]
+        out.append([p["full_name"], TEAM.get(p["team"], p["team"]), x["slot"], x["rating"], age, line, pot,
+                    exp, round(x.get("cap", 0), 2)])
 
     sched = []
     with open(os.path.join(HERE, "fantasy_schedule.csv"), newline="") as f:
