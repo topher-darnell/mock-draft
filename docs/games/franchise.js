@@ -107,7 +107,7 @@
     // a new random order every draft
     order = Object.keys(DIV_OF);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    pool = D.players.map(([name, team, slot, rating, age, line, pot, exp, dcap], i) => firstContract({ id: i, name, team, slot, rating, age, line, pot: pot || rating, exp: exp || 0, dcap: dcap || 0 }));
+    pool = D.players.map(([name, team, slot, rating, age, line, pot, exp, dcap], i) => firstContract({ id: i, name, team, slot, rating, age, line, pot: pot || rating, exp: exp || 0, dcap: dcap || 0, rookieYear: exp ? 0 : D.season }));
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
@@ -130,9 +130,16 @@
     return Math.max(1.2, v);
   }
   const yearsFor = (age, roll) => age <= 28 ? 2 + Math.floor(roll * 4) : age <= 31 ? 1 + Math.floor(roll * 3) : 1 + Math.floor(roll * 2);
+  // Rookie scale: year 1 set by draft spot ($10.0M at #1, about $1M late), then it steps up each year
+  // (#1 goes $10.0M, $13.0M, $15.6M, $18.2M); the minimum part rises a little too.
+  const rkBaseOf = (n) => r1(0.9 + 9.1 * Math.exp(-n / 22));     // n = overall pick, 0 = first
+  const RK_STEP = [1, 1.316, 1.589, 1.862];
+  const rkHit = (base, k) => r1(0.9 + 0.12 * k + (base - 0.9) * RK_STEP[Math.min(3, k)]);
   function firstContract(p) {
     if ((p.exp <= 3 && p.rating < 88) || p.exp <= 2) {           // still on the rookie deal
-      p.sal = r1(p.dcap ? 0.9 + 10 * Math.pow(p.dcap, 3) : MIN_SAL);
+      const n = p.dcap ? Math.max(0, Math.round(300 - 300 * p.dcap) - 1) : 299;   // back to the pick number
+      p.rkBase = rkBaseOf(n);
+      p.sal = rkHit(p.rkBase, p.exp);
       p.yrs = Math.max(1, 4 - p.exp);
     } else {
       p.sal = r1(marketPay(p) * (0.85 + 0.3 * hash(p.name + "s")));
@@ -149,7 +156,9 @@
   // you have to keep enough room to fill every other open spot with a minimum deal
   const canAfford = (t, p) => price(p) <= capSpace(t) - MIN_SAL * Math.max(0, spotsLeft(t) - 1) + 0.001;
   const money = (v) => `$${v.toFixed(1)}M`;
-  const deal = (p) => `${money(price(p))}${p.ask ? ` · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}` : ` · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}`;
+  const deal = (p) => `${money(price(p))}${p.ask ? ` · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}` : ` · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}${p.rkBase ? " · rookie deal" : ""}`}`;
+  // a tag for players in their first season
+  const rkTag = (p) => (p.rookieYear === year ? ` <span class="fr-rktag">Rookie</span>` : "");
   function capBar(t) {
     const sp = capSpace(t), pct = Math.max(0, Math.min(100, (payroll(t) / CAP) * 100));
     return `<div class="fr-capbar${sp < 10 ? " low" : ""}"><div><span>Cap space</span> <b>${money(sp)}</b> <span>of ${money(CAP)}${spotsLeft(t) ? ` · ${spotsLeft(t)} spot${spotsLeft(t) > 1 ? "s" : ""} to fill` : ""}</span></div><i style="width:${pct.toFixed(1)}%"></i></div>`;
@@ -260,7 +269,7 @@
         ${list.map((p) => `
           <li class="fr-row">
             <span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>
-            <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
+            <span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
             ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
           </li>`).join("")}
       </ol>
@@ -327,7 +336,7 @@
       <ol class="fr-board fr-suggest">${top.map((x, i) => `
         <li class="fr-row${i === 0 ? " top" : ""}">
           <span class="fr-ovr${x.p.rating >= 90 ? " elite" : x.p.rating >= 80 ? " good" : ""}">${x.p.rating}</span>
-          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
+          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}${rkTag(x.p)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
           <button class="fr-draft" data-id="${x.p.id}">Draft</button>
         </li>`).join("")}</ol>`;
   }
@@ -374,13 +383,13 @@
       const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]);
       for (let i = 0; i < D.slots[s]; i++) {
         const p = mine[i];
-        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
+        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.rookieYear === year ? `<em class="fr-rkmini">Rookie</em> · ` : ""}${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
       }
     }
     const shown = new Set();
     for (const s of ORDER) r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]).forEach((p) => shown.add(p));
     const b = r.filter((p) => !shown.has(p)).sort((a, c) => c.rating - a.rating);
-    const benchHTML = b.length ? `<h3 class="fr-round">Bench · ${b.length}/${BENCH}</h3><ol class="fr-board fr-bench">${b.map((p) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}</span></span>${opts && opts.release && !p.expiring ? `<button class="fr-letgo fr-release" data-id="${p.id}">Release</button>` : ""}</li>`).join("")}</ol>` : "";
+    const benchHTML = b.length ? `<h3 class="fr-round">Bench · ${b.length}/${BENCH}</h3><ol class="fr-board fr-bench">${b.map((p) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}</span></span>${opts && opts.release && !p.expiring ? `<button class="fr-letgo fr-release" data-id="${p.id}">Release</button>` : ""}</li>`).join("")}</ol>` : "";
     return `<ol class="fr-lineup">${rows.join("")}</ol>${benchHTML}`;
   }
 
@@ -647,6 +656,7 @@
     for (const t in rosters) for (const p of rosters[t]) {
       p.yrs--;
       if (p.yrs <= 0) { p.expiring = true; p.ask = askFor(p); }
+      else if (p.rkBase) p.sal = rkHit(p.rkBase, 4 - p.yrs);       // rookie deals step up each year
     }
     updateReplacement();
     for (const t in rosters) {
@@ -666,14 +676,14 @@
     renderOffseason();
   }
 
-  function resign(p) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.expiring; }
+  function resign(p) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.expiring; delete p.rkBase; }
   function letGo(t, p) {
     rosters[t].splice(rosters[t].indexOf(p), 1); recalcOpen(t);
     delete p.expiring; p.ask = p.ask || askFor(p); p.team = t; pool.push(p);
   }
   function sign(t, p) {
     pool.splice(pool.indexOf(p), 1);
-    if (p.ask) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; }
+    if (p.ask) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.rkBase; }
     p.change = p.change || 0; rosters[t].push(p); recalcOpen(t);
   }
 
@@ -695,7 +705,7 @@
     const phase = offseasonInfo.phase;
     const myRookies = offseasonInfo.rookies;
     const line = phase === "fa" && !holes.length ? (myRookies.length ? "Rookies are in. Let's see what they've got." : "Roster's set. Let's go.") : expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
-    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
+    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
     const contractsHTML = expiring.length ? `<h2 class="fr-h2">Contracts up</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go and fill the spot.</p><ol class="fr-board">${expiring.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>` : "";
     const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
 
@@ -812,14 +822,14 @@
     runRookiesToMe();
   }
   const rkTeam = (n) => rk.order[n % 32];
-  const rkPay = (n) => r1(0.9 + 10 * Math.exp(-n / 22));          // rookie scale: about $10.9M at #1, ~$1M late
+  const rkPay = (n) => rkBaseOf(n);
   const rkRoom = (t) => rosters[t].length < 22 + BENCH;
   const rkCanAfford = (t, n) => rkPay(n) <= capSpace(t) - MIN_SAL * spotsLeft(t) + 0.001;
 
   function rkTake(t, p) {
     const n = rk.pick;
     rk.cls.splice(rk.cls.indexOf(p), 1);
-    p.sal = rkPay(n); p.yrs = 4; p.team = t;
+    p.rkBase = rkPay(n); p.sal = p.rkBase; p.yrs = 4; p.team = t; p.rookieYear = year;
     p.line = `${p.school} · Round ${Math.floor(n / 32) + 1}, pick ${n + 1}`;
     rosters[t].push(p); recalcOpen(t);
     rk.picks.push({ n: n + 1, t, p });
@@ -871,7 +881,7 @@
         <div class="fr-clock-text">
           <span class="fr-eyebrow">${year} ROOKIE DRAFT · ROUND ${round} · PICK ${n + 1}</span>
           <b>${esc(NAME[me])}</b>
-          <span class="fr-quote">${esc(!rkRoom(me) ? "Roster's full. Release somebody after the draft, or pass." : `This pick pays ${money(rkPay(n))} a year for 4 years.`)}</span>
+          <span class="fr-quote">${esc(!rkRoom(me) ? "Roster's full. Release somebody after the draft, or pass." : `This pick costs ${money(rkPay(n))} this year, rising to ${money(rkHit(rkPay(n), 3))} by year 4.`)}</span>
         </div>
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], "neutral", 84)}</div>` : ""}
       </div>

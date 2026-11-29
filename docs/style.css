@@ -3425,3 +3425,6 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-steps li.done { color: #3fbf6f; }
 .fr-bench .fr-row { opacity: .9; }
 .fr-warn { color: #e5605a !important; font-weight: 700; }
+
+.fr-rktag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: #3fbf6f; color: #12151C; font: 800 10px/1.5 Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; vertical-align: 2px; }
+.fr-rkmini { font-style: normal; font-weight: 800; color: #3fbf6f; }
