@@ -108,7 +108,7 @@
     if (sv.screen === "draft") renderDraft();
     else if (sv.screen === "season" || sv.screen === "results") finishSeason();
     else if (sv.screen === "rookie") renderRookieDraft();
-    else renderOffseason();
+    else { stage = "offseason"; hub.tab = "home"; renderHub(true); }
   }
 
   // ---------- 1. pick your team ----------
@@ -487,7 +487,7 @@
   const BENCH = 8;
   function starters(t) {
     const out = [];
-    for (const s of ORDER) out.push(...rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]));
+    for (const s of ORDER) out.push(...rosters[t].filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]));
     return out;
   }
   const bench = (t) => { const st = new Set(starters(t)); return rosters[t].filter((p) => !st.has(p)); };
@@ -644,47 +644,9 @@
       season.done = true;
       saveGame("results");
     }
-    const rings = history.filter((h) => h.champ).length;
-
-    const gameRow = (g) => {
-      const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h;
-      return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${ROUND_NAMES[g.round].replace("Conference Championship", "Conf. title")}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${g.round === 3 ? "vs" : home ? "vs" : "@"} ${esc(short(opp))}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`;
-    };
-    const confTable = (c) => po.seeds[c].map((t, i) => `<li class="${t === me ? "me" : ""}"><span class="fr-seed">${i + 1}</span>${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("");
-
-    app.innerHTML = `
-      <div class="fr-result">
-        ${HAS_GM ? `<div class="fr-result-gm">${GM.img(NAME[me], mood, 150)}</div>` : ""}
-        <span class="fr-eyebrow">${year} ${esc(NAME[me]).toUpperCase()}${history.length > 1 ? ` · YEAR ${history.length}` : ""}</span>
-        <h2 class="fr-big">${record}</h2>
-        <p class="fr-headline">${result}${po.champ === me ? " 🏆" : ""}</p>
-        <p class="in-note">${div.indexOf(me) + 1}${["st", "nd", "rd", "th"][Math.min(3, div.indexOf(me))]} in the ${DIV_OF[me]}${seed ? ` · ${conf} #${seed} seed` : ""} · ${r.pf} points for, ${r.pa} against</p>
-      </div>
-      <button class="start gm-wide" id="fr-next">Next season: ${year + 1} →</button>
-      <div class="bz-buttons">
-        <button class="secondary" id="fr-share">Share</button>
-        <button class="secondary" id="fr-again">New franchise</button>
-      </div>
-      <p class="in-note" id="fr-share-note" role="status"></p>
-      ${history.length > 1 ? `<h2 class="fr-h2">Franchise history${rings ? ` · ${rings} ring${rings > 1 ? "s" : ""} 🏆` : ""}</h2><ol class="fr-hist">${history.slice().reverse().map((h) => `<li class="${h.champ ? "champ" : ""}"><span>${h.year}</span><b>${h.record}</b><span>${esc(h.result)}${h.champ ? " 🏆" : ""}</span></li>`).join("")}</ol>` : ""}
-      ${myGames.length ? `<h2 class="fr-h2">Your playoff run</h2><ol class="fr-games">${myGames.map(gameRow).join("")}</ol>` : ""}
-      <h2 class="fr-h2">Champion</h2>
-      <div class="fr-champ">${gm(po.champ, "happy", 44)}<span><b>${esc(NAME[po.champ])}</b><span>${rec[po.champ].w}-${rec[po.champ].l} · team rating ${STR[po.champ].ovr}</span></span></div>
-      <div class="fr-confs">
-        <div><h3>AFC seeds</h3><ol class="fr-seeds">${confTable("AFC")}</ol></div>
-        <div><h3>NFC seeds</h3><ol class="fr-seeds">${confTable("NFC")}</ol></div>
-      </div>
-      <h2 class="fr-h2">Your season</h2>
-      <ol class="fr-games">${season.mine.map((g) => {
-        const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h;
-        return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">W${g.week}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`;
-      }).join("")}</ol>
-      <h2 class="fr-h2">Your lineup · team rating ${STR[me].ovr}</h2>
-      ${lineupHTML(me)}`;
-    $("fr-again").addEventListener("click", () => { if (history.length < 2 || confirmNew()) showPickTeam(); });
-    $("fr-next").addEventListener("click", offseason);
-    $("fr-share").addEventListener("click", () => share(text, record, result, mood));
-    app.scrollIntoView({ block: "start" });
+    season.sum = { record, result, short_, mood, text, seed, conf, divPos: div.indexOf(me), pf: r.pf, pa: r.pa, playoffGames: myGames.length };
+    stage = "results"; hub.tab = "home"; hub.sel = null; tr = null;
+    renderHub(true);
   }
 
   // no browser pop-ups: a second tap on the button confirms
@@ -768,7 +730,8 @@
     const myIdx = worstFirst.indexOf(me);
     offseasonInfo = { retired, expired, worstFirst, before: worstFirst.slice(0, myIdx), after: worstFirst.slice(myIdx + 1), phase: "contracts", rookies: [] };
     offseasonInfo.offersIn = genOffers();
-    renderOffseason();
+    stage = "offseason"; hub.tab = "home"; hub.sel = null; tr = null;
+    renderHub(true);
   }
 
   function resign(p) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.expiring; delete p.rkBase; }
@@ -906,15 +869,15 @@
       const o = offseasonInfo.offersIn[Number(b.dataset.i)], x = offerParts(o);
       if (!x.valid) return;
       const r = evalTrade(o.t, [x.want], x.getP, [], x.getK);
-      if (r.problem) { alertLine(r.problem); return; }
+      if (r.problem) { hub.msg = r.problem; renderHub(); return; }
       executeTrade(o.t, [x.want], x.getP, [], x.getK);
-      renderOffseason();
+      hub.msg = `Trade done with the ${short(o.t)}.`; renderHub();
     }));
-    app.querySelectorAll(".fr-oin-no").forEach((b) => b.addEventListener("click", () => { offseasonInfo.offersIn.splice(Number(b.dataset.i), 1); renderOffseason(true); }));
+    app.querySelectorAll(".fr-oin-no").forEach((b) => b.addEventListener("click", () => { offseasonInfo.offersIn.splice(Number(b.dataset.i), 1); renderHub(); }));
     app.querySelectorAll(".fr-oin-counter").forEach((b) => b.addEventListener("click", () => {
       const o = offseasonInfo.offersIn[Number(b.dataset.i)];
       tr = { t: o.t, give: new Set([o.want]), get: new Set(o.getP), giveK: new Set(), getK: new Set(o.getK), msg: "Their offer. Change it and see what they say." };
-      renderTrade();
+      hub.tradeSide = "give"; setTab("trades");
     }));
   }
   const alertLine = (msg) => { const q = app.querySelector(".fr-quote"); if (q) q.textContent = msg; app.scrollIntoView({ block: "start" }); };
@@ -926,7 +889,7 @@
     const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     tr = { t: t || (tr && tr.t) || teams[0], give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" };
     strRank = null;
-    renderTrade();
+    setTab("trades");
   }
   function tradeSides() {
     return {
@@ -958,78 +921,16 @@
     for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) tryAdd([top[i], top[j]]);
     if (best) { best.cs.forEach((c) => (c.p ? tr.give.add(c.p.id) : tr.giveK.add(c.k.id))); tr.msg = ""; }
     else tr.msg = "Nothing you have gets this done. Try asking for less.";
-    renderTrade(true);
+    renderHub();
   }
   function doTrade() {
     const m = tradeMath();
-    if (m.problem) { tr.msg = m.problem; return renderTrade(true); }
-    if (!m.ok) { tr.msg = m.ratio >= 0.9 ? "They said no, but it's close. Add a little more." : "They laughed. Not even close."; return renderTrade(true); }
+    if (m.problem) { tr.msg = m.problem; return renderHub(); }
+    if (!m.ok) { tr.msg = m.ratio >= 0.9 ? "They said no, but it's close. Add a little more." : "They laughed. Not even close."; return renderHub(); }
+    const t = tr.t;
     executeTrade(tr.t, m.give, m.get, m.giveK, m.getK);
-    tr = null;
-    renderOffseason();
-  }
-
-  function renderTrade(stay) {
-    const y0 = window.scrollY;
-    const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
-    const m = tradeMath();
-    const anything = m.give.length + m.get.length + m.giveK.length + m.getK.length;
-    const verdict = !anything ? "" : m.problem ? m.problem : m.ok ? "They'd say yes 🤝" : m.ratio >= 0.9 ? "Close. Add a little more." : m.ratio >= 0.6 ? "They want a lot more." : "Not even close.";
-    const meter = Math.max(0, Math.min(100, (m.ratio / 1.08) * 100));
-    const mood = m.ok ? "happy" : m.ratio >= 0.9 ? "neutral" : anything ? "angry" : "neutral";
-    const row = (p, side, sel) => `<li class="fr-row fr-trow${sel ? " sel" : ""}" data-id="${p.id}" data-side="${side}"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up: can't be traded" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}${p.rkBase ? " · rookie deal" : ""}`}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
-    const krow = (k, side, sel) => `<li class="fr-row fr-trow fr-krow${sel ? " sel" : ""}" data-k="${k.id}" data-side="${side}"><span class="fr-ovr fr-kicon">R${k.round}</span><span class="fr-who"><b>${pickLabel(k)} pick${pickFrom(k)}</b><span>${k.year === year ? "This year's rookie draft" : "Next year's draft"}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
-    const list = (t, side, set) => rosters[t].slice().sort((a, b) => b.rating - a.rating).map((p) => row(p, side, set.has(p.id))).join("");
-    const klist = (t, side, set) => picks.filter((k) => k.owner === t).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => krow(k, side, set.has(k.id))).join("");
-    const names = (ps, ks) => [...ps.map((p) => esc(p.name)), ...ks.map((k) => `${k.year} R${k.round} pick`)].join(", ") || "-";
-    app.innerHTML = `
-      <div class="fr-clock">
-        <div class="fr-clock-text">
-          <span class="fr-eyebrow">${year} TRADES</span>
-          <b>${esc(NAME[tr.t])}</b>
-          <span class="fr-quote">${esc(tr.msg || verdict || "Tap players or picks on both sides to build a deal.")}</span>
-        </div>
-        ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[tr.t], mood, 84)}</div>` : ""}
-      </div>
-      <label class="fr-pick-label" for="fr-trade-team">Trade with</label>
-      <select class="fr-select" id="fr-trade-team">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)}${settings.cap ? ` · ${money(capSpace(t))} cap space` : ""}</option>`).join("")}</select>
-      <div class="fr-tradebox">
-        <div><span>You get</span><b>${names(m.get, m.getK)}</b></div>
-        <div><span>You give</span><b>${names(m.give, m.giveK)}</b></div>
-        <div class="fr-meter${m.ok ? " ok" : ""}"><i style="width:${meter.toFixed(0)}%"></i></div>
-        ${settings.cap ? `<div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>` : ""}
-        <div class="bz-buttons">
-          <button class="secondary" id="fr-tr-work"${anything && !m.ok ? "" : " disabled"}>Make it work</button>
-          <button class="start" id="fr-tr-go"${anything ? "" : " disabled"}>Propose trade</button>
-        </div>
-      </div>
-      <button class="secondary gm-wide" id="fr-tr-back">← Back to the offseason</button>
-      <h2 class="fr-h2">Their players · tap to ask for them</h2>
-      <ol class="fr-board">${list(tr.t, "get", tr.get)}</ol>
-      <h3 class="fr-round">Their draft picks</h3>
-      <ol class="fr-board">${klist(tr.t, "get", tr.getK) || `<li class="in-note">No picks left.</li>`}</ol>
-      <h2 class="fr-h2">Your players · tap to offer them</h2>
-      <ol class="fr-board">${list(me, "give", tr.give)}</ol>
-      <h3 class="fr-round">Your draft picks</h3>
-      <ol class="fr-board">${klist(me, "give", tr.giveK) || `<li class="in-note">No picks left.</li>`}</ol>`;
-    $("fr-trade-team").addEventListener("change", (e) => { tr = { t: e.target.value, give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" }; renderTrade(true); });
-    app.querySelectorAll(".fr-trow").forEach((li) => li.addEventListener("click", () => {
-      const side = li.dataset.side;
-      if (li.dataset.k) {
-        const set = side === "give" ? tr.giveK : tr.getK;
-        if (set.has(li.dataset.k)) set.delete(li.dataset.k); else set.add(li.dataset.k);
-      } else {
-        const id = Number(li.dataset.id), set = side === "give" ? tr.give : tr.get;
-        const p = rosters[side === "give" ? me : tr.t].find((x) => x.id === id);
-        if (!p || p.expiring) return;
-        if (set.has(id)) set.delete(id); else set.add(id);
-      }
-      tr.msg = ""; renderTrade(true);
-    }));
-    $("fr-tr-work").addEventListener("click", makeItWork);
-    $("fr-tr-go").addEventListener("click", doTrade);
-    $("fr-tr-back").addEventListener("click", () => { tr = null; renderOffseason(); });
-    if (stay) window.scrollTo(0, y0); else app.scrollIntoView({ block: "start" });
+    tr = null; hub.msg = `Trade done with the ${short(t)}.`;
+    renderHub();
   }
 
   // ---------- free agency: 3 days of bidding ----------
@@ -1102,7 +1003,7 @@
       while (rosters[t].length > 22 + BENCH) { const b = bench(t).sort((a, c) => a.rating - c.rating)[0]; if (!b) break; letGo(t, b); }
     }
     pool.sort((a, b) => b.rating - a.rating);
-    renderOffseason();
+    renderHub();
   }
 
   function faLogHTML() {
@@ -1141,118 +1042,356 @@
       }).join("")}</ol>`;
   }
 
-  function renderOffseason(stay) {
-    saveGame("offseason");
-    const mine = rosters[me];
-    const gone = offseasonInfo.retired.filter((x) => x.t === me).map((x) => x.p);
-    const holes = ORDER.filter((s) => open[me][s] > 0);
-    const expiring = mine.filter((p) => p.expiring).sort((a, b) => b.rating - a.rating);
-    const up = mine.filter((p) => p.change > 0).sort((a, b) => b.change - a.change);
-    const down = mine.filter((p) => p.change < 0).sort((a, b) => a.change - b.change);
-    const bigRet = offseasonInfo.retired.filter((x) => x.t !== me).sort((a, b) => b.p.rating - a.p.rating).slice(0, 5);
-    const avgChange = mine.reduce((n, p) => n + p.change, 0) / Math.max(1, mine.length);
-    const mood = gone.length >= 3 ? "shocked" : avgChange >= 1 ? "happy" : avgChange <= -1 ? "disappointed" : "neutral";
-    const phase = offseasonInfo.phase;
-    const myRookies = offseasonInfo.rookies;
-    const line = phase === "fa" && faDay() <= FA_DAYS ? (holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Free agency's open. Go get somebody.` : "Starters are set. Any upgrades out there?") : phase === "fa" && !holes.length ? (myRookies.length ? "Rookies are in. Let's see what they've got." : "Roster's set. Let's go.") : expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
-    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
-    const contractsHTML = expiring.length ? `<h2 class="fr-h2">Contracts up</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go and fill the spot.</p><ol class="fr-board">${expiring.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>` : "";
-    const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
+  // ---------- the franchise hub: one header, five tabs ----------
+  // Home (what's next), Team (depth chart / field / list), Trades, Signings, League.
+  // Tapping things keeps you where you are; only switching tabs goes back to the top.
 
-    let signHTML = "";
-    if (holes.length && phase === "fa" && faDay() > FA_DAYS) {
-      // the best ones you can pay, plus a couple of bigger names to show what's out there
-      const fa = (sl) => {
-        const all = pool.filter((p) => p.slot === sl);
-        const ok = all.filter((p) => canAfford(me, p)).slice(0, 6);
-        const big = all.filter((p) => !canAfford(me, p) && p.rating > (ok[0] ? ok[0].rating : 0)).slice(0, 2);
-        return [...big, ...ok];
-      };
-      signHTML = `<h2 class="fr-h2">Sign free agents</h2><p class="in-note">Every unsigned player, a year older too, and what they're asking for. ${expiring.length ? "Decide on your expiring contracts first so you know your cap space." : "Pick one for each open spot."}</p>` +
-        holes.map((s) => `<h3 class="fr-round">${s} · ${open[me][s]} open</h3><ol class="fr-board">${fa(s).map((p) => row(p, canAfford(me, p) ? `<button class="fr-draft fr-sign" data-id="${p.id}">Sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`)).join("")}</ol>`).join("") +
-        `${expiring.length ? "" : `<button class="secondary gm-wide" id="fr-autosign">Sign the best ones I can afford</button>`}`;
+  let stage = "results";                       // "results" (season just ended) or "offseason"
+  const hub = { tab: "home", teamView: "depth", side: "off", sel: null, sort: null, msg: "" };
+  const TABS = [["home", "Home"], ["team", "Team"], ["trades", "Trades"], ["signings", "Signings"], ["league", "League"]];
+  const lastName = (n) => { const parts = n.split(" "); const tail = parts.slice(1).filter((w) => !/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(w)); return tail.join(" ") || n; };
+  const ovrBox = (r, extra) => `<span class="fr-ovr${r >= 90 ? " elite" : r >= 80 ? " good" : ""}${extra || ""}">${r}</span>`;
+  const yrs = (n) => `${n} yr${n > 1 ? "s" : ""}`;
+
+  const phase = () => (offseasonInfo ? offseasonInfo.phase : "contracts");
+  const expiringMine = () => rosters[me].filter((p) => p.expiring).sort((a, b) => b.rating - a.rating);
+  const holesMine = () => ORDER.reduce((n, s) => n + open[me][s], 0);
+  const liveOffers = () => (stage === "offseason" ? (offseasonInfo.offersIn || []).filter((o) => offerParts(o).valid) : []);
+
+  // the one thing to do next, as a big button
+  function nextStep() {
+    if (stage === "results") return { kicker: "SEASON OVER", title: `Start the ${year + 1} offseason`, btn: `Next season: ${year + 1} →`, act: "offseason" };
+    const ph = phase(), exp = expiringMine().length, holes = holesMine(), extra = rosters[me].length - 22 - BENCH;
+    if (ph === "contracts") {
+      if (exp) return { kicker: "STEP 1 · CONTRACTS", title: `${exp} contract${exp > 1 ? "s are" : " is"} up`, btn: "Re-sign or let go →", act: "tab:signings" };
+      return { kicker: "STEP 2 · ROOKIE DRAFT", title: `The ${year} rookie draft`, btn: "Go to the draft →", act: "rookies" };
     }
+    if (faDay() <= FA_DAYS) return { kicker: `STEP 3 · FREE AGENCY`, title: `Day ${faDay()} of ${FA_DAYS}${holes ? ` · ${holes} open spot${holes > 1 ? "s" : ""}` : ""}`, btn: "Make offers →", act: "tab:signings" };
+    if (holes) return { kicker: "ALMOST THERE", title: `Fill ${holes} open spot${holes > 1 ? "s" : ""}`, btn: "Sign free agents →", act: "tab:signings" };
+    if (extra > 0) return { kicker: "ROSTER LIMIT", title: `Release ${extra} player${extra > 1 ? "s" : ""}`, btn: "Go to your team →", act: "tab:team" };
+    return { kicker: "READY", title: `Play the ${year} season`, btn: `Play the ${year} season →`, act: "play" };
+  }
 
-    app.innerHTML = `
-      <div class="fr-clock">
-        <div class="fr-clock-text">
-          <span class="fr-eyebrow">${year} OFFSEASON · YEAR ${history.length + 1}</span>
-          <b>${esc(NAME[me])}</b>
-          <span class="fr-quote">${esc(line)}</span>
-        </div>
-        ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
+  function hubHeader() {
+    const statusLine = stage === "results"
+      ? `${year} · ${season.sum.record} · ${season.sum.result}`
+      : `${year} offseason · ${{ contracts: "Contracts", draft: "Rookie draft", fa: faDay() <= FA_DAYS ? `Free agency day ${faDay()}` : "Free agency" }[phase()]}`;
+    const mood = stage === "results" ? season.sum.mood : "neutral";
+    const badges = { trades: liveOffers().length, signings: stage === "offseason" ? (expiringMine().length || (phase() === "fa" ? holesMine() : 0)) : 0 };
+    return `<div class="fh">
+      <div class="fh-top">
+        ${HAS_GM ? `<span class="fh-gm">${GM.img(NAME[me], mood, 48)}</span>` : ""}
+        <div class="fh-name"><b>${esc(NAME[me])}</b><span>${esc(statusLine)}</span></div>
+        <div class="fh-cap">${settings.cap ? `Cap space<b class="${capSpace(me) < 10 ? "low" : ""}">${money(capSpace(me))}</b>` : `Payroll<b>${money(payroll(me))}</b>`}</div>
       </div>
-      <ol class="fr-steps">${[["contracts", "Contracts"], ["draft", "Rookie draft"], ["fa", "Free agency"]].map(([k, l], i) => `<li class="${k === phase ? "on" : (phase === "fa" || (phase === "draft" && i === 0)) ? "done" : ""}">${i + 1}. ${l}</li>`).join("")}</ol>
-      ${capBar(me)}
-      ${phase === "contracts" && !expiring.length ? `<button class="start gm-wide" id="fr-rookies">Go to the ${year} rookie draft →</button>` : ""}
-      ${phase === "fa" ? faLogHTML() : ""}
-      ${phase === "fa" && faDay() <= FA_DAYS ? marketHTML() : ""}
-      ${phase === "fa" && faDay() > FA_DAYS && !holes.length && rosters[me].length <= 22 + BENCH ? `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>` : ""}
-      ${phase === "contracts" ? contractsHTML : ""}
-      ${phase === "contracts" && gone.length ? `<h2 class="fr-h2">Retired</h2><ol class="fr-board">${gone.map((p) => row(p, `<span class="fr-chg down">Retired</span>`)).join("")}</ol>` : ""}
-      ${phase === "fa" && myRookies.length ? `<h2 class="fr-h2">Your rookies</h2><ol class="fr-board">${myRookies.map((p) => row(p, `<span class="fr-chg up">${money(p.sal)}</span>`)).join("")}</ol>` : ""}
-      ${signHTML}
-      ${phase === "contracts" && up.length ? `<h2 class="fr-h2">Got better</h2><ol class="fr-board">${up.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
-      ${phase === "contracts" && down.length ? `<h2 class="fr-h2">Slowed down</h2><ol class="fr-board">${down.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
-      ${phase === "contracts" && bigRet.length ? `<h2 class="fr-h2">Around the league</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> retired · ${x.p.slot} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>` : ""}
-      ${(offseasonInfo.trades || []).length ? `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${offseasonInfo.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>` : ""}
-      ${phase !== "draft" ? offersInHTML() : ""}
-      ${phase !== "draft" ? `<button class="secondary gm-wide" id="fr-trade">🔁 Make a trade</button>
-      <p class="in-note fr-mypicks">Your picks: ${picks.filter((k) => k.owner === me).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => `${k.year} R${k.round}${pickFrom(k)}`).join(" · ") || "none"}</p>` : ""}
-      <h2 class="fr-h2">Your team · ${Math.min(22, starters(me).length)}/22 starters</h2>
-      ${phase === "fa" && rosters[me].length > 22 + BENCH ? `<p class="in-note fr-warn">Too many players: release ${rosters[me].length - 22 - BENCH} from your bench.</p>` : ""}
-      ${lineupHTML(me, { release: phase === "fa" })}
-      <h2 class="fr-h2">Settings</h2>
-      ${settingsHTML()}`;
-    app.querySelectorAll(".fr-sign").forEach((b) => b.addEventListener("click", () => {
-      const p = pool.find((x) => x.id === Number(b.dataset.id));
-      if (!p || !open[me][p.slot] || !canAfford(me, p)) return;
-      sign(me, p); p.change = 0;
-      renderOffseason();
+      <nav class="fh-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" class="fh-tab${hub.tab === k ? " on" : ""}" data-tab="${k}">${l}${badges[k] ? `<i>${badges[k]}</i>` : ""}</button>`).join("")}</nav>
+    </div>`;
+  }
+
+  function renderHub(toTop) {
+    saveGame(stage === "results" ? "results" : "offseason");
+    const y = window.scrollY;
+    const body = { home: homeTab, team: teamTab, trades: tradesTab, signings: signingsTab, league: leagueTab }[hub.tab]();
+    app.innerHTML = `${hubHeader()}<div class="fh-body">${hub.msg ? `<p class="fh-msg">${esc(hub.msg)}</p>` : ""}${body}</div>${hub.sel != null ? playerSheet() : ""}`;
+    hub.msg = "";
+    bindHub();
+    if (toTop) { const top = app.getBoundingClientRect().top + window.scrollY - 61; window.scrollTo(0, Math.max(0, top)); }
+    else window.scrollTo(0, y);
+  }
+  const setTab = (t) => { hub.tab = t; hub.sel = null; renderHub(true); };
+
+  // ----- Home -----
+  function homeTab() {
+    const nx = nextStep();
+    const rings = history.filter((h) => h.champ).length;
+    const last = history[history.length - 1];
+    const myPicks = picks.filter((k) => k.owner === me).sort((a, b) => a.year - b.year || a.round - b.round);
+    const rank = Object.keys(rosters).map((t) => [t, strength(t).ovr]).sort((a, b) => b[1] - a[1]);
+    const myRank = rank.findIndex(([t]) => t === me) + 1;
+    let h = "";
+    if (stage === "offseason") h += `<ol class="fr-steps">${[["contracts", "Contracts"], ["draft", "Rookie draft"], ["fa", "Free agency"]].map(([k, l], i) => `<li class="${k === phase() ? "on" : (phase() === "fa" || (phase() === "draft" && i === 0)) ? "done" : ""}">${i + 1}. ${l}</li>`).join("")}</ol>`;
+    if (stage === "results") {
+      const sm = season.sum;
+      h += `<div class="fr-result fh-result">
+        ${HAS_GM ? `<div class="fr-result-gm">${GM.img(NAME[me], sm.mood, 120)}</div>` : ""}
+        <span class="fr-eyebrow">${year} SEASON${history.length > 1 ? ` · YEAR ${history.length}` : ""}</span>
+        <h2 class="fr-big">${sm.record}</h2>
+        <p class="fr-headline">${sm.result}${season.po.champ === me ? " 🏆" : ""}</p>
+        <p class="in-note">${sm.divPos + 1}${["st", "nd", "rd", "th"][Math.min(3, sm.divPos)]} in the ${DIV_OF[me]}${sm.seed ? ` · ${sm.conf} #${sm.seed} seed` : ""} · ${sm.pf} points for, ${sm.pa} against</p>
+      </div>`;
+    }
+    h += `<div class="fh-next"><span>${nx.kicker}</span><b>${esc(nx.title)}</b><button class="fh-go" data-act="${nx.act}">${esc(nx.btn)}</button></div>`;
+    h += `<div class="fh-tiles">
+      <button class="fh-tile" data-act="tab:league"><span>Last season</span><b>${last ? `${last.record}` : "-"}</b><em>${last ? esc(last.result) : ""}</em></button>
+      <button class="fh-tile" data-act="tab:team"><span>Team rating</span><b>${STR[me] ? strength(me).ovr : "-"}</b><em>${myRank}${["st", "nd", "rd"][myRank - 1] || "th"} in the league</em></button>
+      <button class="fh-tile" data-act="tab:trades"><span>Trade offers</span><b>${liveOffers().length}</b><em>${stage === "offseason" ? "tap to see them" : "in the offseason"}</em></button>
+      <button class="fh-tile" data-act="tab:trades"><span>Your picks</span><b>${myPicks.filter((k) => k.round === 1).length} first${myPicks.filter((k) => k.round === 1).length === 1 ? "" : "s"}</b><em>${myPicks.length} picks in 2 drafts</em></button>
+    </div>`;
+    if (stage === "results") {
+      h += `<div class="bz-buttons"><button class="secondary" id="fr-share">Share</button><button class="secondary" id="fr-again">New franchise</button></div><p class="in-note" id="fr-share-note" role="status"></p>`;
+      const po = season.po, myGames = po.log.filter((g) => g.a === me || g.h === me);
+      const gameRow = (g, label) => { const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${label}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
+      if (myGames.length) h += `<h2 class="fr-h2">Your playoff run</h2><ol class="fr-games">${myGames.map((g) => gameRow(g, ROUND_NAMES[g.round].replace("Conference Championship", "Conf. title"))).join("")}</ol>`;
+      h += `<details class="fh-more"><summary>Your ${year} games</summary><ol class="fr-games">${season.mine.map((g) => gameRow(g, `W${g.week}`)).join("")}</ol></details>`;
+    } else {
+      // what changed this offseason, kept short
+      const mine = rosters[me];
+      const gone = offseasonInfo.retired.filter((x) => x.t === me).map((x) => x.p);
+      const up = mine.filter((p) => p.change > 0).sort((a, b) => b.change - a.change).slice(0, 6);
+      const down = mine.filter((p) => p.change < 0).sort((a, b) => a.change - b.change).slice(0, 6);
+      const chip = (p, cls, txt) => `<li class="fh-chip ${cls}">${pos(p.slot)} ${esc(lastName(p.name))} <b>${txt}</b></li>`;
+      if (gone.length || up.length || down.length) {
+        h += `<h2 class="fr-h2">Offseason report</h2>`;
+        if (up.length) h += `<p class="fh-sub">Got better</p><ul class="fh-chips">${up.map((p) => chip(p, "up", `+${p.change} → ${p.rating}`)).join("")}</ul>`;
+        if (down.length) h += `<p class="fh-sub">Slowed down</p><ul class="fh-chips">${down.map((p) => chip(p, "down", `${p.change} → ${p.rating}`)).join("")}</ul>`;
+        if (gone.length) h += `<p class="fh-sub">Retired</p><ul class="fh-chips">${gone.map((p) => chip(p, "down", `age ${p.age}`)).join("")}</ul>`;
+      }
+      if (offseasonInfo.rookies.length) h += `<p class="fh-sub">Your rookies</p><ul class="fh-chips">${offseasonInfo.rookies.map((p) => chip(p, "up", `${p.rating} · pot ${p.pot}`)).join("")}</ul>`;
+    }
+    if (history.length > 1) h += `<details class="fh-more"><summary>Franchise history${rings ? ` · ${rings} ring${rings > 1 ? "s" : ""} 🏆` : ""}</summary><ol class="fr-hist">${history.slice().reverse().map((x) => `<li class="${x.champ ? "champ" : ""}"><span>${x.year}</span><b>${x.record}</b><span>${esc(x.result)}${x.champ ? " 🏆" : ""}</span></li>`).join("")}</ol></details>`;
+    h += `<h2 class="fr-h2">Settings</h2>${settingsHTML()}`;
+    if (stage === "offseason") h += `<button class="secondary gm-wide" id="fr-again">New franchise</button>`;
+    return h;
+  }
+
+  // ----- Team: depth chart, field, or list -----
+  function teamTab() {
+    const views = [["depth", "Depth chart"], ["field", "Field"], ["list", "List"]];
+    const st = new Set(starters(me));
+    const n = rosters[me].length, extra = n - 22 - BENCH;
+    let h = `<div class="fr-seg fh-seg">${views.map(([k, l]) => `<button class="fr-segb${hub.teamView === k ? " on" : ""}" data-view="${k}">${l}</button>`).join("")}</div>
+      <p class="fh-sub fh-sum">${st.size}/22 starters · ${n - st.size} on the bench · team rating <b>${strength(me).ovr}</b> · payroll ${money(payroll(me))}</p>
+      ${extra > 0 ? `<p class="fh-msg">Too many players: release ${extra} (tap a player, then Release).</p>` : ""}`;
+    if (hub.teamView === "depth") h += depthChart(st);
+    else if (hub.teamView === "field") h += fieldView(st);
+    else h += listView(st);
+    return h + `<p class="in-note">Tap any player for his details${stage === "offseason" ? ", to trade him or release him" : ""}.</p>`;
+  }
+  const bySlot = (sl) => rosters[me].filter((p) => p.slot === sl).sort((a, b) => b.rating - a.rating);
+  function depthChart() {
+    const group = (title, slots) => `<p class="fh-sub">${title}</p><div class="fh-dc">${slots.map((sl) => {
+      const all = bySlot(sl), stt = all.slice(0, D.slots[sl]), bn = all.slice(D.slots[sl]);
+      const open_ = D.slots[sl] - stt.length;
+      return `<div class="fh-dcrow"><div class="fh-dcpos">${pos(sl)}</div><div class="fh-dcmain">
+        <div class="fh-dcst">${stt.map((p) => `<button class="fh-dcp" data-pid="${p.id}"><b>${esc(lastName(p.name))}${p.rookieYear === year ? '<em class="fh-r">R</em>' : ""}${p.expiring ? '<em class="fh-x">$</em>' : ""}</b><span><strong>${p.rating}</strong> · ${p.age} · ${money(p.sal)}</span></button>`).join("")}${Array.from({ length: open_ }, () => `<span class="fh-dcp empty">Open</span>`).join("")}</div>
+        ${bn.length ? `<div class="fh-dcbn">${bn.map((p) => `<button class="fh-bn" data-pid="${p.id}">${esc(lastName(p.name))} <b>${p.rating}</b></button>`).join("")}</div>` : ""}
+      </div></div>`;
+    }).join("")}</div>`;
+    return group("Offense", ["QB", "RB", "WR", "TE", "OT", "IOL"]) + group("Defense", ["EDGE", "IDL", "LB", "CB", "S"]);
+  }
+  // where each starter lines up (x, y in % of the field)
+  const FORM = {
+    off: [["WR", 0, 9, 50], ["WR", 1, 91, 50], ["WR", 2, 22, 68], ["OT", 0, 22, 28], ["IOL", 0, 36, 28], ["IOL", 1, 50, 28], ["IOL", 2, 64, 28], ["OT", 1, 78, 28], ["TE", 0, 78, 68], ["QB", 0, 50, 54], ["RB", 0, 50, 82]],
+    def: [["EDGE", 0, 16, 26], ["IDL", 0, 38, 26], ["IDL", 1, 62, 26], ["EDGE", 1, 84, 26], ["LB", 0, 36, 50], ["LB", 1, 64, 50], ["CB", 0, 8, 44], ["CB", 1, 92, 44], ["CB", 2, 80, 64], ["S", 0, 30, 82], ["S", 1, 70, 82]],
+  };
+  function fieldView() {
+    const side = hub.side;
+    const dots = FORM[side].map(([sl, i, x, y]) => {
+      const p = bySlot(sl)[i];
+      return p ? `<button class="fh-fp" data-pid="${p.id}" data-p="${sl}" style="left:${x}%;top:${y}%"><span class="fh-dot">${p.rating}</span><b>${esc(lastName(p.name))}</b></button>`
+        : `<span class="fh-fp" data-p="${sl}" style="left:${x}%;top:${y}%"><span class="fh-dot open">?</span><b>Open ${sl}</b></span>`;
+    }).join("");
+    const benchSlots = side === "off" ? ["QB", "RB", "WR", "TE", "OT", "IOL"] : ["EDGE", "IDL", "LB", "CB", "S"];
+    const bn = benchSlots.flatMap((sl) => bySlot(sl).slice(D.slots[sl]));
+    return `<div class="fr-seg fh-seg fh-side">${[["off", "Offense"], ["def", "Defense"]].map(([k, l]) => `<button class="fr-segb${side === k ? " on" : ""}" data-side="${k}">${l}</button>`).join("")}</div>
+      <div class="fh-field">${dots}</div>
+      ${bn.length ? `<p class="fh-sub">Bench</p><div class="fh-dcbn">${bn.map((p) => `<button class="fh-bn" data-pid="${p.id}">${pos(p.slot)} ${esc(lastName(p.name))} <b>${p.rating}</b></button>`).join("")}</div>` : ""}`;
+  }
+  function listView(st) {
+    const cols = [["slot", "Pos"], ["name", "Player"], ["rating", "Ovr"], ["pot", "Pot"], ["age", "Age"], ["sal", "$"], ["yrs", "Yr"]];
+    let rows = rosters[me].slice();
+    if (hub.sort) {
+      const { k, dir } = hub.sort;
+      rows.sort((a, b) => (k === "name" ? lastName(a.name).localeCompare(lastName(b.name)) : k === "slot" ? ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || b.rating - a.rating : a[k] - b[k]) * dir);
+    } else rows.sort((a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || (st.has(b) - st.has(a)) || b.rating - a.rating);
+    return `<div class="fh-tablewrap"><table class="fh-table"><thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}" class="${hub.sort && hub.sort.k === k ? "on" : ""}${["rating", "pot", "age", "sal", "yrs"].includes(k) ? " num" : ""}">${l}${hub.sort && hub.sort.k === k ? (hub.sort.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map((p) => `<tr data-pid="${p.id}" class="${st.has(p) ? "" : "bn"}"><td>${pos(p.slot)}</td><td class="nm">${esc(p.name)}${p.rookieYear === year ? '<em class="fh-r">R</em>' : ""}</td><td class="num o">${p.rating}</td><td class="num">${p.pot}</td><td class="num">${p.age}</td><td class="num">${p.expiring ? "up" : money(p.sal).replace(".0M", "M")}</td><td class="num">${p.expiring ? "-" : p.yrs}</td></tr>`).join("")}
+    </tbody></table></div><p class="in-note">Tap a column to sort. Faded rows are on the bench.</p>`;
+  }
+  function playerSheet() {
+    const p = rosters[me].find((x) => x.id === hub.sel);
+    if (!p) { hub.sel = null; return ""; }
+    const isStarter = starters(me).includes(p);
+    const canAct = stage === "offseason" && phase() !== "draft";
+    return `<div class="fh-sheet-bg" id="fh-close"></div><div class="fh-sheet" role="dialog" aria-label="${esc(p.name)}">
+      <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${isStarter ? "Starter" : "Bench"} · Age ${p.age} · ${potTag(p)}</span></div><button class="fh-x-btn" id="fh-close2" aria-label="Close">✕</button></div>
+      <div class="fh-facts">
+        <div><span>Contract</span><b>${p.expiring ? `Up · asking ${money(p.ask.sal)}` : `${money(p.sal)} · ${yrs(p.yrs)} left`}</b>${p.rkBase ? "<em>Rookie deal</em>" : ""}</div>
+        <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
+        <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${p.change ? `${p.change > 0 ? "+" : ""}${p.change} this offseason` : ""}</em></div>
+      </div>
+      ${p.line ? `<p class="in-note">${esc(p.line)}</p>` : ""}
+      ${canAct ? `<div class="bz-buttons">${p.expiring ? `<button class="start" data-act="tab:signings">Re-sign or let go</button>` : `<button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button><button class="secondary" id="fh-release" data-pid="${p.id}">Release</button>`}</div>` : `<p class="in-note">Trades and releases open in the offseason.</p>`}
+    </div>`;
+  }
+
+  // ----- Trades -----
+  function tradesTab() {
+    if (stage !== "offseason") return `<div class="fh-empty">Trades open in the offseason. Start it from Home.</div>`;
+    let h = offersInHTML() || `<p class="fh-sub">No trade offers right now. Teams call at the start of the offseason and when free agency opens.</p>`;
+    if ((offseasonInfo.trades || []).length) h += `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${offseasonInfo.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>`;
+    if (phase() === "draft") return h;
+    if (!tr) { const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b)); tr = { t: teams[0], give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" }; }
+    return h + `<h2 class="fr-h2">Build a trade</h2>` + tradeBuilderHTML();
+  }
+
+  // ----- Signings -----
+  function signingsTab() {
+    if (stage !== "offseason") return `<div class="fh-empty">Re-signing and free agency open in the offseason. Start it from Home.</div>`;
+    const ph = phase();
+    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${yrs(p.ask.yrs)}</span>` : ""}</span>${extra}</li>`;
+    if (ph === "contracts") {
+      const exp = expiringMine();
+      if (!exp.length) return `<div class="fh-empty">No contracts left to decide. Free agency opens after the rookie draft.<br><br><button class="start" data-act="rookies">Go to the ${year} rookie draft →</button></div>`;
+      return `<h2 class="fr-h2">Contracts up · ${exp.length}</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go. Free agency opens after the rookie draft.</p>
+        <ol class="fr-board">${exp.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo fr-walk" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>`;
+    }
+    if (ph === "draft") return `<div class="fh-empty">Free agency opens after the rookie draft.</div>`;
+    if (faDay() <= FA_DAYS) return faLogHTML() + marketHTML();
+    // after day 3: whoever's left, signed on the spot
+    const holes = ORDER.filter((s) => open[me][s] > 0);
+    if (!holes.length) return faLogHTML() + `<div class="fh-empty">Free agency is over and your starting lineup is full.<br><br><button class="start" data-act="play">Play the ${year} season →</button></div>`;
+    const fa = (sl) => { const all = pool.filter((p) => p.slot === sl); const ok = all.filter((p) => canAfford(me, p)).slice(0, 6); const big = all.filter((p) => !canAfford(me, p) && p.rating > (ok[0] ? ok[0].rating : 0)).slice(0, 2); return [...big, ...ok]; };
+    return faLogHTML() + `<h2 class="fr-h2">Fill your open spots</h2><p class="in-note">Free agency's over. Whoever's left signs on the spot at their asking price.</p>
+      <button class="secondary gm-wide" id="fr-autosign">Sign the best ones I can afford</button>` +
+      holes.map((s) => `<h3 class="fr-round">${s} · ${open[me][s]} open</h3><ol class="fr-board">${fa(s).map((p) => row(p, canAfford(me, p) ? `<button class="fr-draft fr-sign" data-id="${p.id}">Sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`)).join("")}</ol>`).join("");
+  }
+
+  // ----- League -----
+  function leagueTab() {
+    const rec = lastRec || (season && season.rec);
+    const champ = lastChamp || (season && season.po && season.po.champ);
+    const power = Object.keys(rosters).map((t) => [t, strength(t).ovr]).sort((a, b) => b[1] - a[1]);
+    let h = "";
+    if (champ) h += `<h2 class="fr-h2">Last champion</h2><div class="fr-champ">${gm(champ, "happy", 44)}<span><b>${esc(NAME[champ])}</b><span>${rec ? `${rec[champ].w}-${rec[champ].l}` : ""}</span></span></div>`;
+    h += `<h2 class="fr-h2">Power rankings</h2><ol class="fh-power">${power.map(([t, o], i) => `<li class="${t === me ? "me" : ""}"><span>${i + 1}</span>${gm(t, "neutral", 24)}<b>${esc(short(t))}</b><em>${o}</em></li>`).join("")}</ol>`;
+    if (rec) {
+      h += `<h2 class="fr-h2">Last season's standings</h2><div class="fh-divs">${Object.keys(DIVS).map((d) => `<div class="fh-div"><h3>${d}</h3><ol>${ranked(DIVS[d], rec).map((t) => `<li class="${t === me ? "me" : ""}">${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("")}</ol></div>`).join("")}</div>`;
+    }
+    if (stage === "offseason") {
+      const bigRet = offseasonInfo.retired.sort((a, b) => b.p.rating - a.p.rating).slice(0, 8);
+      if (bigRet.length) h += `<h2 class="fr-h2">Retirements</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> · ${x.p.slot} ${x.p.rating} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>`;
+    }
+    return h;
+  }
+
+  // ----- one place for every tap in the hub -----
+  function bindHub() {
+    app.querySelectorAll(".fh-tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    app.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+      const a = b.dataset.act;
+      if (a.startsWith("tab:")) return setTab(a.slice(4));
+      if (a === "offseason") return offseason();
+      if (a === "rookies") return startRookieDraft();
+      if (a === "play") {
+        if (rosters[me].length > 22 + BENCH || holesMine()) return;
+        updateReplacement();
+        for (const t in rosters) if (t !== me) fillTeam(t);
+        return showSeason();
+      }
     }));
-    app.querySelectorAll(".fr-resign").forEach((b) => b.addEventListener("click", () => {
-      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
-      if (p && p.expiring) { resign(p); renderOffseason(); }
+    // team views
+    app.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { hub.teamView = b.dataset.view; renderHub(); }));
+    app.querySelectorAll("[data-side]").forEach((b) => { if (b.classList.contains("fr-segb")) b.addEventListener("click", () => { hub.side = b.dataset.side; renderHub(); }); });
+    app.querySelectorAll("[data-sort]").forEach((th) => th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      hub.sort = hub.sort && hub.sort.k === k ? (hub.sort.dir === (k === "name" || k === "slot" ? 1 : -1) ? { k, dir: -hub.sort.dir } : null) : { k, dir: k === "name" || k === "slot" ? 1 : -1 };
+      renderHub();
     }));
-    app.querySelectorAll(".fr-letgo").forEach((b) => b.addEventListener("click", () => {
-      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
-      if (p && p.expiring) { letGo(me, p); pool.sort((a, c) => c.rating - a.rating); renderOffseason(); }
-    }));
+    app.querySelectorAll("[data-pid]").forEach((el) => { if (!el.id) el.addEventListener("click", () => { hub.sel = Number(el.dataset.pid); renderHub(); }); });
+    const close = () => { hub.sel = null; renderHub(); };
+    ["fh-close", "fh-close2"].forEach((id) => { const el = $(id); if (el) el.addEventListener("click", close); });
+    const th = $("fh-trade-him");
+    if (th) th.addEventListener("click", () => {
+      const id = Number(th.dataset.pid);
+      if (!tr) tradesTab();
+      tr.give = new Set([id]); tr.msg = "Now pick what you want back.";
+      hub.sel = null; setTab("trades");
+    });
+    const rel = $("fh-release");
+    if (rel) rel.addEventListener("click", () => {
+      const p = rosters[me].find((x) => x.id === Number(rel.dataset.pid));
+      if (!p) return;
+      if (rel.dataset.armed !== "1") { rel.dataset.armed = "1"; rel.textContent = "Tap again to release"; return; }
+      letGo(me, p); pool.sort((a, c) => c.rating - a.rating);
+      hub.sel = null; hub.msg = `${p.name} released.`; renderHub();
+    });
+    // signings
+    app.querySelectorAll(".fr-resign").forEach((b) => b.addEventListener("click", () => { const p = rosters[me].find((x) => x.id === Number(b.dataset.id)); if (p && p.expiring) { resign(p); renderHub(); } }));
+    app.querySelectorAll(".fr-walk").forEach((b) => b.addEventListener("click", () => { const p = rosters[me].find((x) => x.id === Number(b.dataset.id)); if (p && p.expiring) { letGo(me, p); pool.sort((a, c) => c.rating - a.rating); renderHub(); } }));
+    app.querySelectorAll(".fr-sign").forEach((b) => b.addEventListener("click", () => { const p = pool.find((x) => x.id === Number(b.dataset.id)); if (p && open[me][p.slot] && canAfford(me, p)) { sign(me, p); p.change = 0; renderHub(); } }));
     const auto = $("fr-autosign");
     if (auto) auto.addEventListener("click", () => {
-      // best player you can still pay at each open spot, most important spots first
       for (const s of ORDER.slice().sort((a, b) => POS_W[b] - POS_W[a])) while (open[me][s] > 0) {
         const p = pool.find((x) => x.slot === s && canAfford(me, x)) || pool.filter((x) => x.slot === s).sort((a, b) => price(a) - price(b))[0];
         if (!p) break; sign(me, p); p.change = 0;
       }
-      renderOffseason();
+      renderHub();
     });
-    app.querySelectorAll(".fr-offer[data-id]").forEach((b) => b.addEventListener("click", () => {
-      const p = pool.find((x) => x.id === Number(b.dataset.id)), sal = Number(b.dataset.sal);
-      if (p && canOffer(sal, p)) { myOffers()[p.id] = sal; renderOffseason(true); }
-    }));
-    app.querySelectorAll(".fr-cancel").forEach((b) => b.addEventListener("click", () => { delete myOffers()[b.dataset.id]; renderOffseason(true); }));
-    app.querySelectorAll(".fr-fachip").forEach((b) => b.addEventListener("click", () => { faFilter = b.dataset.f; renderOffseason(true); }));
+    app.querySelectorAll(".fr-offer[data-id]").forEach((b) => b.addEventListener("click", () => { const p = pool.find((x) => x.id === Number(b.dataset.id)), sal = Number(b.dataset.sal); if (p && canOffer(sal, p)) { myOffers()[p.id] = sal; renderHub(); } }));
+    app.querySelectorAll(".fr-cancel").forEach((b) => b.addEventListener("click", () => { delete myOffers()[b.dataset.id]; renderHub(); }));
+    app.querySelectorAll(".fr-fachip").forEach((b) => b.addEventListener("click", () => { faFilter = b.dataset.f; renderHub(); }));
     const endDay = $("fr-endday");
-    if (endDay) endDay.addEventListener("click", resolveFaDay);
+    if (endDay) endDay.addEventListener("click", () => { resolveFaDay(); });
+    // trades
     bindOffersIn();
-    bindSettings(() => renderOffseason(true));
-    const tradeBtn = $("fr-trade");
-    if (tradeBtn) tradeBtn.addEventListener("click", () => openTrade());
-    const rookiesBtn = $("fr-rookies");
-    if (rookiesBtn) rookiesBtn.addEventListener("click", startRookieDraft);
-    app.querySelectorAll(".fr-release").forEach((b) => b.addEventListener("click", () => {
-      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
-      if (p) { letGo(me, p); pool.sort((a, c) => c.rating - a.rating); renderOffseason(); }
+    if (hub.tab === "trades" && tr && $("fr-trade-team")) bindTradeBuilder();
+    // home
+    bindSettings(() => renderHub());
+    const again = $("fr-again");
+    if (again) again.addEventListener("click", () => { if (history.length < 2 || confirmNew()) showPickTeam(); });
+    const shareBtn = $("fr-share");
+    if (shareBtn) shareBtn.addEventListener("click", () => share(season.sum.text, season.sum.record, season.sum.result, season.sum.mood));
+  }
+
+  // the trade builder, shown inside the Trades tab
+  function tradeBuilderHTML() {
+    const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
+    const m = tradeMath();
+    const anything = m.give.length + m.get.length + m.giveK.length + m.getK.length;
+    const verdict = !anything ? "" : m.problem ? m.problem : m.ok ? "They'd say yes 🤝" : m.ratio >= 0.9 ? "Close. Add a little more." : m.ratio >= 0.6 ? "They want a lot more." : "Not even close.";
+    const meter = Math.max(0, Math.min(100, (m.ratio / 1.08) * 100));
+    const mood = m.ok ? "happy" : m.ratio >= 0.9 ? "neutral" : anything ? "angry" : "neutral";
+    const row = (p, side, sel) => `<li class="fr-row fr-trow${sel ? " sel" : ""}" data-tid="${p.id}" data-tside="${side}"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up: can't be traded" : `${money(p.sal)} · ${yrs(p.yrs)}${p.rkBase ? " · rookie deal" : ""}`}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
+    const krow = (k, side, sel) => `<li class="fr-row fr-trow fr-krow${sel ? " sel" : ""}" data-k="${k.id}" data-tside="${side}"><span class="fr-ovr fr-kicon">R${k.round}</span><span class="fr-who"><b>${pickLabel(k)} pick${pickFrom(k)}</b><span>${k.year === year ? "This year's rookie draft" : "Next year's draft"}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
+    const list = (t, side, set) => rosters[t].slice().sort((a, b) => b.rating - a.rating).map((p) => row(p, side, set.has(p.id))).join("");
+    const klist = (t, side, set) => picks.filter((k) => k.owner === t).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => krow(k, side, set.has(k.id))).join("");
+    const names = (ps, ks) => [...ps.map((p) => esc(p.name)), ...ks.map((k) => `${k.year} R${k.round} pick`)].join(", ") || "-";
+    const side = hub.tradeSide || "get";
+    return `
+      <select class="fr-select" id="fr-trade-team" aria-label="Trade with">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)}${settings.cap ? ` · ${money(capSpace(t))} cap space` : ""}</option>`).join("")}</select>
+      <div class="fr-tradebox fh-tradebox">
+        <div class="fh-tb-top">${HAS_GM ? GM.img(NAME[tr.t], mood, 52) : ""}<span class="fh-tb-say">${esc(tr.msg || verdict || "Tap players or picks to build a deal.")}</span></div>
+        <div><span>You get</span><b>${names(m.get, m.getK)}</b></div>
+        <div><span>You give</span><b>${names(m.give, m.giveK)}</b></div>
+        <div class="fr-meter${m.ok ? " ok" : ""}"><i style="width:${meter.toFixed(0)}%"></i></div>
+        ${settings.cap ? `<div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>` : ""}
+        <div class="bz-buttons">
+          <button class="secondary" id="fr-tr-work"${anything && !m.ok ? "" : " disabled"}>Make it work</button>
+          <button class="start" id="fr-tr-go"${anything ? "" : " disabled"}>Propose trade</button>
+        </div>
+      </div>
+      <div class="fr-seg fh-seg">${[["get", `Their side${m.get.length + m.getK.length ? ` (${m.get.length + m.getK.length})` : ""}`], ["give", `Your side${m.give.length + m.giveK.length ? ` (${m.give.length + m.giveK.length})` : ""}`]].map(([k, l]) => `<button class="fr-segb${side === k ? " on" : ""}" data-tsidebtn="${k}">${l}</button>`).join("")}</div>
+      ${side === "get"
+        ? `<ol class="fr-board">${list(tr.t, "get", tr.get)}</ol><h3 class="fr-round">Their draft picks</h3><ol class="fr-board">${klist(tr.t, "get", tr.getK) || `<li class="in-note">No picks left.</li>`}</ol>`
+        : `<ol class="fr-board">${list(me, "give", tr.give)}</ol><h3 class="fr-round">Your draft picks</h3><ol class="fr-board">${klist(me, "give", tr.giveK) || `<li class="in-note">No picks left.</li>`}</ol>`}`;
+  }
+  function bindTradeBuilder() {
+    $("fr-trade-team").addEventListener("change", (e) => { tr = { t: e.target.value, give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" }; renderHub(); });
+    app.querySelectorAll("[data-tsidebtn]").forEach((b) => b.addEventListener("click", () => { hub.tradeSide = b.dataset.tsidebtn; renderHub(); }));
+    app.querySelectorAll(".fr-trow").forEach((li) => li.addEventListener("click", () => {
+      const side = li.dataset.tside;
+      if (li.dataset.k) { const set = side === "give" ? tr.giveK : tr.getK; if (set.has(li.dataset.k)) set.delete(li.dataset.k); else set.add(li.dataset.k); }
+      else {
+        const id = Number(li.dataset.tid), set = side === "give" ? tr.give : tr.get;
+        const p = rosters[side === "give" ? me : tr.t].find((x) => x.id === id);
+        if (!p || p.expiring) return;
+        if (set.has(id)) set.delete(id); else set.add(id);
+      }
+      tr.msg = ""; renderHub();
     }));
-    const play = $("fr-play");
-    if (play) play.addEventListener("click", () => {
-      if (rosters[me].length > 22 + BENCH) return;
-      updateReplacement();
-      for (const t in rosters) if (t !== me) fillTeam(t);
-      showSeason();
-    });
-    if (!stay) app.scrollIntoView({ block: "start" });
+    $("fr-tr-work").addEventListener("click", makeItWork);
+    $("fr-tr-go").addEventListener("click", doTrade);
   }
 
   // ---------- 6. the rookie draft ----------
@@ -1341,7 +1480,8 @@
     // this year's picks are used up; next-next year's picks are added
     picks = picks.filter((k) => k.year !== year); addPickYear(year + 2); strRank = null;
     offseasonInfo.offersIn = genOffers();
-    renderOffseason();
+    stage = "offseason"; hub.tab = "home"; hub.sel = null; tr = null;
+    renderHub(true);
   }
 
   let rkFilter = "All";
