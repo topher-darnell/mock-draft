@@ -3437,3 +3437,17 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-continue .start { flex: 0 0 auto; width: auto !important; min-height: 44px; margin: 0 !important; padding: 0 18px; }
 .fr-continue { margin-top: 0; }
 .fr-continue + .in-note { margin-bottom: 14px; }
+
+/* free agency market */
+.fr-offers { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+.fr-offer { min-width: 74px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--muted); font: 600 10.5px/1.25 Inter, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.fr-offer b { color: var(--text); font-size: 12.5px; }
+button.fr-offer:hover { border-color: #F2A93B; }
+.fr-offer.off { opacity: .35; cursor: default; }
+.fr-offered { text-align: center; font-size: 12px; font-weight: 800; color: #F2A93B; line-height: 1.25; }
+.fr-myoffers { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(242,169,59,.12); border: 1px solid #F2A93B; font-size: 13px; }
+.fr-falog { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.fr-falog li { padding: 9px 12px; border-radius: 10px; background: var(--card); border-left: 4px solid var(--line); }
+.fr-falog li.win { border-left-color: #3fbf6f; }
+.fr-falog li.loss { border-left-color: #e5605a; }
+#fr-endday { margin-bottom: 12px; }

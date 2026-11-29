@@ -754,7 +754,116 @@
     while (Object.values(open[t]).some((n) => n > 0) && (p = cpuChoose(t))) sign(t, p);
   }
 
-  function renderOffseason() {
+  // ---------- free agency: 3 days of bidding ----------
+  const FA_DAYS = 3;
+  let faFilter = "All";
+  const faDay = () => (offseasonInfo.faDay || FA_DAYS + 1);
+  const myOffers = () => offseasonInfo.offers || (offseasonInfo.offers = {});
+  const committed = () => Object.values(myOffers()).reduce((a, b) => a + b, 0);
+  const roomFor = (t, p) => open[t][p.slot] > 0 || rosters[t].length < 22 + BENCH;
+  // can you make (another) offer of sal, counting the offers you already have out
+  const canOffer = (sal, p) => roomFor(me, p) && sal <= capSpace(me) - committed() - MIN_SAL * Math.max(0, spotsLeft(me) - 1 - Object.keys(myOffers()).length) + 0.001;
+  // how many computer teams need this spot and could pay
+  // the worst starter a team has at a spot (an upgrade has to beat him)
+  const weakest = (t, sl) => { const st = rosters[t].filter((x) => x.slot === sl).sort((a, b) => b.rating - a.rating).slice(0, D.slots[sl]); return st.length < D.slots[sl] ? 0 : st[st.length - 1].rating; };
+  const wants = (t, p) => (open[t][p.slot] > 0 && capSpace(t) - MIN_SAL * (spotsLeft(t) - 1) >= p.ask.sal * 0.9) ||
+    (p.rating >= weakest(t, p.slot) + 3 && rosters[t].length < 22 + BENCH && capSpace(t) - MIN_SAL * spotsLeft(t) >= p.ask.sal * 0.9);
+  const interest = (p) => Object.keys(rosters).filter((t) => t !== me && wants(t, p)).length;
+  const teamPull = (t) => 1 + ((STR[t] ? STR[t].ovr : 78) - 78) * 0.012;   // good teams are a little easier to sign with
+
+  function resolveFaDay() {
+    const bids = new Map();                          // player -> [{t, sal}]
+    const bid = (t, p, sal) => { if (!bids.has(p)) bids.set(p, []); bids.get(p).push({ t, sal: r1(sal) }); };
+    for (const id in myOffers()) { const p = pool.find((x) => x.id === Number(id)); if (p) bid(me, p, myOffers()[id]); }
+    // computer teams go after the best player they can pay at each open spot
+    updateReplacement();
+    for (const t in rosters) {
+      if (t === me) continue;
+      let budget = capSpace(t), spots = spotsLeft(t);
+      const want = Object.assign({}, open[t]);
+      const targets = pool.filter((p) => want[p.slot] > 0).map((p) => ({ p, v: (1 + POS_W[p.slot]) / 2 * (p.rating - repl[p.slot]) - 0.1 * p.ask.sal + rnd(-4, 4) })).sort((a, b) => b.v - a.v);
+      for (const { p } of targets) {
+        if (!spots || !want[p.slot]) continue;
+        const sal = p.ask.sal * rnd(0.92, 1.18);
+        if (sal > budget - MIN_SAL * (spots - 1)) continue;
+        bid(t, p, sal); budget -= sal; spots--; want[p.slot]--;
+      }
+      // and one shot a day at a real upgrade over a starter, if there's money and a bench spot
+      if (rosters[t].length < 22 + BENCH) {
+        const up = pool.filter((p) => !(bids.get(p) || []).some((o) => o.t === t) && p.rating >= weakest(t, p.slot) + 3)
+          .map((p) => ({ p, v: (1 + POS_W[p.slot]) / 2 * (p.rating - weakest(t, p.slot)) - 0.15 * p.ask.sal + rnd(-3, 3) })).sort((a, b) => b.v - a.v)[0];
+        if (up && up.v > 2) {
+          const sal = up.p.ask.sal * rnd(0.95, 1.2);
+          if (sal <= budget - MIN_SAL * spots) bid(t, up.p, sal);
+        }
+      }
+    }
+    // players choose, best players first; the money usually wins, a good team helps
+    const log = { mine: [], league: [] };
+    for (const p of [...bids.keys()].sort((a, b) => b.rating - a.rating)) {
+      const offers = bids.get(p).map((o) => Object.assign(o, { score: o.sal * teamPull(o.t) * rnd(0.97, 1.03) })).sort((a, b) => b.score - a.score);
+      const best = offers.find((o) => roomFor(o.t, p) && o.sal <= capSpace(o.t) - MIN_SAL * Math.max(0, spotsLeft(o.t) - (open[o.t][p.slot] > 0 ? 1 : 0)) + 0.001);
+      const mineO = offers.find((o) => o.t === me);
+      if (best) {
+        p.ask = { sal: best.sal, yrs: p.ask.yrs };
+        sign(best.t, p); p.change = 0;
+        if (best.t !== me) p.team = best.t;
+        if (best.t === me) log.mine.push({ p, won: true, sal: best.sal });
+        else if (mineO) log.mine.push({ p, won: false, t: best.t, sal: best.sal, my: mineO.sal });
+        if (p.rating >= 80 && best.t !== me) log.league.push({ p, t: best.t, sal: best.sal, n: offers.length });
+      } else if (mineO) log.mine.push({ p, won: false, none: true });
+    }
+    // nobody signed yet gets a little cheaper each day
+    for (const p of pool) p.ask = { sal: r1(Math.max(MIN_SAL, p.ask.sal * 0.9)), yrs: p.ask.yrs };
+    offseasonInfo.offers = {};
+    offseasonInfo.faLog = log;
+    offseasonInfo.faDay++;
+    if (offseasonInfo.faDay > FA_DAYS) for (const t in rosters) {    // last day: everyone fills up with what's left
+      if (t === me) continue;
+      fillTeam(t);
+      while (rosters[t].length > 22 + BENCH) { const b = bench(t).sort((a, c) => a.rating - c.rating)[0]; if (!b) break; letGo(t, b); }
+    }
+    pool.sort((a, b) => b.rating - a.rating);
+    renderOffseason();
+  }
+
+  function faLogHTML() {
+    const lg = offseasonInfo.faLog;
+    if (!lg) return "";
+    const day = offseasonInfo.faDay - 1;
+    const mine = lg.mine.map((x) => x.won
+      ? `<li class="win"><b>${esc(x.p.name)}</b> signed with you · ${money(x.sal)} · ${x.p.ask ? "" : `${x.p.yrs} yr${x.p.yrs > 1 ? "s" : ""}`}</li>`
+      : x.none ? `<li class="loss"><b>${esc(x.p.name)}</b> didn't sign anywhere yet</li>`
+      : `<li class="loss"><b>${esc(x.p.name)}</b> picked the ${esc(short(x.t))} · ${money(x.sal)}${x.sal > x.my ? ` (${money(x.sal - x.my)} more than you)` : " (liked their team more)"}</li>`).join("");
+    const league = lg.league.slice(0, 6).map((x) => `<li>${gm(x.t, "happy", 22)}<span><b>${esc(x.p.name)}</b> ${pos(x.p.slot)} ${x.p.rating} → ${esc(short(x.t))} · ${money(x.sal)}${x.n > 1 ? ` · ${x.n} teams bid` : ""}</span></li>`).join("");
+    return `<h2 class="fr-h2">Day ${day} results</h2>${mine ? `<ol class="fr-falog">${mine}</ol>` : `<p class="in-note">You didn't make any offers.</p>`}${league ? `<h3 class="fr-round">Around the league</h3><ol class="fr-feed">${league}</ol>` : ""}`;
+  }
+
+  function marketHTML() {
+    const day = faDay();
+    const offers = myOffers();
+    const list = pool.filter((p) => faFilter === "All" || p.slot === faFilter).slice(0, 30);
+    const offerBtns = (p) => {
+      if (offers[p.id]) return `<span class="fr-deal"><span class="fr-offered">Offered<br>${money(offers[p.id])}</span><button class="fr-letgo fr-cancel" data-id="${p.id}">Cancel</button></span>`;
+      const opts = [[1, "Ask"], [1.1, "+10%"], [1.25, "+25%"]].map(([m, l]) => ({ sal: r1(p.ask.sal * m), l }));
+      return `<span class="fr-offers">${opts.map((o) => canOffer(o.sal, p) ? `<button class="fr-offer" data-id="${p.id}" data-sal="${o.sal}"><b>${money(o.sal)}</b>${o.l}</button>` : `<span class="fr-offer off"><b>${money(o.sal)}</b>${o.l}</span>`).join("")}</span>`;
+    };
+    const mineList = Object.keys(offers).map((id) => pool.find((x) => x.id === Number(id))).filter(Boolean);
+    return `
+      <h2 class="fr-h2">Free agency · day ${day} of ${FA_DAYS}</h2>
+      <p class="in-note">Make offers, then finish the day. Other teams are bidding too: the most money usually wins, and good teams get a small edge. Players who don't sign get about 10% cheaper each day.</p>
+      ${mineList.length ? `<div class="fr-myoffers"><b>Your offers: ${mineList.length}</b> · ${money(committed())} · ${money(capSpace(me) - committed())} left</div>` : ""}
+      <button class="start gm-wide" id="fr-endday">Finish day ${day} →</button>
+      <div class="fr-chips" role="group" aria-label="Filter by position">
+        ${["All", ...ORDER].map((sl) => `<button class="fr-chip fr-fachip${sl === faFilter ? " on" : ""}" data-f="${sl}">${sl === "All" ? "" : `<b class="fr-dot" data-p="${sl}"></b>`}${sl}${sl !== "All" && open[me][sl] ? ` <i>${open[me][sl]}</i>` : ""}</button>`).join("")}
+      </div>
+      <ol class="fr-board fr-market">${list.map((p) => {
+        const n = interest(p);
+        return `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span><span class="fr-why">${n ? `🔥 ${n} other team${n > 1 ? "s" : ""} interested` : "No other team interested yet"}${open[me][p.slot] ? "" : " · would go to your bench"}</span></span>${offerBtns(p)}</li>`;
+      }).join("")}</ol>`;
+  }
+
+  function renderOffseason(stay) {
     saveGame("offseason");
     const mine = rosters[me];
     const gone = offseasonInfo.retired.filter((x) => x.t === me).map((x) => x.p);
@@ -767,13 +876,13 @@
     const mood = gone.length >= 3 ? "shocked" : avgChange >= 1 ? "happy" : avgChange <= -1 ? "disappointed" : "neutral";
     const phase = offseasonInfo.phase;
     const myRookies = offseasonInfo.rookies;
-    const line = phase === "fa" && !holes.length ? (myRookies.length ? "Rookies are in. Let's see what they've got." : "Roster's set. Let's go.") : expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
+    const line = phase === "fa" && faDay() <= FA_DAYS ? (holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Free agency's open. Go get somebody.` : "Starters are set. Any upgrades out there?") : phase === "fa" && !holes.length ? (myRookies.length ? "Rookies are in. Let's see what they've got." : "Roster's set. Let's go.") : expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
     const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
     const contractsHTML = expiring.length ? `<h2 class="fr-h2">Contracts up</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go and fill the spot.</p><ol class="fr-board">${expiring.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>` : "";
     const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
 
     let signHTML = "";
-    if (holes.length && phase === "fa") {
+    if (holes.length && phase === "fa" && faDay() > FA_DAYS) {
       // the best ones you can pay, plus a couple of bigger names to show what's out there
       const fa = (sl) => {
         const all = pool.filter((p) => p.slot === sl);
@@ -798,7 +907,9 @@
       <ol class="fr-steps">${[["contracts", "Contracts"], ["draft", "Rookie draft"], ["fa", "Free agency"]].map(([k, l], i) => `<li class="${k === phase ? "on" : (phase === "fa" || (phase === "draft" && i === 0)) ? "done" : ""}">${i + 1}. ${l}</li>`).join("")}</ol>
       ${capBar(me)}
       ${phase === "contracts" && !expiring.length ? `<button class="start gm-wide" id="fr-rookies">Go to the ${year} rookie draft →</button>` : ""}
-      ${phase === "fa" && !holes.length && rosters[me].length <= 22 + BENCH ? `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>` : ""}
+      ${phase === "fa" ? faLogHTML() : ""}
+      ${phase === "fa" && faDay() <= FA_DAYS ? marketHTML() : ""}
+      ${phase === "fa" && faDay() > FA_DAYS && !holes.length && rosters[me].length <= 22 + BENCH ? `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>` : ""}
       ${phase === "contracts" ? contractsHTML : ""}
       ${phase === "contracts" && gone.length ? `<h2 class="fr-h2">Retired</h2><ol class="fr-board">${gone.map((p) => row(p, `<span class="fr-chg down">Retired</span>`)).join("")}</ol>` : ""}
       ${phase === "fa" && myRookies.length ? `<h2 class="fr-h2">Your rookies</h2><ol class="fr-board">${myRookies.map((p) => row(p, `<span class="fr-chg up">${money(p.sal)}</span>`)).join("")}</ol>` : ""}
@@ -832,6 +943,14 @@
       }
       renderOffseason();
     });
+    app.querySelectorAll(".fr-offer[data-id]").forEach((b) => b.addEventListener("click", () => {
+      const p = pool.find((x) => x.id === Number(b.dataset.id)), sal = Number(b.dataset.sal);
+      if (p && canOffer(sal, p)) { myOffers()[p.id] = sal; renderOffseason(true); }
+    }));
+    app.querySelectorAll(".fr-cancel").forEach((b) => b.addEventListener("click", () => { delete myOffers()[b.dataset.id]; renderOffseason(true); }));
+    app.querySelectorAll(".fr-fachip").forEach((b) => b.addEventListener("click", () => { faFilter = b.dataset.f; renderOffseason(true); }));
+    const endDay = $("fr-endday");
+    if (endDay) endDay.addEventListener("click", resolveFaDay);
     const rookiesBtn = $("fr-rookies");
     if (rookiesBtn) rookiesBtn.addEventListener("click", startRookieDraft);
     app.querySelectorAll(".fr-release").forEach((b) => b.addEventListener("click", () => {
@@ -842,10 +961,10 @@
     if (play) play.addEventListener("click", () => {
       if (rosters[me].length > 22 + BENCH) return;
       updateReplacement();
-      for (const t of offseasonInfo.after) fillTeam(t);
+      for (const t in rosters) if (t !== me) fillTeam(t);
       showSeason();
     });
-    app.scrollIntoView({ block: "start" });
+    if (!stay) app.scrollIntoView({ block: "start" });
   }
 
   // ---------- 6. the rookie draft ----------
@@ -927,8 +1046,8 @@
       while (rosters[t].length > 22 + BENCH) { const b = bench(t).sort((a, c) => a.rating - c.rating)[0]; if (!b) break; letGo(t, b); }
     }
     updateReplacement();
-    for (const t of offseasonInfo.before) fillTeam(t);
     offseasonInfo.phase = "fa";
+    offseasonInfo.faDay = 1; offseasonInfo.offers = {}; offseasonInfo.faLog = null;
     renderOffseason();
   }
 
