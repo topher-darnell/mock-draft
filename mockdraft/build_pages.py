@@ -33,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "114", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "115", "6", "2"
+CAREER_V = "1"     # bump when career.js changes
 FRANCHISE_V = "45"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
@@ -1146,6 +1147,12 @@ def games_pages():
     </div>
     <h2 class="home-h2 gh-h2">More games</h2>
     <div class="gh-grid">
+      <a class="gh-card" href="career.html">
+        <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Detroit Lions", "happy", 60, "gh-gm")}{gm_tag("Dallas Cowboys", "shocked", 60, "gh-gm")}{gm_tag("Green Bay Packers", "focused", 60, "gh-gm")}</span>
+        <span class="gh-text"><b>Career</b>
+          <span>Create a player, get drafted and play a whole NFL career week by week. Chase real NFL records and the Hall of Fame.</span>
+          <span class="pg-go">Play →</span></span>
+      </a>
       <a class="gh-card" href="franchise.html">
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Kansas City Chiefs", "happy", 60, "gh-gm")}{gm_tag("Philadelphia Eagles", "angry", 60, "gh-gm")}{gm_tag("Detroit Lions", "shocked", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Franchise</b>
@@ -1278,6 +1285,18 @@ def games_pages():
     write("games/franchise.html", page("games/franchise.html", "Franchise: Draft Any NFL Player and Play the Season · Big Head GM",
           "Franchise is a free NFL game: draft a 22-man starting lineup from every active NFL player in a snake draft against 31 GMs, then play the 2026 season, the playoffs and the Super Bowl.",
           franchise, nav="games/", scripts=(f"games/franchise.js?v={FRANCHISE_V}",), body_class="info-page game-page"))
+
+    career = f"""
+    <div class="gm-shell fr-shell">
+      <div class="gm-top">
+        <div><p class="eyebrow">BIG HEAD GM GAMES</p><h1 class="gm-title">Career</h1></div>
+        <a class="gm-exit" href="./">All games</a>
+      </div>
+      <div id="cr-app" data-v="{FRANCHISE_V}"><p class="in-note">Loading the league…</p></div>
+    </div>"""
+    write("games/career.html", page("games/career.html", "Career: Create a Player and Play a Whole NFL Career · Big Head GM",
+          "Career is a free NFL game: create a player, get drafted, play week by week, win awards, sign contracts, chase real NFL records and retire into the Hall of Fame.",
+          career, nav="games/", scripts=(f"games/career.js?v={CAREER_V}",), body_class="info-page game-page"))
 
 
 # ---------- Prospectle (the daily guess-the-prospect game) ----------
@@ -3119,7 +3138,7 @@ def sitemap(paths):
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
