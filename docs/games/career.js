@@ -1052,7 +1052,8 @@
       ${m.rings || Object.keys(cnt).length ? `<div class="cr-awards">${m.rings ? `<span class="cr-aw ring">💍 ${m.rings}x Super Bowl champ</span>` : ""}${Object.entries(cnt).map(([a, n]) => `<span class="cr-aw">🏅 ${n > 1 ? `${n}x ` : ""}${esc(a)}</span>`).join("")}</div>` : `<div class="fh-empty">No trophies yet.</div>`}
       <h2 class="fr-h2">NFL records</h2>
       ${S.broke.length ? `<ol class="cr-div">${S.broke.map((b) => `<li><b>🏆 ${esc(STAT_NAME[b.k])} in a ${b.type}</b><em>${fmt(b.v)} · ${b.y}</em></li>`).join("")}</ol>` : `<div class="fh-empty">None yet. Check Stats → Records to see how close you are.</div>`}
-      <h2 class="fr-h2">Career earnings</h2><p class="cr-line">${money(m.earned)}</p>`;
+      <h2 class="fr-h2">Career earnings</h2><p class="cr-line">${money(m.earned)}</p>
+      <button class="cr-link cr-retire" id="cr-quit">${ui.quit ? "Tap again to delete this career and start over" : "Start a new career"}</button>`;
   }
 
   // ----- setup screens -----
@@ -1122,7 +1123,7 @@
     on("[data-comb]", (el) => combine(el.dataset.comb));
     if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
     // hub
-    on("[data-tab]", (el) => { ui.tab = el.dataset.tab; render(true); });
+    on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
     on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
     on("[data-po]", (el) => playPlayoffRound(el.dataset.po));
@@ -1149,6 +1150,10 @@
     });
     if (by("cr-stay")) by("cr-stay").addEventListener("click", () => { S.off.step = "review"; render(); });
     if (by("cr-retire")) by("cr-retire").addEventListener("click", () => { if (S.off && S.off.confirm) retire(); else { S.off.confirm = true; ui.msg = "Tap Retire again to hang up your cleats for good."; render(); } });
+    if (by("cr-quit")) by("cr-quit").addEventListener("click", () => {
+      if (!ui.quit) { ui.quit = true; render(); return; }
+      try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; ui = { tab: "home", stv: "log" }; render(true);
+    });
     if (by("cr-new")) by("cr-new").addEventListener("click", () => { try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; ui = { tab: "home", stv: "log" }; render(true); });
   }
   // paychecks: 1/18 of the salary each week
