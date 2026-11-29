@@ -48,7 +48,7 @@ POS_PLURAL = {"QB": "quarterbacks", "RB": "running backs", "WR": "wide receivers
 POS_ORDER = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "LB", "CB", "S"]
 YEAR_NAME = {"RS Senior": "redshirt senior", "RS Junior": "redshirt junior", "RS Sophomore": "redshirt sophomore"}
 
-NAV = [("", "Mock draft"), ("players/", "Big board"), ("teams/", "Team mocks"), ("odds.html", "#1 pick odds"), ("awards.html", "Award odds"),
+NAV = [("", "Home"), ("?start=1", "Mock draft"), ("players/", "Big board"), ("teams/", "Team mocks"), ("odds.html", "#1 pick odds"), ("awards.html", "Award odds"),
        ("experts.html", "Expert mocks"), ("insights.html", "1,000 drafts"), ("fantasy.html", "Fantasy"), ("my-team.html", "My Team"), ("games/", "Games"), ("scores.html", "Scores & News")]
 
 
