@@ -3373,6 +3373,8 @@ a, button, .filter, label { touch-action: manipulation; }
 .fx-fr-gm { display: block; width: 100px; height: auto; margin-left: -22px; }
 .fx-fr-gm.big { width: 125px; position: relative; z-index: 1; }
 .fx-fr-gm:first-child { margin-left: 0; }
+.fx-cr { --c: #3fbf6f; }
+@media (min-width: 1000px) { .fx-fr { grid-column: span 2; } .fx-fr .fx-name { font-size: 34px; } .fx-fr-text { align-self: flex-start; } }
 @media (max-width: 520px) { .fx-fr-gms .fx-fr-gm:first-child, .fx-fr-gms .fx-fr-gm:last-child { display: none; } .fx-fr-gm.big { width: 96px; } }
 .fr-tabs { display: flex; gap: 4px; margin: 14px 0 4px; padding: 4px; border-radius: 12px; background: var(--card); }
 .fr-tab { flex: 1; min-height: 40px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 700 13px Inter, sans-serif; cursor: pointer; }

@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "115", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "116", "6", "2"
 CAREER_V = "1"     # bump when career.js changes
 FRANCHISE_V = "45"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
@@ -2795,6 +2795,15 @@ def home_feature():
             </span>
             <span class="fx-fr-gms" aria-hidden="true"><img class="fx-fr-gm" src="gms/kc-happy.webp" alt="" width="100" height="120" loading="lazy"><img class="fx-fr-gm big" src="gms/chi-neutral.webp" alt="" width="125" height="150" loading="lazy"><img class="fx-fr-gm" src="gms/phi-angry.webp" alt="" width="100" height="120" loading="lazy"></span>
           </a>
+          <a class="fx-card fx-fr fx-cr" href="games/career.html">
+            <span class="fx-fr-text">
+              <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
+              <span class="fx-name">Career</span>
+              <span class="fx-line">Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.</span>
+              <span class="fx-go">Start your career →</span>
+            </span>
+            <span class="fx-fr-gms" aria-hidden="true"><img class="fx-fr-gm" src="gms/dal-happy.webp" alt="" width="100" height="120" loading="lazy"><img class="fx-fr-gm big" src="gms/det-happy.webp" alt="" width="125" height="150" loading="lazy"><img class="fx-fr-gm" src="gms/gb-shocked.webp" alt="" width="100" height="120" loading="lazy"></span>
+          </a>
           <div class="fx-card fx-gm">
             <span class="fx-eye">Daily games <b class="fx-num"></b></span>
             <span class="fx-name">Fantasle, Prospectle &amp; 17-0</span>
@@ -2923,6 +2932,11 @@ def home_blocks():
           <a class="hd-card" href="games/franchise.html">
             <b>Franchise</b>
             <span>Draft any NFL player, then play the season.</span>
+            <span class="pg-go">Play →</span>
+          </a>
+          <a class="hd-card" href="games/career.html">
+            <b>Career</b>
+            <span>Create a player and play a whole NFL career.</span>
             <span class="pg-go">Play →</span>
           </a>
           <a class="hd-card" href="games/juke.html">
