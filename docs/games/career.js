@@ -55,7 +55,7 @@
     CB: { name: "Cornerback", off: false, arch: [["ballhawk", "Ballhawk", "Interceptions"], ["lockdown", "Lockdown", "Pass breakups"], ["physical", "Physical", "Tackles"]] },
     S: { name: "Safety", off: false, arch: [["ballhawk", "Ballhawk", "Interceptions"], ["box", "Box safety", "Tackles"], ["hybrid", "Hybrid", "Bit of both"]] }
   };
-  const COLLEGES = ["Alabama", "Georgia", "Ohio State", "Michigan", "LSU", "Texas", "Oregon", "USC", "Clemson", "Notre Dame", "Penn State", "Florida State", "Miami", "Tennessee", "Oklahoma", "Utah", "Washington", "Iowa", "Ole Miss", "Colorado", "Boise State", "Toledo", "North Dakota State", "Jackson State"];
+  const COLLEGES = ["Alabama", "Georgia", "Ohio State", "Michigan", "LSU", "Texas", "Oregon", "USC", "Clemson", "Notre Dame", "Penn State", "Florida State", "Miami", "Tennessee", "Oklahoma", "Utah", "Virginia", "Virginia Tech", "Washington", "Iowa", "Ole Miss", "Colorado", "Boise State", "Toledo", "North Dakota State", "Jackson State"];
   const FIRST = ["Jalen", "Marcus", "Tre", "Darius", "Caleb", "Isaiah", "Malik", "Jordan", "Xavier", "Bryce", "Cam", "Devin", "Elijah", "Jaylen", "Kobe", "Trey", "Zion", "Ty", "Jace", "Nico", "Amari", "Luke", "Drew", "Cole", "Dante", "Quentin", "Reggie", "Shawn", "Andre", "Miles"];
   const LAST = ["Johnson", "Williams", "Brooks", "Carter", "Harris", "Jackson", "Mitchell", "Turner", "Coleman", "Price", "Bell", "Ward", "Hayes", "Sanders", "Fields", "Reed", "Bryant", "Simmons", "Graham", "Foster", "Wallace", "Holmes", "Porter", "Lane", "Moss", "Dawson", "Hill", "Owens", "Webb", "Pierce"];
 
