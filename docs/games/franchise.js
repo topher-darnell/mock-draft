@@ -206,7 +206,7 @@
       </div>
       ${done || justTook ? "" : `
       <div class="fr-tabs" role="tablist">
-        ${[["players", "Available"], ["board", `Picks (${allPicks.length})`], ["teams", "Teams"]].map(([k, l]) => `<button class="fr-tab${view === k ? " on" : ""}" role="tab" aria-selected="${view === k}" data-v="${k}">${l}</button>`).join("")}
+        ${[["suggest", "Suggested"], ["players", "Available"], ["board", `Picks (${allPicks.length})`], ["teams", "Teams"]].map(([k, l]) => `<button class="fr-tab${view === k ? " on" : ""}" role="tab" aria-selected="${view === k}" data-v="${k}">${l}</button>`).join("")}
       </div>
       ${view === "players" ? `
       <div class="fr-chips" role="group" aria-label="Filter by position">
@@ -221,7 +221,7 @@
             <button class="fr-draft" data-id="${p.id}">Draft</button>
           </li>`).join("")}
       </ol>
-      <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "board" ? boardHTML() : teamsHTML()}`}
+      <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
       ${justTook || done ? `<h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}` : ""}
       ${lastPicks.length && view === "players" ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : ""}`;
     app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; if (view === "board") boardRound = null; renderDraft(null, true); }));
@@ -243,6 +243,48 @@
       const now = app.querySelector(".fr-tabs");
       if (anchor && now) window.scrollBy(0, now.getBoundingClientRect().top - before);
     } else if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
+  }
+
+  // the best fits for your next pick, with the reasons why
+  function suggestHTML() {
+    updateReplacement();
+    const left = open[me];
+    // how many picks the other teams make before your next turn
+    let gap = 0;
+    for (let n = pickNo + 1; n < 32 * ROUNDS && teamAt(n) !== me; n++) gap++;
+    let need = 0; const needBy = {};
+    for (const s of ORDER) { needBy[s] = 0; for (const t in open) needBy[s] += open[t][s]; need += needBy[s]; }
+    const bySlot = {};
+    for (const p of pool) (bySlot[p.slot] = bySlot[p.slot] || []).push(p);
+    const scored = [];
+    for (const s of ORDER) {
+      if (!left[s] || !bySlot[s]) continue;
+      const list = bySlot[s];
+      // roughly how many of this position go before you pick again
+      const gone = Math.round(gap * (needBy[s] / Math.max(1, need)));
+      const later = list[Math.min(list.length - 1, gone + 1)] || list[list.length - 1];
+      list.slice(0, 3).forEach((p, i) => {
+        const drop = p.rating - later.rating;
+        const v = (1 + POS_W[s]) / 2 * (p.rating - repl[s]) + 0.6 * Math.max(0, drop) + 0.15 * (p.pot - p.rating);
+        const why = [];
+        if (i === 0) why.push(`Best ${s} left`);
+        if (drop >= 4) why.push(`Big drop: next ${s} is ~${later.rating} by your next pick`);
+        else if (i === 0 && drop <= 1) why.push(`Plenty of ${s}s left, could wait`);
+        if (POS_W[s] >= 1.45) why.push(`${s} matters most for winning`);
+        if (p.pot - p.rating >= 6) why.push(`Room to grow (pot ${p.pot})`);
+        if (left[s] === 1 && i === 0) why.push(`Fills your last ${s} spot`);
+        scored.push({ p, v, why });
+      });
+    }
+    scored.sort((a, b) => b.v - a.v);
+    const top = scored.slice(0, 6);
+    return `<p class="in-note">Picked for your team: value at the position, what's needed and who'll be gone before your next pick (${gap} picks away).</p>
+      <ol class="fr-board fr-suggest">${top.map((x, i) => `
+        <li class="fr-row${i === 0 ? " top" : ""}">
+          <span class="fr-ovr${x.p.rating >= 90 ? " elite" : x.p.rating >= 80 ? " good" : ""}">${x.p.rating}</span>
+          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
+          <button class="fr-draft" data-id="${x.p.id}">Draft</button>
+        </li>`).join("")}</ol>`;
   }
 
   // one round of picks, in order, top to bottom; picks not made yet show who's up
