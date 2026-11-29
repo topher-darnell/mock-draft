@@ -35,6 +35,7 @@
   const POS_W = { QB: 2.2, EDGE: 1.6, OT: 1.45, LB: 1.3, IDL: 1.3, CB: 1.2, WR: 1.1, S: 0.95, IOL: 0.9, TE: 0.85, RB: 0.75 };
   const ROUNDS = 22;
   const BEST_KEY = "bhg-franchise-best";
+  const SAVE_KEY = "bhg-franchise-save";
 
   let D = null;              // the data file
   let me = null;             // your team abbr
@@ -65,14 +66,64 @@
     .then((data) => { D = data; showPickTeam(); })
     .catch(() => { app.innerHTML = `<p class="pg-text">Couldn't load the player list. Check your connection and refresh.</p>`; });
 
+  // ---------- saving: the whole franchise lives on this device ----------
+  // Players are stored once in a table and referenced by id, so every list keeps pointing at the same player.
+
+  function packGame(screen) {
+    const P = {};
+    const isPlayer = (v) => v && typeof v === "object" && typeof v.id === "number" && typeof v.slot === "string" && "rating" in v;
+    const enc = (v) => {
+      if (Array.isArray(v)) return v.map(enc);
+      if (isPlayer(v)) { if (!P[v.id]) P[v.id] = Object.assign({}, v); return { $p: v.id }; }
+      if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
+      return v;
+    };
+    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk });
+    return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
+  }
+  function saveGame(screen) {
+    try { localStorage.setItem(SAVE_KEY, packGame(screen)); } catch (e) { /* full or private mode: keep playing without saving */ }
+  }
+  function readSave() {
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function resumeGame(sv) {
+    const P = {};
+    for (const id in sv.P) P[id] = sv.P[id];
+    const dec = (v) => {
+      if (Array.isArray(v)) return v.map(dec);
+      if (v && typeof v === "object") { if ("$p" in v) return P[v.$p]; const o = {}; for (const k in v) o[k] = dec(v[k]); return o; }
+      return v;
+    };
+    const st = dec(sv.state);
+    ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
+    filter = "All"; view = "players"; viewTeam = null; boardRound = null;
+    STR = {};
+    for (const t in rosters) STR[t] = strength(t);
+    if (HAS_GM) GM.preload(NAME[me]);
+    updateReplacement();
+    if (sv.screen === "draft") renderDraft();
+    else if (sv.screen === "season" || sv.screen === "results") finishSeason();
+    else if (sv.screen === "rookie") renderRookieDraft();
+    else renderOffseason();
+  }
+
   // ---------- 1. pick your team ----------
 
   function showPickTeam() {
     const teams = Object.keys(DIV_OF).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     let best = null;
     try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "null"); } catch (e) { best = null; }
+    const saved = readSave();
     app.innerHTML = `
       <section class="gm-panel">
+        ${saved ? `<div class="fr-continue">
+          ${gm(saved.team, "happy", 56)}
+          <div><span class="fr-eyebrow">YOUR FRANCHISE</span><b>${esc(NAME[saved.team] || saved.team)}</b>
+          <span>${saved.screen === "draft" ? `${saved.year} draft in progress` : `${saved.year} · ${saved.seasons} season${saved.seasons === 1 ? "" : "s"} played${saved.rings ? ` · ${saved.rings} ring${saved.rings > 1 ? "s" : ""} 🏆` : ""}`}</span></div>
+          <button class="start" id="fr-continue">Continue</button>
+        </div>
+        <p class="in-note">Saved on this device. Picking a team below starts a new franchise and replaces it.</p>` : ""}
         <p class="pg-text">Build a team from <b>every active NFL player</b>. Draft 22 starters in 22 rounds against 31 GMs, then play the real ${D.season} schedule. Make the playoffs, win the Super Bowl.</p>
         <ul class="gm-rules">
           <li><b>22 rounds:</b> QB, RB, 3 WR, TE, 2 OT, 3 interior line, 2 edge, 2 DL, 2 LB, 3 CB, 2 S.</li>
@@ -80,10 +131,14 @@
           <li><b>Snake draft:</b> you pick where your team picks, then the order flips each round.</li>
         </ul>
         ${best ? `<p class="in-note">Your best: <b>${esc(best.text)}</b></p>` : ""}
-        <h2 class="fr-h2">Pick your team</h2>
+        <h2 class="fr-h2">${saved ? "Or start a new one" : "Pick your team"}</h2>
         <div class="fr-teams">${teams.map((t) => `<button class="fr-team" data-t="${t}">${gm(t, "neutral", 40)}<span>${esc(short(t))}</span></button>`).join("")}</div>
       </section>`;
     app.querySelectorAll(".fr-team").forEach((b) => b.addEventListener("click", () => startDraft(b.dataset.t)));
+    const cont = $("fr-continue");
+    if (cont) cont.addEventListener("click", () => {
+      try { resumeGame(saved); } catch (e) { app.insertAdjacentHTML("afterbegin", `<p class="in-note fr-warn">That save couldn't be opened. Start a new franchise below.</p>`); }
+    });
   }
 
   // ---------- 2. the draft ----------
@@ -209,6 +264,7 @@
   function runToMyPick() {
     while (pickNo < 32 * ROUNDS && teamAt(pickNo) !== me) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
     if (pickNo >= 32 * ROUNDS) return showSeason();
+    saveGame("draft");
     renderDraft();
   }
 
@@ -454,7 +510,9 @@
       if (DIV_OF[a] === DIV_OF[h]) { rec[win].dw++; rec[lose].dl++; }
       if (a === me || h === me) mine.push(Object.assign({ week }, g));
     }
-    season = { rec, mine };
+    // the playoffs are decided now too, so the whole season is saved before you watch it
+    season = { rec, mine, po: playoffs(rec) };
+    saveGame("season");
     const rank = Object.keys(STR).sort((x, y) => STR[y].ovr - STR[x].ovr).indexOf(me) + 1;
 
     app.innerHTML = `
@@ -529,7 +587,7 @@
 
   function finishSeason() {
     const { rec } = season;
-    const po = playoffs(rec);
+    const po = season.po || playoffs(rec);
     const conf = DIV_OF[me].slice(0, 3);
     const seed = po.seeds[conf].indexOf(me) + 1;
     const myGames = po.log.filter((g) => g.a === me || g.h === me);
@@ -547,10 +605,14 @@
     }
     const record = `${r.w}-${r.l}`;
     const text = `${record}, ${short_}`;
-    lastRec = rec; lastChamp = po.champ;
-    history.push({ year, record, result: short_, champ: po.champ === me });
+    if (!season.done) {                                // only once, even if you reopen the results
+      lastRec = rec; lastChamp = po.champ;
+      history.push({ year, record, result: short_, champ: po.champ === me });
+      saveBest(text, r.w, po.champ === me, myGames.length);
+      season.done = true;
+      saveGame("results");
+    }
     const rings = history.filter((h) => h.champ).length;
-    saveBest(text, r.w, po.champ === me, myGames.length);
 
     const gameRow = (g) => {
       const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h;
@@ -693,6 +755,7 @@
   }
 
   function renderOffseason() {
+    saveGame("offseason");
     const mine = rosters[me];
     const gone = offseasonInfo.retired.filter((x) => x.t === me).map((x) => x.p);
     const holes = ORDER.filter((s) => open[me][s] > 0);
@@ -849,6 +912,7 @@
   function runRookiesToMe() {
     while (rk.pick < 32 * RK_ROUNDS && rkTeam(rk.pick) !== me) rkCpu(rkTeam(rk.pick));
     if (rk.pick >= 32 * RK_ROUNDS) return finishRookieDraft();
+    saveGame("rookie");
     renderRookieDraft();
     app.scrollIntoView({ block: "start" });
   }

@@ -3428,3 +3428,12 @@ a, button, .filter, label { touch-action: manipulation; }
 
 .fr-rktag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: #3fbf6f; color: #12151C; font: 800 10px/1.5 Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; vertical-align: 2px; }
 .fr-rkmini { font-style: normal; font-weight: 800; color: #3fbf6f; }
+
+/* continue a saved franchise */
+.fr-continue { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 12px 14px; border: 2px solid #F2A93B; border-radius: 14px; background: var(--card); }
+.fr-continue > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-continue b { font-size: 17px; }
+.fr-continue > div > span:last-child { font-size: 13px; color: var(--muted); }
+.fr-continue .start { flex: 0 0 auto; width: auto !important; min-height: 44px; margin: 0 !important; padding: 0 18px; }
+.fr-continue { margin-top: 0; }
+.fr-continue + .in-note { margin-bottom: 14px; }
