@@ -294,6 +294,7 @@ def main():
             rows_ = list(csv.DictReader(f))
         ov = {(r["player"].strip(), r["team"].strip()): r["rating"].strip().lower() for r in rows_}
         ov_pot = {(r["player"].strip(), r["team"].strip()): (r.get("potential") or "").strip() for r in rows_}
+        ov_slot = {(r["player"].strip(), r["team"].strip()): (r.get("slot") or "").strip() for r in rows_}
         keep = []
         for x in players:
             k = (x["p"]["full_name"], TEAM.get(x["p"]["team"], x["p"]["team"]))
@@ -302,6 +303,8 @@ def main():
                 continue
             if v.isdigit():
                 x["rating"] = max(40, min(99, int(v)))
+            if ov_slot.get(k) in TOP:                      # you moved him to another position
+                x["slot"] = ov_slot[k]
             if ov_pot.get(k, "").isdigit():
                 x["pot_ov"] = max(40, min(99, int(ov_pot[k])))
             keep.append(x)
