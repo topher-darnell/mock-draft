@@ -524,7 +524,7 @@
 
   // ---------- new career ----------
   function create(f) {
-    const r = ri(64, 71), pot = clamp(r + ri(10, 26), 78, 97);
+    const r = ri(64, 71), pot = 99;
     S = { v: 1, year: D.season, R: freshLeague(), phase: "combine", broke: [], best: {}, moves: [], log: [],
       me: { name: f.name, pos: f.pos, arch: f.arch, num: f.num, college: f.college, age: 22, rating: r, pot, xp: 0, team: null, sal: 0, yrs: 0,
         earned: 0, morale: 60, hype: 15, trust: 0, inj: 0, rings: 0, yearsPro: 0, awards: [], seasons: [], sea: blank(), car: blank(), poCar: blank(), draft: null } };
@@ -534,7 +534,7 @@
     const m = S.me;
     const forty = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 }[m.pos];
     let bump = 0, note = "";
-    if (choice === "speed") { const t = Math.round((forty + rnd(-0.12, 0.1)) * 100) / 100; bump = (forty - t) * 45; note = `You ran a ${t.toFixed(2)} forty.`; m.pot = clamp(m.pot + 1, 0, 99); }
+    if (choice === "speed") { const t = Math.round((forty + rnd(-0.12, 0.1)) * 100) / 100; bump = (forty - t) * 45; note = `You ran a ${t.toFixed(2)} forty.`; }
     else if (choice === "interviews") { bump = 2; m.trust += 6; note = "Teams loved your interviews and football IQ."; }
     else { bump = rnd(-4, 6); note = bump > 2 ? "Your pro day was electric." : bump < 0 ? "Your pro day was just OK." : "Solid pro day."; }
     const stock = m.rating + (m.pot - 80) * 0.6 + bump + rnd(-2, 2);
