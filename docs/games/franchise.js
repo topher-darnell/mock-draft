@@ -51,6 +51,7 @@
   let year = 0;              // the season being played (starts at D.season)
   let history = [];          // [{year, record, result, champ}]
   let lastRec = null;        // last season's records, for the offseason order
+  let lastChamp = null;
   let viewTeam = null;
 
   const pos = (s) => `<span class="fr-pos" data-p="${s}">${s}</span>`;   // a colored position tag
@@ -110,7 +111,7 @@
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
-    year = D.season; history = []; lastRec = null;
+    year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
     runToMyPick();
@@ -210,7 +211,7 @@
     setTimeout(() => { if (pickNo === n) runToMyPick(); }, 650);
   }
 
-  if (/[?&]frdebug/.test(location.search)) window.__fr = { rosters: () => rosters, order: () => order, pool: () => pool, open: () => open };
+  if (/[?&]frdebug/.test(location.search)) window.__fr = { rosters: () => rosters, order: () => order, pool: () => pool, open: () => open, rk: () => rk };
 
   function autoRest() {
     while (pickNo < 32 * ROUNDS) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
@@ -366,24 +367,40 @@
     return `<span class="fr-pot${up >= 8 ? " big" : ""}">Pot ${p.pot}${up >= 3 ? " ▲" : ""}</span>`;
   }
 
-  function lineupHTML(t) {
+  function lineupHTML(t, opts) {
     const r = rosters[t];
     const rows = [];
     for (const s of ORDER) {
-      const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating);
+      const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]);
       for (let i = 0; i < D.slots[s]; i++) {
         const p = mine[i];
         rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
       }
     }
-    return `<ol class="fr-lineup">${rows.join("")}</ol>`;
+    const shown = new Set();
+    for (const s of ORDER) r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]).forEach((p) => shown.add(p));
+    const b = r.filter((p) => !shown.has(p)).sort((a, c) => c.rating - a.rating);
+    const benchHTML = b.length ? `<h3 class="fr-round">Bench · ${b.length}/${BENCH}</h3><ol class="fr-board fr-bench">${b.map((p) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}</span></span>${opts && opts.release && !p.expiring ? `<button class="fr-letgo fr-release" data-id="${p.id}">Release</button>` : ""}</li>`).join("")}</ol>` : "";
+    return `<ol class="fr-lineup">${rows.join("")}</ol>${benchHTML}`;
   }
 
   // ---------- 3. the season ----------
 
+  // the best players at each spot start; everyone else is on the bench
+  const BENCH = 8;
+  function starters(t) {
+    const out = [];
+    for (const s of ORDER) out.push(...rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]));
+    return out;
+  }
+  const bench = (t) => { const st = new Set(starters(t)); return rosters[t].filter((p) => !st.has(p)); };
+  function recalcOpen(t) {
+    for (const s of ORDER) open[t][s] = Math.max(0, D.slots[s] - rosters[t].filter((p) => p.slot === s).length);
+  }
+
   function strength(t) {
     let off = 0, def = 0;
-    for (const p of rosters[t]) {
+    for (const p of starters(t)) {
       if (OFF_W[p.slot]) off += OFF_W[p.slot] * p.rating;
       if (DEF_W[p.slot]) def += DEF_W[p.slot] * p.rating;
     }
@@ -521,7 +538,7 @@
     }
     const record = `${r.w}-${r.l}`;
     const text = `${record}, ${short_}`;
-    lastRec = rec;
+    lastRec = rec; lastChamp = po.champ;
     history.push({ year, record, result: short_, champ: po.champ === me });
     const rings = history.filter((h) => h.champ).length;
     saveBest(text, r.w, po.champ === me, myGames.length);
@@ -618,9 +635,10 @@
     for (const t in rosters) {
       rosters[t] = rosters[t].filter((p) => {
         agePlayer(p);
-        if (retires(p)) { retired.push({ t, p }); open[t][p.slot]++; return false; }
+        if (retires(p)) { retired.push({ t, p }); return false; }
         return true;
       });
+      recalcOpen(t);
     }
     pool = pool.filter((p) => { agePlayer(p); return !retires(p); });
     // contracts: a year comes off every deal; free agents set a new asking price
@@ -640,24 +658,23 @@
       }
     }
     pool.sort((a, b) => b.rating - a.rating);
-    // worst record fills its holes first; the teams that finished below you go before you
+    // worst record picks first in the rookie draft and fills its holes first in free agency; the champ goes last
     const worstFirst = Object.keys(rosters).sort((a, b) => (lastRec[a].w - lastRec[b].w) || (lastRec[a].pf - lastRec[a].pa) - (lastRec[b].pf - lastRec[b].pa));
+    if (lastChamp) { worstFirst.splice(worstFirst.indexOf(lastChamp), 1); worstFirst.push(lastChamp); }
     const myIdx = worstFirst.indexOf(me);
-    updateReplacement();
-    for (const t of worstFirst.slice(0, myIdx)) fillTeam(t);
-    offseasonInfo = { retired, expired, after: worstFirst.slice(myIdx + 1) };
+    offseasonInfo = { retired, expired, worstFirst, before: worstFirst.slice(0, myIdx), after: worstFirst.slice(myIdx + 1), phase: "contracts", rookies: [] };
     renderOffseason();
   }
 
   function resign(p) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; delete p.expiring; }
   function letGo(t, p) {
-    rosters[t].splice(rosters[t].indexOf(p), 1); open[t][p.slot]++;
+    rosters[t].splice(rosters[t].indexOf(p), 1); recalcOpen(t);
     delete p.expiring; p.ask = p.ask || askFor(p); p.team = t; pool.push(p);
   }
   function sign(t, p) {
     pool.splice(pool.indexOf(p), 1);
     if (p.ask) { p.sal = p.ask.sal; p.yrs = p.ask.yrs; delete p.ask; }
-    p.change = p.change || 0; rosters[t].push(p); open[t][p.slot]--;
+    p.change = p.change || 0; rosters[t].push(p); recalcOpen(t);
   }
 
   function fillTeam(t) {
@@ -675,13 +692,15 @@
     const bigRet = offseasonInfo.retired.filter((x) => x.t !== me).sort((a, b) => b.p.rating - a.p.rating).slice(0, 5);
     const avgChange = mine.reduce((n, p) => n + p.change, 0) / Math.max(1, mine.length);
     const mood = gone.length >= 3 ? "shocked" : avgChange >= 1 ? "happy" : avgChange <= -1 ? "disappointed" : "neutral";
-    const line = expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
+    const phase = offseasonInfo.phase;
+    const myRookies = offseasonInfo.rookies;
+    const line = phase === "fa" && !holes.length ? (myRookies.length ? "Rookies are in. Let's see what they've got." : "Roster's set. Let's go.") : expiring.length ? `${expiring.length} contract${expiring.length > 1 ? "s are" : " is"} up. Pay them or let them walk.` : holes.length ? `${holes.reduce((n, s) => n + open[me][s], 0)} open spot${holes.reduce((n, s) => n + open[me][s], 0) > 1 ? "s" : ""}. Go find somebody.` : avgChange >= 1 ? "The young guys got better. Love to see it." : "Same group. Run it back.";
     const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span>` : ""}</span>${extra}</li>`;
     const contractsHTML = expiring.length ? `<h2 class="fr-h2">Contracts up</h2><p class="in-note">Their old deals are off your cap. Re-sign them at what they're asking, or let them go and fill the spot.</p><ol class="fr-board">${expiring.map((p) => row(p, `<span class="fr-deal">${p.ask.sal <= capSpace(me) - MIN_SAL * spotsLeft(me) ? `<button class="fr-draft fr-resign" data-id="${p.id}">Re-sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`}<button class="fr-letgo" data-id="${p.id}">Let go</button></span>`)).join("")}</ol>` : "";
     const chg = (p) => `<span class="fr-chg ${p.change > 0 ? "up" : "down"}">${p.change > 0 ? "+" : ""}${p.change}</span>`;
 
     let signHTML = "";
-    if (holes.length) {
+    if (holes.length && phase === "fa") {
       // the best ones you can pay, plus a couple of bigger names to show what's out there
       const fa = (sl) => {
         const all = pool.filter((p) => p.slot === sl);
@@ -703,16 +722,20 @@
         </div>
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
       </div>
+      <ol class="fr-steps">${[["contracts", "Contracts"], ["draft", "Rookie draft"], ["fa", "Free agency"]].map(([k, l], i) => `<li class="${k === phase ? "on" : (phase === "fa" || (phase === "draft" && i === 0)) ? "done" : ""}">${i + 1}. ${l}</li>`).join("")}</ol>
       ${capBar(me)}
-      ${holes.length || expiring.length ? "" : `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>`}
-      ${contractsHTML}
-      ${gone.length ? `<h2 class="fr-h2">Retired</h2><ol class="fr-board">${gone.map((p) => row(p, `<span class="fr-chg down">Retired</span>`)).join("")}</ol>` : ""}
+      ${phase === "contracts" && !expiring.length ? `<button class="start gm-wide" id="fr-rookies">Go to the ${year} rookie draft →</button>` : ""}
+      ${phase === "fa" && !holes.length && rosters[me].length <= 22 + BENCH ? `<button class="start gm-wide" id="fr-play">Play the ${year} season →</button>` : ""}
+      ${phase === "contracts" ? contractsHTML : ""}
+      ${phase === "contracts" && gone.length ? `<h2 class="fr-h2">Retired</h2><ol class="fr-board">${gone.map((p) => row(p, `<span class="fr-chg down">Retired</span>`)).join("")}</ol>` : ""}
+      ${phase === "fa" && myRookies.length ? `<h2 class="fr-h2">Your rookies</h2><ol class="fr-board">${myRookies.map((p) => row(p, `<span class="fr-chg up">${money(p.sal)}</span>`)).join("")}</ol>` : ""}
       ${signHTML}
-      ${up.length ? `<h2 class="fr-h2">Got better</h2><ol class="fr-board">${up.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
-      ${down.length ? `<h2 class="fr-h2">Slowed down</h2><ol class="fr-board">${down.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
-      ${bigRet.length ? `<h2 class="fr-h2">Around the league</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> retired · ${x.p.slot} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>` : ""}
-      <h2 class="fr-h2">Your lineup · ${mine.length}/22</h2>
-      ${lineupHTML(me)}`;
+      ${phase === "contracts" && up.length ? `<h2 class="fr-h2">Got better</h2><ol class="fr-board">${up.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
+      ${phase === "contracts" && down.length ? `<h2 class="fr-h2">Slowed down</h2><ol class="fr-board">${down.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
+      ${phase === "contracts" && bigRet.length ? `<h2 class="fr-h2">Around the league</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> retired · ${x.p.slot} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>` : ""}
+      <h2 class="fr-h2">Your team · ${Math.min(22, starters(me).length)}/22 starters</h2>
+      ${phase === "fa" && rosters[me].length > 22 + BENCH ? `<p class="in-note fr-warn">Too many players: release ${rosters[me].length - 22 - BENCH} from your bench.</p>` : ""}
+      ${lineupHTML(me, { release: phase === "fa" })}`;
     app.querySelectorAll(".fr-sign").forEach((b) => b.addEventListener("click", () => {
       const p = pool.find((x) => x.id === Number(b.dataset.id));
       if (!p || !open[me][p.slot] || !canAfford(me, p)) return;
@@ -736,13 +759,150 @@
       }
       renderOffseason();
     });
+    const rookiesBtn = $("fr-rookies");
+    if (rookiesBtn) rookiesBtn.addEventListener("click", startRookieDraft);
+    app.querySelectorAll(".fr-release").forEach((b) => b.addEventListener("click", () => {
+      const p = rosters[me].find((x) => x.id === Number(b.dataset.id));
+      if (p) { letGo(me, p); pool.sort((a, c) => c.rating - a.rating); renderOffseason(); }
+    }));
     const play = $("fr-play");
     if (play) play.addEventListener("click", () => {
+      if (rosters[me].length > 22 + BENCH) return;
       updateReplacement();
       for (const t of offseasonInfo.after) fillTeam(t);
       showSeason();
     });
     app.scrollIntoView({ block: "start" });
+  }
+
+  // ---------- 6. the rookie draft ----------
+  // Made-up college prospects: invented names, real schools. 3 rounds, worst record first, every round.
+
+  const RK_ROUNDS = 3, CLASS_SIZE = 160;
+  const FIRST = ["Jalen", "Marcus", "Tyler", "Caleb", "Deshawn", "Brady", "Malik", "Trey", "Isaiah", "Cole", "Jordan", "Darius", "Nolan", "Xavier", "Quincy", "Elijah", "Bryce", "Damon", "Kendrick", "Luke", "Terrance", "Owen", "Jamarcus", "Devin", "Grant", "Rashad", "Carson", "Tobias", "Andre", "Miles", "Keon", "Brock", "Zion", "Reggie", "Hunter", "Dominic", "Cam", "Javion", "Wyatt", "Trevon", "Nate", "Elias", "Kobe", "Tre'Shaun", "Amari", "Gavin", "Jace", "Kellen", "Mason", "Bo", "Dante", "Roman", "Silas", "Tavion", "Corey", "Josiah", "Kai", "Landon", "Omar", "Ty"];
+  const LAST = ["Whitfield", "Okafor", "Brannigan", "Castellano", "Pruitt", "Dawkins-Lee", "Marrow", "Fontaine", "Holloway", "Kessler", "Ambrose", "Vickers", "Oduya", "Strickland", "Pemberton", "Rourke", "Galloway", "Tillman", "Beaumont", "Okonjo", "Thibault", "Merriweather", "Calloway", "Lindqvist", "Bramble", "Ashby", "Rutledge", "Mbeki", "Hargrove", "Stanton", "Delacroix", "Yarbrough", "Quarles", "Winslow", "Fairbanks", "Abernathy", "Kincaid", "Lovell", "Mayfield-Ross", "Oyelaran", "Sutter", "Prescott-Hall", "Nwankwo", "Draper", "Haskins-Bell", "Coldwell", "Rainey", "Bellamy", "Tolliver", "Ingram-Wade", "Sorensen", "Lockhart", "Emeka", "Varner", "Gentry", "Halsey", "Burrell", "Achebe", "Crandall", "Wexford"];
+  const SCHOOLS = ["Alabama", "Georgia", "Ohio State", "Michigan", "LSU", "Texas", "Oregon", "Clemson", "Penn State", "Notre Dame", "USC", "Florida State", "Miami", "Tennessee", "Oklahoma", "Texas A&M", "Ole Miss", "Auburn", "Washington", "Utah", "Iowa", "Wisconsin", "Florida", "Missouri", "Kansas State", "Arizona State", "Louisville", "Boise State", "TCU", "Duke", "Baylor", "Minnesota", "Colorado", "South Carolina", "Kentucky", "Iowa State", "SMU", "Toledo", "North Dakota State", "Jackson State"];
+  const CLASS_MIX = { QB: 9, RB: 12, WR: 22, TE: 10, OT: 15, IOL: 17, EDGE: 16, IDL: 15, LB: 14, CB: 18, S: 12 };
+  let nextId = 0;
+  const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function makeClass() {
+    const taken = new Set(D.players.map((x) => x[0]));
+    for (const t in rosters) rosters[t].forEach((p) => taken.add(p.name));
+    pool.forEach((p) => taken.add(p.name));
+    const slots = [];
+    for (const sl of ORDER) for (let i = 0; i < CLASS_MIX[sl]; i++) slots.push(sl);
+    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+    return slots.map((slot, i) => {
+      let name; do name = `${pick1(FIRST)} ${pick1(LAST)}`; while (taken.has(name)); taken.add(name);
+      const top = 1 - i / CLASS_SIZE;                     // the class is ordered best prospect first
+      const rating = Math.max(45, Math.min(82, Math.round(50 + 28 * Math.pow(top, 1.8) + rnd(-3, 3))));
+      const pot = Math.min(MAXR[slot], Math.round(rating + rnd(6, 22) * (0.6 + 0.6 * top)));
+      const age = Math.random() < 0.3 ? 21 : Math.random() < 0.7 ? 22 : 23;
+      return { id: nextId++, name, team: "Rookie", slot, rating, pot, age, school: pick1(SCHOOLS), line: "", sal: MIN_SAL, yrs: 4, change: 0, rookie: true };
+    }).sort((a, b) => (b.rating + 0.4 * b.pot) - (a.rating + 0.4 * a.pot));
+  }
+
+  let rk = null;   // { order, pick, cls, picks }
+
+  function startRookieDraft() {
+    rk = { order: offseasonInfo.worstFirst, pick: 0, cls: makeClass(), picks: [] };
+    offseasonInfo.phase = "draft";
+    rkFilter = "All";
+    runRookiesToMe();
+  }
+  const rkTeam = (n) => rk.order[n % 32];
+  const rkPay = (n) => r1(0.9 + 10 * Math.exp(-n / 22));          // rookie scale: about $10.9M at #1, ~$1M late
+  const rkRoom = (t) => rosters[t].length < 22 + BENCH;
+  const rkCanAfford = (t, n) => rkPay(n) <= capSpace(t) - MIN_SAL * spotsLeft(t) + 0.001;
+
+  function rkTake(t, p) {
+    const n = rk.pick;
+    rk.cls.splice(rk.cls.indexOf(p), 1);
+    p.sal = rkPay(n); p.yrs = 4; p.team = t;
+    p.line = `${p.school} · Round ${Math.floor(n / 32) + 1}, pick ${n + 1}`;
+    rosters[t].push(p); recalcOpen(t);
+    rk.picks.push({ n: n + 1, t, p });
+    if (t === me) offseasonInfo.rookies.push(p);
+    rk.pick++;
+  }
+  function rkCpu(t) {
+    if (!rkRoom(t) || !rkCanAfford(t, rk.pick)) { rk.pick++; return; }   // no room or no money: pass
+    let best = null, bv = -1e9;
+    for (const p of rk.cls.slice(0, 40)) {
+      const startNow = open[t][p.slot] > 0 || rosters[t].filter((x) => x.slot === p.slot).every((x) => x.rating < p.rating);
+      const v = (1 + POS_W[p.slot]) / 2 * (p.rating - 55) + 0.5 * (p.pot - p.rating) + (startNow ? 8 : 0) + rnd(-3, 3);
+      if (v > bv) { bv = v; best = p; }
+    }
+    if (best) rkTake(t, best); else rk.pick++;
+  }
+  function runRookiesToMe() {
+    while (rk.pick < 32 * RK_ROUNDS && rkTeam(rk.pick) !== me) rkCpu(rkTeam(rk.pick));
+    if (rk.pick >= 32 * RK_ROUNDS) return finishRookieDraft();
+    renderRookieDraft();
+    app.scrollIntoView({ block: "start" });
+  }
+  function finishRookieDraft() {
+    // the rest of the class are undrafted free agents
+    for (const p of rk.cls) { p.line = `${p.school} · undrafted`; p.ask = { sal: MIN_SAL, yrs: 2 }; pool.push(p); }
+    rk.cls = [];
+    pool.sort((a, b) => b.rating - a.rating);
+    // computer teams over the roster limit cut their lowest-rated bench players
+    for (const t in rosters) {
+      if (t === me) continue;
+      while (rosters[t].length > 22 + BENCH) { const b = bench(t).sort((a, c) => a.rating - c.rating)[0]; if (!b) break; letGo(t, b); }
+    }
+    updateReplacement();
+    for (const t of offseasonInfo.before) fillTeam(t);
+    offseasonInfo.phase = "fa";
+    renderOffseason();
+  }
+
+  let rkFilter = "All";
+  function renderRookieDraft() {
+    const n = rk.pick, round = Math.floor(n / 32) + 1;
+    const myStarterAt = (sl) => rosters[me].filter((x) => x.slot === sl).sort((a, b) => b.rating - a.rating).slice(0, D.slots[sl]);
+    const wouldStart = (p) => { const st = myStarterAt(p.slot); return st.length < D.slots[p.slot] || st[st.length - 1].rating < p.rating; };
+    const list = rk.cls.filter((p) => rkFilter === "All" || p.slot === rkFilter).slice().sort(sortBy === "pot" ? (a, b) => b.pot - a.pot || b.rating - a.rating : (a, b) => b.rating - a.rating || b.pot - a.pot).slice(0, 40);
+    const ok = rkRoom(me) && rkCanAfford(me, n);
+    const nextMine = (() => { for (let k = n + 1; k < 32 * RK_ROUNDS; k++) if (rkTeam(k) === me) return k + 1; return null; })();
+    app.innerHTML = `
+      <div class="fr-clock">
+        <div class="fr-clock-text">
+          <span class="fr-eyebrow">${year} ROOKIE DRAFT · ROUND ${round} · PICK ${n + 1}</span>
+          <b>${esc(NAME[me])}</b>
+          <span class="fr-quote">${esc(!rkRoom(me) ? "Roster's full. Release somebody after the draft, or pass." : `This pick pays ${money(rkPay(n))} a year for 4 years.`)}</span>
+        </div>
+        ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], "neutral", 84)}</div>` : ""}
+      </div>
+      ${capBar(me)}
+      <div class="fr-chips" role="group" aria-label="Filter by position">
+        ${["All", ...ORDER].map((sl) => `<button class="fr-chip${sl === rkFilter ? " on" : ""}" data-f="${sl}">${sl === "All" ? "" : `<b class="fr-dot" data-p="${sl}"></b>`}${sl}</button>`).join("")}
+      </div>
+      <div class="fr-sort" role="group" aria-label="Sort by">Sort: ${[["rating", "Rating"], ["pot", "Potential"]].map(([k, l]) => `<button class="fr-sortb${sortBy === k ? " on" : ""}" data-s="${k}">${l}</button>`).join("")}</div>
+      <ol class="fr-board">${list.map((p) => `
+        <li class="fr-row">
+          <span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span>
+          <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${esc(p.school)} · Age ${p.age} · ${potTag(p)}</span><span class="fr-why">${wouldStart(p) ? "Would start for you" : `Your ${p.slot}s: ${myStarterAt(p.slot).map((x) => x.rating).join(", ")}`}</span></span>
+          ${ok ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : ""}
+        </li>`).join("")}</ol>
+      <div class="bz-buttons">
+        <button class="secondary" id="rk-pass">Pass on this pick</button>
+        <button class="secondary" id="rk-auto">Auto-draft for me</button>
+      </div>
+      ${nextMine ? `<p class="in-note">Your next pick: #${nextMine}</p>` : ""}
+      ${rk.picks.length ? `<h2 class="fr-h2">Picks so far</h2><ol class="fr-feed fr-allpicks">${rk.picks.slice(-12).reverse().map((x) => `<li class="${x.t === me ? "mine" : ""}">${gm(x.t, "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span> (pot ${x.p.pot})</span></li>`).join("")}</ol>` : ""}`;
+    app.querySelectorAll(".fr-chip").forEach((b) => b.addEventListener("click", () => { rkFilter = b.dataset.f; renderRookieDraft(); }));
+    app.querySelectorAll(".fr-sortb").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderRookieDraft(); }));
+    app.querySelectorAll(".fr-draft").forEach((b) => b.addEventListener("click", () => {
+      const p = rk.cls.find((x) => x.id === Number(b.dataset.id));
+      if (p && rkTeam(rk.pick) === me && ok) { rkTake(me, p); runRookiesToMe(); }
+    }));
+    $("rk-pass").addEventListener("click", () => { rk.pick++; runRookiesToMe(); });
+    $("rk-auto").addEventListener("click", () => {
+      while (rk.pick < 32 * RK_ROUNDS) rkCpu(rkTeam(rk.pick));
+      finishRookieDraft();
+    });
   }
 
   function saveBest(text, w, champ, playoffGames) {

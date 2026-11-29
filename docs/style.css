@@ -3417,3 +3417,11 @@ a, button, .filter, label { touch-action: manipulation; }
 .fr-nocap { flex: 0 0 auto; min-width: 64px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2; color: #e5605a; }
 .fr-deal { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
 .fr-letgo { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: 600 13px Inter, sans-serif; cursor: pointer; }
+
+/* offseason steps + bench */
+.fr-steps { list-style: none; display: flex; gap: 6px; margin: 0 0 10px; padding: 0; font-size: 12px; font-weight: 700; }
+.fr-steps li { flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px; background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+.fr-steps li.on { background: #F2A93B; border-color: #F2A93B; color: #12151C; }
+.fr-steps li.done { color: #3fbf6f; }
+.fr-bench .fr-row { opacity: .9; }
+.fr-warn { color: #e5605a !important; font-weight: 700; }
