@@ -108,11 +108,13 @@
     const DEF_W = { EDGE: 0.12, IDL: 0.08, LB: 0.07, CB: 0.09, S: 0.095 };
     const roster = S.R[t].slice();
     if (t === S.me.team && S.me.inj === 0 && role().start) roster.push({ s: S.me.pos, r: S.me.rating, me: true });
+    const cap = t === S.me.team && S.me.abil && hasAb("leader") ? 1.5 : 0;
     let off = 0, def = 0;
     for (const s in D.slots) {
       const top = roster.filter((p) => p.s === s).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.r - a.r).slice(0, D.slots[s]);
       for (const p of top) { if (OFF_W[s]) off += OFF_W[s] * p.r; if (DEF_W[s]) def += DEF_W[s] * p.r; }
     }
+    off += cap; def += cap;
     return { off, def, ovr: Math.round((off + def) / 2) };
   }
   function score(off, oppDef, edge) {
@@ -141,6 +143,11 @@
     const m = S.me, st = blank();
     const hero = !!m.awards;                         // you (not the rival or the rest of the league): the offense looks your way
     let r = m.rating + (hero ? 4 : 0) + (m.morale - 50) / 25 + gauss() * 2;
+    if (hero) {
+      if (hasAb("unstoppable")) r += 3;
+      if (hasAb("clutch") && Math.abs(pts - oppPts) <= 7) r += 4;
+      if (hasAb("stage") && (S.phase === "playoffs" || (S.rival && S.curOpp === S.rival.team))) r += 5;
+    }
     const ar = m.arch, rl = role();
     const play = startNow || Math.random() < (m.pos === "QB" ? 0.02 : 0.9);
     if (!play) return { st, played: false };
@@ -171,7 +178,7 @@
       st.rcy = Math.round(st.rec * rnd(5, 10));
       st.rctd = binom(passTd, ar === "receiving" ? 0.12 : 0.06);
     } else if (m.pos === "WR" || m.pos === "TE") {
-      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0095 : 0.008), 0.08, 0.34) - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
+      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0095 : 0.008), 0.08, hero ? 0.4 : 0.34) - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
       const share = (startNow ? base : 0.05) * rnd(0.55, 1.45) * (focus === "reps" ? 1.1 : 1) * (m.pos === "TE" && ar === "block" ? 0.7 : 1);
       st.rcy = Math.round(passYds * share);
       st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(12.8 + gauss() * 2.5 + (ar === "deep" ? 3 : ar === "route" ? -1.5 : 0) - (m.pos === "TE" ? 1.5 : 0), 5, 24))) : 0;
@@ -187,7 +194,14 @@
       st.ff = Math.random() < 0.04 * u ? 1 : 0;
       if (st.sk + st.dint + st.pd + st.ff > st.tk) st.tk += st.sk;
     }
+    if (hero) abilityBoost(st);
     return { st, played: true };
+  }
+  function abilityBoost(st) {
+    const off = POS[S.me.pos].off, q = S.me.pos === "QB";
+    if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
+    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.round(st.car * 1.15); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk = Math.round(st.tk * 1.15) + (Math.random() < 0.3 ? 1 : 0); if (Math.random() < 0.12) st.sk++; } }
+    if (hasAb("td") && Math.random() < 0.2) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
   const defPts = (s) => s.tk + s.sk * 4 + s.dint * 5 + s.pd * 1.5 + s.ff * 3;
@@ -273,12 +287,45 @@
   }
 
   // ---------- progression ----------
-  const xpNeed = (r) => 40 + 3 * (r - 60);
+  // You earn skill points (big games, wins, awards, records, story choices) and spend them on your skills.
+  // Your rating is the average of your 4 skills. Abilities unlock at 80, 85, 90 and 95.
+  const xpNeed = () => 15;
+  const SKILLS = {
+    QB: ["Arm strength", "Accuracy", "Vision", "Mobility"], RB: ["Speed", "Power", "Elusiveness", "Hands"],
+    WR: ["Speed", "Hands", "Route running", "Release"], TE: ["Hands", "Route running", "Blocking", "Strength"],
+    EDGE: ["Speed", "Power", "Pass rush moves", "Tackling"], IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness"],
+    LB: ["Tackling", "Coverage", "Blitzing", "Speed"], CB: ["Speed", "Coverage", "Ball skills", "Press"], S: ["Speed", "Coverage", "Ball skills", "Tackling"]
+  };
+  const ABIL = {
+    bigplay: [["Home Run Hitter", "+12% yards on every play"], ["Ballhawk", "More interceptions"]],
+    volume: [["Go-To Guy", "More touches every game"], ["Relentless", "More tackles and sacks"]],
+    td: [["Red Zone Threat", "More touchdowns"], ["Strip Specialist", "More forced fumbles and sacks"]],
+    iron: [["Iron Man", "60% fewer injuries"]], clutch: [["Clutch", "Play better in close games"]],
+    leader: [["Team Captain", "Your whole team plays better"]], stage: [["Big Stage", "Play your best in the playoffs and vs your rival"]],
+    unstoppable: [["Unstoppable", "+3 to your rating in every game"]]
+  };
+  const MILESTONES = [[80, ["bigplay", "volume"]], [85, ["td", "iron"]], [90, ["clutch", "leader"]], [95, ["stage", "unstoppable"]]];
+  const abilName = (id) => { const a = ABIL[id]; return (a.length > 1 && !POS[S.me.pos].off ? a[1] : a[0]); };
+  const hasAb = (id) => !!(S.me.abil && Object.values(S.me.abil).includes(id));
+  const skillCost = (v) => (v < 80 ? 1 : v < 88 ? 2 : v < 94 ? 3 : 4);
+  const ovrOf = (sk) => Math.round(sk.reduce((a, b) => a + b, 0) / sk.length);
+  function initSkills(m) {
+    const off = [3, 1, -1, -3].sort(() => Math.random() - 0.5);
+    m.skills = off.map((o) => clamp(m.rating + o, 40, 99)); m.sp = m.sp || 0; m.abil = m.abil || {};
+    m.rating = ovrOf(m.skills);
+  }
+  const pendingAbility = () => MILESTONES.find(([t]) => S.me.rating >= t && !S.me.abil[t]);
+  function upgrade(i) {
+    const m = S.me, c = skillCost(m.skills[i]);
+    if (m.sp < c || m.skills[i] >= 99) return;
+    m.sp -= c; m.skills[i]++; const before = m.rating; m.rating = ovrOf(m.skills);
+    if (m.rating > before) ui.msg = `Rating up to ${m.rating}!${pendingAbility() ? " New ability unlocked below." : ""}`;
+    save(); render();
+  }
   function levelUp() {
     const m = S.me; let ups = 0;
     if (m.xp < 0) m.xp = 0;
-    while (m.rating < m.pot && m.xp >= xpNeed(m.rating)) { m.xp -= xpNeed(m.rating); m.rating++; ups++; }
-    if (m.rating >= m.pot) m.xp = Math.min(m.xp, xpNeed(m.rating));
+    while (m.xp >= 24) { m.xp -= 24; m.sp = (m.sp || 0) + 1; ups++; }
     if (ups) ui.up = (ui.up || 0) + ups;
     return ups;
   }
@@ -292,6 +339,7 @@
       const key = `${type}-${k}`, had = S.broke.find((b) => b.key === key);
       if (had && had.v >= v) return;
       if (had) had.v = v; else S.broke.push({ key, type, k, v, y: S.year });
+      if (!had) S.me.sp = (S.me.sp || 0) + 3;
       if (!had || type === "game") out.push(`${v > r[0] ? "🏆 NEW NFL RECORD" : "🏆 Tied the NFL record"}: ${fmt(v)} ${STAT_NAME[k].toLowerCase()} in a ${type}${v > r[0] ? `, passing ${r[1]}` : ""}!`);
     };
     for (const [k] of STATS) {
@@ -320,7 +368,7 @@
     ui.up = 0;
     // training
     focus = "none";
-    m.xp += 6 + (mentorHere() ? 4 : 0);
+    m.xp += 2 + (mentorHere() ? 4 : 0);
     // a starter ahead of you gets hurt
     const rl0 = role();
     if (!rl0.start && S.fillIn === 0 && Math.random() < 0.035) {
@@ -337,6 +385,7 @@
     leagueWeek(wk);
     const home = g[2] === m.team, us = home ? res[1] : res[0], them = home ? res[0] : res[1], opp = home ? g[1] : g[2];
     let line = blank(), played = false, out = false;
+    S.curOpp = opp;
     if (m.inj > 0) { out = true; m.inj--; }
     else {
       const rl = role();
@@ -346,7 +395,7 @@
       line = r.st; played = r.played;
       if (S.revenge) { S.revenge = false; m.morale = clamp(m.morale + 2, 0, 100); }
       // injury
-      if (played && Math.random() < 0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 30) * 0.004) {
+      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 30) * 0.004) * (hasAb("iron") ? 0.4 : 1)) {
         m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
       }
     }
@@ -402,7 +451,7 @@
   function playPlayoffRound(focus) {
     const po = S.po, m = S.me, myConf = DIV_OF[m.team].slice(0, 3);
     ui.up = 0;
-    focus = "none"; m.xp += 6;
+    focus = "none"; m.xp += 2;
     let mine = null;
     if (po.round < 3) {
       for (const c of ["AFC", "NFC"]) {
@@ -436,6 +485,7 @@
       S.log.push(S.last);
       levelUp();
       if (us < them) { po.out = `Lost in the ${ROUNDS[po.round]}`; endSeason(); return; }
+      m.sp = (m.sp || 0) + 1;
       if (po.round === 3) { po.out = "Won the Super Bowl"; m.rings++; queueStory(`ring:${S.year}`); endSeason(); return; }
     }
     po.round++;
@@ -465,6 +515,9 @@
     const m = S.me;
     const aw = awards();
     for (const a of aw) m.awards.push({ y: S.year, a });
+    const AW_SP = { "First-team All-Pro": 5, "Pro Bowl": 3, MVP: 8, "Offensive Player of the Year": 5, "Defensive Player of the Year": 5, "Offensive Rookie of the Year": 4, "Defensive Rookie of the Year": 4 };
+    const earned = aw.reduce((n, a) => n + (AW_SP[a] || 0), 0) + (S.po.out === "Won the Super Bowl" ? 5 : 0);
+    m.sp = (m.sp || 0) + earned; S.awSP = earned;
     const r = S.rec[m.team];
     m.seasons.push({ y: S.year, t: m.team, age: m.age, r: m.rating, st: Object.assign({}, m.sea), rec: `${r[0]}-${r[1]}`, res: S.po.out || (S.po.champ === m.team ? "Won the Super Bowl" : ""), aw });
     S.phase = "offseason";
@@ -489,9 +542,9 @@
     const m = S.me;
     m.age++; m.yearsPro++;
     // the body: young players grow, older ones slow down
-    const d = m.age <= 25 ? ri(0, 2) : m.age <= 29 ? ri(0, 1) : m.age <= 31 ? ri(-2, 0) : m.age <= 33 ? ri(-4, -1) : ri(-6, -2);
-    m.rating = clamp(m.rating + d, 40, 99);
-    if (m.age >= 30) m.pot = Math.min(m.pot, m.rating + 1);
+    m.sp = (m.sp || 0) + (m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
+    if (m.age >= 30) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 31 ? ri(0, 1) : m.age <= 33 ? ri(1, 2) : ri(1, 3)) - (i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) ? 1 : 0), 40, 99));
+    m.rating = ovrOf(m.skills);
     m.yrs--;
     ageLeague();
     rivalOffseason();
@@ -565,6 +618,7 @@
     m.draft = undrafted ? { year: S.year, round: 0, pick: 0, team } : { year: S.year, round: Math.ceil(n / 32), pick: n, team };
     m.sal = undrafted ? 0.9 : rookiePay(n); m.yrs = undrafted ? 3 : 4;
     m.rating = undrafted ? 72 : clamp(Math.round(80 - (n - 1) / 257 * 8 + rnd(-0.6, 0.6)), 72, 80);
+    initSkills(m);
     m.xp = 0;
     S.combineNote = note;
     const R = S.rival;
@@ -956,14 +1010,14 @@
   function header() {
     const m = S.me, rl = m.team && S.phase !== "retired" ? role() : null;
     const status = S.phase === "season" ? `${S.year} · Week ${S.week}` : S.phase === "playoffs" ? `${S.year} playoffs` : S.phase === "offseason" ? `${S.year} offseason` : "Retired";
-    const tabs = [["home", "Home"], ["story", "Story"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["trophies", "Awards"]];
+    const tabs = [["home", "Home"], ["story", "Story"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
         <div class="fh-name"><b>${esc(m.name)}</b><span>${m.pos}${rl ? ` · ${short(m.team)} · ${rl.start ? "Starter" : "Backup"}` : S.phase === "retired" ? " · Retired" : ""} · Age ${m.age}</span></div>
-        <div class="cr-ovr"><b>${m.rating}</b><span>pot ${m.pot}</span></div>
+        <div class="cr-ovr"><b>${m.rating}</b><span>${m.sp ? `⭐ ${m.sp} pts` : "OVR"}</span></div>
       </div>
       <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>Injured (${m.inj} wk)</em>` : ""}</p>
-      <nav class="fh-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" class="fh-tab${ui.tab === k ? " on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>
+      <nav class="fh-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" class="fh-tab${ui.tab === k ? " on" : ""}" data-tab="${k}">${l}${k === "player" && m.skills && (m.sp >= 1 || pendingAbility()) ? "<i>!</i>" : ""}</button>`).join("")}</nav>
     </div>`;
   }
   function meter(label, v, max, cls) {
@@ -984,7 +1038,7 @@
       ${L.played && POS[m.pos].off && L.fp ? `<p class="in-note">${L.fp} fantasy points</p>` : ""}
       ${L.riv ? `<p class="cr-rivline">🔥 ${esc(S.rival.name)}: ${esc(lineText(L.riv, S.rival.pos))}</p>` : ""}
       ${(L.recs || []).map((r) => `<p class="cr-rec">${esc(r)}</p>`).join("")}
-      ${ui.up ? `<p class="cr-up">⬆ Rating up ${ui.up} to ${m.rating}</p>` : ""}
+      ${ui.up ? `<p class="cr-up">⭐ +${ui.up} skill point${ui.up > 1 ? "s" : ""}</p>` : ""}
     </div>`;
   }
   function eventCard() {
@@ -1001,6 +1055,7 @@
       h += resultCard(S.last);
       if (curStory()) return h + storyCard();
       if (S.ev) return h + eventCard();
+      h += upBanner();
       const opp = g ? (g[1] === m.team ? g[2] : g[1]) : null;
       h += `<div class="fh-next"><span>WEEK ${S.week} · ${r[0]}-${r[1]}</span>
         <b>${g ? `${g[2] === m.team ? "vs" : "@"} ${esc(full(opp))}` : "Bye week"}</b>
@@ -1017,6 +1072,11 @@
     } else if (S.phase === "offseason") h += curStory() ? storyCard() : offseason();
     else if (S.phase === "retired") h += curStory() ? storyCard() : retiredView();
     return h;
+  }
+  function upBanner() {
+    const m = S.me, pa = m.skills && pendingAbility();
+    if (!m.skills || (!pa && (m.sp || 0) < 3)) return "";
+    return `<button class="cr-upb" data-tab="player">${pa ? `🔓 New ability unlocked at ${pa[0]}! Pick it →` : `⭐ You have ${m.sp} skill points. Upgrade your player →`}</button>`;
   }
   function snapshot() {
     const m = S.me, s = m.sea, k = KEY[m.pos];
@@ -1081,6 +1141,7 @@
       <h2 class="fr-big">${last.rec}</h2><p class="fr-headline">${esc(last.res)}${last.res === "Won the Super Bowl" ? " 🏆" : ""}</p>
       <p class="cr-line">${esc(lineText(Object.assign(blank(), last.st, { g: last.st.g })))}</p>
       <p class="in-note">${last.st.g} games · ${last.st.gs} starts</p></div>`;
+    h += upBanner();
     if (o.aw.length) h += `<h2 class="fr-h2">Awards</h2><div class="cr-awards">${o.aw.map((a) => `<span class="cr-aw">🏅 ${esc(a)}</span>`).join("")}</div>`;
     if (o.step === "review") {
       if (m.yrs <= 1) {
@@ -1159,6 +1220,22 @@
       <ol class="cr-div">${div.map((x) => `<li class="${x === t ? "me" : ""}"><b>${esc(short(x))}</b><em>${S.rec[x][0]}-${S.rec[x][1]}</em></li>`).join("")}</ol>
       ${S.moves.length ? `<h2 class="fr-h2">Moves</h2><ol class="cr-div">${S.moves.map((x) => `<li><b>${x.y}: ${esc(short(x.from))} → ${esc(short(x.to))}</b><em>${esc(x.how)}</em></li>`).join("")}</ol>` : ""}`;
   }
+  function playerTab() {
+    const m = S.me, sk = SKILLS[m.pos];
+    let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
+      <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your rating is the average of your 4 skills.</p></div></div>
+      <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk.map((name, i) => {
+        const v = m.skills[i], c = skillCost(v), can = m.sp >= c && v < 99;
+        return `<div class="cr-sk"><span>${esc(name)}</span><i><b style="width:${v}%"></b></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= 99 ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
+      }).join("")}</div>
+      <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${MILESTONES.map(([t, ids]) => {
+        const got = m.abil[t];
+        if (got) return `<div class="cr-ab on"><span>${t}</span><div><b>${esc(abilName(got)[0])}</b><p>${esc(abilName(got)[1])}</p></div></div>`;
+        if (m.rating >= t) return `<div class="cr-ab pick"><span>${t}</span><div><b>Pick one</b>${ids.map((id) => `<button data-ab="${t}:${id}"><b>${esc(abilName(id)[0])}</b><small>${esc(abilName(id)[1])}</small></button>`).join("")}</div></div>`;
+        return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${ids.map((id) => esc(abilName(id)[0])).join(" or ")}</p></div></div>`;
+      }).join("")}</div>`;
+    return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>` + trophiesTab();
+  }
   function trophiesTab() {
     const m = S.me;
     const d = m.draft;
@@ -1215,7 +1292,7 @@
     if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); top(toTop); return; }
     const y = window.scrollY;
-    const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, trophies: trophiesTab }[ui.tab]();
+    const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     app.innerHTML = `${header()}<div class="fh-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${body}</div>`;
     ui.msg = "";
     bind();
@@ -1247,11 +1324,13 @@
     on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
     on("[data-po]", (el) => playPlayoffRound("none"));
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
+    on("[data-up]", (el) => upgrade(Number(el.dataset.up)));
+    on("[data-ab]", (el) => { const [t, id] = el.dataset.ab.split(":"); S.me.abil[t] = id; ui.msg = `Unlocked: ${abilName(id)[0]}!`; save(); render(); });
     on("[data-lk2]", (el) => { ui.lk = el.dataset.lk2; render(); });
     on("[data-sw]", (el) => { ui.sw = Number(el.dataset.sw); render(); });
     on("[data-ev]", (el) => answerEvent(Number(el.dataset.ev)));
     on("[data-st]", (el) => answerStory(Number(el.dataset.st)));
-    if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; render(); });
+    if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; ui.tab = "story"; render(true); });
     if (by("cr-lookdone")) by("cr-lookdone").addEventListener("click", () => { ui.edit = false; save(); render(true); });
     if (by("cr-retire2")) by("cr-retire2").addEventListener("click", retire);
     if (by("cr-simall")) by("cr-simall").addEventListener("click", () => {
@@ -1287,6 +1366,7 @@
     S = load();
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
     if (S && S.me && !S.me.look) S.me.look = randLook();
+    if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }

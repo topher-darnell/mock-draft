@@ -3818,3 +3818,33 @@ button.fr-offer:hover { border-color: #F2A93B; }
 .cr-scores li span { display: flex; justify-content: space-between; color: var(--muted); }
 .cr-scores li span.w { color: var(--text); font-weight: 800; }
 .cr-scores li.me { box-shadow: inset 3px 0 0 #F2A93B; }
+/* career: skills and abilities */
+.cr-h .fh-tab i { right: 0; }
+.cr-plr { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; background: radial-gradient(circle at 25% 40%, #2b3542, var(--card) 70%); }
+.cr-plr .cr-av { flex: 0 0 auto; width: 100px; height: auto; }
+.cr-plr b { display: block; font-size: 44px; line-height: 1; color: #F2A93B; }
+.cr-plr span { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.cr-plr em { display: block; margin: 8px 0 4px; font-style: normal; font-weight: 800; font-size: 16px; }
+.cr-plr .in-note { margin: 0; font-size: 12.5px; }
+.cr-skills { display: grid; gap: 8px; }
+.cr-sk { display: grid; grid-template-columns: 112px minmax(0,1fr) 30px 58px; align-items: center; gap: 8px; font-size: 14px; }
+.cr-sk span { font-weight: 700; }
+.cr-sk i { display: block; height: 10px; border-radius: 5px; background: var(--card); overflow: hidden; }
+.cr-sk i b { display: block; height: 100%; background: #F2A93B; border-radius: 5px; }
+.cr-sk strong { text-align: right; }
+.cr-sk button { height: 38px; border: 0; border-radius: 10px; background: #F2A93B; color: #12151C; font: 900 18px/1 Inter, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.cr-sk button small { font-size: 10px; font-weight: 700; }
+.cr-sk button:disabled { background: var(--card); color: var(--muted); cursor: default; }
+.cr-abils { display: grid; gap: 8px; }
+.cr-ab { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--card); }
+.cr-ab > span { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-weight: 900; }
+.cr-ab.on > span { background: #F2A93B; color: #12151C; }
+.cr-ab.pick { border: 1px solid #F2A93B; }
+.cr-ab.pick > span { background: #F2A93B; color: #12151C; }
+.cr-ab > div { min-width: 0; flex: 1; }
+.cr-ab b { display: block; font-size: 15px; }
+.cr-ab p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.cr-ab button { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); text-align: left; cursor: pointer; font-family: Inter, sans-serif; }
+.cr-ab button:hover { border-color: #F2A93B; }
+.cr-ab button small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.cr-upb { display: block; width: 100%; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #F2A93B; border-radius: 12px; background: rgba(242,169,59,.14); color: var(--text); font: 800 14.5px Inter, sans-serif; text-align: left; cursor: pointer; }
