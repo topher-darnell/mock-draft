@@ -1457,6 +1457,24 @@
       <div id="fh-plist">${playersTableHTML()}</div>
       <p class="in-note">Tap a player for his details${stage === "offseason" ? " and to trade for him" : ""}. Your players are highlighted.</p>`;
   }
+  // the real NFL record book, regular season, through the 2025 season (checked against two sources each)
+  const NFL_REC = {
+    game: { py: [554, "Norm Van Brocklin", "Rams · 1951 vs Yanks"], ptd: [7, "8 QBs tied", "last: Drew Brees · 2015"],
+      ry: [296, "Adrian Peterson", "Vikings · 2007 vs Chargers"], rtd: [6, "Ernie Nevers & Alvin Kamara", "Cardinals 1929 · Saints 2020"],
+      rec: [21, "Brandon Marshall", "Broncos · 2009 vs Colts"], rcy: [336, "Flipper Anderson", "Rams · 1989 vs Saints"],
+      rctd: [5, "Jerry Rice, Kellen Winslow, Bob Shaw", "tied"], sk: [7, "Derrick Thomas", "Chiefs · 1990 vs Seahawks"],
+      dint: [4, "19 players tied", "last: DeAngelo Hall · 2010"] },
+    season: { py: [5477, "Peyton Manning", "Broncos · 2013"], ptd: [55, "Peyton Manning", "Broncos · 2013"],
+      ry: [2105, "Eric Dickerson", "Rams · 1984"], rtd: [28, "LaDainian Tomlinson", "Chargers · 2006"],
+      rec: [149, "Michael Thomas", "Saints · 2019"], rcy: [1964, "Calvin Johnson", "Lions · 2012"],
+      rctd: [23, "Randy Moss", "Patriots · 2007"], sk: [23, "Myles Garrett", "Browns · 2025"],
+      dint: [14, "Night Train Lane", "Rams · 1952"] },
+    career: { py: [89214, "Tom Brady", "2000-2022"], ptd: [649, "Tom Brady", "2000-2022"],
+      ry: [18355, "Emmitt Smith", "1990-2004"], rtd: [164, "Emmitt Smith", "1990-2004"],
+      rec: [1549, "Jerry Rice", "1985-2004"], rcy: [22895, "Jerry Rice", "1985-2004"],
+      rctd: [197, "Jerry Rice", "1985-2004"], sk: [200, "Bruce Smith", "1985-2003"],
+      dint: [81, "Paul Krause", "1964-1979"] },
+  };
   function statRecordsHTML() {
     const types = [["leaders", "Leaders"], ["game", "Game"], ["season", "Season"], ["career", "Career"]];
     const ty = hub.rtype || "leaders", k = hub.rstat || "py";
@@ -1465,12 +1483,21 @@
     if (ty === "leaders") list = (last && last.leaders && last.leaders[k]) || [];
     else list = (statRec[ty] && statRec[ty][k]) || [];
     const label = STATS.find((x) => x[0] === k)[1];
+    // game/season/career: the NFL record sits in the list where it ranks; your players who beat it go above it
+    const nfl = ty !== "leaders" && NFL_REC[ty] && NFL_REC[ty][k];
+    const rows = nfl ? [...list.slice(0, 10).map((e, i) => ({ ...e, r: i + 1 })), { nfl: true, v: nfl[0], n: nfl[1], d: nfl[2] }]
+      .sort((a, b) => b.v - a.v || (a.nfl ? 1 : 0) - (b.nfl ? 1 : 0)) : [];
     const sub = (e) => ty === "game" ? `${e.y} · wk ${e.w} vs ${esc(short(e.o))}` : ty === "season" ? `${e.y}` : ty === "career" ? "career" : `${last ? last.year : ""}`;
     return `<h2 class="fr-h2">Player stats</h2>
       <div class="fr-seg fh-seg fh-seg4">${types.map(([x, l]) => `<button class="fr-segb${ty === x ? " on" : ""}" data-rtype="${x}">${l}</button>`).join("")}</div>
       <div class="fr-chips" role="group" aria-label="Stat">${STATS.map(([x, l]) => `<button class="fr-chip${x === k ? " on" : ""}" data-rstat="${x}">${l}</button>`).join("")}</div>
       <p class="fh-sub">${ty === "leaders" ? `${last ? last.year : ""} leaders` : ty === "game" ? "Most in a game" : ty === "season" ? "Most in a season" : "Most in a career"} · ${label}</p>
-      ${list.length ? `<ol class="fh-statlist">${list.slice(0, 10).map((e, i) => `<li class="${e.t === me ? "me" : ""}" data-pid="${e.id}"><span>${i + 1}</span><b>${esc(e.n)}</b><em>${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>`
+      ${nfl ? `<ol class="fh-statlist">${rows.map((e) => e.nfl
+          ? `<li class="nfl"><span>NFL</span><b>${esc(e.n)}</b><em>${esc(e.d)}</em><strong>${e.v.toLocaleString()}</strong></li>`
+          : `<li class="${e.t === me ? "me" : ""}${e.v >= nfl[0] ? " beat" : ""}" data-pid="${e.id}"><span>${e.r}</span><b>${esc(e.n)}</b><em>${e.v > nfl[0] ? "🏆 New NFL record · " : e.v === nfl[0] ? "Ties the NFL record · " : ""}${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>
+          ${list.length ? "" : `<div class="fh-empty">${leagueHist.length || ty === "game" ? "Nobody in your franchise yet." : "Your franchise's stats start with the next season you play."}</div>`}
+          <p class="fh-recnote">NFL = the real NFL record, regular season, through 2025.${ty === "career" ? " Careers here count games in your franchise." : ""}</p>`
+        : list.length ? `<ol class="fh-statlist">${list.slice(0, 10).map((e, i) => `<li class="${e.t === me ? "me" : ""}" data-pid="${e.id}"><span>${i + 1}</span><b>${esc(e.n)}</b><em>${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>`
         : `<div class="fh-empty">${leagueHist.length ? "Nobody yet." : "Stats start with the next season you play."}</div>`}`;
   }
   function leagueRecords() {
