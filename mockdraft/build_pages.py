@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "120", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "121", "6", "2"
 CAREER_V = "14"     # bump when career.js changes
 FRANCHISE_V = "45"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
@@ -173,6 +173,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
   <link rel="stylesheet" href="{root}style.css?v={CSS_V}">
   {ld}
+  <script>try{{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro\b/.test(location.search);if(a&&!sessionStorage.getItem("bhg-intro")){{document.documentElement.classList.add("intro-pending");setTimeout(function(){{document.documentElement.classList.remove("intro-pending")}},4000)}}}}catch(e){{}}</script>
 </head>
 <body class="{body_class}">
 
@@ -208,7 +209,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <script src="{root}site.js?v={SITE_JS_V}"></script>
   <script src="{root}newsletter.js?v=1"></script>
   <script src="{root}getapp.js?v=13"></script>
-  <script src="{root}appfeel.js?v=1"></script>{tags}
+  <script src="{root}appfeel.js?v=3"></script>{tags}
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

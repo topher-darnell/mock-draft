@@ -7,6 +7,44 @@
     || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   if (inApp) document.documentElement.classList.add("in-app");
 
+  // ---------- app intro: the Big Head GM pops up, then a crowd of all 32 GMs, then the logo (once per launch) ----------
+  (function intro() {
+    const root = document.documentElement;
+    if (!root.classList.contains("intro-pending")) return;
+    try { sessionStorage.setItem("bhg-intro", "1"); } catch (e) { /* private mode */ }
+    const base = (document.querySelector('link[rel="manifest"]') || {}).href || "/manifest.json";
+    const dir = base.replace(/manifest\.json.*$/, "");
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = document.createElement("div");
+    el.id = "bhg-intro";
+    el.setAttribute("aria-hidden", "true");
+    const W = window.innerWidth, H = window.innerHeight;
+    // 4 rows of fans, smaller at the back; 32 GMs in all
+    const rows = [9, 8, 8, 7];
+    let fans = "", n = 0;
+    rows.forEach((count, r) => {
+      const h = Math.round(Math.min(H * (0.085 + r * 0.028), 150)), w = Math.round(h * 130 / 156);
+      const bottom = Math.round(H * (0.25 - r * 0.075) - h * 0.1);
+      for (let i = 0; i < count; i++, n++) {
+        const idx = (n * 13) % 32;                 // mix the teams up
+        const span = W + w * 0.6, x = Math.round(-w * 0.3 + (i + (r % 2 ? 0.5 : 0.25)) * span / count - w / 2);
+        const d = Math.round(160 + r * 90 + Math.random() * 260);
+        fans += `<span class="bi-fan" style="left:${x}px;bottom:${bottom}px;width:${w}px;height:${h}px;background-position:${((idx % 8) * 100 / 7).toFixed(3)}% ${(Math.floor(idx / 8) * 100 / 3).toFixed(3)}%;animation-delay:${d}ms,${d + 600}ms;z-index:${r + 1};filter:brightness(${0.55 + r * 0.15})"></span>`;
+      }
+    });
+    el.innerHTML = `<div class="bi-glow"></div>${fans}
+      <img class="bi-hero" src="${dir}icons/mascot-full.webp" alt="" width="220" height="284">
+      <div class="bi-word"><b>BIG HEAD <span>GM</span></b><em>Mock drafts · Fantasy · Games</em></div>`;
+    document.body.appendChild(el);
+    const done = () => {
+      if (el.classList.contains("out")) return;
+      el.classList.add("out"); root.classList.remove("intro-pending");
+      setTimeout(() => el.remove(), 420);
+    };
+    el.addEventListener("click", done);
+    setTimeout(done, calm ? 700 : 2300);
+  })();
+
   // ---------- open pages faster: start loading a page as soon as a finger touches its link ----------
   const fetched = new Set();
   function prefetch(e) {
