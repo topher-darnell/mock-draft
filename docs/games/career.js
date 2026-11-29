@@ -575,9 +575,9 @@
 
 
   // =================== your character (art: career-art.webp, every part on the same 200x290 frame) ===================
-  const ART = { w: 200, h: 290, cols: 8, img: null, cache: {},
-    base: { outfit: 0, hair: 8, hat: 17, eyes: 23, brows: 29, mouth: 34, beard: 40, glasses: 45 },
-    n: { outfit: 8, hair: 9, hat: 6, eyes: 6, brows: 5, mouth: 6, beard: 5, glasses: 4 },
+  const ART = { w: 200, h: 290, k: 2, cols: 8, img: null, cache: {},
+    base: { outfit: 0, hair: 8, hat: 17, beard: 23, glasses: 28 },
+    n: { outfit: 8, hair: 9, hat: 6, beard: 5, glasses: 4 },
     skin: ["#fdce95", "#eab986", "#ca874c", "#9b5e34", "#583216", "#362419"] };
   const TOPS = [...Array.from({ length: 9 }, (_, i) => ["hair", i]), ...Array.from({ length: 6 }, (_, i) => ["hat", i])];
   const LOOK_OPTS = [["top", "Hair/hat", TOPS.length], ["eyes", "Eyes", 6], ["brows", "Brows", 5], ["mouth", "Mouth", 6], ["beard", "Beard", 6], ["glasses", "Glasses", 5], ["outfit", "Outfit", 8]];
@@ -587,7 +587,7 @@
   function moodLook(L, mood) {
     const x = Object.assign({}, DEFAULT_LOOK, L);
     if (mood === "happy") x.mouth = 1;
-    else if (mood === "sad") { x.mouth = 5; x.brows = 2; }
+    else if (mood === "sad") { x.mouth = 5; x.brows = 4; }
     else if (mood === "mad") { x.mouth = 4; x.brows = 1; }
     else if (mood === "shocked") { x.mouth = 2; x.eyes = 3; }
     return x;
@@ -595,37 +595,89 @@
   function loadArt() {
     const im = new Image();
     im.onload = () => { ART.img = im; if (S || ui.f) render(); };
-    im.src = `career-art.webp?v=${app.dataset.art || 1}`;
+    im.src = `career-art.webp?v=${app.dataset.art || 2}`;
+  }
+  // ---- the face, drawn in code so it stays sharp (head 100,112 r66 on a 200x290 frame) ----
+  const INK = "#161616";
+  const shade = (hex, f) => "#" + hex.slice(1).match(/\w\w/g).map((h) => Math.round(parseInt(h, 16) * f).toString(16).padStart(2, "0")).join("");
+  function drawFace(x, L) {
+    const skin = ART.skin[L.skin] || ART.skin[0], lid = shade(skin, 0.9);
+    const line = (w) => { x.lineWidth = w; x.strokeStyle = INK; x.lineCap = "round"; x.lineJoin = "round"; };
+    const ell = (cx, cy, rx, ry) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); };
+    // head
+    ell(100, 112, 66, 66); x.fillStyle = skin; x.fill(); line(2.4); x.stroke();
+    // eyes
+    const EY = 121, ER = [20.5, 23];
+    const eye = (cx, sgn) => {
+      const big = L.eyes === 3, rx = big ? 22 : ER[0], ry = big ? 25 : ER[1];
+      if (L.eyes === 5) { line(3); x.beginPath(); x.moveTo(cx - 9 * sgn, EY - 8); x.lineTo(cx + 8 * sgn, EY); x.lineTo(cx - 9 * sgn, EY + 8); x.stroke(); return; }
+      ell(cx, EY, rx, ry); x.fillStyle = "#fff"; x.fill();
+      if (L.eyes === 1 || L.eyes === 2) {                     // sleepy lids
+        x.save(); ell(cx, EY, rx, ry); x.clip(); x.fillStyle = lid; x.fillRect(cx - rx - 2, EY - ry - 2, rx * 2 + 4, ry + (L.eyes === 2 ? 6 : -2)); x.restore();
+        line(2.2); x.beginPath(); x.moveTo(cx - rx + 1, EY + (L.eyes === 2 ? 4 : -4)); x.lineTo(cx + rx - 1, EY + (L.eyes === 2 ? 4 : -4)); x.stroke();
+      }
+      ell(cx, EY, rx, ry); line(2); x.stroke();
+      const px = L.eyes === 4 ? cx + 7 : cx + 4 * sgn, py = L.eyes === 2 ? EY + 9 : L.eyes === 1 ? EY + 5 : EY + 1;
+      ell(px, py, L.eyes === 3 ? 2.8 : 3.4, L.eyes === 3 ? 2.8 : 3.4); x.fillStyle = INK; x.fill();
+    };
+    eye(79.5, 1); eye(120.5, -1);
+    // brows
+    const by = 90;
+    x.fillStyle = INK;
+    const brow = (sgn) => {
+      const c = 100 - 21 * sgn, o = (v) => 100 - (100 - v) * sgn;    // mirror for the right brow
+      x.beginPath();
+      if (L.brows === 0) { line(3.4); x.moveTo(o(66), by + 2); x.quadraticCurveTo(o(79), by - 6, o(93), by + 1); x.stroke(); }
+      else if (L.brows === 1) { line(5.5); x.moveTo(o(67), by - 6); x.lineTo(o(94), by + 4); x.stroke(); }
+      else if (L.brows === 2) { line(3.2); x.moveTo(o(67), by - 4); x.quadraticCurveTo(o(80), by - 15, o(93), by - 5); x.stroke(); }
+      else if (L.brows === 3) { line(7.5); x.moveTo(o(68), by + 1); x.quadraticCurveTo(o(80), by - 5, o(92), by); x.stroke(); }
+      else { line(4.4); x.moveTo(o(68), by + 2); x.lineTo(o(93), by - 4); x.stroke(); }
+      return c;
+    };
+    brow(1); brow(-1);
+    // mouth
+    const my = 156;
+    x.beginPath();
+    if (L.mouth === 0) { line(3.2); x.moveTo(87, my); x.lineTo(113, my); x.stroke(); }
+    else if (L.mouth === 1) {
+      x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); x.closePath();
+      x.fillStyle = INK; x.fill();
+      x.save(); x.clip(); x.fillStyle = "#fff"; x.fillRect(80, my - 6, 40, 6.5); x.fillStyle = "#e0565b"; ell(100, my + 15, 10, 6); x.fill(); x.restore();
+      x.beginPath(); x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); line(2); x.stroke();
+    } else if (L.mouth === 2) { ell(100, my + 2, 5.5, 7.5); x.fillStyle = INK; x.fill(); }
+    else if (L.mouth === 3) { line(3.2); x.moveTo(85, my - 3); x.quadraticCurveTo(100, my + 9, 115, my - 3); x.stroke(); }
+    else if (L.mouth === 4) {
+      const w = 34, h = 15, x0 = 100 - w / 2, y0 = my - 6;
+      x.beginPath(); x.roundRect ? x.roundRect(x0, y0, w, h, 6) : x.rect(x0, y0, w, h); x.fillStyle = "#fff"; x.fill(); line(2); x.stroke();
+      x.beginPath(); x.moveTo(x0 + 1, y0 + h / 2); x.lineTo(x0 + w - 1, y0 + h / 2);
+      for (let i = 1; i < 5; i++) { x.moveTo(x0 + i * w / 5, y0 + 1); x.lineTo(x0 + i * w / 5, y0 + h - 1); }
+      line(1.4); x.stroke();
+    } else { line(3.2); x.moveTo(86, my + 5); x.quadraticCurveTo(100, my - 7, 114, my + 5); x.stroke(); }
+  }
+  function drawHands(x, L) {
+    const skin = ART.skin[L.skin] || ART.skin[0];
+    for (const [cx, cy, r] of [[40, 208, 13.5], [163, 208, 13.5]]) {
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = skin; x.fill(); x.lineWidth = 2; x.strokeStyle = INK; x.stroke();
+    }
   }
   function avatarURL(look, mood, head) {
     if (!ART.img) return null;
     const L = moodLook(look, mood), key = JSON.stringify(L) + (head ? "h" : "f");
     if (ART.cache[key]) return ART.cache[key];
-    const c = document.createElement("canvas"); c.width = ART.w; c.height = ART.h;
-    const x = c.getContext("2d");
-    const top = TOPS[L.top] || TOPS[0];
-    const layers = [["outfit", L.outfit], [top[0], top[1]], ["eyes", L.eyes], ["brows", L.brows], ["mouth", L.mouth]];
-    if (L.beard > 0) layers.push(["beard", L.beard - 1]);
-    if (L.glasses > 0) layers.push(["glasses", L.glasses - 1]);
-    for (const [k, i] of layers) {
+    const K = ART.k, c = document.createElement("canvas"); c.width = ART.w * K; c.height = ART.h * K;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    const part = (k, i) => {
       const j = ART.base[k] + clamp(i, 0, ART.n[k] - 1);
-      x.drawImage(ART.img, (j % ART.cols) * ART.w, Math.floor(j / ART.cols) * ART.h, ART.w, ART.h, 0, 0, ART.w, ART.h);
-    }
-    // skin tone: the art is drawn in one flat skin color, so swap it
-    if (L.skin) {
-      const t = ART.skin[L.skin].match(/\w\w/g).map((h) => parseInt(h, 16)), d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-      for (let i = 0; i < p.length; i += 4) {
-        if (!p[i + 3]) continue;
-        const dr = p[i] - 253, dg = p[i + 1] - 206, db = p[i + 2] - 149, dist = Math.sqrt(dr * dr + dg * dg + db * db);
-        const w = clamp(1 - (dist - 20) / 40, 0, 1); if (!w) continue;
-        const lum = (p[i] + p[i + 1] + p[i + 2]) / 608;
-        for (let k = 0; k < 3; k++) p[i + k] = p[i + k] * (1 - w) + Math.min(255, t[k] * lum) * w;
-      }
-      x.putImageData(d, 0, 0);
-    }
+      x.drawImage(ART.img, (j % ART.cols) * ART.w * K, Math.floor(j / ART.cols) * ART.h * K, ART.w * K, ART.h * K, 0, 0, ART.w * K, ART.h * K);
+    };
+    part("outfit", L.outfit);
+    x.save(); x.scale(K, K); drawHands(x, L); drawFace(x, L); x.restore();
+    if (L.beard > 0) part("beard", L.beard - 1);
+    const top = TOPS[L.top] || TOPS[0]; part(top[0], top[1]);
+    if (L.glasses > 0) part("glasses", L.glasses - 1);
     if (head) {                                   // tight crop around the head
-      const h = document.createElement("canvas"); h.width = h.height = 168;
-      h.getContext("2d").drawImage(c, 16, 22, 168, 168, 0, 0, 168, 168);
+      const h = document.createElement("canvas"); h.width = h.height = 168 * K;
+      h.getContext("2d").drawImage(c, 16 * K, 22 * K, 168 * K, 168 * K, 0, 0, 168 * K, 168 * K);
       return (ART.cache[key] = h.toDataURL("image/png"));
     }
     return (ART.cache[key] = c.toDataURL("image/png"));
