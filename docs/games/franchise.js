@@ -78,7 +78,7 @@
       if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
       return v;
     };
-    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings });
+    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings, leagueHist });
     return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
   }
   function saveGame(screen) {
@@ -98,6 +98,7 @@
     const st = dec(sv.state);
     ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
     picks = st.picks || []; strRank = null;
+    leagueHist = st.leagueHist || [];
     if (st.settings) settings = Object.assign({ cap: true, trade: "normal" }, st.settings);
     if (!picks.length) { addPickYear(year + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); addPickYear(year + 1 + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); }
     filter = "All"; view = "players"; viewTeam = null; boardRound = null;
@@ -172,7 +173,7 @@
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
-    year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length;
+    year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length; leagueHist = [];
     picks = []; addPickYear(D.season + 1); addPickYear(D.season + 2); strRank = null;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
@@ -640,6 +641,9 @@
     if (!season.done) {                                // only once, even if you reopen the results
       lastRec = rec; lastChamp = po.champ;
       history.push({ year, record, result: short_, champ: po.champ === me });
+      const sb = po.log.find((g) => g.round === 3);
+      leagueHist.push({ year, champ: po.champ, runner: sb ? (sb.a === po.champ ? sb.h : sb.a) : null,
+        rec: Object.fromEntries(Object.keys(rec).map((t) => [t, [rec[t].w, rec[t].l, rec[t].pf, rec[t].pa]])) });
       saveBest(text, r.w, po.champ === me, myGames.length);
       season.done = true;
       saveGame("results");
@@ -1047,7 +1051,8 @@
   // Tapping things keeps you where you are; only switching tabs goes back to the top.
 
   let stage = "results";                       // "results" (season just ended) or "offseason"
-  const hub = { tab: "home", teamView: "depth", side: "off", sel: null, sort: null, msg: "" };
+  const hub = { tab: "home", teamView: "depth", side: "off", sel: null, sort: null, msg: "", league: "standings", lteam: null, lq: "", lpos: "All", lsort: { k: "rating", dir: -1 } };
+  let leagueHist = [];          // [{year, champ, runner, rec: {team: [w, l, pf, pa]}}]
   const TABS = [["home", "Home"], ["team", "Team"], ["trades", "Trades"], ["signings", "Signings"], ["league", "League"]];
   const lastName = (n) => { const parts = n.split(" "); const tail = parts.slice(1).filter((w) => !/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(w)); return tail.join(" ") || n; };
   const ovrBox = (r, extra) => `<span class="fr-ovr${r >= 90 ? " elite" : r >= 80 ? " good" : ""}${extra || ""}">${r}</span>`;
@@ -1164,7 +1169,7 @@
       ${extra > 0 ? `<p class="fh-msg">Too many players: release ${extra} (tap a player, then Release).</p>` : ""}`;
     if (hub.teamView === "depth") h += depthChart(st);
     else if (hub.teamView === "field") h += fieldView(st);
-    else h += listView(st);
+    else h += listView(me, st);
     return h + `<p class="in-note">Tap any player for his details${stage === "offseason" ? ", to trade him or release him" : ""}.</p>`;
   }
   const bySlot = (sl) => rosters[me].filter((p) => p.slot === sl).sort((a, b) => b.rating - a.rating);
@@ -1197,9 +1202,9 @@
       <div class="fh-field">${dots}</div>
       ${bn.length ? `<p class="fh-sub">Bench</p><div class="fh-dcbn">${bn.map((p) => `<button class="fh-bn" data-pid="${p.id}">${pos(p.slot)} ${esc(lastName(p.name))} <b>${p.rating}</b></button>`).join("")}</div>` : ""}`;
   }
-  function listView(st) {
+  function listView(t, st) {
     const cols = [["slot", "Pos"], ["name", "Player"], ["rating", "Ovr"], ["pot", "Pot"], ["age", "Age"], ["sal", "$"], ["yrs", "Yr"]];
-    let rows = rosters[me].slice();
+    let rows = rosters[t].slice();
     if (hub.sort) {
       const { k, dir } = hub.sort;
       rows.sort((a, b) => (k === "name" ? lastName(a.name).localeCompare(lastName(b.name)) : k === "slot" ? ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || b.rating - a.rating : a[k] - b[k]) * dir);
@@ -1209,10 +1214,22 @@
     </tbody></table></div><p class="in-note">Tap a column to sort. Faded rows are on the bench.</p>`;
   }
   function playerSheet() {
-    const p = rosters[me].find((x) => x.id === hub.sel);
+    let p = null, owner = null;
+    for (const t in rosters) { const x = rosters[t].find((y) => y.id === hub.sel); if (x) { p = x; owner = t; break; } }
     if (!p) { hub.sel = null; return ""; }
-    const isStarter = starters(me).includes(p);
+    const isStarter = starters(owner).includes(p);
     const canAct = stage === "offseason" && phase() !== "draft";
+    if (owner !== me) return `<div class="fh-sheet-bg" id="fh-close"></div><div class="fh-sheet" role="dialog" aria-label="${esc(p.name)}">
+      <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${esc(short(owner))} · ${isStarter ? "Starter" : "Bench"} · Age ${p.age} · ${potTag(p)}</span></div><button class="fh-x-btn" id="fh-close2" aria-label="Close">✕</button></div>
+      <div class="fh-facts">
+        <div><span>Contract</span><b>${p.expiring ? "Up this year" : `${money(p.sal)} · ${yrs(p.yrs)} left`}</b>${p.rkBase ? "<em>Rookie deal</em>" : ""}</div>
+        <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
+        <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${esc(short(owner))}${/s$/.test(short(owner)) ? "'" : "'s"} ${p.slot} #${rosters[owner].filter((x) => x.slot === p.slot).sort((a, b) => b.rating - a.rating).indexOf(p) + 1}</em></div>
+      </div>
+      ${p.line ? `<p class="in-note">${esc(p.line)}</p>` : ""}
+      ${canAct && !p.expiring ? `<div class="bz-buttons"><button class="start" id="fh-trade-for" data-pid="${p.id}" data-team="${owner}">Trade for him</button><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div>`
+        : `<div class="bz-buttons"><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div><p class="in-note">${p.expiring ? "His contract is up: he can't be traded right now." : "Trades open in the offseason."}</p>`}
+    </div>`;
     return `<div class="fh-sheet-bg" id="fh-close"></div><div class="fh-sheet" role="dialog" aria-label="${esc(p.name)}">
       <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${isStarter ? "Starter" : "Bench"} · Age ${p.age} · ${potTag(p)}</span></div><button class="fh-x-btn" id="fh-close2" aria-label="Close">✕</button></div>
       <div class="fh-facts">
@@ -1257,22 +1274,91 @@
       holes.map((s) => `<h3 class="fr-round">${s} · ${open[me][s]} open</h3><ol class="fr-board">${fa(s).map((p) => row(p, canAfford(me, p) ? `<button class="fr-draft fr-sign" data-id="${p.id}">Sign</button>` : `<span class="fr-nocap">Over<br>cap</span>`)).join("")}</ol>`).join("");
   }
 
-  // ----- League -----
+  // ----- League: standings, every roster, every player, records -----
   function leagueTab() {
+    const views = [["standings", "Standings"], ["rosters", "Rosters"], ["players", "Players"], ["records", "Records"]];
+    const body = { standings: leagueStandings, rosters: leagueRosters, players: leaguePlayers, records: leagueRecords }[hub.league]();
+    return `<div class="fr-seg fh-seg fh-seg4">${views.map(([k, l]) => `<button class="fr-segb${hub.league === k ? " on" : ""}" data-lview="${k}">${l}</button>`).join("")}</div>${body}`;
+  }
+  const teamsAZ = () => Object.keys(rosters).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
+  function leagueStandings() {
     const rec = lastRec || (season && season.rec);
     const champ = lastChamp || (season && season.po && season.po.champ);
     const power = Object.keys(rosters).map((t) => [t, strength(t).ovr]).sort((a, b) => b[1] - a[1]);
     let h = "";
     if (champ) h += `<h2 class="fr-h2">Last champion</h2><div class="fr-champ">${gm(champ, "happy", 44)}<span><b>${esc(NAME[champ])}</b><span>${rec ? `${rec[champ].w}-${rec[champ].l}` : ""}</span></span></div>`;
-    h += `<h2 class="fr-h2">Power rankings</h2><ol class="fh-power">${power.map(([t, o], i) => `<li class="${t === me ? "me" : ""}"><span>${i + 1}</span>${gm(t, "neutral", 24)}<b>${esc(short(t))}</b><em>${o}</em></li>`).join("")}</ol>`;
-    if (rec) {
-      h += `<h2 class="fr-h2">Last season's standings</h2><div class="fh-divs">${Object.keys(DIVS).map((d) => `<div class="fh-div"><h3>${d}</h3><ol>${ranked(DIVS[d], rec).map((t) => `<li class="${t === me ? "me" : ""}">${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("")}</ol></div>`).join("")}</div>`;
-    }
+    if (rec) h += `<h2 class="fr-h2">${year - (stage === "offseason" ? 1 : 0)} standings</h2><div class="fh-divs">${Object.keys(DIVS).map((d) => `<div class="fh-div"><h3>${d}</h3><ol>${ranked(DIVS[d], rec).map((t) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}">${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<h2 class="fr-h2">Power rankings · right now</h2><ol class="fh-power">${power.map(([t, o], i) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}"><span>${i + 1}</span>${gm(t, "neutral", 24)}<b>${esc(short(t))}</b><em>${o}</em></li>`).join("")}</ol>`;
     if (stage === "offseason") {
-      const bigRet = offseasonInfo.retired.sort((a, b) => b.p.rating - a.p.rating).slice(0, 8);
+      const bigRet = offseasonInfo.retired.slice().sort((a, b) => b.p.rating - a.p.rating).slice(0, 8);
       if (bigRet.length) h += `<h2 class="fr-h2">Retirements</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> · ${x.p.slot} ${x.p.rating} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>`;
     }
-    return h;
+    return h + `<p class="in-note">Tap a team to see its roster.</p>`;
+  }
+  function leagueRosters() {
+    const t = hub.lteam && rosters[hub.lteam] ? hub.lteam : teamsAZ().find((x) => x !== me);
+    hub.lteam = t;
+    const rec = lastRec && lastRec[t];
+    const st = new Set(starters(t));
+    return `<select class="fr-select" id="fh-lteam" aria-label="Team">${teamsAZ().map((x) => `<option value="${x}"${x === t ? " selected" : ""}>${x === me ? "Your team · " : ""}${esc(NAME[x] || x)}</option>`).join("")}</select>
+      <div class="fh-tcard">${gm(t, "neutral", 44)}<div><b>${esc(NAME[t])}</b><span>Team rating <strong>${strength(t).ovr}</strong>${rec ? ` · ${rec.w}-${rec.l} last season` : ""} · payroll ${money(payroll(t))} · ${rosters[t].length} players</span></div></div>
+      ${listView(t, st)}
+      ${stage === "offseason" ? `<h3 class="fr-round">Their draft picks</h3><p class="in-note">${picks.filter((k) => k.owner === t).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => `${k.year} R${k.round}${pickFrom(k)}`).join(" · ") || "none"}</p>` : ""}`;
+  }
+  function playersMatching() {
+    const q = hub.lq.trim().toLowerCase();
+    const all = [];
+    for (const t in rosters) for (const p of rosters[t]) {
+      if (hub.lpos !== "All" && p.slot !== hub.lpos) continue;
+      if (q && !p.name.toLowerCase().includes(q) && !(NAME[t] || "").toLowerCase().includes(q)) continue;
+      all.push([p, t]);
+    }
+    const { k, dir } = hub.lsort;
+    all.sort(([a, ta], [b, tb]) => (k === "name" ? lastName(a.name).localeCompare(lastName(b.name)) : k === "team" ? short(ta).localeCompare(short(tb)) : a[k] - b[k]) * dir || b.rating - a.rating);
+    return all;
+  }
+  function playersTableHTML() {
+    const rows = playersMatching();
+    const cols = [["slot", "Pos"], ["name", "Player"], ["team", "Team"], ["rating", "Ovr"], ["pot", "Pot"], ["age", "Age"], ["sal", "$"]];
+    const head = cols.map(([k, l]) => `<th data-lsort="${k}" class="${hub.lsort.k === k ? "on" : ""}${["rating", "pot", "age", "sal"].includes(k) ? " num" : ""}">${l}${hub.lsort.k === k ? (hub.lsort.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("");
+    return `<p class="fh-sub fh-sum">${rows.length} player${rows.length === 1 ? "" : "s"}${rows.length > 150 ? " · showing the first 150" : ""}</p>
+      <div class="fh-tablewrap"><table class="fh-table"><thead><tr>${head}</tr></thead><tbody>
+      ${rows.slice(0, 150).map(([p, t]) => `<tr data-pid="${p.id}" class="${t === me ? "mine" : ""}"><td>${pos(p.slot)}</td><td class="nm">${esc(p.name)}${p.rookieYear === year ? '<em class="fh-r">R</em>' : ""}</td><td class="tm">${esc(short(t))}</td><td class="num o">${p.rating}</td><td class="num">${p.pot}</td><td class="num">${p.age}</td><td class="num">$${p.sal < 1.5 ? p.sal.toFixed(1) : Math.round(p.sal)}M</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  function leaguePlayers() {
+    return `<input class="fh-search" id="fh-lq" type="search" placeholder="Search a player or team" value="${esc(hub.lq)}" autocomplete="off">
+      <div class="fr-chips" role="group" aria-label="Position">${["All", ...ORDER].map((sl) => `<button class="fr-chip${sl === hub.lpos ? " on" : ""}" data-lpos="${sl}">${sl === "All" ? "" : `<b class="fr-dot" data-p="${sl}"></b>`}${sl}</button>`).join("")}</div>
+      <div id="fh-plist">${playersTableHTML()}</div>
+      <p class="in-note">Tap a player for his details${stage === "offseason" ? " and to trade for him" : ""}. Your players are highlighted.</p>`;
+  }
+  function leagueRecords() {
+    const seasons = leagueHist.slice();
+    if (!seasons.length) return `<div class="fh-empty">Records start after your first season in this franchise.</div>`;
+    const last = seasons[seasons.length - 1];
+    const titles = {};
+    seasons.forEach((x) => { titles[x.champ] = (titles[x.champ] || 0) + 1; });
+    const all = seasons.flatMap((x) => Object.entries(x.rec).map(([t, r]) => ({ t, y: x.year, w: r[0], l: r[1], pf: r[2], pa: r[3] })));
+    const best = (f, lo) => all.slice().sort((a, b) => (lo ? f(a) - f(b) : f(b) - f(a)))[0];
+    const recRow = (label, x, val) => `<li><span>${label}</span><b>${esc(short(x.t))} · ${x.y}</b><em>${val}</em></li>`;
+    const stats = Object.entries(last.rec).map(([t, r]) => ({ t, w: r[0], l: r[1], pf: r[2], pa: r[3] }));
+    const rank = (k, lo) => stats.slice().sort((a, b) => (lo ? a[k] - b[k] : b[k] - a[k])).map((x) => x.t);
+    const off = rank("pf"), def = rank("pa", true);
+    return `<h2 class="fr-h2">Champions</h2><ol class="fh-champs">${seasons.slice().reverse().map((x) => `<li class="${x.champ === me ? "me" : ""}"><span>${x.year}</span>${gm(x.champ, "happy", 26)}<b>${esc(short(x.champ))}</b><em>${x.runner ? `beat the ${esc(short(x.runner))}` : ""}</em></li>`).join("")}</ol>
+      <h2 class="fr-h2">Titles</h2><ol class="fh-power">${Object.entries(titles).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li class="${t === me ? "me" : ""}">${gm(t, "happy", 24)}<b>${esc(short(t))}</b><em>${n} 🏆</em></li>`).join("")}</ol>
+      <h2 class="fr-h2">League records · since ${seasons[0].year}</h2>
+      <ol class="fh-recs">
+        ${recRow("Best record", best((x) => x.w), `${best((x) => x.w).w}-${best((x) => x.w).l}`)}
+        ${recRow("Most points", best((x) => x.pf), `${best((x) => x.pf).pf} pts`)}
+        ${recRow("Best defense", best((x) => x.pa, true), `${best((x) => x.pa, true).pa} allowed`)}
+        ${recRow("Best point differential", best((x) => x.pf - x.pa), `+${best((x) => x.pf - x.pa).pf - best((x) => x.pf - x.pa).pa}`)}
+        ${recRow("Worst record", best((x) => x.w, true), `${best((x) => x.w, true).w}-${best((x) => x.w, true).l}`)}
+      </ol>
+      <h2 class="fr-h2">${last.year} team stats</h2>
+      <div class="fh-tablewrap"><table class="fh-table fh-tstats"><thead><tr><th>Team</th><th class="num">W-L</th><th class="num">Pts</th><th class="num">Allowed</th><th class="num">Off</th><th class="num">Def</th></tr></thead><tbody>
+        ${stats.sort((a, b) => b.w - a.w || (b.pf - b.pa) - (a.pf - a.pa)).map((x) => `<tr class="${x.t === me ? "mine" : ""}" data-lteam="${x.t}"><td class="nm">${esc(short(x.t))}</td><td class="num o">${x.w}-${x.l}</td><td class="num">${x.pf}</td><td class="num">${x.pa}</td><td class="num">#${off.indexOf(x.t) + 1}</td><td class="num">#${def.indexOf(x.t) + 1}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="in-note">Off and Def rank every team by points scored and points allowed.</p>`;
   }
 
   // ----- one place for every tap in the hub -----
@@ -1290,6 +1376,31 @@
         return showSeason();
       }
     }));
+    // league views
+    app.querySelectorAll("[data-lview]").forEach((b) => b.addEventListener("click", () => { hub.league = b.dataset.lview; renderHub(); }));
+    app.querySelectorAll("[data-lteam]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); hub.lteam = el.dataset.lteam; hub.league = "rosters"; hub.sel = null; hub.tab = "league"; hub.sort = null; renderHub(true); }));
+    const lteam = $("fh-lteam");
+    if (lteam) lteam.addEventListener("change", () => { hub.lteam = lteam.value; hub.sort = null; renderHub(); });
+    app.querySelectorAll("[data-lpos]").forEach((b) => b.addEventListener("click", () => { hub.lpos = b.dataset.lpos; renderHub(); }));
+    const bindPlist = () => {
+      app.querySelectorAll("#fh-plist [data-lsort]").forEach((th) => th.addEventListener("click", () => {
+        const k = th.dataset.lsort, asc = k === "name" || k === "team" || k === "slot";
+        hub.lsort = hub.lsort.k === k ? { k, dir: -hub.lsort.dir } : { k, dir: asc ? 1 : -1 };
+        $("fh-plist").innerHTML = playersTableHTML(); bindPlist();
+      }));
+      app.querySelectorAll("#fh-plist [data-pid]").forEach((el) => el.addEventListener("click", () => { hub.sel = Number(el.dataset.pid); renderHub(); }));
+    };
+    const lq = $("fh-lq");
+    if (lq) {
+      lq.addEventListener("input", () => { hub.lq = lq.value; $("fh-plist").innerHTML = playersTableHTML(); bindPlist(); });
+      bindPlist();
+    }
+    const tf = $("fh-trade-for");
+    if (tf) tf.addEventListener("click", () => {
+      const t = tf.dataset.team, id = Number(tf.dataset.pid);
+      tr = { t, give: new Set(), get: new Set([id]), giveK: new Set(), getK: new Set(), msg: "Now pick what you'd give, or tap Make it work." };
+      hub.tradeSide = "give"; hub.sel = null; setTab("trades");
+    });
     // team views
     app.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { hub.teamView = b.dataset.view; renderHub(); }));
     app.querySelectorAll("[data-side]").forEach((b) => { if (b.classList.contains("fr-segb")) b.addEventListener("click", () => { hub.side = b.dataset.side; renderHub(); }); });
@@ -1298,7 +1409,7 @@
       hub.sort = hub.sort && hub.sort.k === k ? (hub.sort.dir === (k === "name" || k === "slot" ? 1 : -1) ? { k, dir: -hub.sort.dir } : null) : { k, dir: k === "name" || k === "slot" ? 1 : -1 };
       renderHub();
     }));
-    app.querySelectorAll("[data-pid]").forEach((el) => { if (!el.id) el.addEventListener("click", () => { hub.sel = Number(el.dataset.pid); renderHub(); }); });
+    app.querySelectorAll("[data-pid]").forEach((el) => { if (!el.id && !el.closest("#fh-plist")) el.addEventListener("click", () => { hub.sel = Number(el.dataset.pid); renderHub(); }); });
     const close = () => { hub.sel = null; renderHub(); };
     ["fh-close", "fh-close2"].forEach((id) => { const el = $(id); if (el) el.addEventListener("click", close); });
     const th = $("fh-trade-him");
