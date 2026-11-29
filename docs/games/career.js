@@ -139,7 +139,8 @@
   // ---------- my box score ----------
   function myLine(pts, oppPts, focus, startNow) {
     const m = S.me, st = blank();
-    let r = m.rating + (focus === "film" ? 2.5 : 0) + (m.morale - 50) / 25 + gauss() * 2;
+    const hero = !!m.awards;                         // you (not the rival or the rest of the league): the offense looks your way
+    let r = m.rating + (hero ? 4 : 0) + (m.morale - 50) / 25 + gauss() * 2;
     const ar = m.arch, rl = role();
     const play = startNow || Math.random() < (m.pos === "QB" ? 0.02 : 0.9);
     if (!play) return { st, played: false };
@@ -170,7 +171,7 @@
       st.rcy = Math.round(st.rec * rnd(5, 10));
       st.rctd = binom(passTd, ar === "receiving" ? 0.12 : 0.06);
     } else if (m.pos === "WR" || m.pos === "TE") {
-      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.011 : 0.009), 0.08, 0.4) - (m.pos === "WR" ? Math.min(2, rl.rank) * 0.025 : 0);
+      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0095 : 0.008), 0.08, 0.34) - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
       const share = (startNow ? base : 0.05) * rnd(0.55, 1.45) * (focus === "reps" ? 1.1 : 1) * (m.pos === "TE" && ar === "block" ? 0.7 : 1);
       st.rcy = Math.round(passYds * share);
       st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(12.8 + gauss() * 2.5 + (ar === "deep" ? 3 : ar === "route" ? -1.5 : 0) - (m.pos === "TE" ? 1.5 : 0), 5, 24))) : 0;
@@ -258,8 +259,7 @@
       S.ev = { t: "Contract extension", q: `The ${short(m.team)} offer a ${yrs}-year extension at ${money(pay)} a year. Sign now or bet on yourself and hit the open market?`, ext: [pay, yrs] };
       return;
     }
-    const i = ri(0, EVENTS.length - 1), e = EVENTS[i]();
-    S.ev = { t: e.t, q: e.q, i, o: e.o.map((x) => x[0]) };
+    // (random off-field pop-ups removed: the story chapters carry the drama now)
   }
   function answerEvent(k) {
     const ev = S.ev; S.ev = null;
@@ -309,7 +309,7 @@
     S.sched = D.schedule.map((g) => [g[0], g[1], g[2], null, null]);
     S.rec = {}; for (const t of TEAMS) S.rec[t] = [0, 0, 0, 0];
     S.week = 1; S.log = []; S.me.sea = blank(); S.po = null; S.fillIn = 0; S.extOffered = false; S.last = null; S.ev = null;
-    S.phase = "season";
+    S.phase = "season"; S.lg = {};
     if (S.rival && !S.rival.retired) S.rival.sea = blank();
     storySeasonStart();
   }
@@ -319,8 +319,8 @@
     const m = S.me, wk = S.week, g = myGame(wk);
     ui.up = 0;
     // training
-    m.xp += { film: 8, weights: 14, rest: 3, reps: 8 }[focus] + (mentorHere() ? 4 : 0);
-    if (m.inj > 0 && focus === "rest") m.inj = Math.max(0, m.inj - 1);
+    focus = "none";
+    m.xp += 6 + (mentorHere() ? 4 : 0);
     // a starter ahead of you gets hurt
     const rl0 = role();
     if (!rl0.start && S.fillIn === 0 && Math.random() < 0.035) {
@@ -330,10 +330,11 @@
     }
     // every game this week
     for (const x of S.sched) if (x[0] === wk && x !== g) finishGame(x, playGame(x[1], x[2]));
-    if (!g) { rivalWeek(wk); S.last = { bye: true, wk }; S.week++; if (S.fillIn > 0) S.fillIn--; afterWeek(); return; }
+    if (!g) { rivalWeek(wk); leagueWeek(wk); S.last = { bye: true, wk }; S.week++; if (S.fillIn > 0) S.fillIn--; afterWeek(); return; }
     const res = playGame(g[1], g[2]);
     finishGame(g, res);
     const rivLine = rivalWeek(wk);
+    leagueWeek(wk);
     const home = g[2] === m.team, us = home ? res[1] : res[0], them = home ? res[0] : res[1], opp = home ? g[1] : g[2];
     let line = blank(), played = false, out = false;
     if (m.inj > 0) { out = true; m.inj--; }
@@ -345,7 +346,7 @@
       line = r.st; played = r.played;
       if (S.revenge) { S.revenge = false; m.morale = clamp(m.morale + 2, 0, 100); }
       // injury
-      if (played && Math.random() < 0.022 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + (focus === "weights" ? 0.01 : 0) - (focus === "rest" ? 0.012 : 0) + Math.max(0, m.age - 30) * 0.004) {
+      if (played && Math.random() < 0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 30) * 0.004) {
         m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
       }
     }
@@ -401,7 +402,7 @@
   function playPlayoffRound(focus) {
     const po = S.po, m = S.me, myConf = DIV_OF[m.team].slice(0, 3);
     ui.up = 0;
-    m.xp += { film: 8, weights: 14, rest: 3, reps: 8 }[focus];
+    focus = "none"; m.xp += 6;
     let mine = null;
     if (po.round < 3) {
       for (const c of ["AFC", "NFC"]) {
@@ -563,11 +564,14 @@
     m.team = team;
     m.draft = undrafted ? { year: S.year, round: 0, pick: 0, team } : { year: S.year, round: Math.ceil(n / 32), pick: n, team };
     m.sal = undrafted ? 0.9 : rookiePay(n); m.yrs = undrafted ? 3 : 4;
+    m.rating = undrafted ? 72 : clamp(Math.round(80 - (n - 1) / 257 * 8 + rnd(-0.6, 0.6)), 72, 80);
+    m.xp = 0;
     S.combineNote = note;
     const R = S.rival;
     if (R) {
       const rn = clamp(Math.round((79 - (R.rating + 7 + rnd(-3, 5))) / 13 * 224) + 1, 1, 250);
       R.team = pick(TEAMS.filter((t) => t !== team)); R.draft = { year: S.year, round: Math.ceil(rn / 32), pick: rn };
+      R.rating = clamp(Math.round(80 - (rn - 1) / 257 * 8), 72, 80);
     }
     S.phase = "draft";
     save(); render(true);
@@ -724,9 +728,24 @@
       sea: blank(), car: blank(), heat: 0, retired: false, seasons: [] };
   }
   // run the box-score maker for the rival instead of me
-  function asRival(fn) {
-    const me = S.me, fi = S.fillIn; S.me = S.rival; S.fillIn = 0;
+  function asRival(fn, who) {
+    const me = S.me, fi = S.fillIn; S.me = who || S.rival; S.fillIn = 0;
     try { return fn(); } finally { S.me = me; S.fillIn = fi; }
+  }
+  // everybody who starts at your position, on every team, gets a box score too (League -> Leaders)
+  function leagueWeek(wk) {
+    const m = S.me; S.lg = S.lg || {};
+    for (const g of S.sched) {
+      if (g[0] !== wk || g[3] == null) continue;
+      for (const [t, us, them] of [[g[1], g[3], g[4]], [g[2], g[4], g[3]]]) {
+        for (const p of atSlot(t).slice(0, D.slots[m.pos])) {
+          const who = { name: p.n, pos: m.pos, arch: POS[m.pos].arch[p.n.length % 3][0], rating: p.r, morale: 50, trust: 0, yearsPro: 3, draft: { round: 2 }, team: t };
+          const res = asRival(() => myLine(us, them, "none", true), who);
+          const key = `${p.n}|${t}`, row = S.lg[key] || (S.lg[key] = { n: p.n, t, st: blank() });
+          for (const k in res.st) row.st[k] += res.st[k];
+        }
+      }
+    }
   }
   function rivalWeek(wk) {
     const R = S.rival; if (!R || R.retired || !R.team) return null;
@@ -760,25 +779,25 @@
       }], ["Trust the play call", () => { S.stock += 1; bump("trust", 4, -20, 40); return "Solid, smart football. Coaches love a guy who trusts the system."; }]] }),
     bowl: () => ({ ch: "The Bowl Game", who: "agent", t: "Your agent calls: \"A lot of top prospects are skipping the bowl game to stay healthy for the draft. Your call.\"",
       o: [["Play with my teammates", () => { rep(5); if (chance(0.85)) { S.stock += 2; return "You ball out, and your teammates will never forget you showed up."; } S.stock -= 3; return "You tweak your knee in the 3rd quarter. Scouts will have questions."; }],
-        ["Sit out and start training", () => { rep(-3); S.me.xp += 25; return "Smart business. You get a head start on draft training (+25 XP)."; }]] }),
+        ["Sit out and start training", () => { rep(-3); S.me.xp += 25; return "Smart business. You get a head start on draft training You'll improve faster.."; }]] }),
     rival: () => ({ ch: "Meet Your Rival", who: "rival", t: `${S.rival.name}, ${S.rival.pos} out of ${S.rival.college}. Every draft show says he's better than you. A reporter asks what you think of him.`,
       o: [["\"He's good. I'm better.\"", () => { S.rival.heat += 2; bump("hype", 6, 0, 100); return `The quote goes viral. ${S.rival.name} replies with a 🥱 emoji. It's on.`; }],
         ["\"Great player. Can't wait to compete.\"", () => { rep(4); return "Classy. Fans already like you."; }]] }),
     mentor: () => ({ ch: "Welcome to the League", who: "mentor", t: `${S.mentor.n}, a ${S.mentor.a}-year-old ${S.mentor.s} and team captain, pulls you aside after practice: "I see a lot of me in you, rook. Want to train with me?"`,
-      o: [["Train with him", () => { S.flags.mentor = true; return `${S.mentor.n} is your mentor now. You'll get extra XP every week you're teammates.`; }],
+      o: [["Train with him", () => { S.flags.mentor = true; return `${S.mentor.n} is your mentor now. You'll improve faster while you're teammates.`; }],
         ["\"I've got my own routine\"", () => { S.flags.mentor = false; bump("trust", -2, -20, 40); return "He shrugs. \"Suit yourself, rook.\""; }]] }),
     start: () => ({ ch: "Your Shot", who: "coach", t: `Coach calls you into his office. "You're my starter. Don't make me regret it."`,
       o: [["\"I won't let you down\"", () => { bump("trust", 4, -20, 40); return "Coach nods. Trust up."; }],
         ["\"About time\"", () => { bump("hype", 5, 0, 100); bump("trust", -2, -20, 40); rep(-2); return "He raises an eyebrow. The fans love the swagger, though."; }]] }),
     breakout: () => ({ ch: "The Breakout", who: "media", t: `${lineText(S.last.line)}. Your highlights are everywhere.${mentorHere() ? ` ${S.mentor.n} texts you: "Told you. Stay hungry."` : ""} The biggest sports podcast wants you on the show.`,
       o: [["Go on the show", () => { bump("hype", 10, 0, 100); S.me.xp -= 5; rep(3); return "You're funny on the mic. Hype way up."; }],
-        ["Stay in the film room", () => { S.me.xp += 15; bump("trust", 2, -20, 40); return "Head down, back to work (+15 XP)."; }]] }),
+        ["Stay in the film room", () => { S.me.xp += 15; bump("trust", 2, -20, 40); return "Head down, back to work You'll improve faster.."; }]] }),
     rivalry: () => ({ ch: "Rivalry Week", who: "rival", t: `This week it's you vs ${S.rival.name} and the ${short(S.rival.team)}. He posts: "${S.rival.heat >= 3 ? "Gonna embarrass him on national TV." : S.rival.heat >= 1 ? "He talks a lot for a guy with my stats." : "Respect. Let's put on a show."}"`,
       o: [["Clap back", () => { S.rival.heat++; bump("hype", 4, 0, 100); S.rivBoost = 2; return "Game on. You'll play with an edge (+2 this week)."; }],
         ["Let my play do the talking", () => { S.rivBoost = 3; rep(2); return "Locked in (+3 this week)."; }]] }),
     injury: () => ({ ch: "The Comeback", who: "doctor", t: `The MRI is back. You're looking at ${S.me.inj} weeks.`,
       o: [["Rush back", () => { S.me.inj = Math.ceil(S.me.inj / 2); S.flags.rushed = 3; return `You'll be back in ${S.me.inj}. Your body might not thank you.`; }],
-        ["Full rehab, come back stronger", () => { S.me.xp += 35; return "You attack rehab every day (+35 XP)."; }]] }),
+        ["Full rehab, come back stronger", () => { S.me.xp += 35; return "You attack rehab every day You'll improve faster.."; }]] }),
     playoffs: () => ({ ch: "January Football", who: mentorHere() ? "mentor" : "coach", t: mentorHere() ? `${S.mentor.n}: "This is what we trained for. Don't play scared."` : `Coach in the team meeting: "Now we find out who we are."`,
       o: [["Lock in", () => { S.rivBoost = 2; return "Film all week (+2 in the first round)."; }],
         ["Soak it in", () => { bump("morale", 12, 0, 100); return "You remember why you love this game. Morale up."; }]] }),
@@ -790,7 +809,7 @@
       const k = headline(), mine = S.me.sea[k], his = S.rival.seasons.length ? S.rival.seasons[S.rival.seasons.length - 1].st[k] : 0, won = mine >= his;
       return { ch: `${S.year}: You vs ${S.rival.name}`, who: "rival", t: `Final ${statWord(k)}: you ${fmt(mine)}, ${S.rival.name} ${fmt(his)}. ${won ? "You won the year." : "He got you this year."}`,
         o: won ? [["Send him a DM", () => { S.rival.heat++; bump("hype", 4, 0, 100); return "\"Good season. Mine was better.\" He leaves you on read."; }], ["Let it go", () => { rep(2); return "Winners don't need to say anything."; }]]
-          : [["Use it as fuel", () => { S.me.xp += 25; return "You tape his stat line to your locker (+25 XP)."; }], ["Congratulate him", () => { S.rival.heat = Math.max(0, S.rival.heat - 1); rep(3); return "Respect. Even the fans noticed."; }]] };
+          : [["Use it as fuel", () => { S.me.xp += 25; return "You tape his stat line to your locker You'll improve faster.."; }], ["Congratulate him", () => { S.rival.heat = Math.max(0, S.rival.heat - 1); rep(3); return "Respect. Even the fans noticed."; }]] };
     },
     holdout: () => ({ ch: "Contract Year", who: "agent", t: `Your agent: "You're one of the best ${POS[S.me.pos].name.toLowerCase()}s in football and you're not paid like it. We can hold out of camp."`,
       o: [["Hold out", () => {
@@ -811,13 +830,13 @@
         ["Bring out a new celebration", () => { bump("hype", 10, 0, 100); S.rivBoost = 1; rep(2); return "If you score, the whole internet will copy it."; }]] }),
     captain: () => ({ ch: "Captain", who: "coach", t: "The locker room voted. They want you to wear the C this year.",
       o: [["Accept and lead", () => { S.flags.captain = true; bump("trust", 6, -20, 40); rep(4); return "Captain. The team looks to you now."; }],
-        ["\"Just let me focus on my game\"", () => { S.me.xp += 20; return "You stay in your lane (+20 XP)."; }]] }),
+        ["\"Just let me focus on my game\"", () => { S.me.xp += 20; return "You stay in your lane You'll improve faster.."; }]] }),
     mentorBye: () => ({ ch: S.mentor.gone === "retired" ? "Mentor Retires" : "Mentor Moves On", who: "mentor", t: S.mentor.gone === "retired" ? `${S.mentor.n} is hanging it up. He hugs you at his press conference: "It's your team now."` : `${S.mentor.n} signed somewhere else. Before he leaves: "You don't need me anymore. Go be great."`,
       o: [["\"Thank you for everything\"", () => { bump("morale", 10, 0, 100); rep(3); return "Some things are bigger than football."; }],
-        ["\"I'll carry it from here\"", () => { bump("trust", 5, -20, 40); S.me.xp += 15; return "You're the vet now (+15 XP)."; }]] }),
+        ["\"I'll carry it from here\"", () => { bump("trust", 5, -20, 40); S.me.xp += 15; return "You're the vet now You'll improve faster.."; }]] }),
     rookie: () => ({ ch: "Full Circle", who: "coach", t: `The team drafted a young ${S.me.pos}. Coach says the kid idolized you growing up, and he's asking if you'll train with him.`,
       o: [["Take him under my wing", () => { rep(6); bump("trust", 4, -20, 40); S.flags.mentoring = true; return `Full circle. Just like ${S.flags.mentor && S.mentor ? S.mentor.n : "your vets"} did for you.`; }],
-        ["\"He's here to take my job\"", () => { S.me.xp += 30; rep(-3); return "You train harder than ever (+30 XP)."; }]] }),
+        ["\"He's here to take my job\"", () => { S.me.xp += 30; rep(-3); return "You train harder than ever You'll improve faster.."; }]] }),
     rivalRetires: () => ({ ch: "End of an Era", who: "rival", t: `${S.rival.name} is retiring. At his press conference they ask about you. "${S.rival.heat >= 3 ? "Never liked the guy. But he made me better." : "Best competitor I ever faced."}"`,
       o: [["Post a tribute", () => { rep(5); return "Classy. The post gets a million likes."; }], ["Say nothing", () => "You let your career speak."]] }),
     lastRide: () => ({ ch: "One Last Ride?", who: "media", t: `You're ${S.me.age}. Mornings hurt. Everyone wants to know if this is it.`,
@@ -918,7 +937,7 @@
         <div class="cr-vs"><div><span>You</span><b>${fmt(S.me.sea[k])}</b><em>${fmt(S.me.car[k])} career</em></div><div class="mid">${esc(statWord(k))}<br><small>seasons won</small><strong>${rv.me}-${rv.him}</strong></div><div><span>${esc(R.name.split(" ").slice(-1)[0])}</span><b>${fmt(R.sea[k])}</b><em>${fmt(R.car[k])} career</em></div></div>
         <p class="in-note">Bad blood: ${"🔥".repeat(clamp(R.heat, 0, 5)) || "none"}</p></div>`;
     }
-    if (S.mentor) h += `<h2 class="fr-h2">Mentor</h2><div class="cr-card"><div class="cr-say">${speaker("mentor")}<div><b>${esc(S.mentor.n)}</b><p>${S.flags.mentor ? (mentorHere() ? "Training with you. Extra XP every week." : "Not your teammate anymore, but still in your corner.") : "You turned him down."}</p></div></div></div>`;
+    if (S.mentor) h += `<h2 class="fr-h2">Mentor</h2><div class="cr-card"><div class="cr-say">${speaker("mentor")}<div><b>${esc(S.mentor.n)}</b><p>${S.flags.mentor ? (mentorHere() ? "Training with you. You improve faster." : "Not your teammate anymore, but still in your corner.") : "You turned him down."}</p></div></div></div>`;
     const r = S.rep || 0;
     h += `<h2 class="fr-h2">Reputation</h2><div class="cr-rep"><span>Villain</span><i><b style="left:${(r + 50)}%"></b></i><span>Fan favorite</span></div>`;
     if (S.epilogue) h += `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>`;
@@ -937,7 +956,7 @@
   function header() {
     const m = S.me, rl = m.team && S.phase !== "retired" ? role() : null;
     const status = S.phase === "season" ? `${S.year} · Week ${S.week}` : S.phase === "playoffs" ? `${S.year} playoffs` : S.phase === "offseason" ? `${S.year} offseason` : "Retired";
-    const tabs = [["home", "Home"], ["story", "Story"], ["stats", "Stats"], ["team", "Team"], ["trophies", "Trophies"]];
+    const tabs = [["home", "Home"], ["story", "Story"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["trophies", "Awards"]];
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
         <div class="fh-name"><b>${esc(m.name)}</b><span>${m.pos}${rl ? ` · ${short(m.team)} · ${rl.start ? "Starter" : "Backup"}` : S.phase === "retired" ? " · Retired" : ""} · Age ${m.age}</span></div>
@@ -985,15 +1004,15 @@
       const opp = g ? (g[1] === m.team ? g[2] : g[1]) : null;
       h += `<div class="fh-next"><span>WEEK ${S.week} · ${r[0]}-${r[1]}</span>
         <b>${g ? `${g[2] === m.team ? "vs" : "@"} ${esc(full(opp))}` : "Bye week"}</b>
-        <p class="cr-nextsub">${m.inj > 0 ? `You're out (${m.inj} wk). Pick a recovery plan.` : rl.start ? `You're starting at ${rl.label}.` : `You're ${rl.label} on the depth chart. Earn your shot.`}</p>
-        ${focusButtons("play")}
+        <p class="cr-nextsub">${m.inj > 0 ? `You're out (${m.inj} more wk).` : rl.start ? `You're starting at ${rl.label}.` : `You're ${rl.label} on the depth chart. Play well to win the job.`}</p>
+        <button class="fh-go" data-play="go">${g ? `Play week ${S.week}` : "Skip the bye week"}</button>
         <button class="cr-sim" id="cr-simall">Sim to the next chapter</button></div>`;
       h += snapshot();
     } else if (S.phase === "playoffs") {
       const po = S.po;
       h += resultCard(S.last);
       if (curStory()) return h + storyCard();
-      h += `<div class="fh-next"><span>PLAYOFFS · ${DIV_OF[m.team].slice(0, 3)} #${po.seed} SEED</span><b>${ROUNDS[po.round]}</b>${focusButtons("po")}</div>`;
+      h += `<div class="fh-next"><span>PLAYOFFS · ${DIV_OF[m.team].slice(0, 3)} #${po.seed} SEED</span><b>${ROUNDS[po.round]}</b><button class="fh-go" data-po="go">Play the ${ROUNDS[po.round]}</button></div>`;
       h += snapshot();
     } else if (S.phase === "offseason") h += curStory() ? storyCard() : offseason();
     else if (S.phase === "retired") h += curStory() ? storyCard() : retiredView();
@@ -1004,8 +1023,56 @@
     return `<h2 class="fr-h2">${S.year} season</h2>
       <div class="cr-tiles">${k.slice(0, 4).map((x) => `<div><b>${fmt(s[x])}</b><span>${x === "pd" ? "Passes defended" : STAT_NAME[x]}</span></div>`).join("")}</div>
       ${S.rival && !S.rival.retired && S.rival.team ? `<p class="cr-rivbar">🔥 You ${fmt(s[k[0]])} · ${esc(S.rival.name)} ${fmt(S.rival.sea[k[0]])} <span>${esc(statWord(k[0]))}</span></p>` : ""}
-      <div class="cr-meters">${meter("XP to next rating", m.xp, xpNeed(m.rating))}${meter("Coach trust", m.trust + 20, 60)}${meter("Hype", m.hype, 100)}${meter("Morale", m.morale, 100)}</div>
+      ${posRankLine()}
+      ${divTable()}
       <p class="in-note">${m.yrs} year${m.yrs === 1 ? "" : "s"} left on your deal · ${money(m.sal)} a year</p>`;
+  }
+  // where you rank at your position this season (League -> Leaders)
+  function leaders(k) {
+    const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ n: r.n, t: r.t, v: r.st[k] }));
+    rows.push({ n: m.name, t: m.team, v: m.sea[k], me: true });
+    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, v: S.rival.sea[k], riv: true });
+    return rows.sort((a, b) => b.v - a.v);
+  }
+  function posRankLine() {
+    const k = headline(), L = leaders(k), i = L.findIndex((r) => r.me) + 1;
+    if (!S.me.sea.g) return "";
+    return `<p class="cr-rankline">You're <b>#${i}</b> among ${S.me.pos}s in ${esc(statWord(k))}</p>`;
+  }
+  function divTable() {
+    const t = S.me.team, div = DIVS[DIV_OF[t]].slice().sort((a, b) => S.rec[b][0] - S.rec[a][0] || (S.rec[b][2] - S.rec[b][3]) - (S.rec[a][2] - S.rec[a][3]));
+    return `<h2 class="fr-h2">${esc(DIV_OF[t])}</h2><ol class="cr-div">${div.map((x) => `<li class="${x === t ? "me" : ""}"><b>${esc(short(x))}</b><em>${S.rec[x][0]}-${S.rec[x][1]}</em></li>`).join("")}</ol>`;
+  }
+  function leagueTab() {
+    const v = ui.lv || "leaders";
+    let h = `<div class="fr-seg fh-seg">${[["leaders", "Leaders"], ["standings", "Standings"], ["scores", "Scores"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-lv="${k}">${l}</button>`).join("")}</div>`;
+    if (!S.rec) return h + `<div class="fh-empty">The season hasn't started.</div>`;
+    if (v === "leaders") {
+      const keys = KEY[S.me.pos], k = keys.includes(ui.lk) ? ui.lk : keys[0];
+      const L = leaders(k), i = L.findIndex((r) => r.me);
+      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.riv ? " riv" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.riv ? " 🔥" : ""}</b><em>${esc(short(r.t))}</em><strong>${fmt(r.v)}</strong></li>`;
+      h += `<div class="fr-chips">${keys.map((x) => `<button class="fr-chip${x === k ? " on" : ""}" data-lk2="${x}">${esc(x === "pd" ? "Passes defended" : STAT_NAME[x])}</button>`).join("")}</div>
+        <p class="fh-sub">${S.year} ${S.me.pos} leaders</p>
+        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${i >= 15 ? `<li class="gap">…</li>${row(L[i], i + 1)}` : ""}</ol>`;
+    } else if (v === "standings") {
+      for (const conf of ["AFC", "NFC"]) {
+        h += `<h2 class="fr-h2">${conf}</h2><div class="cr-stand">`;
+        for (const d of Object.keys(DIVS).filter((x) => x.startsWith(conf))) {
+          const div = DIVS[d].slice().sort((a, b) => S.rec[b][0] - S.rec[a][0] || (S.rec[b][2] - S.rec[b][3]) - (S.rec[a][2] - S.rec[a][3]));
+          h += `<div><p class="fh-sub">${esc(d.slice(4))}</p><ol class="cr-div">${div.map((x) => `<li class="${x === S.me.team ? "me" : ""}"><b>${esc(short(x))}</b><em>${S.rec[x][0]}-${S.rec[x][1]}</em></li>`).join("")}</ol></div>`;
+        }
+        h += `</div>`;
+      }
+    } else {
+      const wk = clamp(ui.sw || Math.max(1, S.week - 1), 1, 18);
+      const games = S.sched.filter((g) => g[0] === wk);
+      h += `<div class="cr-wkpick"><button data-sw="${wk - 1}" ${wk <= 1 ? "disabled" : ""}>‹</button><b>Week ${wk}</b><button data-sw="${wk + 1}" ${wk >= 18 ? "disabled" : ""}>›</button></div>
+        <ol class="cr-scores">${games.map((g) => {
+          const done = g[3] != null, mine = g[1] === S.me.team || g[2] === S.me.team;
+          return `<li class="${mine ? "me" : ""}"><span class="${done && g[3] > g[4] ? "w" : ""}">${esc(short(g[1]))} <b>${done ? g[3] : ""}</b></span><i>@</i><span class="${done && g[4] > g[3] ? "w" : ""}">${esc(short(g[2]))} <b>${done ? g[4] : ""}</b></span></li>`;
+        }).join("")}</ol>`;
+    }
+    return h;
   }
   function offseason() {
     const m = S.me, o = S.off, last = m.seasons[m.seasons.length - 1];
@@ -1148,7 +1215,7 @@
     if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); top(toTop); return; }
     const y = window.scrollY;
-    const body = { home: homeTab, story: storyTab, stats: statsTab, team: teamTab, trophies: trophiesTab }[ui.tab]();
+    const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, trophies: trophiesTab }[ui.tab]();
     app.innerHTML = `${header()}<div class="fh-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${body}</div>`;
     ui.msg = "";
     bind();
@@ -1178,7 +1245,10 @@
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
     on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
-    on("[data-po]", (el) => playPlayoffRound(el.dataset.po));
+    on("[data-po]", (el) => playPlayoffRound("none"));
+    on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
+    on("[data-lk2]", (el) => { ui.lk = el.dataset.lk2; render(); });
+    on("[data-sw]", (el) => { ui.sw = Number(el.dataset.sw); render(); });
     on("[data-ev]", (el) => answerEvent(Number(el.dataset.ev)));
     on("[data-st]", (el) => answerStory(Number(el.dataset.st)));
     if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; render(); });
@@ -1186,8 +1256,8 @@
     if (by("cr-retire2")) by("cr-retire2").addEventListener("click", retire);
     if (by("cr-simall")) by("cr-simall").addEventListener("click", () => {
       // sims until the next story chapter, so you never skip the story
-      while (S.phase === "season" && !curStory()) { S.ev = null; payWeek(); playWeek(S.me.inj > 0 ? "rest" : "film"); S.ev = null; }
-      while (S.phase === "playoffs" && !curStory()) playPlayoffRound("film");
+      while (S.phase === "season" && !curStory() && !S.ev) { payWeek(); playWeek("none"); }
+      while (S.phase === "playoffs" && !curStory()) playPlayoffRound("none");
       ui.msg = ""; save(); render(true);
     });
     on("[data-offer]", (el) => sign(S.off.offers[Number(el.dataset.offer)]));
