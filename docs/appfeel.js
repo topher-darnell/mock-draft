@@ -21,6 +21,9 @@
     const W = window.innerWidth, H = window.innerHeight;
     // 4 rows of fans, smaller at the back; 32 GMs in all
     const rows = [9, 8, 8, 7];
+    // the app's launch screen shows the GM 343px wide on a 2732px square, scaled to fill the screen:
+    // start him at exactly that size and spot so the launch screen flows straight into the intro
+    const heroW = Math.min(W * 0.46, 200), s0 = (Math.max(W, H) / 2732) * 343 / heroW;
     let fans = "", n = 0;
     rows.forEach((count, r) => {
       const h = Math.round(Math.min(H * (0.085 + r * 0.028), 150)), w = Math.round(h * 130 / 156);
@@ -28,12 +31,12 @@
       for (let i = 0; i < count; i++, n++) {
         const idx = (n * 13) % 32;                 // mix the teams up
         const span = W + w * 0.6, x = Math.round(-w * 0.3 + (i + (r % 2 ? 0.5 : 0.25)) * span / count - w / 2);
-        const d = Math.round(160 + r * 90 + Math.random() * 260);
+        const d = Math.round(60 + r * 70 + Math.random() * 220);
         fans += `<span class="bi-fan" style="left:${x}px;bottom:${bottom}px;width:${w}px;height:${h}px;background-position:${((idx % 8) * 100 / 7).toFixed(3)}% ${(Math.floor(idx / 8) * 100 / 3).toFixed(3)}%;animation-delay:${d}ms,${d + 600}ms;z-index:${r + 1};filter:brightness(${0.55 + r * 0.15})"></span>`;
       }
     });
     el.innerHTML = `<div class="bi-glow"></div>${fans}
-      <img class="bi-hero" src="${dir}icons/mascot-full.webp" alt="" width="220" height="284">
+      <img class="bi-hero" src="${dir}icons/mascot-full.webp" alt="" width="220" height="284" style="--s0:${s0.toFixed(3)}">
       <div class="bi-word"><b>BIG HEAD <span>GM</span></b><em>Mock drafts · Fantasy · Games</em></div>`;
     document.body.appendChild(el);
     const done = () => {
