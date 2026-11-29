@@ -276,7 +276,7 @@
     setTimeout(() => { if (pickNo === n) runToMyPick(); }, 650);
   }
 
-  if (/[?&]frdebug/.test(location.search)) window.__fr = { rosters: () => rosters, order: () => order, pool: () => pool, open: () => open, rk: () => rk };
+  if (/[?&]frdebug/.test(location.search)) window.__fr = { rosters: () => rosters, order: () => order, pool: () => pool, open: () => open, rk: () => rk, tv: (p) => tradeValue(p) };
 
   function autoRest() {
     while (pickNo < 32 * ROUNDS) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
@@ -754,6 +754,134 @@
     while (Object.values(open[t]).some((n) => n > 0) && (p = cpuChoose(t))) sign(t, p);
   }
 
+  // ---------- trades ----------
+  // What a GM thinks a player is worth: rating (curved, so stars are worth a lot more), how much the spot
+  // matters, age and upside, and the contract (a cheap deal is worth more, an overpay less).
+  function tradeValue(p) {
+    let v = Math.pow(Math.max(0, p.rating - 58), 1.8) * (0.6 + 0.4 * POS_W[p.slot]) / 10;
+    const age = p.age || 27;
+    if (age <= 25) v *= 1 + 0.03 * Math.max(0, p.pot - p.rating);
+    else if (age >= 30) v *= Math.max(0.35, 1 - 0.09 * (age - 29));
+    v += (marketPay(p) - p.sal) * Math.min(p.yrs, 3) * 0.6;
+    return Math.max(-40, v);                            // a bad contract can be worth less than nothing
+  }
+  // would he start for this team (after the trade)?
+  const startsFor = (t, p, leaving) => {
+    const st = rosters[t].filter((x) => x.slot === p.slot && !leaving.includes(x)).sort((a, b) => b.rating - a.rating).slice(0, D.slots[p.slot]);
+    return st.length < D.slots[p.slot] || st[st.length - 1].rating < p.rating;
+  };
+  let tr = null;   // { t, give: Set(ids), get: Set(ids), msg }
+
+  function openTrade(t) {
+    const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
+    tr = { t: t || (tr && tr.t) || teams[0], give: new Set(), get: new Set(), msg: "" };
+    renderTrade();
+  }
+  function tradeSides() {
+    const give = rosters[me].filter((p) => tr.give.has(p.id)), get = rosters[tr.t].filter((p) => tr.get.has(p.id));
+    return { give, get };
+  }
+  // how the other GM sees it: what comes in (worth more if he'd start) against what goes out
+  function tradeMath() {
+    const { give, get } = tradeSides();
+    const vin = give.reduce((n, p) => n + tradeValue(p) * (startsFor(tr.t, p, get) ? 1.1 : 0.8), 0);
+    const vout = get.reduce((n, p) => n + tradeValue(p), 0);
+    const pay = (t, out, inn) => payroll(t) - out.reduce((n, p) => n + p.sal, 0) + inn.reduce((n, p) => n + p.sal, 0);
+    const myPay = pay(me, give, get), theirPay = pay(tr.t, get, give);
+    const mySize = rosters[me].length - give.length + get.length, theirSize = rosters[tr.t].length - get.length + give.length;
+    let problem = "";
+    if (!give.length && !get.length) problem = "Pick players on both sides.";
+    else if (myPay > CAP && myPay > payroll(me)) problem = `You'd be ${money(myPay - CAP)} over the cap.`;
+    else if (theirPay > CAP && theirPay > payroll(tr.t)) problem = `They'd be ${money(theirPay - CAP)} over the cap.`;
+    else if (mySize > 22 + BENCH) problem = `You'd have ${mySize} players (30 max).`;
+    else if (theirSize > 22 + BENCH) problem = `They'd have ${theirSize} players (30 max).`;
+    // they want to win the deal by a little
+    const need = 0.08 * Math.abs(vout) + 0.5;
+    const gap = vout + need - vin;
+    const ratio = gap <= 0 ? 1.08 : vout + need > 0 ? Math.max(0, vin) / (vout + need) * 1.08 : 0;
+    return { give, get, vin, vout, gap, ratio, ok: !problem && (give.length || get.length) > 0 && gap <= 0, problem, myPay, theirPay };
+  }
+  // add the least you can from your roster (one player or two) that gets it done
+  function makeItWork() {
+    const m = tradeMath();
+    if (m.ok) return;
+    const cands = rosters[me].filter((p) => !tr.give.has(p.id) && !p.expiring)
+      .map((p) => ({ p, v: tradeValue(p) * (startsFor(tr.t, p, m.get) ? 1.1 : 0.8) })).filter((c) => c.v > 0).sort((a, b) => b.v - a.v);
+    let best = null;
+    const tryAdd = (ps) => {
+      ps.forEach((p) => tr.give.add(p.id));
+      const r = tradeMath();
+      if (r.ok && (!best || r.vin < best.vin)) best = { ids: ps.map((p) => p.id), vin: r.vin };
+      ps.forEach((p) => tr.give.delete(p.id));
+    };
+    const top = cands.slice(0, 24);
+    for (const c of cands) tryAdd([c.p]);
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) tryAdd([top[i].p, top[j].p]);
+    if (best) { best.ids.forEach((id) => tr.give.add(id)); tr.msg = ""; }
+    else tr.msg = "Nothing on your roster gets this done. Try asking for less.";
+    renderTrade(true);
+  }
+  function doTrade() {
+    const m = tradeMath();
+    if (m.problem) { tr.msg = m.problem; return renderTrade(true); }
+    if (!m.ok) { tr.msg = m.ratio >= 0.9 ? "They said no, but it's close. Add a little more." : "They laughed. Not even close."; return renderTrade(true); }
+    for (const p of m.give) { rosters[me].splice(rosters[me].indexOf(p), 1); rosters[tr.t].push(p); p.team = tr.t; p.change = 0; }
+    for (const p of m.get) { rosters[tr.t].splice(rosters[tr.t].indexOf(p), 1); rosters[me].push(p); p.team = me; p.change = 0; }
+    recalcOpen(me); recalcOpen(tr.t);
+    (offseasonInfo.trades = offseasonInfo.trades || []).push({ t: tr.t, got: m.get.map((p) => p.name), gave: m.give.map((p) => p.name) });
+    tr = null;
+    renderOffseason();
+  }
+
+  function renderTrade(stay) {
+    const y0 = window.scrollY;
+    const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
+    const m = tradeMath();
+    const verdict = !m.give.length && !m.get.length ? "" : m.problem ? m.problem : m.ok ? "They'd say yes 🤝" : m.ratio >= 0.9 ? "Close. Add a little more." : m.ratio >= 0.6 ? "They want a lot more." : "Not even close.";
+    const meter = Math.max(0, Math.min(100, (m.ratio / 1.08) * 100));
+    const mood = m.ok ? "happy" : m.ratio >= 0.9 ? "neutral" : m.give.length || m.get.length ? "angry" : "neutral";
+    const row = (p, side, sel) => `<li class="fr-row fr-trow${sel ? " sel" : ""}" data-id="${p.id}" data-side="${side}"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up: can't be traded" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}${p.rkBase ? " · rookie deal" : ""}`}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
+    const list = (t, side, set) => rosters[t].slice().sort((a, b) => b.rating - a.rating).map((p) => row(p, side, set.has(p.id))).join("");
+    app.innerHTML = `
+      <div class="fr-clock">
+        <div class="fr-clock-text">
+          <span class="fr-eyebrow">${year} TRADES</span>
+          <b>${esc(NAME[tr.t])}</b>
+          <span class="fr-quote">${esc(tr.msg || verdict || "Tap players on both sides to build a deal.")}</span>
+        </div>
+        ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[tr.t], mood, 84)}</div>` : ""}
+      </div>
+      <label class="fr-pick-label" for="fr-trade-team">Trade with</label>
+      <select class="fr-select" id="fr-trade-team">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)} · ${money(capSpace(t))} cap space</option>`).join("")}</select>
+      <div class="fr-tradebox">
+        <div><span>You get</span><b>${m.get.map((p) => esc(p.name)).join(", ") || "-"}</b></div>
+        <div><span>You give</span><b>${m.give.map((p) => esc(p.name)).join(", ") || "-"}</b></div>
+        <div class="fr-meter${m.ok ? " ok" : ""}"><i style="width:${meter.toFixed(0)}%"></i></div>
+        <div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>
+        <div class="bz-buttons">
+          <button class="secondary" id="fr-tr-work"${(m.get.length || m.give.length) && !m.ok ? "" : " disabled"}>Make it work</button>
+          <button class="start" id="fr-tr-go"${(m.give.length || m.get.length) ? "" : " disabled"}>Propose trade</button>
+        </div>
+      </div>
+      <button class="secondary gm-wide" id="fr-tr-back">← Back to the offseason</button>
+      <h2 class="fr-h2">Their players · tap to ask for them</h2>
+      <ol class="fr-board">${list(tr.t, "get", tr.get)}</ol>
+      <h2 class="fr-h2">Your players · tap to offer them</h2>
+      <ol class="fr-board">${list(me, "give", tr.give)}</ol>`;
+    $("fr-trade-team").addEventListener("change", (e) => { tr = { t: e.target.value, give: new Set(), get: new Set(), msg: "" }; renderTrade(true); });
+    app.querySelectorAll(".fr-trow").forEach((li) => li.addEventListener("click", () => {
+      const id = Number(li.dataset.id), set = li.dataset.side === "give" ? tr.give : tr.get;
+      const p = rosters[li.dataset.side === "give" ? me : tr.t].find((x) => x.id === id);
+      if (!p || p.expiring) return;
+      if (set.has(id)) set.delete(id); else set.add(id);
+      tr.msg = ""; renderTrade(true);
+    }));
+    $("fr-tr-work").addEventListener("click", makeItWork);
+    $("fr-tr-go").addEventListener("click", doTrade);
+    $("fr-tr-back").addEventListener("click", () => { tr = null; renderOffseason(); });
+    if (stay) window.scrollTo(0, y0); else app.scrollIntoView({ block: "start" });
+  }
+
   // ---------- free agency: 3 days of bidding ----------
   const FA_DAYS = 3;
   let faFilter = "All";
@@ -917,6 +1045,8 @@
       ${phase === "contracts" && up.length ? `<h2 class="fr-h2">Got better</h2><ol class="fr-board">${up.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
       ${phase === "contracts" && down.length ? `<h2 class="fr-h2">Slowed down</h2><ol class="fr-board">${down.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
       ${phase === "contracts" && bigRet.length ? `<h2 class="fr-h2">Around the league</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> retired · ${x.p.slot} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>` : ""}
+      ${(offseasonInfo.trades || []).length ? `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${offseasonInfo.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>` : ""}
+      ${phase !== "draft" ? `<button class="secondary gm-wide" id="fr-trade">🔁 Make a trade</button>` : ""}
       <h2 class="fr-h2">Your team · ${Math.min(22, starters(me).length)}/22 starters</h2>
       ${phase === "fa" && rosters[me].length > 22 + BENCH ? `<p class="in-note fr-warn">Too many players: release ${rosters[me].length - 22 - BENCH} from your bench.</p>` : ""}
       ${lineupHTML(me, { release: phase === "fa" })}`;
@@ -951,6 +1081,8 @@
     app.querySelectorAll(".fr-fachip").forEach((b) => b.addEventListener("click", () => { faFilter = b.dataset.f; renderOffseason(true); }));
     const endDay = $("fr-endday");
     if (endDay) endDay.addEventListener("click", resolveFaDay);
+    const tradeBtn = $("fr-trade");
+    if (tradeBtn) tradeBtn.addEventListener("click", () => openTrade());
     const rookiesBtn = $("fr-rookies");
     if (rookiesBtn) rookiesBtn.addEventListener("click", startRookieDraft);
     app.querySelectorAll(".fr-release").forEach((b) => b.addEventListener("click", () => {
