@@ -3466,3 +3466,14 @@ button.fr-offer:hover { border-color: #F2A93B; }
 .fr-tradebox .bz-buttons { margin: 4px 0 0; }
 .fr-tradebox button[disabled] { opacity: .4; cursor: default; }
 #fr-trade { margin: 14px 0 4px; }
+
+/* draft picks + incoming offers */
+.fr-kicon { background: #2A3340 !important; color: #F2A93B !important; font-size: 15px !important; }
+.fr-offerin { margin: 0 0 10px; padding: 12px 14px; border: 2px solid #F2A93B; border-radius: 14px; background: var(--card); }
+.fr-offerin-top { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; }
+.fr-offerin-top .fr-sub { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.fr-offerin-get { list-style: none; margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgba(63,191,111,.1); display: grid; gap: 6px; font-size: 13px; }
+.fr-offerin-get::before { content: "They give you"; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #3fbf6f; }
+.fr-offerin-btns { display: flex; gap: 8px; }
+.fr-offerin-btns > * { flex: 1; }
+.fr-mypicks { margin-top: 6px; }

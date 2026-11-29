@@ -78,7 +78,7 @@
       if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
       return v;
     };
-    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk });
+    const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks });
     return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
   }
   function saveGame(screen) {
@@ -97,6 +97,8 @@
     };
     const st = dec(sv.state);
     ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
+    picks = st.picks || []; strRank = null;
+    if (!picks.length) { addPickYear(year + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); addPickYear(year + 1 + (offseasonInfo && offseasonInfo.phase === "fa" ? 1 : 0)); }
     filter = "All"; view = "players"; viewTeam = null; boardRound = null;
     STR = {};
     for (const t in rosters) STR[t] = strength(t);
@@ -167,6 +169,7 @@
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
     pickNo = 0; filter = "All"; lastPicks = []; allPicks = []; view = "players"; viewTeam = null; boardRound = null;
     year = D.season; history = []; lastRec = null; lastChamp = null; nextId = D.players.length;
+    picks = []; addPickYear(D.season + 1); addPickYear(D.season + 2); strRank = null;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
     runToMyPick();
@@ -735,6 +738,7 @@
     if (lastChamp) { worstFirst.splice(worstFirst.indexOf(lastChamp), 1); worstFirst.push(lastChamp); }
     const myIdx = worstFirst.indexOf(me);
     offseasonInfo = { retired, expired, worstFirst, before: worstFirst.slice(0, myIdx), after: worstFirst.slice(myIdx + 1), phase: "contracts", rookies: [] };
+    offseasonInfo.offersIn = genOffers();
     renderOffseason();
   }
 
@@ -770,65 +774,168 @@
     const st = rosters[t].filter((x) => x.slot === p.slot && !leaving.includes(x)).sort((a, b) => b.rating - a.rating).slice(0, D.slots[p.slot]);
     return st.length < D.slots[p.slot] || st[st.length - 1].rating < p.rating;
   };
-  let tr = null;   // { t, give: Set(ids), get: Set(ids), msg }
+  const weakestStarter = (t, sl) => { const st = rosters[t].filter((x) => x.slot === sl).sort((a, b) => b.rating - a.rating).slice(0, D.slots[sl]); return st.length < D.slots[sl] ? 0 : st[st.length - 1].rating; };
+
+  // ----- draft picks: rounds 1-3 of the next two drafts, owned by whoever has them -----
+  let picks = [];                                       // {id, year, round, orig, owner}
+  const pickId = (y, r, t) => `${y}-${r}-${t}`;
+  function addPickYear(y) { for (const t of Object.keys(DIV_OF)) for (let r = 1; r <= RK_ROUNDS; r++) picks.push({ id: pickId(y, r, t), year: y, round: r, orig: t, owner: t }); }
+  const pickById = (id) => picks.find((k) => k.id === id);
+  let strRank = null;                                   // weakest team first, for guessing next year's picks
+  function pickSpot(k) {
+    let idx;
+    if (k.year === year && offseasonInfo && offseasonInfo.worstFirst) idx = offseasonInfo.worstFirst.indexOf(k.orig);
+    else {
+      if (!strRank) strRank = Object.keys(rosters).sort((a, b) => strength(a).ovr - strength(b).ovr);
+      idx = strRank.indexOf(k.orig);
+    }
+    return (k.round - 1) * 32 + Math.max(0, idx);
+  }
+  const pickValue = (k) => (45 * Math.exp(-pickSpot(k) / 18) + 1.5) * (k.year > year ? 0.85 : 1);
+  const pickLabel = (k) => `${k.year} round ${k.round}${k.year === year && offseasonInfo && offseasonInfo.worstFirst ? ` · #${pickSpot(k) + 1}` : ` · ${esc(short(k.orig))}${/s$/.test(short(k.orig)) ? "'" : "'s"}`}`;
+  const pickFrom = (k) => (k.owner !== k.orig ? ` (from ${esc(short(k.orig))})` : "");
+
+  // the trade, as the other GM sees it: what comes in (worth more if he'd start) against what goes out
+  function evalTrade(t, giveP, getP, giveK, getK) {
+    const vin = giveP.reduce((n, p) => n + tradeValue(p) * (startsFor(t, p, getP) ? 1.1 : 0.8), 0) + giveK.reduce((n, k) => n + pickValue(k), 0);
+    const vout = getP.reduce((n, p) => n + tradeValue(p), 0) + getK.reduce((n, k) => n + pickValue(k), 0);
+    const pay = (x, out, inn) => payroll(x) - out.reduce((n, p) => n + p.sal, 0) + inn.reduce((n, p) => n + p.sal, 0);
+    const myPay = pay(me, giveP, getP), theirPay = pay(t, getP, giveP);
+    const mySize = rosters[me].length - giveP.length + getP.length, theirSize = rosters[t].length - getP.length + giveP.length;
+    const any = giveP.length + getP.length + giveK.length + getK.length;
+    let problem = "";
+    if (!any) problem = "Pick players or picks on both sides.";
+    else if (myPay > CAP && myPay > payroll(me)) problem = `You'd be ${money(myPay - CAP)} over the cap.`;
+    else if (theirPay > CAP && theirPay > payroll(t)) problem = `They'd be ${money(theirPay - CAP)} over the cap.`;
+    else if (mySize > 22 + BENCH) problem = `You'd have ${mySize} players (30 max).`;
+    else if (theirSize > 22 + BENCH) problem = `They'd have ${theirSize} players (30 max).`;
+    const need = 0.08 * Math.abs(vout) + 0.5;            // they want to win the deal by a little
+    const gap = vout + need - vin;
+    const ratio = gap <= 0 ? 1.08 : vout + need > 0 ? Math.max(0, vin) / (vout + need) * 1.08 : 0;
+    return { vin, vout, gap, ratio, ok: !problem && any > 0 && gap <= 0, problem, myPay, theirPay };
+  }
+  function executeTrade(t, giveP, getP, giveK, getK) {
+    for (const p of giveP) { rosters[me].splice(rosters[me].indexOf(p), 1); rosters[t].push(p); p.team = t; p.change = 0; }
+    for (const p of getP) { rosters[t].splice(rosters[t].indexOf(p), 1); rosters[me].push(p); p.team = me; p.change = 0; }
+    for (const k of giveK) k.owner = t;
+    for (const k of getK) k.owner = me;
+    recalcOpen(me); recalcOpen(t); strRank = null;
+    (offseasonInfo.trades = offseasonInfo.trades || []).push({ t, got: [...getP.map((p) => p.name), ...getK.map((k) => `${k.year} R${k.round} pick`)], gave: [...giveP.map((p) => p.name), ...giveK.map((k) => `${k.year} R${k.round} pick`)] });
+    // offers that involved anyone who just moved are off the table
+    offseasonInfo.offersIn = (offseasonInfo.offersIn || []).filter((o) => o.t !== t && rosters[me].some((p) => p.id === o.want));
+  }
+
+  // ----- computer teams calling you -----
+  function genOffers() {
+    const out = [];
+    strRank = null;
+    const mine = rosters[me].filter((p) => !p.expiring);
+    const teams = Object.keys(rosters).filter((t) => t !== me).sort(() => Math.random() - 0.5);
+    for (const t of teams) {
+      if (out.length >= 3) break;
+      if (Math.random() < 0.55) continue;
+      const targets = mine.filter((p) => p.rating >= weakestStarter(t, p.slot) + 4 && tradeValue(p) > 8 && !out.some((o) => o.want === p.id))
+        .sort((a, b) => tradeValue(b) - tradeValue(a)).slice(0, 4);
+      if (!targets.length) continue;
+      const want = targets[Math.floor(Math.random() * targets.length)];
+      const worth = tradeValue(want) * 1.1;             // what he's worth to them
+      const budget = (worth - 0.5) / 1.08;              // the most they'll give and still win the deal
+      const assets = [...rosters[t].filter((p) => !p.expiring && p.slot !== want.slot || (p.slot === want.slot && !p.expiring && p.rating < want.rating - 6)).map((p) => ({ p, v: tradeValue(p) })),
+        ...picks.filter((k) => k.owner === t).map((k) => ({ k, v: pickValue(k) }))].filter((a) => a.v > 1 && a.v <= budget).sort((a, b) => b.v - a.v).slice(0, 20);
+      let best = null;
+      const consider = (set) => {
+        const v = set.reduce((n, a) => n + a.v, 0);
+        if (v > budget || v < budget * 0.75) return;
+        const giveP = set.filter((a) => a.p).map((a) => a.p), giveK = set.filter((a) => a.k).map((a) => a.k);
+        const r = evalTrade(t, [want], giveP, [], giveK);
+        if (!r.ok) return;
+        if (!best || v > best.v) best = { v, giveP, giveK };
+      };
+      for (let i = 0; i < assets.length; i++) { consider([assets[i]]); for (let j = i + 1; j < assets.length; j++) consider([assets[i], assets[j]]); }
+      if (best) out.push({ t, want: want.id, getP: best.giveP.map((p) => p.id), getK: best.giveK.map((k) => k.id) });
+    }
+    return out;
+  }
+  function offerParts(o) {
+    const want = rosters[me].find((p) => p.id === o.want);
+    const getP = o.getP.map((id) => rosters[o.t].find((p) => p.id === id)).filter(Boolean);
+    const getK = o.getK.map(pickById).filter((k) => k && k.owner === o.t);
+    return { want, getP, getK, valid: want && getP.length === o.getP.length && getK.length === o.getK.length };
+  }
+  function offersInHTML() {
+    const list = (offseasonInfo.offersIn || []).map((o, i) => ({ o, i, x: offerParts(o) })).filter((r) => r.x.valid);
+    if (!list.length) return "";
+    return `<h2 class="fr-h2">Trade offers · ${list.length}</h2>` + list.map(({ o, i, x }) => `
+      <div class="fr-offerin">
+        <div class="fr-offerin-top">${gm(o.t, "happy", 40)}<span>The <b>${esc(NAME[o.t])}</b> want <b>${esc(x.want.name)}</b> <span class="fr-sub">${pos(x.want.slot)} ${x.want.rating} · ${money(x.want.sal)}</span></span></div>
+        <ul class="fr-offerin-get">${x.getP.map((p) => `<li>${pos(p.slot)} <b>${esc(p.name)}</b> ${p.rating} · Age ${p.age} · Pot ${p.pot} · ${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}</li>`).join("")}${x.getK.map((k) => `<li>🎟️ <b>${pickLabel(k)}</b> pick${pickFrom(k)}</li>`).join("")}</ul>
+        <div class="fr-offerin-btns"><button class="fr-draft fr-oin-yes" data-i="${i}">Accept</button><button class="fr-letgo fr-oin-counter" data-i="${i}">Counter</button><button class="fr-letgo fr-oin-no" data-i="${i}">Decline</button></div>
+      </div>`).join("");
+  }
+  function bindOffersIn() {
+    app.querySelectorAll(".fr-oin-yes").forEach((b) => b.addEventListener("click", () => {
+      const o = offseasonInfo.offersIn[Number(b.dataset.i)], x = offerParts(o);
+      if (!x.valid) return;
+      const r = evalTrade(o.t, [x.want], x.getP, [], x.getK);
+      if (r.problem) { alertLine(r.problem); return; }
+      executeTrade(o.t, [x.want], x.getP, [], x.getK);
+      renderOffseason();
+    }));
+    app.querySelectorAll(".fr-oin-no").forEach((b) => b.addEventListener("click", () => { offseasonInfo.offersIn.splice(Number(b.dataset.i), 1); renderOffseason(true); }));
+    app.querySelectorAll(".fr-oin-counter").forEach((b) => b.addEventListener("click", () => {
+      const o = offseasonInfo.offersIn[Number(b.dataset.i)];
+      tr = { t: o.t, give: new Set([o.want]), get: new Set(o.getP), giveK: new Set(), getK: new Set(o.getK), msg: "Their offer. Change it and see what they say." };
+      renderTrade();
+    }));
+  }
+  const alertLine = (msg) => { const q = app.querySelector(".fr-quote"); if (q) q.textContent = msg; app.scrollIntoView({ block: "start" }); };
+
+  // ----- your trade screen -----
+  let tr = null;   // { t, give, get, giveK, getK (Sets of ids), msg }
 
   function openTrade(t) {
     const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
-    tr = { t: t || (tr && tr.t) || teams[0], give: new Set(), get: new Set(), msg: "" };
+    tr = { t: t || (tr && tr.t) || teams[0], give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" };
+    strRank = null;
     renderTrade();
   }
   function tradeSides() {
-    const give = rosters[me].filter((p) => tr.give.has(p.id)), get = rosters[tr.t].filter((p) => tr.get.has(p.id));
-    return { give, get };
+    return {
+      give: rosters[me].filter((p) => tr.give.has(p.id)), get: rosters[tr.t].filter((p) => tr.get.has(p.id)),
+      giveK: picks.filter((k) => k.owner === me && tr.giveK.has(k.id)), getK: picks.filter((k) => k.owner === tr.t && tr.getK.has(k.id)),
+    };
   }
-  // how the other GM sees it: what comes in (worth more if he'd start) against what goes out
   function tradeMath() {
-    const { give, get } = tradeSides();
-    const vin = give.reduce((n, p) => n + tradeValue(p) * (startsFor(tr.t, p, get) ? 1.1 : 0.8), 0);
-    const vout = get.reduce((n, p) => n + tradeValue(p), 0);
-    const pay = (t, out, inn) => payroll(t) - out.reduce((n, p) => n + p.sal, 0) + inn.reduce((n, p) => n + p.sal, 0);
-    const myPay = pay(me, give, get), theirPay = pay(tr.t, get, give);
-    const mySize = rosters[me].length - give.length + get.length, theirSize = rosters[tr.t].length - get.length + give.length;
-    let problem = "";
-    if (!give.length && !get.length) problem = "Pick players on both sides.";
-    else if (myPay > CAP && myPay > payroll(me)) problem = `You'd be ${money(myPay - CAP)} over the cap.`;
-    else if (theirPay > CAP && theirPay > payroll(tr.t)) problem = `They'd be ${money(theirPay - CAP)} over the cap.`;
-    else if (mySize > 22 + BENCH) problem = `You'd have ${mySize} players (30 max).`;
-    else if (theirSize > 22 + BENCH) problem = `They'd have ${theirSize} players (30 max).`;
-    // they want to win the deal by a little
-    const need = 0.08 * Math.abs(vout) + 0.5;
-    const gap = vout + need - vin;
-    const ratio = gap <= 0 ? 1.08 : vout + need > 0 ? Math.max(0, vin) / (vout + need) * 1.08 : 0;
-    return { give, get, vin, vout, gap, ratio, ok: !problem && (give.length || get.length) > 0 && gap <= 0, problem, myPay, theirPay };
+    const sd = tradeSides();
+    return Object.assign(sd, evalTrade(tr.t, sd.give, sd.get, sd.giveK, sd.getK));
   }
-  // add the least you can from your roster (one player or two) that gets it done
+  // add the least you can from your roster and picks (one or two pieces) that gets it done
   function makeItWork() {
     const m = tradeMath();
     if (m.ok) return;
-    const cands = rosters[me].filter((p) => !tr.give.has(p.id) && !p.expiring)
-      .map((p) => ({ p, v: tradeValue(p) * (startsFor(tr.t, p, m.get) ? 1.1 : 0.8) })).filter((c) => c.v > 0).sort((a, b) => b.v - a.v);
+    const cands = [
+      ...rosters[me].filter((p) => !tr.give.has(p.id) && !p.expiring).map((p) => ({ p, v: tradeValue(p) * (startsFor(tr.t, p, m.get) ? 1.1 : 0.8) })),
+      ...picks.filter((k) => k.owner === me && !tr.giveK.has(k.id)).map((k) => ({ k, v: pickValue(k) })),
+    ].filter((c) => c.v > 0).sort((a, b) => b.v - a.v);
     let best = null;
-    const tryAdd = (ps) => {
-      ps.forEach((p) => tr.give.add(p.id));
+    const tryAdd = (cs) => {
+      cs.forEach((c) => (c.p ? tr.give.add(c.p.id) : tr.giveK.add(c.k.id)));
       const r = tradeMath();
-      if (r.ok && (!best || r.vin < best.vin)) best = { ids: ps.map((p) => p.id), vin: r.vin };
-      ps.forEach((p) => tr.give.delete(p.id));
+      if (r.ok && (!best || r.vin < best.vin)) best = { cs, vin: r.vin };
+      cs.forEach((c) => (c.p ? tr.give.delete(c.p.id) : tr.giveK.delete(c.k.id)));
     };
-    const top = cands.slice(0, 24);
-    for (const c of cands) tryAdd([c.p]);
-    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) tryAdd([top[i].p, top[j].p]);
-    if (best) { best.ids.forEach((id) => tr.give.add(id)); tr.msg = ""; }
-    else tr.msg = "Nothing on your roster gets this done. Try asking for less.";
+    const top = cands.slice(0, 26);
+    for (const c of cands) tryAdd([c]);
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) tryAdd([top[i], top[j]]);
+    if (best) { best.cs.forEach((c) => (c.p ? tr.give.add(c.p.id) : tr.giveK.add(c.k.id))); tr.msg = ""; }
+    else tr.msg = "Nothing you have gets this done. Try asking for less.";
     renderTrade(true);
   }
   function doTrade() {
     const m = tradeMath();
     if (m.problem) { tr.msg = m.problem; return renderTrade(true); }
     if (!m.ok) { tr.msg = m.ratio >= 0.9 ? "They said no, but it's close. Add a little more." : "They laughed. Not even close."; return renderTrade(true); }
-    for (const p of m.give) { rosters[me].splice(rosters[me].indexOf(p), 1); rosters[tr.t].push(p); p.team = tr.t; p.change = 0; }
-    for (const p of m.get) { rosters[tr.t].splice(rosters[tr.t].indexOf(p), 1); rosters[me].push(p); p.team = me; p.change = 0; }
-    recalcOpen(me); recalcOpen(tr.t);
-    (offseasonInfo.trades = offseasonInfo.trades || []).push({ t: tr.t, got: m.get.map((p) => p.name), gave: m.give.map((p) => p.name) });
+    executeTrade(tr.t, m.give, m.get, m.giveK, m.getK);
     tr = null;
     renderOffseason();
   }
@@ -837,43 +944,57 @@
     const y0 = window.scrollY;
     const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     const m = tradeMath();
-    const verdict = !m.give.length && !m.get.length ? "" : m.problem ? m.problem : m.ok ? "They'd say yes 🤝" : m.ratio >= 0.9 ? "Close. Add a little more." : m.ratio >= 0.6 ? "They want a lot more." : "Not even close.";
+    const anything = m.give.length + m.get.length + m.giveK.length + m.getK.length;
+    const verdict = !anything ? "" : m.problem ? m.problem : m.ok ? "They'd say yes 🤝" : m.ratio >= 0.9 ? "Close. Add a little more." : m.ratio >= 0.6 ? "They want a lot more." : "Not even close.";
     const meter = Math.max(0, Math.min(100, (m.ratio / 1.08) * 100));
-    const mood = m.ok ? "happy" : m.ratio >= 0.9 ? "neutral" : m.give.length || m.get.length ? "angry" : "neutral";
+    const mood = m.ok ? "happy" : m.ratio >= 0.9 ? "neutral" : anything ? "angry" : "neutral";
     const row = (p, side, sel) => `<li class="fr-row fr-trow${sel ? " sel" : ""}" data-id="${p.id}" data-side="${side}"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up: can't be traded" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}${p.rkBase ? " · rookie deal" : ""}`}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
+    const krow = (k, side, sel) => `<li class="fr-row fr-trow fr-krow${sel ? " sel" : ""}" data-k="${k.id}" data-side="${side}"><span class="fr-ovr fr-kicon">R${k.round}</span><span class="fr-who"><b>${pickLabel(k)} pick${pickFrom(k)}</b><span>${k.year === year ? "This year's rookie draft" : "Next year's draft"}</span></span><span class="fr-tick">${sel ? "✓" : "+"}</span></li>`;
     const list = (t, side, set) => rosters[t].slice().sort((a, b) => b.rating - a.rating).map((p) => row(p, side, set.has(p.id))).join("");
+    const klist = (t, side, set) => picks.filter((k) => k.owner === t).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => krow(k, side, set.has(k.id))).join("");
+    const names = (ps, ks) => [...ps.map((p) => esc(p.name)), ...ks.map((k) => `${k.year} R${k.round} pick`)].join(", ") || "-";
     app.innerHTML = `
       <div class="fr-clock">
         <div class="fr-clock-text">
           <span class="fr-eyebrow">${year} TRADES</span>
           <b>${esc(NAME[tr.t])}</b>
-          <span class="fr-quote">${esc(tr.msg || verdict || "Tap players on both sides to build a deal.")}</span>
+          <span class="fr-quote">${esc(tr.msg || verdict || "Tap players or picks on both sides to build a deal.")}</span>
         </div>
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[tr.t], mood, 84)}</div>` : ""}
       </div>
       <label class="fr-pick-label" for="fr-trade-team">Trade with</label>
       <select class="fr-select" id="fr-trade-team">${teams.map((t) => `<option value="${t}"${t === tr.t ? " selected" : ""}>${esc(NAME[t] || t)} · ${money(capSpace(t))} cap space</option>`).join("")}</select>
       <div class="fr-tradebox">
-        <div><span>You get</span><b>${m.get.map((p) => esc(p.name)).join(", ") || "-"}</b></div>
-        <div><span>You give</span><b>${m.give.map((p) => esc(p.name)).join(", ") || "-"}</b></div>
+        <div><span>You get</span><b>${names(m.get, m.getK)}</b></div>
+        <div><span>You give</span><b>${names(m.give, m.giveK)}</b></div>
         <div class="fr-meter${m.ok ? " ok" : ""}"><i style="width:${meter.toFixed(0)}%"></i></div>
         <div class="fr-tradecap">Your cap space after: <b>${money(CAP - m.myPay)}</b></div>
         <div class="bz-buttons">
-          <button class="secondary" id="fr-tr-work"${(m.get.length || m.give.length) && !m.ok ? "" : " disabled"}>Make it work</button>
-          <button class="start" id="fr-tr-go"${(m.give.length || m.get.length) ? "" : " disabled"}>Propose trade</button>
+          <button class="secondary" id="fr-tr-work"${anything && !m.ok ? "" : " disabled"}>Make it work</button>
+          <button class="start" id="fr-tr-go"${anything ? "" : " disabled"}>Propose trade</button>
         </div>
       </div>
       <button class="secondary gm-wide" id="fr-tr-back">← Back to the offseason</button>
       <h2 class="fr-h2">Their players · tap to ask for them</h2>
       <ol class="fr-board">${list(tr.t, "get", tr.get)}</ol>
+      <h3 class="fr-round">Their draft picks</h3>
+      <ol class="fr-board">${klist(tr.t, "get", tr.getK) || `<li class="in-note">No picks left.</li>`}</ol>
       <h2 class="fr-h2">Your players · tap to offer them</h2>
-      <ol class="fr-board">${list(me, "give", tr.give)}</ol>`;
-    $("fr-trade-team").addEventListener("change", (e) => { tr = { t: e.target.value, give: new Set(), get: new Set(), msg: "" }; renderTrade(true); });
+      <ol class="fr-board">${list(me, "give", tr.give)}</ol>
+      <h3 class="fr-round">Your draft picks</h3>
+      <ol class="fr-board">${klist(me, "give", tr.giveK) || `<li class="in-note">No picks left.</li>`}</ol>`;
+    $("fr-trade-team").addEventListener("change", (e) => { tr = { t: e.target.value, give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" }; renderTrade(true); });
     app.querySelectorAll(".fr-trow").forEach((li) => li.addEventListener("click", () => {
-      const id = Number(li.dataset.id), set = li.dataset.side === "give" ? tr.give : tr.get;
-      const p = rosters[li.dataset.side === "give" ? me : tr.t].find((x) => x.id === id);
-      if (!p || p.expiring) return;
-      if (set.has(id)) set.delete(id); else set.add(id);
+      const side = li.dataset.side;
+      if (li.dataset.k) {
+        const set = side === "give" ? tr.giveK : tr.getK;
+        if (set.has(li.dataset.k)) set.delete(li.dataset.k); else set.add(li.dataset.k);
+      } else {
+        const id = Number(li.dataset.id), set = side === "give" ? tr.give : tr.get;
+        const p = rosters[side === "give" ? me : tr.t].find((x) => x.id === id);
+        if (!p || p.expiring) return;
+        if (set.has(id)) set.delete(id); else set.add(id);
+      }
       tr.msg = ""; renderTrade(true);
     }));
     $("fr-tr-work").addEventListener("click", makeItWork);
@@ -1046,7 +1167,9 @@
       ${phase === "contracts" && down.length ? `<h2 class="fr-h2">Slowed down</h2><ol class="fr-board">${down.map((p) => row(p, chg(p))).join("")}</ol>` : ""}
       ${phase === "contracts" && bigRet.length ? `<h2 class="fr-h2">Around the league</h2><ol class="fr-feed">${bigRet.map((x) => `<li>${gm(x.t, "disappointed", 26)}<span><b>${esc(x.p.name)}</b> retired · ${x.p.slot} · ${esc(short(x.t))} · age ${x.p.age}</span></li>`).join("")}</ol>` : ""}
       ${(offseasonInfo.trades || []).length ? `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${offseasonInfo.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>` : ""}
-      ${phase !== "draft" ? `<button class="secondary gm-wide" id="fr-trade">🔁 Make a trade</button>` : ""}
+      ${phase !== "draft" ? offersInHTML() : ""}
+      ${phase !== "draft" ? `<button class="secondary gm-wide" id="fr-trade">🔁 Make a trade</button>
+      <p class="in-note fr-mypicks">Your picks: ${picks.filter((k) => k.owner === me).sort((a, b) => a.year - b.year || a.round - b.round).map((k) => `${k.year} R${k.round}${pickFrom(k)}`).join(" · ") || "none"}</p>` : ""}
       <h2 class="fr-h2">Your team · ${Math.min(22, starters(me).length)}/22 starters</h2>
       ${phase === "fa" && rosters[me].length > 22 + BENCH ? `<p class="in-note fr-warn">Too many players: release ${rosters[me].length - 22 - BENCH} from your bench.</p>` : ""}
       ${lineupHTML(me, { release: phase === "fa" })}`;
@@ -1081,6 +1204,7 @@
     app.querySelectorAll(".fr-fachip").forEach((b) => b.addEventListener("click", () => { faFilter = b.dataset.f; renderOffseason(true); }));
     const endDay = $("fr-endday");
     if (endDay) endDay.addEventListener("click", resolveFaDay);
+    bindOffersIn();
     const tradeBtn = $("fr-trade");
     if (tradeBtn) tradeBtn.addEventListener("click", () => openTrade());
     const rookiesBtn = $("fr-rookies");
@@ -1135,7 +1259,9 @@
     rkFilter = "All";
     runRookiesToMe();
   }
-  const rkTeam = (n) => rk.order[n % 32];
+  // whoever owns the pick now (it may have been traded)
+  const rkOrig = (n) => rk.order[n % 32];
+  const rkTeam = (n) => { const k = pickById(pickId(year, Math.floor(n / 32) + 1, rkOrig(n))); return k ? k.owner : rkOrig(n); };
   const rkPay = (n) => rkBaseOf(n);
   const rkRoom = (t) => rosters[t].length < 22 + BENCH;
   const rkCanAfford = (t, n) => rkPay(n) <= capSpace(t) - MIN_SAL * spotsLeft(t) + 0.001;
@@ -1180,6 +1306,9 @@
     updateReplacement();
     offseasonInfo.phase = "fa";
     offseasonInfo.faDay = 1; offseasonInfo.offers = {}; offseasonInfo.faLog = null;
+    // this year's picks are used up; next-next year's picks are added
+    picks = picks.filter((k) => k.year !== year); addPickYear(year + 2); strRank = null;
+    offseasonInfo.offersIn = genOffers();
     renderOffseason();
   }
 
@@ -1194,7 +1323,7 @@
     app.innerHTML = `
       <div class="fr-clock">
         <div class="fr-clock-text">
-          <span class="fr-eyebrow">${year} ROOKIE DRAFT · ROUND ${round} · PICK ${n + 1}</span>
+          <span class="fr-eyebrow">${year} ROOKIE DRAFT · ROUND ${round} · PICK ${n + 1}${rkOrig(n) !== me ? ` (FROM ${esc(short(rkOrig(n))).toUpperCase()})` : ""}</span>
           <b>${esc(NAME[me])}</b>
           <span class="fr-quote">${esc(!rkRoom(me) ? "Roster's full. Release somebody after the draft, or pass." : `This pick costs ${money(rkPay(n))} this year, rising to ${money(rkHit(rkPay(n), 3))} by year 4.`)}</span>
         </div>
