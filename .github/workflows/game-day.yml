@@ -1,0 +1,72 @@
+# Game-day updates for bigheadgm.com and the app.
+# Every 15 minutes in the afternoon and evening (ET): checks ESPN's scoreboard, sends alerts for 30+ PPR games
+# and final scores (mockdraft/live_alerts.py), and puts new final scores on the Scores page right away.
+# Once a day (5:17 AM ET): pulls the full stats from nflverse and rebuilds the site.
+# Run it by hand from the Actions tab: "Game day" → Run workflow (tick "dry run" to only print).
+name: Game day
+
+on:
+  schedule:
+    - cron: "*/15 16-23 * * *"    # noon to 8 PM ET
+    - cron: "*/15 0-5 * * *"      # 8 PM to 1 AM ET
+    - cron: "17 10 * * *"         # daily full refresh
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: print what it would send and change nothing"
+        type: boolean
+        default: true
+      full_refresh:
+        description: "Also pull the full stats from nflverse and rebuild the site"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-day
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-auth requests
+
+      - name: Full stats refresh (daily)
+        id: full
+        if: github.event.schedule == '17 10 * * *' || inputs.full_refresh
+        run: |
+          python3 mockdraft/fetch_weekly.py
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+
+      - name: Live scores and alerts
+        id: live
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then python3 mockdraft/live_alerts.py --dry-run
+          else python3 mockdraft/live_alerts.py; fi
+
+      - name: Rebuild the site
+        if: inputs.dry_run != true && (steps.live.outputs.schedule_changed == 'true' || steps.full.outputs.ran == 'true')
+        run: python3 mockdraft/build_pages.py
+
+      - name: Save
+        if: inputs.dry_run != true
+        run: |
+          test -f docs/CNAME || { echo "docs/CNAME missing, not committing"; exit 1; }
+          git config user.name "Big Head GM bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q mockdraft/__pycache__ 2>/dev/null || true
+          git add -A mockdraft docs
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -q -m "Game day: scores and alerts update"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

@@ -206,7 +206,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <script src="{root}gm.js?v={GM_V}"></script>
   <script src="{root}site.js?v={SITE_JS_V}"></script>
   <script src="{root}newsletter.js?v=1"></script>
-  <script src="{root}getapp.js?v=12"></script>
+  <script src="{root}getapp.js?v=13"></script>
   <script src="{root}appfeel.js?v=1"></script>{tags}
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -3140,6 +3140,9 @@ def main():
     write("fantasy-waiver-wire.html", fantasy_waiver_page())
     if fantasy.scores():
         write("scores.html", scores_page())
+    # slug -> team for every fantasy player, so phones can follow alerts for the teams on their My Team
+    with open(os.path.join(DOCS, "data", "player-teams.json"), "w", encoding="utf-8") as f:
+        json.dump({slug(r["n"]): r["t"] for r in fantasy.leaders()}, f, separators=(",", ":"))
     write("app.html", app_page())
     write("privacy.html", privacy_page())
     write("support.html", support_page())

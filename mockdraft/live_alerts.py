@@ -1,0 +1,187 @@
+"""Game-day alerts and live final scores, from ESPN's public scoreboard.
+
+Runs in GitHub Actions every 15 minutes while games are on (.github/workflows/game-day.yml):
+  * someone hits 30 PPR -> alert to everyone with alerts on (topic "all"), once per player per game
+  * a game goes final    -> alert to fans with a player from either team on My Team (topics "t-<team>"),
+                            and the final score is written into fantasy_schedule.csv for the scores page
+State (what's been sent) lives in live_state.json so nothing is sent twice.
+
+    python3 live_alerts.py              # check, send, update
+    python3 live_alerts.py --dry-run    # print what it would send, change nothing
+The very first run only records what's already happened (no flood of old alerts).
+"""
+import csv
+import datetime
+import json
+import os
+import re
+import sys
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from send_push import sender, slug  # noqa: E402
+
+SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={}"
+STATE = os.path.join(HERE, "live_state.json")
+SCHEDULE = os.path.join(HERE, "fantasy_schedule.csv")
+BIG = 30.0                 # PPR points that make a big game
+FRESH_HOURS = 8            # don't alert finals from games that ended long ago
+TEAM = {"WSH": "WAS", "JAC": "JAX", "LA": "LAR"}
+NAME = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bills", "CAR": "Panthers", "CHI": "Bears",
+        "CIN": "Bengals", "CLE": "Browns", "DAL": "Cowboys", "DEN": "Broncos", "DET": "Lions", "GB": "Packers",
+        "HOU": "Texans", "IND": "Colts", "JAX": "Jaguars", "KC": "Chiefs", "LV": "Raiders", "LAC": "Chargers",
+        "LAR": "Rams", "MIA": "Dolphins", "MIN": "Vikings", "NE": "Patriots", "NO": "Saints", "NYG": "Giants",
+        "NYJ": "Jets", "PHI": "Eagles", "PIT": "Steelers", "SF": "49ers", "SEA": "Seahawks", "TB": "Buccaneers",
+        "TEN": "Titans", "WAS": "Commanders"}
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (BigHeadGM game-day alerts)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def num(x):
+    try:
+        return float(str(x).replace(",", ""))
+    except ValueError:
+        return 0.0
+
+
+def player_points(summary):
+    """{(name, team): {"pts": PPR, "line": "..."}} from an ESPN box score."""
+    out = {}
+    for side in (summary.get("boxscore") or {}).get("players") or []:
+        team = TEAM.get(side["team"]["abbreviation"], side["team"]["abbreviation"])
+        for cat in side.get("statistics") or []:
+            keys = cat.get("keys") or []
+            for a in cat.get("athletes") or []:
+                name = a["athlete"]["displayName"]
+                v = dict(zip(keys, a.get("stats") or []))
+                p = out.setdefault((name, team), {"pass_yds": 0, "pass_td": 0, "int": 0, "rush_yds": 0, "rush_td": 0,
+                                                  "car": 0, "rec": 0, "rec_yds": 0, "rec_td": 0, "fum": 0})
+                if cat["name"] == "passing":
+                    p["pass_yds"] = num(v.get("passingYards")); p["pass_td"] = num(v.get("passingTouchdowns")); p["int"] = num(v.get("interceptions"))
+                elif cat["name"] == "rushing":
+                    p["car"] = num(v.get("rushingAttempts")); p["rush_yds"] = num(v.get("rushingYards")); p["rush_td"] = num(v.get("rushingTouchdowns"))
+                elif cat["name"] == "receiving":
+                    p["rec"] = num(v.get("receptions")); p["rec_yds"] = num(v.get("receivingYards")); p["rec_td"] = num(v.get("receivingTouchdowns"))
+    res = {}
+    for k, p in out.items():
+        pts = (p["rec"] + 0.1 * (p["rush_yds"] + p["rec_yds"]) + 6 * (p["rush_td"] + p["rec_td"])
+               + 0.04 * p["pass_yds"] + 4 * p["pass_td"] - 2 * p["int"])
+        bits = []
+        if p["pass_yds"]:
+            bits.append(f"{int(p['pass_yds'])} pass yds, {int(p['pass_td'])} TD" + (f", {int(p['int'])} INT" if p["int"] else ""))
+        if p["rush_yds"] or p["rush_td"]:
+            bits.append(f"{int(p['rush_yds'])} rush yds" + (f", {int(p['rush_td'])} TD" if p["rush_td"] else ""))
+        if p["rec"]:
+            bits.append(f"{int(p['rec'])} catches, {int(p['rec_yds'])} yds" + (f", {int(p['rec_td'])} TD" if p["rec_td"] else ""))
+        res[k] = {"pts": round(pts, 1), "line": " · ".join(bits)}
+    return res
+
+
+def load_state():
+    try:
+        with open(STATE) as f:
+            return json.load(f), False
+    except (OSError, ValueError):
+        return {"finals": [], "big": []}, True
+
+
+def write_final(away, home, day, sa, sh):
+    """Put an ESPN final into fantasy_schedule.csv if it isn't there yet. Returns True if it changed."""
+    with open(SCHEDULE, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+        fields = list(rows[0].keys()) if rows else []
+    changed = False
+    for r in rows:
+        if r["away"] == away and r["home"] == home and abs((datetime.date.fromisoformat(r["day"]) - day).days) <= 1 and r["away_score"] == "":
+            r["away_score"], r["home_score"] = str(sa), str(sh)
+            changed = True
+    if changed:
+        with open(SCHEDULE, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader(); w.writerows(rows)
+    return changed
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    state, first = load_state()
+    board = get(SCOREBOARD)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    msgs, sched_changed = [], False
+    for ev in board.get("events") or []:
+        st = ev["status"]["type"]
+        state_ = st.get("state")                    # pre / in / post
+        comp = ev["competitions"][0]
+        teams = {c["homeAway"]: c for c in comp["competitors"]}
+        away = TEAM.get(teams["away"]["team"]["abbreviation"], teams["away"]["team"]["abbreviation"])
+        home = TEAM.get(teams["home"]["team"]["abbreviation"], teams["home"]["team"]["abbreviation"])
+        sa, sh = int(num(teams["away"].get("score", 0))), int(num(teams["home"].get("score", 0)))
+        kick = datetime.datetime.fromisoformat(ev["date"].replace("Z", "+00:00"))
+        print(f"{ev['id']} {away} {sa} @ {home} {sh} · {state_} · {st.get('shortDetail', '')}")
+        if state_ == "pre":
+            continue
+        try:
+            pts = player_points(get(SUMMARY.format(ev["id"])))
+        except Exception as e:                       # a box score that won't load: try again next run
+            print("  box score failed:", e)
+            pts = {}
+        when = "final" if state_ == "post" else st.get("shortDetail", "")
+        for (name, team), r in sorted(pts.items(), key=lambda kv: -kv[1]["pts"]):
+            if r["pts"] < BIG:
+                break
+            key = f"{ev['id']}:{name}"
+            print(f"  big game: {name} {r['pts']} PPR ({r['line']})")
+            if key in state["big"]:
+                continue
+            state["big"].append(key)
+            opp = home if team == away else away
+            msgs.append({"topic": "all", "title": f"🔥 {name}: {r['pts']:g} PPR",
+                         "body": f"{r['line']} · {'vs' if team == home else '@'} {NAME.get(opp, opp)}, {when}",
+                         "url": f"fantasy/{slug(name)}.html"})
+        if state_ == "post":
+            if write_final(away, home, kick.date(), sa, sh):
+                sched_changed = True
+                print("  final score written to the schedule")
+            if ev["id"] in state["finals"]:
+                continue
+            state["finals"].append(ev["id"])
+            if (now - kick).total_seconds() > (3.5 + FRESH_HOURS) * 3600:
+                continue                              # ended long ago: no alert, just remember it
+            top = sorted(pts.items(), key=lambda kv: -kv[1]["pts"])[:2]
+            win, lose = ((away, sa), (home, sh)) if sa > sh else ((home, sh), (away, sa))
+            star = " · ".join(f"{n} {r['pts']:g} pts" for (n, _), r in top)
+            msgs.append({"condition": f"'t-{away}' in topics || 't-{home}' in topics", "topic": f"t-{away}/t-{home}",
+                         "title": f"Final: {NAME.get(win[0], win[0])} {win[1]}, {NAME.get(lose[0], lose[0])} {lose[1]}",
+                         "body": (f"Top fantasy: {star}" if star else "Tap for the box score and fantasy points."),
+                         "url": "scores.html"})
+    state["big"] = state["big"][-400:]
+    state["finals"] = state["finals"][-200:]
+    if first:
+        print(f"First run: recorded {len(state['finals'])} finals and {len(state['big'])} big games without alerting.")
+        msgs = []
+    if dry:
+        for m in msgs:
+            print("WOULD SEND", m["topic"], "·", m["title"], "·", m["body"])
+        return
+    send = sender() if msgs else None
+    for m in msgs:
+        if send:
+            send(m)
+        else:
+            print("NOT SENT (no FIREBASE_SERVICE_ACCOUNT):", m["title"], "·", m["body"])
+    with open(STATE, "w") as f:
+        json.dump(state, f)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write(f"schedule_changed={'true' if sched_changed else 'false'}\n")
+
+
+if __name__ == "__main__":
+    main()

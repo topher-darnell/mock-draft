@@ -76,7 +76,7 @@ def sender():
 
     def send(m):
         body = {"message": {
-            **({"token": m["token"]} if m.get("token") else {"topic": m["topic"]}),
+            **({"token": m["token"]} if m.get("token") else {"condition": m["condition"]} if m.get("condition") else {"topic": m["topic"]}),
             "notification": {"title": m["title"], "body": m["body"]},
             "data": {"url": m["url"]},
             "apns": {"payload": {"aps": {"sound": "default"}}},

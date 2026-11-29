@@ -208,7 +208,8 @@
   }
 
   // ---------- breaking news on your players (Firebase push, app 1.1 and later) ----------
-  // The phone follows one topic per My Team player ("p-<slug>") plus "all". When news.csv gets a row about
+  // The phone follows one topic per My Team player ("p-<slug>"), one per NFL team on it ("t-<team>") and "all".
+  // Game-day alerts (live_alerts.py): big PPR games go to "all", final scores to the two teams' topics. When news.csv gets a row about
   // a player, GitHub Actions sends an alert to that player's topic (mockdraft/send_push.py).
   function setUpPush(FM, P) {
     if (!FM) return;
@@ -239,7 +240,14 @@
       if (syncing) return;
       syncing = true;
       try {
-        const want = store(PKEY) === "on" ? ["all", ...slugs().map((x) => "p-" + x)] : [];
+        let want = store(PKEY) === "on" ? ["all", ...slugs().map((x) => "p-" + x)] : [];
+        // plus one topic per NFL team on My Team ("t-DET"), for final-score alerts
+        if (want.length) {
+          let map = {};
+          try { map = await (await fetch(ROOT + "data/player-teams.json", { cache: "no-cache" })).json(); } catch (e) { /* teams next time */ }
+          const teams = [...new Set(slugs().map((x) => map[x]).filter(Boolean))];
+          want = [...want, ...teams.map((t) => "t-" + t)];
+        }
         const have = synced();
         for (const t of have.filter((t) => !want.includes(t))) await FM.unsubscribeFromTopic({ topic: t }).catch(() => {});
         for (const t of want.filter((t) => !have.includes(t))) await FM.subscribeToTopic({ topic: t });
