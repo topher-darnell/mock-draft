@@ -227,6 +227,18 @@
     if (hasAb("int") && Math.random() < 0.1) { st.dint++; st.pd++; }
     if (hasAb("pd")) st.pd += Math.random() < 0.45 ? 1 : 0;
     if (hasAb("press")) { st.pd += Math.random() < 0.3 ? 1 : 0; st.tk += Math.random() < 0.4 ? 1 : 0; }
+    // 95 superstar abilities: straight stat boosts (they work even when you're already at the top)
+    if (hasAb("x_passyds")) { st.py = Math.round(st.py * 1.15); st.att = Math.round(st.att * 1.05); st.cmp = Math.round(st.cmp * 1.06); }
+    if (hasAb("x_passtd") && Math.random() < 0.3) st.ptd++;
+    if (hasAb("x_bell")) { st.car = Math.min(32, st.car + 3); st.ry = Math.round(st.ry * 1.1 + 12); }
+    if (hasAb("x_homerun") && Math.random() < 0.12) { st.ry += ri(45, 80); st.rtd++; st.car++; }
+    if (hasAb("x_rec")) { st.rec = Math.round(st.rec * 1.15 + (Math.random() < 0.4 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.15); }
+    if (hasAb("x_rectd") && Math.random() < 0.25) { st.rctd++; st.rec++; st.rcy += ri(5, 25); }
+    if (hasAb("x_sack") && Math.random() < 0.28) { st.sk++; st.tk++; }
+    if (hasAb("x_wreck")) { st.tk += 1; if (Math.random() < 0.15) { st.sk++; st.tk++; } if (Math.random() < 0.08) st.ff++; if (S.me.pos === "LB" && Math.random() < 0.06) { st.dint++; st.pd++; } }
+    if (hasAb("x_tackle")) st.tk += 2;
+    if (hasAb("x_cover")) { st.pd += 1; if (Math.random() < 0.08) { st.dint++; st.pd++; } }
+    if (hasAb("x_int") && Math.random() < 0.2) { st.dint++; st.pd++; }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
   const defPts = (s) => s.tk + s.sk * 4 + s.dint * 5 + s.pd * 1.5 + s.ff * 3;
@@ -336,31 +348,31 @@
   const POS_ABIL = {
     QB: [[80, [["qb_deep", "Deep Ball", "+10% passing yards", "passyds"], ["qb_scramble", "Scrambler", "More runs and +40% rushing yards", "scramble"]]],
       [85, [["qb_redzone", "Red Zone Maestro", "More touchdown passes", "passtd"], ["qb_secure", "Ball Security", "35% fewer interceptions", "secure"]]],
-      [90, ["clutch", ["qb_general", "Field General", "Your whole offense plays better", "leader"]]], [95, ["stage", "unstoppable"]]],
+      [90, ["clutch", ["qb_general", "Field General", "Your whole offense plays better", "leader"]]], [95, [["qb_air", "Air Raid", "+15% passing yards every game", "x_passyds"], ["qb_tdm", "Touchdown Machine", "A good chance at an extra TD pass every game", "x_passtd"]]]],
     RB: [[80, [["rb_break", "Breakaway Speed", "+12% rushing yards and more long runs", "rushyds"], ["rb_work", "Workhorse", "2-3 more carries a game", "carries"]]],
       [85, [["rb_goal", "Goal Line Back", "More rushing touchdowns", "rushtd"], ["rb_hands", "Pass Catcher", "+50% catches and receiving yards", "catchback"]]],
-      [90, ["iron", "clutch"]], [95, ["stage", "unstoppable"]]],
+      [90, ["iron", "clutch"]], [95, [["rb_bell", "Bell Cow", "3 more carries and +10% rushing yards every game", "x_bell"], ["rb_hr", "Home Run Hitter", "A shot at a long touchdown run every game", "x_homerun"]]]],
     WR: [[80, [["wr_deep", "Deep Threat", "+12% receiving yards", "recyds"], ["wr_route", "Route Technician", "+15% catches", "catches"]]],
       [85, [["wr_contest", "Contested Catch", "More touchdown catches", "rectd"], "iron"]],
-      [90, ["clutch", ["wr_alpha", "Alpha Receiver", "More targets: +8% catches and yards", "alpha"]]], [95, ["stage", "unstoppable"]]],
+      [90, ["clutch", ["wr_alpha", "Alpha Receiver", "More targets: +8% catches and yards", "alpha"]]], [95, [["wr_hog", "Target Hog", "+15% catches and receiving yards every game", "x_rec"], ["wr_jump", "Jump Ball King", "A good chance at an extra TD catch every game", "x_rectd"]]]],
     TE: [[80, [["te_seam", "Seam Stretcher", "+12% receiving yards", "recyds"], ["te_valve", "Safety Valve", "+15% catches", "catches"]]],
       [85, [["te_redzone", "Red Zone Target", "More touchdown catches", "rectd"], "iron"]],
-      [90, ["clutch", ["te_mismatch", "Mismatch Nightmare", "More targets: +8% catches and yards", "alpha"]]], [95, ["stage", "unstoppable"]]],
+      [90, ["clutch", ["te_mismatch", "Mismatch Nightmare", "More targets: +8% catches and yards", "alpha"]]], [95, [["te_hog", "Target Hog", "+15% catches and receiving yards every game", "x_rec"], ["te_jump", "End Zone Magnet", "A good chance at an extra TD catch every game", "x_rectd"]]]],
     EDGE: [[80, [["ed_speed", "Speed Rush", "More sacks", "sack"], ["ed_edge", "Edge Setter", "More tackles", "tackle"]]],
       [85, [["ed_strip", "Strip Sack", "More forced fumbles", "ff"], "iron"]],
-      [90, [["ed_closer", "Closer", "Play better in close games (+4 when it's within a score)", "clutch"], "captain"]], [95, ["stage", "unstoppable"]]],
+      [90, [["ed_closer", "Closer", "Play better in close games (+4 when it's within a score)", "clutch"], "captain"]], [95, [["ed_master", "Sack Master", "A good chance at an extra sack every game", "x_sack"], ["ed_wreck", "Game Wrecker", "More tackles, sacks and forced fumbles every game", "x_wreck"]]]],
     IDL: [[80, [["dl_push", "Interior Pressure", "More sacks", "sack"], ["dl_stuff", "Run Stuffer", "More tackles", "tackle"]]],
       [85, [["dl_strip", "Strip Specialist", "More forced fumbles", "ff"], "iron"]],
-      [90, ["clutch", "captain"]], [95, ["stage", "unstoppable"]]],
+      [90, ["clutch", "captain"]], [95, [["dl_master", "Sack Master", "A good chance at an extra sack every game", "x_sack"], ["dl_wreck", "Game Wrecker", "More tackles, sacks and forced fumbles every game", "x_wreck"]]]],
     LB: [[80, [["lb_tackle", "Tackling Machine", "More tackles", "tackle"], ["lb_blitz", "Blitz Master", "More sacks", "sack"]]],
       [85, [["lb_cover", "Coverage Linebacker", "More interceptions and pass breakups", "int"], "iron"]],
-      [90, [["lb_mike", "Green Dot", "Your whole defense plays better", "leader"], "clutch"]], [95, ["stage", "unstoppable"]]],
+      [90, [["lb_mike", "Green Dot", "Your whole defense plays better", "leader"], "clutch"]], [95, [["lb_s2s", "Sideline to Sideline", "2 more tackles every game", "x_tackle"], ["lb_play", "Playmaker", "More sacks, interceptions and forced fumbles", "x_wreck"]]]],
     CB: [[80, [["cb_shut", "Shutdown Corner", "More pass breakups", "pd"], ["cb_hawk", "Ballhawk", "More interceptions", "int"]]],
       [85, [["cb_press", "Press Man", "More tackles and pass breakups", "press"], "iron"]],
-      [90, ["clutch", "captain"]], [95, ["stage", "unstoppable"]]],
+      [90, ["clutch", "captain"]], [95, [["cb_lock", "Lockdown", "More pass breakups and interceptions every game", "x_cover"], ["cb_magnet", "Ball Magnet", "A good chance at an extra interception every game", "x_int"]]]],
     S: [[80, [["s_center", "Center Fielder", "More interceptions", "int"], ["s_enforce", "Enforcer", "More tackles", "tackle"]]],
       [85, [["s_robber", "Robber", "More pass breakups", "pd"], "iron"]],
-      [90, [["s_general", "Quarterback of the Defense", "Your whole defense plays better", "leader"], "clutch"]], [95, ["stage", "unstoppable"]]]
+      [90, [["s_general", "Quarterback of the Defense", "Your whole defense plays better", "leader"], "clutch"]], [95, [["s_magnet", "Ball Magnet", "A good chance at an extra interception every game", "x_int"], ["s_hammer", "Hammer", "2 more tackles every game", "x_tackle"]]]]
   };
   const ABILS = {};
   for (const id in SHARED) ABILS[id] = { n: SHARED[id][0], d: SHARED[id][1], fx: SHARED[id][2] };
