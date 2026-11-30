@@ -3887,3 +3887,35 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 @keyframes cr-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cr-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,169,59,0); } 50% { box-shadow: 0 0 18px 2px rgba(242,169,59,.45); } }
 @media (prefers-reduced-motion: reduce) { .cr-review.anim * { animation: none !important; } }
+/* ===== Career: website on a wide screen (never in the app) ===== */
+.cr-side { display: none; }
+@media (min-width: 1000px) {
+  html:not(.in-app) body.cr-wide .fr-shell { max-width: 1180px; }
+  html:not(.in-app) .cr-desk { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 32px; align-items: start; }
+  html:not(.in-app) .cr-side { display: block; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; }
+  html:not(.in-app) .cr-side::-webkit-scrollbar { display: none; }
+  html:not(.in-app) .cr-sidecard { padding: 18px; border-radius: 18px; text-align: center; background: radial-gradient(circle at 50% 30%, #2b3542, var(--card) 70%); border: 1px solid var(--line); }
+  html:not(.in-app) .cr-sideav .cr-av { width: 150px; height: auto; margin: 0 auto 8px; }
+  html:not(.in-app) .cr-sidename { display: block; font-size: 22px; }
+  html:not(.in-app) .cr-sidesub { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  html:not(.in-app) .cr-sidenums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 6px; }
+  html:not(.in-app) .cr-sidenums div { padding: 8px 4px; border-radius: 10px; background: var(--bg); }
+  html:not(.in-app) .cr-sidenums b { display: block; font-size: 22px; color: #F2A93B; }
+  html:not(.in-app) .cr-sidenums span { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  html:not(.in-app) .cr-side .fr-h2:first-child, html:not(.in-app) .cr-side > .fr-h2 { margin-top: 18px; }
+  /* in the main column, the sidebar already shows who you are and your season */
+  html:not(.in-app) .cr-main .fh-top, html:not(.in-app) .cr-main .cr-status, html:not(.in-app) .cr-main .cr-snapwrap { display: none; }
+  html:not(.in-app) .cr-main .fh-tabs { margin-top: 0; }
+  html:not(.in-app) .cr-main .fh-tab { font-size: 14px; }
+  html:not(.in-app) .cr-main .cr-focus, html:not(.in-app) .cr-main .cr-rvgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not(.in-app) .cr-stand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:not(.in-app) .cr-scores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:not(.in-app) .cr-skills .cr-sk { grid-template-columns: 160px minmax(0,1fr) 34px 64px; }
+  html:not(.in-app) .cr-abils { grid-template-columns: 1fr 1fr; }
+  /* creating your player: character on the left, the form on the right */
+  html:not(.in-app) .cr-new { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  html:not(.in-app) .cr-new .cr-look { grid-template-columns: 1fr; position: sticky; top: 84px; }
+  html:not(.in-app) .cr-new .cr-look-prev { min-height: 340px; }
+  html:not(.in-app) .cr-new .cr-look-prev .cr-av { width: 230px; }
+  html:not(.in-app) .cr-new .cr-form > .in-note:first-child { margin-top: 0; font-size: 16px; }
+}

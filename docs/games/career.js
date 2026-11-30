@@ -1076,13 +1076,13 @@
         <p class="cr-nextsub">${m.inj > 0 ? `You're out (${m.inj} more wk).` : rl.start ? `You're starting at ${rl.label}.` : `You're ${rl.label} on the depth chart. Play well to win the job.`}</p>
         <button class="fh-go" data-play="go">${g ? `Play week ${S.week}` : "Skip the bye week"}</button>
         <button class="cr-sim" id="cr-simall">Sim to the next chapter</button></div>`;
-      h += snapshot();
+      h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (S.phase === "playoffs") {
       const po = S.po;
       h += resultCard(S.last);
       if (curStory()) return h + storyCard();
       h += `<div class="fh-next"><span>PLAYOFFS · ${DIV_OF[m.team].slice(0, 3)} #${po.seed} SEED</span><b>${ROUNDS[po.round]}</b><button class="fh-go" data-po="go">Play the ${ROUNDS[po.round]}</button></div>`;
-      h += snapshot();
+      h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (S.phase === "offseason") h += curStory() ? storyCard() : offseason();
     else if (S.phase === "retired") h += curStory() ? storyCard() : retiredView();
     return h;
@@ -1326,6 +1326,7 @@
     const f = ui.f || (ui.f = { name: "", pos: "WR", arch: "deep", num: "1", college: COLLEGES[0], look: randLook() });
     return `<div class="cr-new">
       ${lookEditor(f.look)}
+      <div class="cr-form">
       <p class="in-note">Create your player, get drafted and play out a whole NFL career, one week at a time.</p>
       <label class="cr-lab">Name<input id="cr-name" maxlength="24" placeholder="Your player's name" value="${esc(f.name)}"></label>
       <p class="cr-lab">Position</p>
@@ -1335,6 +1336,7 @@
       <div class="cr-row2"><label class="cr-lab">Number<input id="cr-num" inputmode="numeric" maxlength="2" value="${esc(f.num)}"></label>
       <label class="cr-lab">College<select id="cr-col">${COLLEGES.map((c) => `<option${c === f.college ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
       <button class="fh-go cr-start" id="cr-create">Start your senior year</button>
+      </div>
     </div>`;
   }
   function combineView() {
@@ -1355,14 +1357,29 @@
       <button class="fh-go cr-start" id="cr-rookie">Start your rookie season</button>`;
   }
 
+  function sidebar() {
+    const m = S.me, rl = S.phase !== "retired" ? role() : null, r = S.rec && S.rec[m.team];
+    const status = S.phase === "season" ? `${S.year} · Week ${S.week}` : S.phase === "playoffs" ? `${S.year} playoffs` : S.phase === "offseason" ? `${S.year} offseason` : "Retired";
+    return `<div class="cr-sidecard">
+        <div class="cr-sideav">${jersey(230, S.last && S.last.won === false ? "mad" : "neutral", true)}</div>
+        <b class="cr-sidename">${esc(m.name)}</b>
+        <span class="cr-sidesub">${m.pos}${rl ? ` · ${esc(full(m.team))} · ${rl.start ? "Starter" : "Backup"}` : ""} · Age ${m.age}</span>
+        <div class="cr-sidenums"><div><b>${m.rating}</b><span>Overall</span></div><div><b>${m.sp || 0}</b><span>Skill pts</span></div><div><b>${r ? `${r[0]}-${r[1]}` : "-"}</b><span>Record</span></div></div>
+        <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>Injured (${m.inj} wk)</em>` : ""}</p>
+      </div>
+      ${S.rec && S.phase !== "retired" ? snapshot() : ""}`;
+  }
   function render(toTop) {
+    document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
     if (!S) { app.innerHTML = `<div class="cr-body">${createView()}</div>`; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); top(toTop); return; }
     const y = window.scrollY;
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
-    app.innerHTML = `${header()}<div class="fh-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${body}</div>`;
+    // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
+    app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside>
+      <div class="cr-main">${header()}<div class="fh-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${body}</div></div></div>`;
     ui.msg = "";
     bind();
     if (toTop) top(true); else window.scrollTo(0, y);
