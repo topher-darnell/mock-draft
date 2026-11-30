@@ -606,7 +606,8 @@
         earned: 0, morale: 60, hype: 15, trust: 0, inj: 0, rings: 0, yearsPro: 0, awards: [], seasons: [], sea: blank(), car: blank(), poCar: blank(), draft: null } };
     S.me.look = Object.assign({}, f.look || DEFAULT_LOOK);
     S.rival = makeRival(); S.rival.look = randLook();
-    S.storyQ = ["senior", "bowl", "rival"];
+    if (f.story === false) { S.noStory = true; S.phase = "combine"; S.storyQ = []; }    // no story: straight to the combine
+    else S.storyQ = ["senior", "bowl", "rival"];
     save(); render(true);
   }
   function combine(choice) {
@@ -916,7 +917,9 @@
         ["My family", () => { S.epilogue = `${S.me.name} thanked his family first. "I did it for you."`; return "Your family gives you a standing ovation."; }]] }),
   };
   const WHO = { coach: ["Coach", "neutral"], agent: ["Your agent", "trade"], media: ["Reporter", "focused"], doctor: ["Team doctor", "sad"], rival: ["Rival", ""], mentor: ["Mentor", ""] };
-  function queueStory(id) { S.storyQ = S.storyQ || []; S.done = S.done || {}; if (S.done[id] || S.storyQ.includes(id)) return; S.storyQ.push(id); }
+  const storyOn = () => !S.noStory;
+  const rivalShown = () => storyOn() && S.rival && S.rival.team && !S.rival.retired;
+  function queueStory(id) { if (S.noStory) return; S.storyQ = S.storyQ || []; S.done = S.done || {}; if (S.done[id] || S.storyQ.includes(id)) return; S.storyQ.push(id); }
   const curStory = () => (S.storyQ && S.storyQ[0]) || null;
   const sceneOf = (id) => SCENES[id.split(":")[0]]();
   function answerStory(i) {
@@ -940,7 +943,7 @@
     if (g && m.hype >= 55 && rl.start && !S.done.primetime && S.week >= 3) queueStory("primetime");
   }
   function storySeasonStart() {
-    if (!S.mentor && S.me.yearsPro === 0) { S.mentor = pickMentor(); if (S.mentor) queueStory("mentor"); }
+    if (!S.mentor && S.me.yearsPro === 0 && storyOn()) { S.mentor = pickMentor(); if (S.mentor) queueStory("mentor"); }
     if (S.mentor && S.flags.mentor && !S.done.mentorBye && !mentorHere()) {
       S.mentor.gone = TEAMS.some((t) => S.R[t].some((p) => p.n === S.mentor.n)) ? "left" : "retired";
       queueStory("mentorBye");
@@ -997,7 +1000,7 @@
   }
   function storyTab() {
     const R = S.rival, k = headline();
-    if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
+
     let h = `<button class="cr-link" id="cr-look">✏️ Change your look</button>`;
     if (R) {
       const rv = S.rivalry || { me: 0, him: 0 };
@@ -1024,7 +1027,7 @@
   function header() {
     const m = S.me, rl = m.team && S.phase !== "retired" ? role() : null;
     const status = S.phase === "season" ? `${S.year} · Week ${S.week}` : S.phase === "playoffs" ? `${S.year} playoffs` : S.phase === "offseason" ? `${S.year} offseason` : "Retired";
-    const tabs = [["home", "Home"], ["story", "Story"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
+    const tabs = [["home", "Home"], ...(storyOn() ? [["story", "Story"]] : []), ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
         <div class="fh-name"><b>${esc(m.name)}</b><span>${m.pos}${rl ? ` · ${short(m.team)} · ${rl.start ? "Starter" : "Backup"}` : S.phase === "retired" ? " · Retired" : ""} · Age ${m.age}</span></div>
@@ -1050,7 +1053,7 @@
       <div class="cr-score">${jersey(48, L.won ? "happy" : L.out ? "sad" : "mad")}<b>${L.won ? "W" : "L"} ${L.us}-${L.them}</b>${L.gr ? `<span class="cr-grade g${L.gr[0]}">${L.gr}</span>` : ""}</div>
       <p class="cr-line">${L.out ? "Out injured" : esc(lineText(L.line))}</p>
       ${L.played && POS[m.pos].off && L.fp ? `<p class="in-note">${L.fp} fantasy points</p>` : ""}
-      ${L.riv ? `<p class="cr-rivline">🔥 ${esc(S.rival.name)}: ${esc(lineText(L.riv, S.rival.pos))}</p>` : ""}
+      ${L.riv && storyOn() ? `<p class="cr-rivline">🔥 ${esc(S.rival.name)}: ${esc(lineText(L.riv, S.rival.pos))}</p>` : ""}
       ${(L.recs || []).map((r) => `<p class="cr-rec">${esc(r)}</p>`).join("")}
       ${ui.up ? `<p class="cr-up">⭐ +${ui.up} skill point${ui.up > 1 ? "s" : ""}</p>` : ""}
     </div>`;
@@ -1096,7 +1099,7 @@
     const m = S.me, s = m.sea, k = KEY[m.pos];
     return `<h2 class="fr-h2">${S.year} season</h2>
       <div class="cr-tiles">${k.slice(0, 4).map((x) => `<div><b>${fmt(s[x])}</b><span>${x === "pd" ? "Passes defended" : STAT_NAME[x]}</span></div>`).join("")}</div>
-      ${S.rival && !S.rival.retired && S.rival.team ? `<p class="cr-rivbar">🔥 You ${fmt(s[k[0]])} · ${esc(S.rival.name)} ${fmt(S.rival.sea[k[0]])} <span>${esc(statWord(k[0]))}</span></p>` : ""}
+      ${rivalShown() ? `<p class="cr-rivbar">🔥 You ${fmt(s[k[0]])} · ${esc(S.rival.name)} ${fmt(S.rival.sea[k[0]])} <span>${esc(statWord(k[0]))}</span></p>` : ""}
       ${posRankLine()}
       ${divTable()}
       <p class="in-note">${m.yrs} year${m.yrs === 1 ? "" : "s"} left on your deal · ${money(m.sal)} a year</p>`;
@@ -1105,7 +1108,7 @@
   function leaders(k) {
     const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ n: r.n, t: r.t, p: r.p, v: r.st[k] || 0 }));
     rows.push({ n: m.name, t: m.team, p: m.pos, v: m.sea[k], me: true });
-    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, p: S.rival.pos, v: S.rival.sea[k], riv: true });
+    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, p: S.rival.pos, v: S.rival.sea[k], riv: storyOn() });
     return rows.sort((a, b) => b.v - a.v);
   }
   function posRankLine() {
@@ -1291,6 +1294,7 @@
   }
   function playerTab() {
     const m = S.me, sk = SKILLS[m.pos];
+    if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
     let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
       <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your rating is the average of your 4 skills.</p></div></div>
       <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk.map((name, i) => {
@@ -1303,7 +1307,8 @@
         if (m.rating >= t) return `<div class="cr-ab pick"><span>${t}</span><div><b>Pick one</b>${ids.map((id) => `<button data-ab="${t}:${id}"><b>${esc(abilName(id)[0])}</b><small>${esc(abilName(id)[1])}</small></button>`).join("")}</div></div>`;
         return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${ids.map((id) => esc(abilName(id)[0])).join(" or ")}</p></div></div>`;
       }).join("")}</div>`;
-    return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>` + trophiesTab();
+    return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>
+      <button class="cr-link" id="cr-storytog">${storyOn() ? "📖 Story mode is ON · turn it off" : "🏈 Story mode is OFF · turn it on"}</button>` + trophiesTab();
   }
   function trophiesTab() {
     const m = S.me;
@@ -1335,7 +1340,9 @@
       <div class="cr-arch">${POS[f.pos].arch.map(([k, l, d]) => `<button class="cr-fb${f.arch === k ? " on" : ""}" data-arch="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
       <div class="cr-row2"><label class="cr-lab">Number<input id="cr-num" inputmode="numeric" maxlength="2" value="${esc(f.num)}"></label>
       <label class="cr-lab">College<select id="cr-col">${COLLEGES.map((c) => `<option${c === f.college ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
-      <button class="fh-go cr-start" id="cr-create">Start your senior year</button>
+      <p class="cr-lab">Story mode</p>
+      <div class="cr-arch cr-two">${[[true, "📖 Story on", "College start, a rival, a mentor and big choices"], [false, "🏈 Just football", "Straight to the draft. No chapters, rival or mentor"]].map(([v, l, d]) => `<button class="cr-fb${(f.story !== false) === v ? " on" : ""}" data-story="${v}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+      <button class="fh-go cr-start" id="cr-create">${f.story === false ? "Go to the combine" : "Start your senior year"}</button>
       </div>
     </div>`;
   }
@@ -1353,7 +1360,7 @@
       <h2 class="fr-big">${d.round ? `Pick ${d.pick}` : "Undrafted"}</h2>
       <p class="fr-headline">${d.round ? `The ${esc(full(d.team))} select ${esc(m.name)}, ${m.pos}, ${esc(m.college)}.` : `You go undrafted, but the ${esc(full(d.team))} sign you right after.`}</p>
       <p class="in-note">${esc(S.combineNote || "")} Rookie deal: ${m.yrs} years, ${money(m.sal)} a year.</p></div>
-      ${S.rival && S.rival.team ? `<div class="cr-card"><div class="cr-say">${speaker("rival")}<div><b>${esc(S.rival.name)}</b><p>Your rival went pick ${S.rival.draft.pick} to the ${esc(full(S.rival.team))}. ${S.rival.draft.pick < (d.pick || 999) ? "He went before you. Remember that." : "You went first. He won't forget it."}</p></div></div></div>` : ""}
+      ${storyOn() && S.rival && S.rival.team ? `<div class="cr-card"><div class="cr-say">${speaker("rival")}<div><b>${esc(S.rival.name)}</b><p>Your rival went pick ${S.rival.draft.pick} to the ${esc(full(S.rival.team))}. ${S.rival.draft.pick < (d.pick || 999) ? "He went before you. Remember that." : "You went first. He won't forget it."}</p></div></div></div>` : ""}
       <button class="fh-go cr-start" id="cr-rookie">Start your rookie season</button>`;
   }
 
@@ -1396,12 +1403,13 @@
     else if (S && ui.edit) bindLook(S.me.look);
     on("[data-pos]", (el) => { keep(); ui.f.pos = el.dataset.pos; ui.f.arch = POS[ui.f.pos].arch[0][0]; render(); });
     on("[data-arch]", (el) => { keep(); ui.f.arch = el.dataset.arch; render(); });
+    on("[data-story]", (el) => { keep(); ui.f.story = el.dataset.story === "true"; render(); });
     if (by("cr-create")) by("cr-create").addEventListener("click", () => {
       keep();
       const f = ui.f;
       if (!f.name.trim()) { by("cr-name").focus(); by("cr-name").classList.add("bad"); return; }
       f.num = String(clamp(parseInt(f.num, 10) || 1, 0, 99));
-      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look });
+      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look, story: f.story !== false });
     });
     on("[data-comb]", (el) => combine(el.dataset.comb));
     if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
@@ -1417,7 +1425,13 @@
     on("[data-sw]", (el) => { ui.sw = Number(el.dataset.sw); render(); });
     on("[data-ev]", (el) => answerEvent(Number(el.dataset.ev)));
     on("[data-st]", (el) => answerStory(Number(el.dataset.st)));
-    if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; ui.tab = "story"; render(true); });
+    if (by("cr-look")) by("cr-look").addEventListener("click", () => { ui.edit = true; ui.tab = "player"; render(true); });
+    if (by("cr-storytog")) by("cr-storytog").addEventListener("click", () => {
+      S.noStory = !S.noStory;
+      if (S.noStory) { S.storyQ = []; ui.msg = "Story mode off. Just football from here."; }
+      else { ui.msg = "Story mode on. New chapters will show up as your career goes."; if (S.me.team && !S.done.mentor && S.me.age <= 28) { S.mentor = S.mentor || pickMentor(); if (S.mentor) queueStory("mentor"); } }
+      save(); render();
+    });
     if (by("cr-lookdone")) by("cr-lookdone").addEventListener("click", () => { ui.edit = false; save(); render(true); });
     if (by("cr-retire2")) by("cr-retire2").addEventListener("click", retire);
     if (by("cr-simall")) by("cr-simall").addEventListener("click", () => {
