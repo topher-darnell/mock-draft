@@ -184,11 +184,11 @@
       st.rcy = Math.round(st.rec * rnd(5, 10));
       st.rctd = binom(passTd, ar === "receiving" ? 0.12 : 0.06);
     } else if (m.pos === "WR" || m.pos === "TE") {
-      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0095 : 0.008), 0.08, hero ? 0.4 : 0.34) - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
+      const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0105 : 0.008), 0.08, hero ? 0.4 : 0.37)   // 2025: leader ~1,800 yds, #10 ~1,100, ~20 guys over 1,000 - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
       const share = (startNow ? base : 0.05) * rnd(0.55, 1.45) * (focus === "reps" ? 1.1 : 1) * (m.pos === "TE" && ar === "block" ? 0.7 : 1);
       st.rcy = Math.round(passYds * share);
-      st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(12.8 + gauss() * 2.5 + (ar === "deep" ? 3 : ar === "route" ? -1.5 : 0) - (m.pos === "TE" ? 1.5 : 0), 5, 24))) : 0;
-      st.rctd = binom(passTd, Math.min(0.5, share * (ar === "red" ? 1.3 : 0.92)));
+      st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(13.6 + gauss() * 2.5 + (ar === "deep" ? 2.5 : ar === "route" ? -1.2 : 0) - (m.pos === "TE" ? 1.8 : 0), 6, 24))) : 0;
+      st.rctd = binom(passTd, Math.min(0.5, share * (ar === "red" ? 1.2 : 0.8)));
     } else {
       const d = { EDGE: [0.42, 0.018, 2.6], IDL: [0.26, 0.014, 2.3], LB: [0.18, 0.01, 8.4], CB: [0, 0, 4.0], S: [0.06, 0, 5.4] }[m.pos];
       const sm = (ar === "speed" || ar === "pass" || ar === "rush" ? 1.15 : ar === "nose" || ar === "tackle" || ar === "box" ? 0.7 : 1);
@@ -208,6 +208,25 @@
     if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
     if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk += Math.random() < 0.55 ? 1 : 0; if (Math.random() < 0.12) st.sk++; } }
     if (hasAb("td") && Math.random() < 0.09) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
+    // position abilities
+    if (hasAb("passyds")) { st.py = Math.round(st.py * 1.1); st.att = Math.round(st.att * 1.03); }
+    if (hasAb("scramble")) { const add = ri(1, 2); st.car += add; st.ry = Math.round(st.ry * 1.4 + add * 4); if (Math.random() < 0.05) st.rtd++; }
+    if (hasAb("passtd") && Math.random() < 0.14) st.ptd++;
+    if (hasAb("secure")) st.int = [...Array(st.int)].filter(() => Math.random() > 0.35).length;
+    if (hasAb("rushyds")) st.ry = Math.round(st.ry * 1.12 + (Math.random() < 0.06 ? rnd(15, 40) : 0));
+    if (hasAb("carries")) { const add = ri(2, 3); st.car = Math.min(30, st.car + add); st.ry += Math.round(add * rnd(3.5, 4.8)); }
+    if (hasAb("rushtd") && Math.random() < 0.13) st.rtd++;
+    if (hasAb("catchback")) { st.rec = Math.round(st.rec * 1.5 + (Math.random() < 0.5 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.5 + 4); }
+    if (hasAb("recyds")) st.rcy = Math.round(st.rcy * 1.12);
+    if (hasAb("catches")) { st.rec = Math.round(st.rec * 1.15 + (Math.random() < 0.3 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.05); }
+    if (hasAb("alpha")) { st.rec = Math.round(st.rec * 1.08); st.rcy = Math.round(st.rcy * 1.08); }
+    if (hasAb("rectd") && Math.random() < 0.12) st.rctd++;
+    if (hasAb("sack") && Math.random() < 0.15) { st.sk++; st.tk++; }
+    if (hasAb("tackle")) st.tk += Math.random() < 0.6 ? 1 : 0;
+    if (hasAb("ff") && Math.random() < 0.1) { st.ff++; if (Math.random() < 0.35) { st.sk++; st.tk++; } }
+    if (hasAb("int") && Math.random() < 0.1) { st.dint++; st.pd++; }
+    if (hasAb("pd")) st.pd += Math.random() < 0.45 ? 1 : 0;
+    if (hasAb("press")) { st.pd += Math.random() < 0.3 ? 1 : 0; st.tk += Math.random() < 0.4 ? 1 : 0; }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
   const defPts = (s) => s.tk + s.sk * 4 + s.dint * 5 + s.pd * 1.5 + s.ff * 3;
@@ -310,9 +329,46 @@
     leader: [["Team Captain", "Your whole team plays better"]], stage: [["Big Stage", "Play your best in the playoffs and vs your rival"]],
     unstoppable: [["Unstoppable", "+3 to your rating in every game"]]
   };
-  const MILESTONES = [[80, ["bigplay", "volume"]], [85, ["td", "iron"]], [90, ["clutch", "leader"]], [95, ["stage", "unstoppable"]]];
-  const abilName = (id) => { const a = ABIL[id]; return (a.length > 1 && !POS[S.me.pos].off ? a[1] : a[0]); };
-  const hasAb = (id) => !!(S.me.abil && Object.values(S.me.abil).includes(id));
+  // every position has its own abilities: two choices at 80, 85, 90 and 95. [id, name, what it does, effect]
+  const SHARED = { iron: ["Iron Man", "60% fewer injuries", "iron"], clutch: ["Clutch", "Play better in close games (+4 when it's within a score)", "clutch"],
+    captain: ["Team Captain", "Your whole team plays better", "leader"], stage: ["Big Stage", "Play your best in the playoffs and vs your rival (+5)", "stage"],
+    unstoppable: ["Unstoppable", "+3 to your rating in every game", "unstoppable"] };
+  const POS_ABIL = {
+    QB: [[80, [["qb_deep", "Deep Ball", "+10% passing yards", "passyds"], ["qb_scramble", "Scrambler", "More runs and +40% rushing yards", "scramble"]]],
+      [85, [["qb_redzone", "Red Zone Maestro", "More touchdown passes", "passtd"], ["qb_secure", "Ball Security", "35% fewer interceptions", "secure"]]],
+      [90, ["clutch", ["qb_general", "Field General", "Your whole offense plays better", "leader"]]], [95, ["stage", "unstoppable"]]],
+    RB: [[80, [["rb_break", "Breakaway Speed", "+12% rushing yards and more long runs", "rushyds"], ["rb_work", "Workhorse", "2-3 more carries a game", "carries"]]],
+      [85, [["rb_goal", "Goal Line Back", "More rushing touchdowns", "rushtd"], ["rb_hands", "Pass Catcher", "+50% catches and receiving yards", "catchback"]]],
+      [90, ["iron", "clutch"]], [95, ["stage", "unstoppable"]]],
+    WR: [[80, [["wr_deep", "Deep Threat", "+12% receiving yards", "recyds"], ["wr_route", "Route Technician", "+15% catches", "catches"]]],
+      [85, [["wr_contest", "Contested Catch", "More touchdown catches", "rectd"], "iron"]],
+      [90, ["clutch", ["wr_alpha", "Alpha Receiver", "More targets: +8% catches and yards", "alpha"]]], [95, ["stage", "unstoppable"]]],
+    TE: [[80, [["te_seam", "Seam Stretcher", "+12% receiving yards", "recyds"], ["te_valve", "Safety Valve", "+15% catches", "catches"]]],
+      [85, [["te_redzone", "Red Zone Target", "More touchdown catches", "rectd"], "iron"]],
+      [90, ["clutch", ["te_mismatch", "Mismatch Nightmare", "More targets: +8% catches and yards", "alpha"]]], [95, ["stage", "unstoppable"]]],
+    EDGE: [[80, [["ed_speed", "Speed Rush", "More sacks", "sack"], ["ed_edge", "Edge Setter", "More tackles", "tackle"]]],
+      [85, [["ed_strip", "Strip Sack", "More forced fumbles", "ff"], "iron"]],
+      [90, [["ed_closer", "Closer", "Play better in close games (+4 when it's within a score)", "clutch"], "captain"]], [95, ["stage", "unstoppable"]]],
+    IDL: [[80, [["dl_push", "Interior Pressure", "More sacks", "sack"], ["dl_stuff", "Run Stuffer", "More tackles", "tackle"]]],
+      [85, [["dl_strip", "Strip Specialist", "More forced fumbles", "ff"], "iron"]],
+      [90, ["clutch", "captain"]], [95, ["stage", "unstoppable"]]],
+    LB: [[80, [["lb_tackle", "Tackling Machine", "More tackles", "tackle"], ["lb_blitz", "Blitz Master", "More sacks", "sack"]]],
+      [85, [["lb_cover", "Coverage Linebacker", "More interceptions and pass breakups", "int"], "iron"]],
+      [90, [["lb_mike", "Green Dot", "Your whole defense plays better", "leader"], "clutch"]], [95, ["stage", "unstoppable"]]],
+    CB: [[80, [["cb_shut", "Shutdown Corner", "More pass breakups", "pd"], ["cb_hawk", "Ballhawk", "More interceptions", "int"]]],
+      [85, [["cb_press", "Press Man", "More tackles and pass breakups", "press"], "iron"]],
+      [90, ["clutch", "captain"]], [95, ["stage", "unstoppable"]]],
+    S: [[80, [["s_center", "Center Fielder", "More interceptions", "int"], ["s_enforce", "Enforcer", "More tackles", "tackle"]]],
+      [85, [["s_robber", "Robber", "More pass breakups", "pd"], "iron"]],
+      [90, [["s_general", "Quarterback of the Defense", "Your whole defense plays better", "leader"], "clutch"]], [95, ["stage", "unstoppable"]]]
+  };
+  const ABILS = {};
+  for (const id in SHARED) ABILS[id] = { n: SHARED[id][0], d: SHARED[id][1], fx: SHARED[id][2] };
+  for (const p in POS_ABIL) for (const [, opts] of POS_ABIL[p]) for (const o of opts) if (Array.isArray(o)) ABILS[o[0]] = { n: o[1], d: o[2], fx: o[3] };
+  const milestones = () => (POS_ABIL[S.me.pos] || POS_ABIL.WR).map(([t, opts]) => [t, opts.map((o) => (Array.isArray(o) ? o[0] : o))]);
+  // older careers picked from the first, shared list; those still show and still work
+  const abilName = (id) => (ABILS[id] ? [ABILS[id].n, ABILS[id].d] : ABIL[id] ? (ABIL[id].length > 1 && !POS[S.me.pos].off ? ABIL[id][1] : ABIL[id][0]) : [id, ""]);
+  const hasAb = (fx) => !!(S.me.abil && Object.values(S.me.abil).some((id) => id === fx || (ABILS[id] && ABILS[id].fx === fx)));
   const skillCost = (v) => (v < 80 ? 1 : v < 88 ? 2 : v < 94 ? 3 : 4);
   const ovrOf = (sk) => Math.round(sk.reduce((a, b) => a + b, 0) / sk.length);
   function initSkills(m) {
@@ -320,7 +376,7 @@
     m.skills = off.map((o) => clamp(m.rating + o, 40, 99)); m.sp = m.sp || 0; m.abil = m.abil || {};
     m.rating = ovrOf(m.skills);
   }
-  const pendingAbility = () => MILESTONES.find(([t]) => S.me.rating >= t && !S.me.abil[t]);
+  const pendingAbility = () => milestones().find(([t]) => S.me.rating >= t && !S.me.abil[t]);
   function upgrade(i) {
     const m = S.me, c = skillCost(m.skills[i]);
     if (m.sp < c || m.skills[i] >= 99) return;
@@ -1301,7 +1357,7 @@
         const v = m.skills[i], c = skillCost(v), can = m.sp >= c && v < 99;
         return `<div class="cr-sk"><span>${esc(name)}</span><i><b style="width:${v}%"></b></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= 99 ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
       }).join("")}</div>
-      <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${MILESTONES.map(([t, ids]) => {
+      <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${milestones().map(([t, ids]) => {
         const got = m.abil[t];
         if (got) return `<div class="cr-ab on"><span>${t}</span><div><b>${esc(abilName(got)[0])}</b><p>${esc(abilName(got)[1])}</p></div></div>`;
         if (m.rating >= t) return `<div class="cr-ab pick"><span>${t}</span><div><b>Pick one</b>${ids.map((id) => `<button data-ab="${t}:${id}"><b>${esc(abilName(id)[0])}</b><small>${esc(abilName(id)[1])}</small></button>`).join("")}</div></div>`;
