@@ -85,7 +85,7 @@
       { v: g.abbr, c: g.abbr === a.abbr ? "g" : "x" },
       { v: g.div, c: g.div === a.div ? "g" : g.div.slice(0, 3) === a.div.slice(0, 3) ? "y" : "x" },
       { v: g.pos, c: g.pos === a.pos ? "g" : GROUP[g.pos] === GROUP[a.pos] ? "y" : "x" },
-      g.num && a.num ? num(+g.num, +a.num, 5, g.num, "Higher", "Lower") : { v: g.num || "—", c: "x", arrow: "", word: "" },
+      g.num && a.num ? num(+g.num, +a.num, 2, g.num, "Higher", "Lower") : { v: g.num || "—", c: "x", arrow: "", word: "" },
       num(g.ppg, a.ppg, 3, g.ppg.toFixed(1), "Higher", "Lower"),
       num(g.yds, a.yds, 150, g.yds.toLocaleString("en-US"), "More", "Fewer"),
       num(g.td, a.td, 2, g.td, "More", "Fewer"),

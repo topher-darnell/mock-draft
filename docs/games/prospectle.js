@@ -88,7 +88,7 @@
       { v: g.school, c: g.school === a.school ? "g" : "x" },
       { v: CONF_SHORT[g.conf] || g.conf, c: g.conf === a.conf ? "g" : "x" },
       { v: g.pos, c: g.pos === a.pos ? "g" : GROUP[g.pos] === GROUP[a.pos] ? "y" : "x" },
-      g.num && a.num ? Object.assign({ v: g.num }, num(+g.num, +a.num, 5, "Higher", "Lower")) : { v: g.num || "—", c: "x", arrow: "", word: "" },
+      g.num && a.num ? Object.assign({ v: g.num }, num(+g.num, +a.num, 2, "Higher", "Lower")) : { v: g.num || "—", c: "x", arrow: "", word: "" },
       Object.assign({ v: g.ht ? `${Math.floor(g.ht / 12)}-${g.ht % 12}` : "?" }, num(g.ht, a.ht, 2, "Taller", "Shorter")),
       Object.assign({ v: g.wt || "?" }, num(g.wt, a.wt, 10, "Heavier", "Lighter")),
       Object.assign({ v: CLASS_SHORT[g.cls] || g.cls }, num(cg, ca, 1, "Older", "Younger")),

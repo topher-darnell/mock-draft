@@ -1358,7 +1358,7 @@ def prospectle_page():
         <p class="pg-text">Guess the mystery <b>2027 NFL Draft prospect</b> in <b>8 tries</b>. After each guess, every box tells you how close you are.</p>
         <ul class="gm-rules">
           <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
-          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same position group, height within 2 inches, weight within 10 lbs, class one year off, big board rank within 10.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same position group, height within 2 inches, weight within 10 lbs, class one year off, big board rank within 10, jersey number within 2.</li>
           <li>Arrows and words tell you about the <b>mystery player</b> compared with your guess: <b>↑ Taller / ↓ Shorter</b>, <b>↑ Heavier / ↓ Lighter</b>, <b>↑ Older / ↓ Younger</b> (class), and <b>↑ Better / ↓ Worse</b> for big board rank (better means closer to #1).</li>
           <li><b>Rank</b> is his spot on the 2027 big board (#1 is the top prospect). <b>↑</b> means the mystery player is ranked lower (a bigger number).</li>
         </ul>
@@ -1404,7 +1404,7 @@ def prospectle_page():
     <script type="application/json" id="pl-colors">{colors}</script>"""
     write("games/prospectle.html", page("games/prospectle.html", "Prospectle: Guess the 2027 NFL Draft Prospect · Big Head GM",
           "Prospectle is a free daily NFL draft guessing game. Guess the mystery 2027 prospect in 8 tries using his school, conference, position, size, class and projected pick. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", "games/prospectle.js?v=8"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
+          body, nav="games/", scripts=("games/mystery.js?v=2", "games/prospectle.js?v=9"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
 
 
 # ---------- NFL fantasy player profiles (docs/fantasy/<player>.html) ----------
@@ -2546,7 +2546,7 @@ def fantasle_page():
         <p class="pg-text">Guess the mystery <b>NFL fantasy player</b> in <b>8 tries</b>. Every QB, RB, WR and TE in our 2026 fantasy rankings is fair game. After each guess, every box tells you how close you are.</p>
         <ul class="gm-rules">
           <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
-          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Division is yellow when he's in the same conference (AFC or NFC). Position is yellow for another RB/WR/TE. Numbers are yellow within 3 PPG, 150 yards, 2 touchdowns or 2 years of age.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Division is yellow when he's in the same conference (AFC or NFC). Position is yellow for another RB/WR/TE. Numbers are yellow within 3 PPG, 150 yards, 2 touchdowns, 2 years of age or 2 jersey numbers.</li>
           <li><b>↑</b> means the mystery player's number is higher. <b>↓</b> means it's lower.</li>
           <li>Arrows and words describe the <b>mystery player</b> compared with your guess: <b>↑ Higher / ↓ Lower</b> PPG, <b>↑ More / ↓ Fewer</b> yards and touchdowns, <b>↑ Older / ↓ Younger</b>.</li>
           <li><b>PPG</b> is PPR fantasy points per game. <b>Yds</b> and <b>TD</b> count passing, rushing and receiving together. Season totals {fantasy.STATS_AS_OF}.</li>
@@ -2593,7 +2593,7 @@ def fantasle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/fantasle.html", page("games/fantasle.html", "Fantasle: Guess the NFL Fantasy Player · Big Head GM",
           "Fantasle is a free daily NFL fantasy football guessing game. Guess the mystery player in 8 tries from his team, division, position, PPR points per game, touchdowns, yards and catches.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=9"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
+          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=10"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
 
 
 # ---------- home page: today's games and fantasy leaders ----------
