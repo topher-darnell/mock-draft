@@ -398,7 +398,7 @@
       line = r.st; played = r.played;
       if (S.revenge) { S.revenge = false; m.morale = clamp(m.morale + 2, 0, 100); }
       // injury
-      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 30) * 0.004) * (hasAb("iron") ? 0.4 : 1)) {
+      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 33) * 0.004) * (hasAb("iron") ? 0.4 : 1)) {
         m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
       }
     }
@@ -546,7 +546,9 @@
     m.age++; m.yearsPro++;
     // the body: young players grow, older ones slow down
     m.sp = (m.sp || 0) + (m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
-    if (m.age >= 30) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 31 ? ri(0, 1) : m.age <= 33 ? ri(1, 2) : ri(1, 3)) - (i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) ? 1 : 0), 40, 99));
+    // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
+    if (m.age >= 32) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 33 ? (Math.random() < 0.5 ? 1 : 0) : m.age <= 35 ? ri(0, 2) : ri(1, 2))
+      - (m.age >= 34 && i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) && Math.random() < 0.5 ? 1 : 0), 40, 99));
     m.rating = ovrOf(m.skills);
     m.yrs--;
     ageLeague();
@@ -946,7 +948,7 @@
     if (R && R.retired && !S.done.rivalRetires) queueStory("rivalRetires");
     if (m.yrs <= 1 && m.rating >= 84 && !S.done.holdout) queueStory("holdout");
     if (m.age >= 30 && m.rings === 0 && !S.flags.farewell) queueStory("ringChase");
-    if (m.age >= 33 && !S.flags.farewell) queueStory("lastRide");
+    if (m.age >= 35 && !S.flags.farewell) queueStory("lastRide");
   }
   function rivalSeasonEnd() {
     const R = S.rival; if (!R || R.retired || !R.team) return;
@@ -957,10 +959,10 @@
   function rivalOffseason() {
     const R = S.rival; if (!R || R.retired) return;
     R.age++; R.yearsPro++;
-    R.rating = clamp(R.rating + (R.age <= 25 ? ri(2, 5) : R.age <= 28 ? ri(0, 3) : R.age <= 30 ? ri(-1, 1) : ri(-5, -1)), 55, 99);
-    if (R.age <= 30 && R.rating < S.me.rating - 3) R.rating = clamp(S.me.rating - ri(0, 3), 55, 99);    // he keeps up with you
+    R.rating = clamp(R.rating + (R.age <= 25 ? ri(2, 5) : R.age <= 28 ? ri(0, 3) : R.age <= 31 ? ri(-1, 1) : R.age <= 35 ? ri(-2, 0) : ri(-3, -1)), 55, 99);
+    if (R.age <= 32 && R.rating < S.me.rating - 3) R.rating = clamp(S.me.rating - ri(0, 3), 55, 99);    // he keeps up with you
     R.sea = blank();
-    if (R.age >= 35 || (R.age >= 32 && R.rating < 78 && chance(0.5))) R.retired = true;
+    if (R.age >= 37 || (R.age >= 34 && R.rating < 78 && chance(0.5))) R.retired = true;
     else if (chance(0.12)) R.team = pick(TEAMS.filter((t) => t !== R.team && t !== S.me.team));
   }
 
