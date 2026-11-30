@@ -156,16 +156,16 @@
     const qbR = startNow && m.pos === "QB" ? r : (S.R[m.team].filter((p) => p.s === "QB").sort((a, b) => b.r - a.r)[0] || { r: 75 }).r;
     const fg = pois(1.5);
     const tds = clamp(Math.round((pts - 3 * fg) / 7), 0, Math.floor(pts / 6));
-    const passShare = clamp(0.58 + (qbR - 82) / 150, 0.35, 0.8);
+    const passShare = clamp(0.53 + (qbR - 82) / 220, 0.38, 0.68);   // 2025: TD leader 46, #10 ~26, average starter ~22
     const passTd = binom(tds, passShare), rushTd = tds - passTd;
-    const passYds = clamp(178 + (qbR - 80) * 3.2 + pts * 1.5 + gauss() * 52, 60, 540);
+    const passYds = clamp(180 + (qbR - 80) * 2.5 + pts * 1.3 + gauss() * 50, 70, 480);   // 2025: leader 4,707, #10 ~3,700
     const rushYds = clamp(88 + pts * 1.0 + gauss() * 36, 15, 330);
     if (m.pos === "QB") {
       if (!startNow) { st.py = Math.round(rnd(0, 40)); st.att = Math.round(st.py / 7); st.cmp = Math.round(st.att * 0.6); return { st, played: true }; }
       const py = Math.round(passYds * (ar === "gun" ? 1.08 : ar === "dual" ? 0.92 : 1));
       st.py = py; st.att = Math.round(py / rnd(6.6, 7.8)); st.cmp = Math.round(st.att * clamp(0.6 + (r - 75) * 0.004 + (ar === "pocket" ? 0.03 : 0), 0.5, 0.78));
-      st.ptd = passTd + (ar === "gun" && Math.random() < 0.25 ? 1 : 0);
-      st.int = pois(clamp(0.95 - (r - 80) * 0.025 + (ar === "gun" ? 0.3 : ar === "pocket" ? -0.15 : 0), 0.2, 1.8));
+      st.ptd = passTd + (ar === "gun" && Math.random() < 0.12 ? 1 : 0);
+      st.int = pois(clamp(0.78 - (r - 80) * 0.014 + (ar === "gun" ? 0.2 : ar === "pocket" ? -0.1 : 0), 0.35, 1.5));   // starters throw ~8-12
       st.car = ar === "dual" ? ri(5, 11) : ri(1, 4);
       st.ry = Math.round(ar === "dual" ? clamp(38 + (r - 80) * 1.2 + gauss() * 22, -5, 160) : clamp(8 + gauss() * 8, -5, 40));
       st.rtd = binom(rushTd, ar === "dual" ? 0.35 : 0.1);
