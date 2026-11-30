@@ -166,9 +166,12 @@
       st.py = py; st.att = Math.round(py / rnd(6.6, 7.8)); st.cmp = Math.round(st.att * clamp(0.6 + (r - 75) * 0.004 + (ar === "pocket" ? 0.03 : 0), 0.5, 0.78));
       st.ptd = passTd + (ar === "gun" && Math.random() < 0.12 ? 1 : 0);
       st.int = pois(clamp(0.78 - (r - 80) * 0.014 + (ar === "gun" ? 0.2 : ar === "pocket" ? -0.1 : 0), 0.35, 1.5));   // starters throw ~8-12
-      st.car = ar === "dual" ? ri(5, 11) : ri(1, 4);
-      st.ry = Math.round(ar === "dual" ? clamp(38 + (r - 80) * 1.2 + gauss() * 22, -5, 160) : clamp(8 + gauss() * 8, -5, 40));
-      st.rtd = binom(rushTd, ar === "dual" ? 0.35 : 0.1);
+      const mob = m.skills ? (m.skills[3] - 85) * 0.04 : 0;            // your Mobility skill
+      const carMean = { dual: 6.0, gun: 4.0, pocket: 2.8 }[ar] + (r - 88) * 0.03 + mob;
+      st.car = clamp(Math.round(carMean + gauss() * 2), 0, 15);
+      const ypc = clamp({ dual: 5.0, gun: 4.7, pocket: 4.0 }[ar] + gauss() * 2.2, -1.5, 13);
+      st.ry = Math.round(st.car * ypc + (ar === "dual" && Math.random() < 0.05 ? rnd(15, 40) : 0));
+      st.rtd = binom(rushTd, { dual: 0.32, gun: 0.14, pocket: 0.07 }[ar]);
     } else if (m.pos === "RB") {
       // carries first (a starter gets ~12-22, rarely 25+), then yards per carry
       const share = startNow ? 0.55 : 0.22;
@@ -797,12 +800,17 @@
     for (const g of S.sched) {
       if (g[0] !== wk || g[3] == null) continue;
       for (const [t, us, them] of [[g[1], g[3], g[4]], [g[2], g[4], g[3]]]) {
-        for (const p of atSlot(t).slice(0, D.slots[m.pos])) {
-          const who = { name: p.n, pos: m.pos, arch: POS[m.pos].arch[p.n.length % 3][0], rating: p.r, morale: 50, trust: 0, yearsPro: 3, draft: { round: 2 }, team: t };
-          if (Math.random() < 0.12) continue;                // hurt, resting or a short day: real starters miss games
-          const res = asRival(() => myLine(us, them, "none", true), who);
-          const key = `${p.n}|${t}`, row = S.lg[key] || (S.lg[key] = { n: p.n, t, st: blank() });
-          for (const k in res.st) row.st[k] += res.st[k];
+        for (const pos of Object.keys(POS)) {
+          // starters at every position (if you start at yours, the guy you beat out sits)
+          const n = D.slots[pos] - (t === m.team && pos === m.pos && m.inj === 0 && role().start ? 1 : 0);
+          const list = S.R[t].filter((p) => p.s === pos).sort((a, b) => b.r - a.r).slice(0, Math.max(0, n));
+          for (const p of list) {
+            if (Math.random() < 0.12) continue;              // hurt, resting or a short day: real starters miss games
+            const who = { name: p.n, pos, arch: POS[pos].arch[p.n.length % 3][0], rating: p.r, morale: 50, trust: 0, yearsPro: 3, draft: { round: 2 }, team: t };
+            const res = asRival(() => myLine(us, them, "none", true), who);
+            const key = `${p.n}|${t}`, row = S.lg[key] || (S.lg[key] = { n: p.n, t, p: pos, st: blank() });
+            for (const k in res.st) if (res.st[k]) row.st[k] += res.st[k];
+          }
         }
       }
     }
@@ -1095,15 +1103,15 @@
   }
   // where you rank at your position this season (League -> Leaders)
   function leaders(k) {
-    const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ n: r.n, t: r.t, v: r.st[k] }));
-    rows.push({ n: m.name, t: m.team, v: m.sea[k], me: true });
-    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, v: S.rival.sea[k], riv: true });
+    const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ n: r.n, t: r.t, p: r.p, v: r.st[k] || 0 }));
+    rows.push({ n: m.name, t: m.team, p: m.pos, v: m.sea[k], me: true });
+    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, p: S.rival.pos, v: S.rival.sea[k], riv: true });
     return rows.sort((a, b) => b.v - a.v);
   }
   function posRankLine() {
     const k = headline(), L = leaders(k), i = L.findIndex((r) => r.me) + 1;
     if (!S.me.sea.g) return "";
-    return `<p class="cr-rankline">You're <b>#${i}</b> among ${S.me.pos}s in ${esc(statWord(k))}</p>`;
+    return `<p class="cr-rankline">You're <b>#${i}</b> in the NFL in ${esc(statWord(k))}</p>`;
   }
   function divTable() {
     const t = S.me.team, div = DIVS[DIV_OF[t]].slice().sort((a, b) => S.rec[b][0] - S.rec[a][0] || (S.rec[b][2] - S.rec[b][3]) - (S.rec[a][2] - S.rec[a][3]));
@@ -1114,11 +1122,12 @@
     let h = `<div class="fr-seg fh-seg">${[["leaders", "Leaders"], ["standings", "Standings"], ["scores", "Scores"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-lv="${k}">${l}</button>`).join("")}</div>`;
     if (!S.rec) return h + `<div class="fh-empty">The season hasn't started.</div>`;
     if (v === "leaders") {
-      const keys = KEY[S.me.pos], k = keys.includes(ui.lk) ? ui.lk : keys[0];
+      const mine = KEY[S.me.pos], all = ["py", "ptd", "ry", "rtd", "rec", "rcy", "rctd", "tk", "sk", "dint", "pd"];
+      const keys = [...mine, ...all.filter((x) => !mine.includes(x))], k = keys.includes(ui.lk) ? ui.lk : keys[0];
       const L = leaders(k), i = L.findIndex((r) => r.me);
-      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.riv ? " riv" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.riv ? " 🔥" : ""}</b><em>${esc(short(r.t))}</em><strong>${fmt(r.v)}</strong></li>`;
+      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.riv ? " riv" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.riv ? " 🔥" : ""}</b><em>${esc(short(r.t))} · ${r.p || ""}</em><strong>${fmt(r.v)}</strong></li>`;
       h += `<div class="fr-chips">${keys.map((x) => `<button class="fr-chip${x === k ? " on" : ""}" data-lk2="${x}">${esc(x === "pd" ? "Passes defended" : STAT_NAME[x])}</button>`).join("")}</div>
-        <p class="fh-sub">${S.year} ${S.me.pos} leaders</p>
+        <p class="fh-sub">${S.year} NFL leaders · everyone</p>
         <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${i >= 15 ? `<li class="gap">…</li>${row(L[i], i + 1)}` : ""}</ol>`;
     } else if (v === "standings") {
       for (const conf of ["AFC", "NFC"]) {
