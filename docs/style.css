@@ -3867,3 +3867,23 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 @keyframes bi-word { to { opacity: 1; transform: scale(1); } }
 @keyframes bi-glow { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .bi-fan, .bi-hero, .bi-word, .bi-glow { animation: none; transform: none; opacity: 1; } .bi-hero { transform: translate(-50%, -50%); } }
+/* career: animated season recap */
+.cr-review .fr-big span { display: inline-block; min-width: .6em; }
+.cr-rvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; text-align: left; }
+.cr-rv { padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.cr-rv > span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cr-rv b { display: block; margin: 4px 0 6px; font: 900 26px/1 Inter, sans-serif; color: var(--text); }
+.cr-rv em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.cr-rv em i { font-style: normal; color: var(--text); font-weight: 800; }
+.cr-rv em.na { font-size: 12px; }
+.cr-rv.top { border-color: #F2A93B; background: linear-gradient(180deg, rgba(242,169,59,.16), var(--bg)); }
+.cr-rv.top b, .cr-rv.top em i { color: #F2A93B; }
+.cr-review.anim > img, .cr-review.anim > .fr-eyebrow, .cr-review.anim > .fr-big { animation: cr-up .5s cubic-bezier(.2,1.3,.4,1) both; }
+.cr-review.anim > .fr-eyebrow { animation-delay: .08s; } .cr-review.anim > .fr-big { animation-delay: .14s; }
+.cr-review.anim > .fr-headline, .cr-review.anim > .in-note { animation: cr-fade .5s .3s both; }
+.cr-review.anim .cr-rv { animation: cr-up .45s cubic-bezier(.2,1.3,.4,1) both; }
+.cr-review.anim .cr-rv.top { animation-name: cr-up, cr-glow; animation-duration: .45s, 1.6s; animation-delay: inherit; }
+@keyframes cr-up { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes cr-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cr-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,169,59,0); } 50% { box-shadow: 0 0 18px 2px rgba(242,169,59,.45); } }
+@media (prefers-reduced-motion: reduce) { .cr-review.anim * { animation: none !important; } }

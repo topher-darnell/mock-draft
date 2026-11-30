@@ -847,25 +847,25 @@
       }], ["Trust the play call", () => { S.stock += 1; bump("trust", 4, -20, 40); return "Solid, smart football. Coaches love a guy who trusts the system."; }]] }),
     bowl: () => ({ ch: "The Bowl Game", who: "agent", t: "Your agent calls: \"A lot of top prospects are skipping the bowl game to stay healthy for the draft. Your call.\"",
       o: [["Play with my teammates", () => { rep(5); if (chance(0.85)) { S.stock += 2; return "You ball out, and your teammates will never forget you showed up."; } S.stock -= 3; return "You tweak your knee in the 3rd quarter. Scouts will have questions."; }],
-        ["Sit out and start training", () => { rep(-3); S.me.xp += 25; return "Smart business. You get a head start on draft training You'll improve faster.."; }]] }),
+        ["Sit out and start training", () => { rep(-3); S.me.xp += 25; return "Smart business. You get a head start on draft training. You'll earn skill points."; }]] }),
     rival: () => ({ ch: "Meet Your Rival", who: "rival", t: `${S.rival.name}, ${S.rival.pos} out of ${S.rival.college}. Every draft show says he's better than you. A reporter asks what you think of him.`,
       o: [["\"He's good. I'm better.\"", () => { S.rival.heat += 2; bump("hype", 6, 0, 100); return `The quote goes viral. ${S.rival.name} replies with a 🥱 emoji. It's on.`; }],
         ["\"Great player. Can't wait to compete.\"", () => { rep(4); return "Classy. Fans already like you."; }]] }),
     mentor: () => ({ ch: "Welcome to the League", who: "mentor", t: `${S.mentor.n}, a ${S.mentor.a}-year-old ${S.mentor.s} and team captain, pulls you aside after practice: "I see a lot of me in you, rook. Want to train with me?"`,
-      o: [["Train with him", () => { S.flags.mentor = true; return `${S.mentor.n} is your mentor now. You'll improve faster while you're teammates.`; }],
+      o: [["Train with him", () => { S.flags.mentor = true; return `${S.mentor.n} is your mentor now. You'll earn extra skill points while you're teammates.`; }],
         ["\"I've got my own routine\"", () => { S.flags.mentor = false; bump("trust", -2, -20, 40); return "He shrugs. \"Suit yourself, rook.\""; }]] }),
     start: () => ({ ch: "Your Shot", who: "coach", t: `Coach calls you into his office. "You're my starter. Don't make me regret it."`,
       o: [["\"I won't let you down\"", () => { bump("trust", 4, -20, 40); return "Coach nods. Trust up."; }],
         ["\"About time\"", () => { bump("hype", 5, 0, 100); bump("trust", -2, -20, 40); rep(-2); return "He raises an eyebrow. The fans love the swagger, though."; }]] }),
     breakout: () => ({ ch: "The Breakout", who: "media", t: `${lineText(S.last.line)}. Your highlights are everywhere.${mentorHere() ? ` ${S.mentor.n} texts you: "Told you. Stay hungry."` : ""} The biggest sports podcast wants you on the show.`,
       o: [["Go on the show", () => { bump("hype", 10, 0, 100); S.me.xp -= 5; rep(3); return "You're funny on the mic. Hype way up."; }],
-        ["Stay in the film room", () => { S.me.xp += 15; bump("trust", 2, -20, 40); return "Head down, back to work You'll improve faster.."; }]] }),
+        ["Stay in the film room", () => { S.me.xp += 15; bump("trust", 2, -20, 40); return "Head down, back to work. You'll earn skill points."; }]] }),
     rivalry: () => ({ ch: "Rivalry Week", who: "rival", t: `This week it's you vs ${S.rival.name} and the ${short(S.rival.team)}. He posts: "${S.rival.heat >= 3 ? "Gonna embarrass him on national TV." : S.rival.heat >= 1 ? "He talks a lot for a guy with my stats." : "Respect. Let's put on a show."}"`,
       o: [["Clap back", () => { S.rival.heat++; bump("hype", 4, 0, 100); S.rivBoost = 2; return "Game on. You'll play with an edge (+2 this week)."; }],
         ["Let my play do the talking", () => { S.rivBoost = 3; rep(2); return "Locked in (+3 this week)."; }]] }),
     injury: () => ({ ch: "The Comeback", who: "doctor", t: `The MRI is back. You're looking at ${S.me.inj} weeks.`,
       o: [["Rush back", () => { S.me.inj = Math.ceil(S.me.inj / 2); S.flags.rushed = 3; return `You'll be back in ${S.me.inj}. Your body might not thank you.`; }],
-        ["Full rehab, come back stronger", () => { S.me.xp += 35; return "You attack rehab every day You'll improve faster.."; }]] }),
+        ["Full rehab, come back stronger", () => { S.me.xp += 35; return "You attack rehab every day. You'll earn skill points."; }]] }),
     playoffs: () => ({ ch: "January Football", who: mentorHere() ? "mentor" : "coach", t: mentorHere() ? `${S.mentor.n}: "This is what we trained for. Don't play scared."` : `Coach in the team meeting: "Now we find out who we are."`,
       o: [["Lock in", () => { S.rivBoost = 2; return "Film all week (+2 in the first round)."; }],
         ["Soak it in", () => { bump("morale", 12, 0, 100); return "You remember why you love this game. Morale up."; }]] }),
@@ -877,7 +877,7 @@
       const k = headline(), mine = S.me.sea[k], his = S.rival.seasons.length ? S.rival.seasons[S.rival.seasons.length - 1].st[k] : 0, won = mine >= his;
       return { ch: `${S.year}: You vs ${S.rival.name}`, who: "rival", t: `Final ${statWord(k)}: you ${fmt(mine)}, ${S.rival.name} ${fmt(his)}. ${won ? "You won the year." : "He got you this year."}`,
         o: won ? [["Send him a DM", () => { S.rival.heat++; bump("hype", 4, 0, 100); return "\"Good season. Mine was better.\" He leaves you on read."; }], ["Let it go", () => { rep(2); return "Winners don't need to say anything."; }]]
-          : [["Use it as fuel", () => { S.me.xp += 25; return "You tape his stat line to your locker You'll improve faster.."; }], ["Congratulate him", () => { S.rival.heat = Math.max(0, S.rival.heat - 1); rep(3); return "Respect. Even the fans noticed."; }]] };
+          : [["Use it as fuel", () => { S.me.xp += 25; return "You tape his stat line to your locker. You'll earn skill points."; }], ["Congratulate him", () => { S.rival.heat = Math.max(0, S.rival.heat - 1); rep(3); return "Respect. Even the fans noticed."; }]] };
     },
     holdout: () => ({ ch: "Contract Year", who: "agent", t: `Your agent: "You're one of the best ${POS[S.me.pos].name.toLowerCase()}s in football and you're not paid like it. We can hold out of camp."`,
       o: [["Hold out", () => {
@@ -898,13 +898,13 @@
         ["Bring out a new celebration", () => { bump("hype", 10, 0, 100); S.rivBoost = 1; rep(2); return "If you score, the whole internet will copy it."; }]] }),
     captain: () => ({ ch: "Captain", who: "coach", t: "The locker room voted. They want you to wear the C this year.",
       o: [["Accept and lead", () => { S.flags.captain = true; bump("trust", 6, -20, 40); rep(4); return "Captain. The team looks to you now."; }],
-        ["\"Just let me focus on my game\"", () => { S.me.xp += 20; return "You stay in your lane You'll improve faster.."; }]] }),
+        ["\"Just let me focus on my game\"", () => { S.me.xp += 20; return "You stay in your lane. You'll earn skill points."; }]] }),
     mentorBye: () => ({ ch: S.mentor.gone === "retired" ? "Mentor Retires" : "Mentor Moves On", who: "mentor", t: S.mentor.gone === "retired" ? `${S.mentor.n} is hanging it up. He hugs you at his press conference: "It's your team now."` : `${S.mentor.n} signed somewhere else. Before he leaves: "You don't need me anymore. Go be great."`,
       o: [["\"Thank you for everything\"", () => { bump("morale", 10, 0, 100); rep(3); return "Some things are bigger than football."; }],
-        ["\"I'll carry it from here\"", () => { bump("trust", 5, -20, 40); S.me.xp += 15; return "You're the vet now You'll improve faster.."; }]] }),
+        ["\"I'll carry it from here\"", () => { bump("trust", 5, -20, 40); S.me.xp += 15; return "You're the vet now. You'll earn skill points."; }]] }),
     rookie: () => ({ ch: "Full Circle", who: "coach", t: `The team drafted a young ${S.me.pos}. Coach says the kid idolized you growing up, and he's asking if you'll train with him.`,
       o: [["Take him under my wing", () => { rep(6); bump("trust", 4, -20, 40); S.flags.mentoring = true; return `Full circle. Just like ${S.flags.mentor && S.mentor ? S.mentor.n : "your vets"} did for you.`; }],
-        ["\"He's here to take my job\"", () => { S.me.xp += 30; rep(-3); return "You train harder than ever You'll improve faster.."; }]] }),
+        ["\"He's here to take my job\"", () => { S.me.xp += 30; rep(-3); return "You train harder than ever. You'll earn skill points."; }]] }),
     rivalRetires: () => ({ ch: "End of an Era", who: "rival", t: `${S.rival.name} is retiring. At his press conference they ask about you. "${S.rival.heat >= 3 ? "Never liked the guy. But he made me better." : "Best competitor I ever faced."}"`,
       o: [["Post a tribute", () => { rep(5); return "Classy. The post gets a million likes."; }], ["Say nothing", () => "You let your career speak."]] }),
     lastRide: () => ({ ch: "One Last Ride?", who: "media", t: `You're ${S.me.age}. Mornings hurt. Everyone wants to know if this is it.`,
@@ -1149,13 +1149,67 @@
     }
     return h;
   }
+  // ---------- the season recap: your stats count up, with where you ranked at your position and in the NFL ----------
+  const REVIEW = {
+    QB: [["py"], ["ptd"], ["cmpPct", "Completion %"], ["int", "Interceptions", true], ["ry"], ["rtd"]],
+    RB: [["ry"], ["rtd"], ["ypc", "Yards per carry"], ["scrim", "Scrimmage yards"], ["rec"], ["rcy"]],
+    WR: [["rcy"], ["rec"], ["rctd"], ["ypr", "Yards per catch"]],
+    TE: [["rcy"], ["rec"], ["rctd"], ["ypr", "Yards per catch"]],
+    EDGE: [["sk"], ["tk"], ["ff", "Forced fumbles"]], IDL: [["sk"], ["tk"], ["ff", "Forced fumbles"]],
+    LB: [["tk"], ["sk"], ["dint"], ["pd", "Passes defended"]],
+    CB: [["dint"], ["pd", "Passes defended"], ["tk"]], S: [["tk"], ["dint"], ["pd", "Passes defended"]]
+  };
+  const derived = (st, k) => k === "cmpPct" ? (st.att ? st.cmp / st.att * 100 : 0) : k === "ypc" ? (st.car ? st.ry / st.car : 0)
+    : k === "ypr" ? (st.rec ? st.rcy / st.rec : 0) : k === "scrim" ? st.ry + st.rcy : (st[k] || 0);
+  // rate stats only count players with enough volume (e.g. 200 passes, 100 carries, 30 catches)
+  const qualifies = (st, k) => k === "cmpPct" || k === "int" ? st.att >= 200 : k === "ypc" ? st.car >= 100 : k === "ypr" ? st.rec >= 30 : true;
+  function seasonRanks(k, mine, low, rate) {
+    const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ p: r.p, st: r.st }));
+    if (S.rival && S.rival.team && !S.rival.retired) rows.push({ p: S.rival.pos, st: S.rival.sea });
+    const pool = rows.filter((r) => qualifies(r.st, k));
+    const better = (r) => (low ? derived(r.st, k) < mine : derived(r.st, k) > mine);
+    const posRank = pool.filter((r) => r.p === m.pos && better(r)).length + 1;
+    const nflRank = rate || low ? null : pool.filter(better).length + 1;
+    return { posRank, nflRank, ok: qualifies(m.seasons[m.seasons.length - 1].st, k) };
+  }
+  function seasonReview(last) {
+    const m = S.me, st = last.st, anim = ui.reviewed !== S.year;
+    const [w, l] = last.rec.split("-");
+    const tiles = (REVIEW[m.pos] || []).map(([k, label, low], i) => {
+      const rate = ["cmpPct", "ypc", "ypr"].includes(k), v = derived(st, k), dec = rate ? 1 : 0;
+      const R = st.g ? seasonRanks(k, v, low, rate) : { ok: false };
+      const top = R.ok && R.posRank <= 5;
+      return `<div class="cr-rv${top ? " top" : ""}" style="animation-delay:${anim ? 0.35 + i * 0.12 : 0}s">
+        <span>${esc(label || STAT_NAME[k])}</span><b data-count="${v.toFixed(dec)}" data-dec="${dec}">${anim ? (0).toFixed(dec) : (dec ? v.toFixed(1) : fmt(v))}</b>
+        ${R.ok ? `<em>${low ? "Fewest: " : ""}<i>#${R.posRank}</i> ${m.pos}${R.nflRank ? ` · <i>#${R.nflRank}</i> NFL` : ""}</em>` : `<em class="na">${st.g ? "Not enough to rank" : "Didn't play"}</em>`}
+      </div>`;
+    }).join("");
+    return `<div class="fr-result cr-sum cr-review${anim ? " anim" : ""}">${gmImg(m.team, last.res === "Won the Super Bowl" ? "happy" : "neutral", 110)}
+      <span class="fr-eyebrow">${S.year} SEASON · YEAR ${m.yearsPro + 1}</span>
+      <h2 class="fr-big"><span data-count="${w}">${anim ? 0 : w}</span>-<span data-count="${l}">${anim ? 0 : l}</span></h2>
+      <p class="fr-headline">${esc(last.res)}${last.res === "Won the Super Bowl" ? " 🏆" : ""}</p>
+      <p class="in-note">${st.g} games · ${st.gs} starts</p>
+      <div class="cr-rvgrid">${tiles}</div></div>`;
+  }
+  // count the numbers up the first time you see a season's recap
+  function runCounters() {
+    const box = app.querySelector(".cr-review.anim");
+    if (!box) return;
+    ui.reviewed = S.year;
+    const els = [...box.querySelectorAll("[data-count]")], t0 = performance.now(), dur = 1100;
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      for (const el of els) {
+        const to = Number(el.dataset.count), dec = Number(el.dataset.dec || 0), v = to * e;
+        el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString();
+      }
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   function offseason() {
     const m = S.me, o = S.off, last = m.seasons[m.seasons.length - 1];
-    let h = `<div class="fr-result cr-sum">${gmImg(m.team, last.res === "Won the Super Bowl" ? "happy" : "neutral", 110)}
-      <span class="fr-eyebrow">${S.year} SEASON · YEAR ${m.yearsPro + 1}</span>
-      <h2 class="fr-big">${last.rec}</h2><p class="fr-headline">${esc(last.res)}${last.res === "Won the Super Bowl" ? " 🏆" : ""}</p>
-      <p class="cr-line">${esc(lineText(Object.assign(blank(), last.st, { g: last.st.g })))}</p>
-      <p class="in-note">${last.st.g} games · ${last.st.gs} starts</p></div>`;
+    let h = seasonReview(last);
     h += upBanner();
     if (o.aw.length) h += `<h2 class="fr-h2">Awards</h2><div class="cr-awards">${o.aw.map((a) => `<span class="cr-aw">🏅 ${esc(a)}</span>`).join("")}</div>`;
     if (o.step === "review") {
@@ -1312,6 +1366,7 @@
     ui.msg = "";
     bind();
     if (toTop) top(true); else window.scrollTo(0, y);
+    runCounters();
   }
   function top(go) { if (go) { const t = app.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, Math.max(0, t)); } }
 
