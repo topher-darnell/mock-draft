@@ -154,7 +154,7 @@
     const u = (startNow ? 1 : (m.pos === "QB" ? 0.15 : 0.32)) * (focus === "reps" ? 1.12 : 1);
     st.g = 1; st.gs = startNow ? 1 : 0;
     const qbR = startNow && m.pos === "QB" ? r : (S.R[m.team].filter((p) => p.s === "QB").sort((a, b) => b.r - a.r)[0] || { r: 75 }).r;
-    const fg = pois(1.3);
+    const fg = pois(1.5);
     const tds = clamp(Math.round((pts - 3 * fg) / 7), 0, Math.floor(pts / 6));
     const passShare = clamp(0.58 + (qbR - 82) / 150, 0.35, 0.8);
     const passTd = binom(tds, passShare), rushTd = tds - passTd;
@@ -176,7 +176,7 @@
       st.car = clamp(Math.round(carMean + gauss() * 3.5), startNow ? 6 : 1, startNow ? 27 : 12);
       const ypc = clamp(4.25 + (r - 86) * 0.035 + (ar === "speed" ? 0.3 : 0) + gauss() * 1.1, 1.5, 8.5);
       st.ry = Math.round(st.car * ypc + (Math.random() < 0.04 + Math.max(0, r - 86) * 0.003 ? rnd(15, 45) : 0));
-      st.rtd = binom(rushTd, share * (ar === "power" ? 1.25 : 1));
+      st.rtd = binom(rushTd, share * 0.88 * (ar === "power" ? 1.2 : 1));
       st.rec = pois((startNow ? 2.8 : 1.2) * (ar === "receiving" ? 1.8 : 1));
       st.rcy = Math.round(st.rec * rnd(5, 10));
       st.rctd = binom(passTd, ar === "receiving" ? 0.12 : 0.06);
@@ -185,7 +185,7 @@
       const share = (startNow ? base : 0.05) * rnd(0.55, 1.45) * (focus === "reps" ? 1.1 : 1) * (m.pos === "TE" && ar === "block" ? 0.7 : 1);
       st.rcy = Math.round(passYds * share);
       st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(12.8 + gauss() * 2.5 + (ar === "deep" ? 3 : ar === "route" ? -1.5 : 0) - (m.pos === "TE" ? 1.5 : 0), 5, 24))) : 0;
-      st.rctd = binom(passTd, Math.min(0.6, share * (ar === "red" ? 1.6 : 1.15)));
+      st.rctd = binom(passTd, Math.min(0.5, share * (ar === "red" ? 1.3 : 0.92)));
     } else {
       const d = { EDGE: [0.5, 0.025, 3.2], IDL: [0.3, 0.02, 3], LB: [0.18, 0.01, 6.8], CB: [0, 0, 4.2], S: [0.06, 0, 5.6] }[m.pos];
       const sm = (ar === "speed" || ar === "pass" || ar === "rush" ? 1.25 : ar === "nose" || ar === "tackle" || ar === "box" ? 0.7 : 1);
@@ -204,7 +204,7 @@
     const off = POS[S.me.pos].off, q = S.me.pos === "QB";
     if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
     if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk = Math.round(st.tk * 1.15) + (Math.random() < 0.3 ? 1 : 0); if (Math.random() < 0.12) st.sk++; } }
-    if (hasAb("td") && Math.random() < 0.2) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
+    if (hasAb("td") && Math.random() < 0.09) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
   const defPts = (s) => s.tk + s.sk * 4 + s.dint * 5 + s.pd * 1.5 + s.ff * 3;
