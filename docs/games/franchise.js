@@ -534,7 +534,7 @@
   // Built to fit the final score (a 31-point day has the TDs to match) and the players: better QBs throw
   // for more and pick fewer, top receivers see more of the ball, pass rushers get the sacks.
   const STATS = [["py", "Passing yards"], ["ptd", "Passing TDs"], ["ry", "Rushing yards"], ["rtd", "Rushing TDs"], ["rec", "Receptions"],
-    ["rcy", "Receiving yards"], ["rctd", "Receiving TDs"], ["sk", "Sacks"], ["dint", "Interceptions"]];
+    ["rcy", "Receiving yards"], ["rctd", "Receiving TDs"], ["sk", "Sacks"], ["dint", "Interceptions"], ["tk", "Tackles"]];
   let statRec = { game: {}, season: {}, career: {} };   // each: {stat: [{v, id, n, t, y, w, o}] best 10}
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -545,7 +545,7 @@
     for (const [x, w] of list) { r -= Math.max(0, w); if (r <= 0) return x; }
     return list.length ? list[list.length - 1][0] : null;
   }
-  const blank = () => ({ g: 0, py: 0, ptd: 0, int: 0, ry: 0, rtd: 0, rec: 0, rcy: 0, rctd: 0, sk: 0, dint: 0 });
+  const blank = () => ({ g: 0, py: 0, ptd: 0, int: 0, ry: 0, rtd: 0, rec: 0, rcy: 0, rctd: 0, sk: 0, dint: 0, tk: 0 });
   function depth(t) {
     const by = {};
     for (const s of ORDER) by[s] = rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating);
@@ -593,6 +593,10 @@
     const cover = [...d.CB.slice(0, 3).map((p) => [p, 0.16]), ...d.S.slice(0, 2).map((p) => [p, 0.17]), ...d.LB.slice(0, 2).map((p) => [p, 0.05])]
       .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 2)]);
     for (let i = 0; i < ints; i++) add(pickW(cover), "dint", 1);
+    // tackles: ~62 a game for a defense; LBs make the most, then safeties, corners, edge, interior
+    const tot = clampN(62 + gauss() * 8, 40, 85);
+    const TW = { LB: [0.135, 0.11, 0.05], S: [0.095, 0.085], CB: [0.075, 0.07, 0.04], EDGE: [0.05, 0.045, 0.025], IDL: [0.045, 0.04, 0.02] };
+    for (const s in TW) TW[s].forEach((w, i) => { const p = d[s][i]; if (p) add(p, "tk", poissonN(tot * w * Math.sqrt(p.rating / 85))); });
   }
   function topList(list, e, n = 10) {
     const i = list.findIndex((x) => x.key === e.key);
@@ -606,7 +610,7 @@
     for (const [side, B, opp] of [[g.a, A.box, g.h], [g.h, H.box, g.a]]) {
       for (const [p, s] of B) {
         p.sea = p.sea || blank(); p.car = p.car || blank();
-        for (const k in s) { p.sea[k] += s[k]; p.car[k] += s[k]; }
+        for (const k in s) { p.sea[k] = (p.sea[k] || 0) + s[k]; p.car[k] = (p.car[k] || 0) + s[k]; }
         for (const [k] of STATS) if (s[k] > 0) topList(statRec.game[k] = statRec.game[k] || [], { key: `${p.id}-${year}-${week}`, v: s[k], id: p.id, n: p.name, t: side, y: year, w: week, o: opp });
       }
       for (const p of rosters[side]) if (!p.expiring) { p.sea = p.sea || blank(); p.car = p.car || blank(); p.sea.g++; p.car.g++; }
@@ -626,6 +630,7 @@
     if (s.rec) b.push(`${s.rec} catches, ${s.rcy} yds${s.rctd ? `, ${s.rctd} TD` : ""}`);
     if (s.sk) b.push(`${s.sk} sack${s.sk > 1 ? "s" : ""}`);
     if (s.dint) b.push(`${s.dint} INT`);
+    if (s.tk && !s.py && !s.ry && !s.rec) b.push(`${s.tk} tackle${s.tk === 1 ? "" : "s"}`);
     return b.join(" · ");
   }
   // end of the regular season: leaders, season records, career records
@@ -1463,17 +1468,17 @@
       ry: [296, "Adrian Peterson", "Vikings · 2007 vs Chargers"], rtd: [6, "Ernie Nevers & Alvin Kamara", "Cardinals 1929 · Saints 2020"],
       rec: [21, "Brandon Marshall", "Broncos · 2009 vs Colts"], rcy: [336, "Flipper Anderson", "Rams · 1989 vs Saints"],
       rctd: [5, "Jerry Rice, Kellen Winslow, Bob Shaw", "tied"], sk: [7, "Derrick Thomas", "Chiefs · 1990 vs Seahawks"],
-      dint: [4, "19 players tied", "last: DeAngelo Hall · 2010"] },
+      dint: [4, "19 players tied", "last: DeAngelo Hall · 2010"], tk: [24, "Luke Kuechly & David Harris", "Panthers 2013 · Jets 2007"] },
     season: { py: [5477, "Peyton Manning", "Broncos · 2013"], ptd: [55, "Peyton Manning", "Broncos · 2013"],
       ry: [2105, "Eric Dickerson", "Rams · 1984"], rtd: [28, "LaDainian Tomlinson", "Chargers · 2006"],
       rec: [149, "Michael Thomas", "Saints · 2019"], rcy: [1964, "Calvin Johnson", "Lions · 2012"],
       rctd: [23, "Randy Moss", "Patriots · 2007"], sk: [23, "Myles Garrett", "Browns · 2025"],
-      dint: [14, "Night Train Lane", "Rams · 1952"] },
+      dint: [14, "Night Train Lane", "Rams · 1952"], tk: [214, "Hardy Nickerson", "Buccaneers · 1993"] },
     career: { py: [89214, "Tom Brady", "2000-2022"], ptd: [649, "Tom Brady", "2000-2022"],
       ry: [18355, "Emmitt Smith", "1990-2004"], rtd: [164, "Emmitt Smith", "1990-2004"],
       rec: [1549, "Jerry Rice", "1985-2004"], rcy: [22895, "Jerry Rice", "1985-2004"],
       rctd: [197, "Jerry Rice", "1985-2004"], sk: [200, "Bruce Smith", "1985-2003"],
-      dint: [81, "Paul Krause", "1964-1979"] },
+      dint: [81, "Paul Krause", "1964-1979"], tk: [2059, "Ray Lewis", "1996-2012"] },
   };
   function statRecordsHTML() {
     const types = [["leaders", "Leaders"], ["game", "Game"], ["season", "Season"], ["career", "Career"]];
@@ -1496,7 +1501,7 @@
           ? `<li class="nfl"><span>NFL</span><b>${esc(e.n)}</b><em>${esc(e.d)}</em><strong>${e.v.toLocaleString()}</strong></li>`
           : `<li class="${e.t === me ? "me" : ""}${e.v >= nfl[0] ? " beat" : ""}" data-pid="${e.id}"><span>${e.r}</span><b>${esc(e.n)}</b><em>${e.v > nfl[0] ? "🏆 New NFL record · " : e.v === nfl[0] ? "Ties the NFL record · " : ""}${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>
           ${list.length ? "" : `<div class="fh-empty">${leagueHist.length || ty === "game" ? "Nobody in your franchise yet." : "Your franchise's stats start with the next season you play."}</div>`}
-          <p class="fh-recnote">NFL = the real NFL record, regular season, through 2025.${ty === "career" ? " Careers here count games in your franchise." : ""}</p>`
+          <p class="fh-recnote">NFL = the real NFL record, regular season, through 2025.${k === "tk" ? " Tackles are unofficial, tracked since 1987." : ""}${ty === "career" ? " Careers here count games in your franchise." : ""}</p>`
         : list.length ? `<ol class="fh-statlist">${list.slice(0, 10).map((e, i) => `<li class="${e.t === me ? "me" : ""}" data-pid="${e.id}"><span>${i + 1}</span><b>${esc(e.n)}</b><em>${esc(short(e.t))} · ${sub(e)}</em><strong>${e.v.toLocaleString()}</strong></li>`).join("")}</ol>`
         : `<div class="fh-empty">${leagueHist.length ? "Nobody yet." : "Stats start with the next season you play."}</div>`}`;
   }

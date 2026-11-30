@@ -34,8 +34,8 @@ DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
 CSS_V, GM_V, SITE_JS_V = "122", "6", "2"
-CAREER_V = "19"     # bump when career.js changes
-FRANCHISE_V = "45"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+CAREER_V = "21"     # bump when career.js changes
+FRANCHISE_V = "46"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
 

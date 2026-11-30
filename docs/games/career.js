@@ -65,12 +65,12 @@
   const STAT_NAME = Object.fromEntries(STATS);
   const NFL_REC = {
     game: { py: [554, "Norm Van Brocklin", 1951], ptd: [7, "8 QBs tied", 2015], ry: [296, "Adrian Peterson", 2007], rtd: [6, "Ernie Nevers & Alvin Kamara", 2020],
-      rec: [21, "Brandon Marshall", 2009], rcy: [336, "Flipper Anderson", 1989], rctd: [5, "Jerry Rice and 2 others", 1990], sk: [7, "Derrick Thomas", 1990], dint: [4, "19 players", 2010] },
+      rec: [21, "Brandon Marshall", 2009], rcy: [336, "Flipper Anderson", 1989], rctd: [5, "Jerry Rice and 2 others", 1990], sk: [7, "Derrick Thomas", 1990], dint: [4, "19 players", 2010], tk: [24, "Kuechly & D. Harris", 2013] },
     season: { py: [5477, "Peyton Manning", 2013], ptd: [55, "Peyton Manning", 2013], ry: [2105, "Eric Dickerson", 1984], rtd: [28, "LaDainian Tomlinson", 2006],
-      rec: [149, "Michael Thomas", 2019], rcy: [1964, "Calvin Johnson", 2012], rctd: [23, "Randy Moss", 2007], sk: [23, "Myles Garrett", 2025], dint: [14, "Night Train Lane", 1952] },
+      rec: [149, "Michael Thomas", 2019], rcy: [1964, "Calvin Johnson", 2012], rctd: [23, "Randy Moss", 2007], sk: [23, "Myles Garrett", 2025], dint: [14, "Night Train Lane", 1952], tk: [214, "Hardy Nickerson", 1993] },
     career: { py: [89214, "Tom Brady", 2022], ptd: [649, "Tom Brady", 2022], ry: [18355, "Emmitt Smith", 2004], rtd: [164, "Emmitt Smith", 2004],
-      rec: [1549, "Jerry Rice", 2004], rcy: [22895, "Jerry Rice", 2004], rctd: [197, "Jerry Rice", 2004], sk: [200, "Bruce Smith", 2003], dint: [81, "Paul Krause", 1979] }
-  };
+      rec: [1549, "Jerry Rice", 2004], rcy: [22895, "Jerry Rice", 2004], rctd: [197, "Jerry Rice", 2004], sk: [200, "Bruce Smith", 2003], dint: [81, "Paul Krause", 1979], tk: [2059, "Ray Lewis", 2012] }
+  };   // tackles: unofficial, combined (solo + assisted), tracked since 1987
   // the stats that matter for each position (first one is the headline)
   const KEY = { QB: ["py", "ptd", "ry", "rtd"], RB: ["ry", "rtd", "rec", "rcy"], WR: ["rcy", "rec", "rctd"], TE: ["rcy", "rec", "rctd"],
     EDGE: ["sk", "tk"], IDL: ["sk", "tk"], LB: ["tk", "sk", "dint"], CB: ["dint", "pd", "tk"], S: ["tk", "dint", "pd"] };
@@ -187,15 +187,15 @@
       st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(12.8 + gauss() * 2.5 + (ar === "deep" ? 3 : ar === "route" ? -1.5 : 0) - (m.pos === "TE" ? 1.5 : 0), 5, 24))) : 0;
       st.rctd = binom(passTd, Math.min(0.5, share * (ar === "red" ? 1.3 : 0.92)));
     } else {
-      const d = { EDGE: [0.5, 0.025, 3.2], IDL: [0.3, 0.02, 3], LB: [0.18, 0.01, 6.8], CB: [0, 0, 4.2], S: [0.06, 0, 5.6] }[m.pos];
-      const sm = (ar === "speed" || ar === "pass" || ar === "rush" ? 1.25 : ar === "nose" || ar === "tackle" || ar === "box" ? 0.7 : 1);
+      const d = { EDGE: [0.42, 0.018, 2.6], IDL: [0.26, 0.014, 2.3], LB: [0.18, 0.01, 8.4], CB: [0, 0, 4.0], S: [0.06, 0, 5.4] }[m.pos];
+      const sm = (ar === "speed" || ar === "pass" || ar === "rush" ? 1.15 : ar === "nose" || ar === "tackle" || ar === "box" ? 0.7 : 1);
       st.sk = pois(clamp((d[0] + (r - 80) * d[1]) * sm * u - oppPts * 0.002, 0, 1.6));
-      st.tk = pois(clamp((d[2] + (r - 80) * 0.05) * u * (ar === "tackle" || ar === "box" || ar === "physical" || ar === "nose" ? 1.3 : 1), 0.3, 14));
+      st.tk = pois(clamp((d[2] + (r - 80) * 0.04) * u * (ar === "tackle" || ar === "box" || ar === "physical" || ar === "nose" ? 1.12 : 1), 0.3, 11));
       const pi = { EDGE: 0.004, IDL: 0.003, LB: 0.045, CB: 0.085, S: 0.08 }[m.pos];
       st.dint = pois(clamp((pi + (r - 80) * pi * 0.06) * u * (ar === "ballhawk" || ar === "cover" ? 1.45 : 1), 0, 0.5));
       st.pd = st.dint + pois({ EDGE: 0.1, IDL: 0.1, LB: 0.3, CB: 0.75, S: 0.45 }[m.pos] * u * (ar === "lockdown" ? 1.5 : 1));
       st.ff = Math.random() < 0.04 * u ? 1 : 0;
-      if (st.sk + st.dint + st.pd + st.ff > st.tk) st.tk += st.sk;
+      if (st.sk > st.tk) st.tk = st.sk;
     }
     if (hero) abilityBoost(st);
     return { st, played: true };
@@ -203,7 +203,7 @@
   function abilityBoost(st) {
     const off = POS[S.me.pos].off, q = S.me.pos === "QB";
     if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
-    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk = Math.round(st.tk * 1.15) + (Math.random() < 0.3 ? 1 : 0); if (Math.random() < 0.12) st.sk++; } }
+    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk += Math.random() < 0.55 ? 1 : 0; if (Math.random() < 0.12) st.sk++; } }
     if (hasAb("td") && Math.random() < 0.09) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
@@ -1197,7 +1197,7 @@
         <tr class="tot"><td>Career</td><td></td><td></td><td class="num">${m.car.g}</td>${cols.map((c) => `<td class="num">${fmt(m.car[c])}</td>`).join("")}</tr></tbody></table></div>
         <p class="in-note">Regular season. Playoffs: ${esc(lineText(Object.assign({}, m.poCar)))}</p>`;
     } else {
-      h += `<p class="in-note">Your numbers against the real NFL record book (regular season, through 2025).</p>`;
+      h += `<p class="in-note">Your numbers against the real NFL record book (regular season, through 2025). Tackles are unofficial and tracked since 1987.</p>`;
       for (const type of ["game", "season", "career"]) {
         h += `<h2 class="fr-h2">Most in a ${type}</h2><div class="cr-chase">`;
         for (const k of KEY[m.pos]) {
