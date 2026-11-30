@@ -170,9 +170,12 @@
       st.ry = Math.round(ar === "dual" ? clamp(38 + (r - 80) * 1.2 + gauss() * 22, -5, 160) : clamp(8 + gauss() * 8, -5, 40));
       st.rtd = binom(rushTd, ar === "dual" ? 0.35 : 0.1);
     } else if (m.pos === "RB") {
-      const share = (startNow ? 0.6 : 0.24) * (focus === "reps" ? 1.1 : 1);
-      st.ry = Math.round(clamp(rushYds * share * (1 + (r - 80) * 0.018) * (ar === "speed" ? 1.08 : 1) + gauss() * 12, -4, 320));
-      st.car = Math.max(1, Math.round(st.ry / clamp(4.3 + (r - 80) * 0.04 + gauss() * 0.9 + (ar === "speed" ? 0.4 : 0), 2, 9)));
+      // carries first (a starter gets ~12-22, rarely 25+), then yards per carry
+      const share = startNow ? 0.55 : 0.22;
+      const carMean = startNow ? 13 + (r - 86) * 0.3 + (pts - 22) * 0.12 : 5;   // league starters average 86 overall
+      st.car = clamp(Math.round(carMean + gauss() * 3.5), startNow ? 6 : 1, startNow ? 27 : 12);
+      const ypc = clamp(4.25 + (r - 86) * 0.035 + (ar === "speed" ? 0.3 : 0) + gauss() * 1.1, 1.5, 8.5);
+      st.ry = Math.round(st.car * ypc + (Math.random() < 0.04 + Math.max(0, r - 86) * 0.003 ? rnd(15, 45) : 0));
       st.rtd = binom(rushTd, share * (ar === "power" ? 1.25 : 1));
       st.rec = pois((startNow ? 2.8 : 1.2) * (ar === "receiving" ? 1.8 : 1));
       st.rcy = Math.round(st.rec * rnd(5, 10));
@@ -200,7 +203,7 @@
   function abilityBoost(st) {
     const off = POS[S.me.pos].off, q = S.me.pos === "QB";
     if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
-    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.round(st.car * 1.15); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk = Math.round(st.tk * 1.15) + (Math.random() < 0.3 ? 1 : 0); if (Math.random() < 0.12) st.sk++; } }
+    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk = Math.round(st.tk * 1.15) + (Math.random() < 0.3 ? 1 : 0); if (Math.random() < 0.12) st.sk++; } }
     if (hasAb("td") && Math.random() < 0.2) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
   }
   const fantasy = (s) => s.py * 0.04 + s.ptd * 4 - s.int * 2 + s.ry * 0.1 + s.rtd * 6 + s.rec + s.rcy * 0.1 + s.rctd * 6;
@@ -794,6 +797,7 @@
       for (const [t, us, them] of [[g[1], g[3], g[4]], [g[2], g[4], g[3]]]) {
         for (const p of atSlot(t).slice(0, D.slots[m.pos])) {
           const who = { name: p.n, pos: m.pos, arch: POS[m.pos].arch[p.n.length % 3][0], rating: p.r, morale: 50, trust: 0, yearsPro: 3, draft: { round: 2 }, team: t };
+          if (Math.random() < 0.12) continue;                // hurt, resting or a short day: real starters miss games
           const res = asRival(() => myLine(us, them, "none", true), who);
           const key = `${p.n}|${t}`, row = S.lg[key] || (S.lg[key] = { n: p.n, t, st: blank() });
           for (const k in res.st) row.st[k] += res.st[k];
