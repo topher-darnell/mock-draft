@@ -16,7 +16,9 @@
   const count = (path, title) => window.BHG && window.BHG.countEvent(path, title);
 
   const players = RAW.map((r) => ({ name: r[0], slug: r[1], pos: r[2], school: r[3], conf: r[4], ht: r[5], wt: r[6],
-    cls: r[7], pick: r[8], team: r[9], pool: r[10] === 1, rank: r[11] }));
+    cls: r[7], pick: r[8], team: r[9], pool: r[10] === 1, rank: r[11], num: r[12] || "" }));
+  let SCHOOL_COLORS = {};
+  try { SCHOOL_COLORS = JSON.parse($("pl-colors").textContent); } catch (e) { /* no colors: gray uniform */ }
   const byName = new Map(players.map((p) => [p.name, p]));
 
   // a fixed shuffle of the answer pool, so day N always gives the same player
@@ -86,6 +88,7 @@
       { v: g.school, c: g.school === a.school ? "g" : "x" },
       { v: CONF_SHORT[g.conf] || g.conf, c: g.conf === a.conf ? "g" : "x" },
       { v: g.pos, c: g.pos === a.pos ? "g" : GROUP[g.pos] === GROUP[a.pos] ? "y" : "x" },
+      g.num && a.num ? Object.assign({ v: g.num }, num(+g.num, +a.num, 5, "Higher", "Lower")) : { v: g.num || "—", c: "x", arrow: "", word: "" },
       Object.assign({ v: g.ht ? `${Math.floor(g.ht / 12)}-${g.ht % 12}` : "?" }, num(g.ht, a.ht, 2, "Taller", "Shorter")),
       Object.assign({ v: g.wt || "?" }, num(g.wt, a.wt, 10, "Heavier", "Lighter")),
       Object.assign({ v: CLASS_SHORT[g.cls] || g.cls }, num(cg, ca, 1, "Older", "Younger")),
@@ -95,15 +98,39 @@
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // ---------- the mystery prospect: school colors, number, big board rank and tags fill in as boxes turn green ----------
+  let seen = null;
+  function mystery() {
+    const box = $("pl-mystery");
+    if (!box || !window.BHGMystery) return;
+    const a = byName.get(game.answer), all = game.done;
+    const hit = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all || game.guesses.some((n) => compare(byName.get(n), a)[i].c === "g"));
+    const key = `${game.day}|${game.answer}`;
+    const was = seen && seen.key === key ? seen.hit : hit.map(() => false);
+    const fresh = hit.map((h, i) => h && !was[i] && game.guesses.length > 0);
+    seen = { key, hit };
+    const tag = (i, label, value) => ({ label, value: hit[i] ? value : null, fresh: fresh[i] });
+    box.innerHTML = window.BHGMystery.html({
+      seed: a.name, colors: hit[0] ? SCHOOL_COLORS[a.school] || null : null, number: hit[3] ? a.num || "—" : null,
+      mood: game.done ? (game.won ? "happy" : "sad") : fresh.some(Boolean) ? "shocked" : "neutral",
+      above: { label: "on the big board", value: hit[7] ? `#${a.rank}` : null },
+      fresh: { uniform: fresh[0], number: fresh[3], above: fresh[7] },
+      tags: [tag(0, "School", a.school), tag(2, "Pos", a.pos), tag(1, "Conf", CONF_SHORT[a.conf] || a.conf),
+        tag(4, "Height", a.ht ? `${Math.floor(a.ht / 12)}'${a.ht % 12}"` : "—"), tag(5, "Weight", a.wt ? `${a.wt} lbs` : "—"), tag(6, "Class", CLASS_SHORT[a.cls] || a.cls)],
+    });
+  }
+  if (window.BHGMystery) window.BHGMystery.ready(() => game && mystery());
+
   function rowHTML(name, animate) {
     const g = byName.get(name), a = byName.get(game.answer);
     const cells = compare(g, a).map((x, i) =>
-      `<span class="pl-tile ${x.c}${animate ? " flip" : ""}" style="--i:${i}">${esc(x.v)}${x.arrow && x.c !== "g" ? `<b>${x.arrow}<small>${x.word}</small></b>` : ""}</span>`).join("");
+      `<span class="pl-tile ${x.c}${animate ? " flip" : ""}${String(x.v).length > 6 ? " long" : ""}" style="--i:${i}">${esc(x.v)}${x.arrow && x.c !== "g" ? `<b>${x.arrow}<small>${x.word}</small></b>` : ""}</span>`).join("");
     return `<li class="pl-row${name === game.answer ? " win" : ""}"><span class="pl-guess">${esc(name)}</span><span class="pl-tiles">${cells}</span></li>`;
   }
 
   function render(animateLast) {
     $("pl-eyebrow").textContent = mode === "daily" ? `DAILY #${game.day}` : "UNLIMITED";
+    mystery();
     // oldest guess on top, newest at the bottom (like Wordle)
     $("pl-board").innerHTML = game.guesses.map((n, i) => rowHTML(n, animateLast && i === game.guesses.length - 1)).join("");
     if (animateLast && !game.done) $("pl-input").scrollIntoView({ block: "nearest", behavior: "smooth" });

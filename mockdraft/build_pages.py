@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "125", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "127", "6", "2"
 CAREER_V = "26"     # bump when career.js changes
 FRANCHISE_V = "46"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
@@ -1322,16 +1322,25 @@ PROSPECTLE_POOL = 75         # the daily answer is always one of the top 75 on t
 
 def prospectle_page():
     rows = []
+    def _csv(name):
+        try:
+            with open(os.path.join(HERE, name), newline="", encoding="utf-8") as fh:
+                return list(csv.DictReader(fh))
+        except OSError:
+            return []
+    pnum = {r["name"]: r["number"] for r in _csv("prospect_jerseys.csv")}
+    pcol = {r["college"]: [r["color"], r["alt"]] for r in _csv("college_colors.csv")}
     for p in players:
         a = p.get("adp") or {}
         ft, inch = (p["height"].split("-") + ["0"])[:2] if p.get("height") else ("0", "0")
         rows.append([p["name"], p["slug"], p["position"], p["college"], CONF.get(p["college"], "Other"),
                      int(ft) * 12 + int(inch), int(p.get("weight") or 0), p["year"],
                      round(a["avg"]) if a.get("avg") and a.get("pct", 0) >= 50 else 0,
-                     a.get("team", ""), 1 if p["rank"] <= PROSPECTLE_POOL else 0, p["rank"]])
+                     a.get("team", ""), 1 if p["rank"] <= PROSPECTLE_POOL else 0, p["rank"], pnum.get(p["name"], "")])
     missing = sorted({p["college"] for p in players if p["college"] not in CONF})
     assert not missing, f"add these schools to CONF: {missing}"
     data = json.dumps(rows, separators=(",", ":")).replace("</", "<\\/")
+    colors = json.dumps(pcol, separators=(",", ":")).replace("</", "<\\/")
     body = f"""
     <div class="gm-shell pl-shell" id="prospectle">
       <div class="gm-top">
@@ -1365,8 +1374,9 @@ def prospectle_page():
       </section>
 
       <section class="gm-panel" id="pl-game">
+        <div class="pl-mystery" id="pl-mystery" aria-hidden="true"></div>
         <p class="in-note pl-count" id="pl-count">Guess 1 of 8</p>
-        <div class="pl-head" aria-hidden="true"><span>School</span><span>Conf</span><span>Pos</span><span>Ht</span><span>Wt</span><span>Class</span><span>Rank</span></div>
+        <div class="pl-head" aria-hidden="true"><span>School</span><span>Conf</span><span>Pos</span><span>#</span><span>Ht</span><span>Wt</span><span>Class</span><span>Rank</span></div>
         <ol class="pl-board" id="pl-board" aria-live="polite"></ol>
         <div class="pl-search">
           <label class="sr-only" for="pl-input">Guess a 2027 prospect</label>
@@ -1390,10 +1400,11 @@ def prospectle_page():
       </section>
       {signup("prospectle")}
     </div>
-    <script type="application/json" id="pl-data">{data}</script>"""
+    <script type="application/json" id="pl-data">{data}</script>
+    <script type="application/json" id="pl-colors">{colors}</script>"""
     write("games/prospectle.html", page("games/prospectle.html", "Prospectle: Guess the 2027 NFL Draft Prospect · Big Head GM",
           "Prospectle is a free daily NFL draft guessing game. Guess the mystery 2027 prospect in 8 tries using his school, conference, position, size, class and projected pick. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/prospectle.js?v=6",), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
+          body, nav="games/", scripts=("games/mystery.js?v=2", "games/prospectle.js?v=8"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
 
 
 # ---------- NFL fantasy player profiles (docs/fantasy/<player>.html) ----------
@@ -2496,6 +2507,14 @@ def fantasle_page():
     with open(os.path.join(HERE, "fantasy_stats.csv"), newline="", encoding="utf-8") as fh:
         raw_team = {r["name"]: r["team"] for r in csv.DictReader(fh)}   # team before any release/move
     ages = {r["name"]: int(r["age"]) for r in fantasy.read("nfl_ages.csv") if r["age"]}
+    try:
+        _base = lambda n: re.sub(r"[^a-z]", "", re.sub(r"\s+(jr\.?|sr\.?|ii|iii|iv|v)$", "", n.lower().strip()))
+        numbers = {}
+        for _r in fantasy.read("fantasy_status.csv"):
+            if _r.get("number"):
+                numbers[_r["name"]] = _r["number"]; numbers.setdefault(_base(_r["name"]), _r["number"])
+    except Exception:
+        numbers = {}
     rows = []
     for r in lead:
         s_ = stats[r["n"]]
@@ -2508,7 +2527,7 @@ def fantasle_page():
                      r["p"], round(r["s"]["ppr"] / r["g"], 1),
                      int(fantasy.f(s_["pass_td"]) + fantasy.f(s_["rush_td"]) + fantasy.f(s_["rec_td"])),
                      int(fantasy.f(s_["pass_yds"]) + fantasy.f(s_["rush_yds"]) + fantasy.f(s_["rec_yds"])),
-                     int(fantasy.f(s_["rec"])), 1 if r["n"] in pool else 0, slug(r["n"]), ages.get(r["n"], 0)])
+                     int(fantasy.f(s_["rec"])), 1 if r["n"] in pool else 0, slug(r["n"]), ages.get(r["n"], 0), numbers.get(r["n"]) or numbers.get(_base(r["n"]), "")])
     data = json.dumps(rows, separators=(",", ":")).replace("</", "<\\/")
     body = f"""
     <div class="gm-shell pl-shell" id="fantasle">
@@ -2544,8 +2563,9 @@ def fantasle_page():
       </section>
 
       <section class="gm-panel" id="pl-game">
+        <div class="pl-mystery" id="pl-mystery" aria-hidden="true"></div>
         <p class="in-note pl-count" id="pl-count">Guess 1 of 8</p>
-        <div class="pl-head" aria-hidden="true"><span>Team</span><span>Div</span><span>Pos</span><span>PPG</span><span>Yds</span><span>TD</span><span>Age</span></div>
+        <div class="pl-head" aria-hidden="true"><span>Team</span><span>Div</span><span>Pos</span><span>#</span><span>PPG</span><span>Yds</span><span>TD</span><span>Age</span></div>
         <ol class="pl-board" id="pl-board" aria-live="polite"></ol>
         <div class="pl-search">
           <label class="sr-only" for="pl-input">Guess an NFL player</label>
@@ -2573,7 +2593,7 @@ def fantasle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/fantasle.html", page("games/fantasle.html", "Fantasle: Guess the NFL Fantasy Player · Big Head GM",
           "Fantasle is a free daily NFL fantasy football guessing game. Guess the mystery player in 8 tries from his team, division, position, PPR points per game, touchdowns, yards and catches.",
-          body, nav="games/", scripts=("games/fantasle.js?v=7",), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
+          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=9"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
 
 
 # ---------- home page: today's games and fantasy leaders ----------
