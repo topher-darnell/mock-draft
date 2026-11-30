@@ -3953,3 +3953,37 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .my-wrap *, .my-wrap { animation: none !important; } }
 .pl-tile.long { font-size: 9px; overflow-wrap: normal; word-break: normal; letter-spacing: -.01em; }
 .pl-tiles .pl-tile b small { font-size: 6.5px; letter-spacing: 0; }
+/* career: Legends list */
+.cr-goatline { display: block; width: 100%; text-align: left; margin: 10px 0; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(242,169,59,.45); background: rgba(242,169,59,.1); color: inherit; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.cr-goatline.big { text-align: center; font-size: 16px; }
+.cr-goat { text-align: center; padding: 16px; border-radius: 16px; background: rgba(242,169,59,.1); border: 1px solid rgba(242,169,59,.4); margin-bottom: 10px; }
+.cr-goat > span { display: block; font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #F2A93B; }
+.cr-goat > b { display: block; font-size: 22px; margin: 2px 0 8px; }
+.cr-goat.is { background: linear-gradient(135deg, rgba(242,169,59,.35), rgba(242,169,59,.08)); animation: cr-glow 2s infinite; }
+.cr-legends { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.cr-lgr { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card, rgba(127,127,127,.08)); border: 1px solid rgba(127,127,127,.18); }
+.cr-lgr b { display: block; font-size: 15px; }
+.cr-lgr em { display: block; font-style: normal; font-size: 12.5px; opacity: .7; }
+.cr-lgr p { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.cr-lgr small { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #F2A93B; }
+.cr-lgn { font-weight: 900; font-size: 17px; text-align: center; }
+.cr-lgc { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(127,127,127,.15); }
+.cr-lgr.hid b { letter-spacing: .15em; opacity: .55; }
+.cr-lgr.hid.one { border-color: rgba(242,169,59,.6); background: rgba(242,169,59,.08); }
+.cr-lgr.hid.one b { opacity: 1; color: #F2A93B; }
+.cr-lgr.next { border: 2px solid #F2A93B; }
+.cr-lgr.me { background: #F2A93B; color: #1b1b1b; border-color: #F2A93B; }
+.cr-lgr.me em { opacity: .8; }
+.cr-lgr.done { opacity: .62; }
+.cr-climb { margin: 14px 0; padding: 16px; border-radius: 16px; border: 1px solid rgba(242,169,59,.5); background: rgba(242,169,59,.08); text-align: center; }
+.cr-climb h2 { margin: 4px 0 2px; font-size: 26px; font-weight: 900; }
+.cr-climb ol { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.cr-climb li { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; text-align: left; padding: 8px 12px; border-radius: 10px; background: rgba(127,127,127,.12); }
+.cr-climb li .cr-lgn { grid-row: span 2; align-self: center; }
+.cr-climb li em { font-style: normal; font-size: 12.5px; opacity: .7; }
+.cr-climb.anim li { animation: cr-flip .55s cubic-bezier(.2,1.3,.4,1) both; transform-origin: top; }
+.cr-climb.anim h2, .cr-climb.anim .cr-climbnext, .cr-climb.anim .cr-goatsay { animation: cr-up .5s both; animation-delay: var(--d); }
+.cr-climb.goat { background: linear-gradient(135deg, rgba(242,169,59,.4), rgba(242,169,59,.06)); animation: cr-glow 2s infinite; }
+.cr-climb.goat h2 { font-size: 32px; }
+.cr-goatsay { font-weight: 700; }
+@keyframes cr-flip { from { opacity: 0; transform: rotateX(90deg); } to { opacity: 1; transform: none; } }

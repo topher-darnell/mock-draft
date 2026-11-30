@@ -63,6 +63,29 @@
   const STATS = [["py", "Passing yards"], ["ptd", "Passing TDs"], ["ry", "Rushing yards"], ["rtd", "Rushing TDs"], ["rec", "Receptions"],
     ["rcy", "Receiving yards"], ["rctd", "Receiving TDs"], ["sk", "Sacks"], ["dint", "Interceptions"], ["tk", "Tackles"]];
   const STAT_NAME = Object.fromEntries(STATS);
+  // ---------- Legends: the all-time list you climb toward GOAT ----------
+  // [name, pos, years, titles, AP MVPs, first-team All-Pros, Pro Bowls, titles are pre-Super Bowl NFL titles]
+  // Sources: Wikipedia, Pro Football Reference, Pro Football Hall of Fame. Reorder freely: the score to pass follows the order.
+  const LEGENDS = [
+    ["Tom Brady", "QB", "2000–22", 7, 3, 3, 15], ["Jerry Rice", "WR", "1985–2004", 3, 0, 10, 13], ["Lawrence Taylor", "EDGE", "1981–93", 2, 1, 8, 10],
+    ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9], ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8],
+    ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Reggie White", "EDGE", "1985–2000", 1, 0, 8, 13], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10],
+    ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9], ["Ray Lewis", "LB", "1996–2012", 2, 0, 7, 13], ["Dick Butkus", "LB", "1965–73", 0, 0, 5, 8],
+    ["Mean Joe Greene", "IDL", "1969–81", 4, 0, 5, 10], ["Bruce Smith", "EDGE", "1985–2003", 0, 0, 8, 11], ["Aaron Donald", "IDL", "2014–23", 1, 0, 8, 10],
+    ["Randy Moss", "WR", "1998–2012", 0, 0, 4, 6], ["Calvin Johnson", "WR", "2007–15", 0, 0, 3, 6], ["Alan Page", "IDL", "1967–81", 0, 1, 5, 9],
+    ["Deion Sanders", "CB", "1989–2005", 2, 0, 6, 8], ["Jack Lambert", "LB", "1974–84", 4, 0, 6, 9], ["Tony Gonzalez", "TE", "1997–2013", 0, 0, 6, 14],
+    ["Ronnie Lott", "S", "1981–94", 4, 0, 8, 10], ["Ed Reed", "S", "2002–13", 1, 0, 5, 9], ["Rod Woodson", "CB", "1987–2003", 1, 0, 6, 11],
+    ["Night Train Lane", "CB", "1952–65", 0, 0, 7, 7], ["Rob Gronkowski", "TE", "2010–21", 4, 0, 4, 5], ["Emlen Tunnell", "S", "1948–61", 2, 0, 6, 9, true]
+  ];
+  const LEG_N = LEGENDS.length;
+  // legacy score needed to pass the legend at index i (0 = #1). The last one is about a first-ballot Hall of Famer, #1 takes a monster career.
+  function legNeed(i) {
+    if (i === 0) return 425;
+    return Math.round(110 + 250 * Math.pow((LEG_N - 1 - i) / (LEG_N - 2), 1.5));
+  }
+  function legPassed(score) { let p = 0; for (let i = LEG_N - 1; i >= 0 && score >= legNeed(i); i--) p++; return p; }
+  const legRank = (p) => (p ? LEG_N + 1 - p : null);
+
   const NFL_REC = {
     game: { py: [554, "Norm Van Brocklin", 1951], ptd: [7, "8 QBs tied", 2015], ry: [296, "Adrian Peterson", 2007], rtd: [6, "Ernie Nevers & Alvin Kamara", 2020],
       rec: [21, "Brandon Marshall", 2009], rcy: [336, "Flipper Anderson", 1989], rctd: [5, "Jerry Rice and 2 others", 1990], sk: [7, "Derrick Thomas", 1990], dint: [4, "19 players", 2010], tk: [24, "Kuechly & D. Harris", 2013] },
@@ -603,6 +626,8 @@
     m.seasons.push({ y: S.year, t: m.team, age: m.age, r: m.rating, st: Object.assign({}, m.sea), rec: `${r[0]}-${r[1]}`, res: S.po.out || (S.po.champ === m.team ? "Won the Super Bowl" : ""), aw });
     S.phase = "offseason";
     S.off = { aw, step: "review", before: m.rating };
+    const lp = Math.max(S.legP || 0, legPassed(hofScore()));
+    S.off.leg = { from: S.legP || 0, to: lp }; S.legP = lp;
     rivalSeasonEnd();
     if (S.flags.farewell && S.flags.farewellYear !== S.year) S.flags.farewellYear = S.year;
     storyOffseason();
@@ -669,6 +694,7 @@
     const h = hofScore();
     S.hof = h >= 110 ? "First-ballot Hall of Famer" : h >= 75 ? "Hall of Famer" : h >= 50 ? "Hall of Very Good" : "Solid career";
     S.hofScore = h;
+    S.legP = Math.max(S.legP || 0, legPassed(h));
     S.storyQ = []; queueStory("speech");
     ui.tab = "home"; save(); render(true);
   }
@@ -1176,6 +1202,7 @@
       <div class="cr-tiles">${k.slice(0, 4).map((x) => `<div><b>${fmt(s[x])}</b><span>${x === "pd" ? "Passes defended" : STAT_NAME[x]}</span></div>`).join("")}</div>
       ${rivalShown() ? `<p class="cr-rivbar">🔥 You ${fmt(s[k[0]])} · ${esc(S.rival.name)} ${fmt(S.rival.sea[k[0]])} <span>${esc(statWord(k[0]))}</span></p>` : ""}
       ${posRankLine()}
+      ${goatLine()}
       ${divTable()}
       <p class="in-note">${m.yrs} year${m.yrs === 1 ? "" : "s"} left on your deal · ${money(m.sal)} a year</p>`;
   }
@@ -1289,6 +1316,7 @@
     const m = S.me, o = S.off, last = m.seasons[m.seasons.length - 1];
     let h = seasonReview(last);
     h += upBanner();
+    h += legendClimb(o.leg) || goatLine();
     if (o.aw.length) h += `<h2 class="fr-h2">Awards</h2><div class="cr-awards">${o.aw.map((a) => `<span class="cr-aw">🏅 ${esc(a)}</span>`).join("")}</div>`;
     if (o.step === "review") {
       if (m.yrs <= 1) {
@@ -1316,15 +1344,58 @@
     return `<div class="fr-result cr-sum">${jersey(110, "happy", true)}<span class="fr-eyebrow">${m.yearsPro + 1} SEASONS · ${S.year - m.yearsPro}-${S.year}</span>
       <h2 class="fr-big cr-hof">${esc(S.hof)}</h2>
       <p class="in-note">Legacy score ${S.hofScore} · ${cnt("Pro Bowl")} Pro Bowls · ${cnt("First-team All-Pro")} All-Pro · ${m.rings} ring${m.rings === 1 ? "" : "s"} · ${money(m.earned)} earned</p></div>
+      <button class="cr-goatline big" data-goat>${S.legP >= LEG_N ? "🐐 The Greatest of All Time" : S.legP ? `🏛️ #${legRank(S.legP)} on the all-time Legends list` : "🏛️ Unranked on the Legends list"}</button>
       ${S.epilogue ? `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>` : ""}
       <h2 class="fr-h2">Career</h2><p class="cr-line">${esc(lineText(Object.assign({}, m.car)))}</p>
       <button class="fh-go cr-again" id="cr-new">Start a new career</button>`;
   }
 
+  // ---------- Legends views ----------
+  function legChips(L) {
+    const [, , , t, mvp, ap, pb, old] = L;
+    return `<span class="cr-lgc">${t ? `${old ? "🏆" : "💍"} ${t}${old ? ` NFL title${t > 1 ? "s" : ""}` : ""}` : "💍 0"}</span>${mvp ? `<span class="cr-lgc">MVP ${mvp}</span>` : ""}<span class="cr-lgc">All-Pro ${ap}</span><span class="cr-lgc">Pro Bowl ${pb}</span>`;
+  }
+  function legRow(L, rank, cls, extra) {
+    return `<li class="cr-lgr ${cls}"><span class="cr-lgn">#${rank}</span><div><b>${esc(L[0])}</b><em>${L[1]} · ${L[2]}</em><p>${legChips(L)}</p>${extra || ""}</div></li>`;
+  }
+  function goatLine() {
+    if (!S.me.car) return "";
+    const p = S.legP || 0, nx = LEG_N - 1 - p;
+    return `<button class="cr-goatline" data-goat>${p >= LEG_N ? "🐐 You're the GOAT · see the Legends list" : `🏛️ ${p ? `#${legRank(p)} all-time` : "Unranked"} · next up: ${nx === 0 ? "👑 ???" : esc(LEGENDS[nx][0])}`} →</button>`;
+  }
+  function legendsView() {
+    const p = S.legP || 0, nx = LEG_N - 1 - p, me = hofScore(), rank = legRank(p);
+    let h = `<div class="cr-goat${p >= LEG_N ? " is" : ""}"><span>${p >= LEG_N ? "🐐 THE GOAT" : rank ? `#${rank} ALL-TIME` : "UNRANKED"}</span><b>${esc(S.me.name)}</b>
+      ${nx >= 0 ? meter("Legacy", me, legNeed(nx), "hof") + `<p class="in-note">${Math.max(0, legNeed(nx) - me)} more legacy to pass ${nx === 0 ? "#1" : esc(LEGENDS[nx][0])}. You move up at the end of each season.</p>` : `<p class="in-note">You passed all ${LEG_N}. Nobody has done more.</p>`}</div>
+      <p class="in-note">Legacy comes from All-Pros, Pro Bowls, MVPs, Player of the Year awards, rings, records and career stats. Legends above you stay hidden until you're chasing them.</p><ol class="cr-legends">`;
+    for (let i = 0; i < nx; i++) h += `<li class="cr-lgr hid${i === 0 ? " one" : ""}"><span class="cr-lgn">#${i + 1}</span><div><b>${i === 0 ? "👑 ???" : "???"}</b><em>Keep climbing to find out</em></div></li>`;
+    if (nx === 0) h += `<li class="cr-lgr hid one next"><span class="cr-lgn">#1</span><div><b>👑 ???</b><em>The greatest ever. Pass him to find out who he is.</em><small>Legacy ${legNeed(0)} to pass</small></div></li>`;
+    else if (nx > 0) h += legRow(LEGENDS[nx], nx + 1, "next", `<small>Legacy ${legNeed(nx)} to pass</small>`);
+    h += `<li class="cr-lgr me"><span class="cr-lgn">${rank ? `#${rank}` : "–"}</span><div><b>${esc(S.me.name)} (you)</b><em>${S.me.pos} · legacy ${me}</em></div></li>`;
+    for (let i = nx + 1; i < LEG_N; i++) h += legRow(LEGENDS[i], i + 2, "done", `<small>Passed ✓</small>`);
+    return h + `</ol>`;
+  }
+  // the end-of-season climb: who you passed, revealed one by one
+  function legendClimb(lg) {
+    if (!lg || lg.to <= lg.from) return "";
+    const anim = ui.climbed !== S.year, passed = [];
+    for (let i = LEG_N - 1 - lg.from; i >= LEG_N - lg.to; i--) passed.push(i);
+    const goat = lg.to >= LEG_N;
+    const rows = passed.map((i, j) => `<li style="animation-delay:${anim ? 0.6 + j * 0.45 : 0}s"><span class="cr-lgn">#${i + 1}</span><b>${esc(LEGENDS[i][0])}</b><em>${LEGENDS[i][1]} · ${LEGENDS[i][2]}</em></li>`).join("");
+    const nx = LEG_N - 1 - lg.to;
+    if (anim) ui.climbed = S.year;
+    return `<div class="cr-climb${anim ? " anim" : ""}${goat ? " goat" : ""}" style="--d:${0.6 + passed.length * 0.45}s">
+      <p class="cr-eye">${goat ? "🐐 GREATEST OF ALL TIME" : "🏛️ LEGENDS LIST"}</p>
+      <h2>${goat ? "You're the GOAT." : lg.from ? `#${legRank(lg.from)} → #${legRank(lg.to)}` : `You're on the list at #${legRank(lg.to)}`}</h2>
+      <p class="in-note">${passed.length === 1 ? "You passed" : `You passed ${passed.length} legends`}</p><ol>${rows}</ol>
+      ${goat ? `<p class="cr-goatsay">Nobody in the history of the game has done more than ${esc(S.me.name)}.</p>` : `<p class="cr-climbnext">Next up: <b>${nx === 0 ? "👑 #1. Who is he? Pass him to find out." : esc(LEGENDS[nx][0])}</b></p>`}
+      <button class="cr-link" data-goat>See the full list</button></div>`;
+  }
+
   function statsTab() {
     const m = S.me;
     const v = ui.stv;
-    let h = `<div class="fr-seg fh-seg">${[["log", "Game log"], ["seasons", "Seasons"], ["records", "Records"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-stv="${k}">${l}</button>`).join("")}</div>`;
+    let h = `<div class="fr-seg fh-seg">${[["log", "Game log"], ["seasons", "Seasons"], ["records", "Records"], ["legends", "Legends"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-stv="${k}">${l}</button>`).join("")}</div>`;
     if (v === "log") {
       const g = S.log;
       h += g.length ? `<ol class="cr-log">${g.slice().reverse().map((L) => `<li class="${L.won ? "w" : "l"}"><span>${L.po ? { "Wild Card": "WC", Divisional: "DIV", "Conference Championship": "CONF", "Super Bowl": "SB" }[L.po] : `W${L.wk}`}</span><b>${L.home ? "vs" : "@"} ${esc(short(L.opp))} <em>${L.won ? "W" : "L"} ${L.us}-${L.them}</em></b><i>${L.out ? "Out injured" : esc(lineText(L.line))}</i>${L.gr ? `<strong class="cr-grade g${L.gr[0]}">${L.gr}</strong>` : ""}</li>`).join("")}</ol>`
@@ -1337,6 +1408,8 @@
         ${rows.map((x) => `<tr><td>${x.y}${x.now ? "*" : ""}${x.aw.length ? " 🏅" : ""}</td><td>${esc(short(x.t))}</td><td class="num">${x.r}</td><td class="num">${x.st.g}</td>${cols.map((c) => `<td class="num">${fmt(x.st[c])}</td>`).join("")}</tr>`).join("")}
         <tr class="tot"><td>Career</td><td></td><td></td><td class="num">${m.car.g}</td>${cols.map((c) => `<td class="num">${fmt(m.car[c])}</td>`).join("")}</tr></tbody></table></div>
         <p class="in-note">Regular season. Playoffs: ${esc(lineText(Object.assign({}, m.poCar)))}</p>`;
+    } else if (v === "legends") {
+      h += legendsView();
     } else {
       h += `<p class="in-note">Your numbers against the real NFL record book (regular season, through 2025). Tackles are unofficial and tracked since 1987.</p>`;
       for (const type of ["game", "season", "career"]) {
@@ -1393,6 +1466,7 @@
     return `<div class="cr-card"><p class="cr-eye">DRAFTED</p><b>${d.round ? `${d.year} · Round ${d.round}, pick ${d.pick} (${ord(d.pick)} overall)` : `${d.year} · Undrafted free agent`}</b><p class="in-note">${esc(full(d.team))} · ${esc(m.college)}</p></div>
       <h2 class="fr-h2">Hall of Fame meter</h2>${meter("Legacy", h, 110, "hof")}
       <p class="in-note">${h >= 110 ? "First-ballot lock." : h >= 75 ? "You're in. Keep stacking." : h >= 50 ? "On the bubble. Need more All-Pros or rings." : "Long way to go."}</p>
+      ${goatLine()}
       <h2 class="fr-h2">Trophy case</h2>
       ${m.rings || Object.keys(cnt).length ? `<div class="cr-awards">${m.rings ? `<span class="cr-aw ring">💍 ${m.rings}x Super Bowl champ</span>` : ""}${Object.entries(cnt).map(([a, n]) => `<span class="cr-aw">🏅 ${n > 1 ? `${n}x ` : ""}${esc(a)}</span>`).join("")}</div>` : `<div class="fh-empty">No trophies yet.</div>`}
       <h2 class="fr-h2">NFL records</h2>
@@ -1491,6 +1565,7 @@
     // hub
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
+    on("[data-goat]", () => { ui.tab = "stats"; ui.stv = "legends"; render(true); });
     on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
     on("[data-po]", (el) => playPlayoffRound("none"));
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
@@ -1546,7 +1621,8 @@
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
-    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore };
+    if (S && S.me && S.me.car && S.legP == null) S.legP = legPassed(hofScore());
+    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS };
     render();
     loadArt();
   }).catch(() => { app.innerHTML = `<p class="in-note">Couldn't load the league. Check your connection and refresh.</p>`; });
