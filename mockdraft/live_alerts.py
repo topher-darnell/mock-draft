@@ -12,6 +12,7 @@ The very first run only records what's already happened (no flood of old alerts)
 """
 import csv
 import datetime
+import io
 import json
 import os
 import re
@@ -83,6 +84,100 @@ def player_points(summary):
     return res
 
 
+# ---------- box scores for the scores page, before nflverse posts the official stats ----------
+LIVE = os.path.join(HERE, "fantasy_live.csv")
+WEEKLY = os.path.join(HERE, "fantasy_weekly.csv")
+FIELDS = ["name", "pos", "team", "opp", "week", "cmp", "att", "pass_yds", "pass_td", "int", "car", "rush_yds", "rush_td",
+          "tgt", "rec", "rec_yds", "rec_td", "tgt_share"]
+
+
+def box_rows(summary, week, away, home):
+    """ESPN box score -> rows shaped like fantasy_live.csv (QB/RB/WR/TE only)."""
+    pos_of = {}
+    try:
+        for r in csv.DictReader(open(WEEKLY, encoding="utf-8")):
+            pos_of[r["name"]] = r["pos"]
+    except OSError:
+        pass
+    out = {}
+    for side in (summary.get("boxscore") or {}).get("players") or []:
+        team = TEAM.get(side["team"]["abbreviation"], side["team"]["abbreviation"])
+        opp = home if team == away else away
+        for cat in side.get("statistics") or []:
+            keys = cat.get("keys") or []
+            for a in cat.get("athletes") or []:
+                name = a["athlete"]["displayName"]
+                v = dict(zip(keys, a.get("stats") or []))
+                p = out.setdefault((name, team), {"name": name, "team": team, "opp": opp, "week": week, "cmp": 0, "att": 0, "pass_yds": 0, "pass_td": 0,
+                                                  "int": 0, "car": 0, "rush_yds": 0, "rush_td": 0, "tgt": 0, "rec": 0, "rec_yds": 0, "rec_td": 0,
+                                                  "espn_pos": (a["athlete"].get("position") or {}).get("abbreviation", ""), "cats": set()})
+                p["cats"].add(cat["name"])
+                if cat["name"] == "passing":
+                    ca = str(v.get("completions/passingAttempts", "0/0")).split("/")
+                    p["cmp"], p["att"] = int(num(ca[0])), int(num(ca[-1]))
+                    p["pass_yds"] = int(num(v.get("passingYards"))); p["pass_td"] = int(num(v.get("passingTouchdowns"))); p["int"] = int(num(v.get("interceptions")))
+                elif cat["name"] == "rushing":
+                    p["car"] = int(num(v.get("rushingAttempts"))); p["rush_yds"] = int(num(v.get("rushingYards"))); p["rush_td"] = int(num(v.get("rushingTouchdowns")))
+                elif cat["name"] == "receiving":
+                    p["rec"] = int(num(v.get("receptions"))); p["rec_yds"] = int(num(v.get("receivingYards"))); p["rec_td"] = int(num(v.get("receivingTouchdowns")))
+                    p["tgt"] = int(num(v.get("receivingTargets", v.get("receptions"))))
+    rows, tgt_tot = [], {}
+    for p in out.values():
+        pos = pos_of.get(p["name"]) or p["espn_pos"]
+        if pos not in ("QB", "RB", "WR", "TE"):
+            pos = "QB" if "passing" in p["cats"] and p["att"] >= 5 else "RB" if p["car"] > p["rec"] else "WR" if p["rec"] else ""
+        if pos not in ("QB", "RB", "WR", "TE"):
+            continue
+        p["pos"] = pos
+        tgt_tot[p["team"]] = tgt_tot.get(p["team"], 0) + p["tgt"]
+        rows.append(p)
+    for p in rows:
+        p["tgt_share"] = round(p["tgt"] / tgt_tot[p["team"]], 4) if tgt_tot.get(p["team"]) else 0
+    return [{k: p[k] for k in FIELDS} for p in rows]
+
+
+def fill_live(state, boxes):
+    """Put ESPN box scores into fantasy_live.csv for games nflverse hasn't posted yet. Returns True if the file changed."""
+    import hashlib
+    try:
+        text = open(LIVE, encoding="utf-8").read()
+    except OSError:
+        text = ",".join(FIELDS) + "\n"
+    h = hashlib.md5(text.encode()).hexdigest()
+    mine = state.get("espn_live", {}) if state.get("live_hash") == h else {}     # file rewritten by nflverse -> nothing is ours
+    rows = list(csv.DictReader(io.StringIO(text)))
+    official = {(r["week"], r["team"]) for r in rows if f'{r["week"]}:{r["team"]}' not in mine}
+    changed = False
+    for week, away, home, summary in boxes:
+        if (str(week), away) in official or (str(week), home) in official:
+            continue                                                             # nflverse has this game
+        new = box_rows(summary, str(week), away, home)
+        if not new:
+            continue
+        rows = [r for r in rows if not (r["week"] == str(week) and r["team"] in (away, home))] + new
+        mine[f"{week}:{away}"] = mine[f"{week}:{home}"] = 1
+        changed = True
+    if changed:
+        rows.sort(key=lambda r: (int(r["week"]), r["name"]))
+        buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=FIELDS, lineterminator="\n", extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+        text2 = buf.getvalue()
+        changed = text2 != text
+        open(LIVE, "w", encoding="utf-8", newline="").write(text2)
+        h = hashlib.md5(text2.encode()).hexdigest()
+    state["espn_live"], state["live_hash"] = mine, h
+    return changed
+
+
+def week_of(away, home, day):
+    try:
+        for r in csv.DictReader(open(SCHEDULE, encoding="utf-8")):
+            if r["away"] == away and r["home"] == home and abs((datetime.date.fromisoformat(r["day"]) - day).days) <= 1:
+                return r["week"]
+    except OSError:
+        pass
+    return None
+
+
 def load_state():
     try:
         with open(STATE) as f:
@@ -113,7 +208,7 @@ def main():
     state, first = load_state()
     board = get(SCOREBOARD)
     now = datetime.datetime.now(datetime.timezone.utc)
-    msgs, sched_changed = [], False
+    msgs, sched_changed, boxes = [], False, []
     for ev in board.get("events") or []:
         st = ev["status"]["type"]
         state_ = st.get("state")                    # pre / in / post
@@ -127,7 +222,11 @@ def main():
         if state_ == "pre":
             continue
         try:
-            pts = player_points(get(SUMMARY.format(ev["id"])))
+            summ = get(SUMMARY.format(ev["id"]))
+            pts = player_points(summ)
+            wk = week_of(away, home, kick.date())
+            if wk:
+                boxes.append((wk, away, home, summ))
         except Exception as e:                       # a box score that won't load: try again next run
             print("  box score failed:", e)
             pts = {}
@@ -166,6 +265,7 @@ def main():
         print(f"First run: recorded {len(state['finals'])} finals and {len(state['big'])} big games without alerting.")
         msgs = []
     if dry:
+        print(f"Would fill box scores for {len(boxes)} game(s) nflverse may not have yet.")
         for m in msgs:
             print("WOULD SEND", m["topic"], "·", m["title"], "·", m["body"])
         return
@@ -175,6 +275,12 @@ def main():
             send(m)
         else:
             print("NOT SENT (no FIREBASE_SERVICE_ACCOUNT):", m["title"], "·", m["body"])
+    try:
+        if fill_live(state, boxes):
+            sched_changed = True
+            print("  box scores written to fantasy_live.csv")
+    except Exception as e:                          # never let this stop alerts or scores
+        print("  box score fill failed:", e)
     with open(STATE, "w") as f:
         json.dump(state, f)
     out = os.environ.get("GITHUB_OUTPUT")
