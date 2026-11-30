@@ -44,6 +44,7 @@ jobs:
         if: github.event.schedule == '17 10 * * *' || inputs.full_refresh
         run: |
           python3 mockdraft/fetch_weekly.py
+          python3 mockdraft/fetch_prospect_info.py || echo "prospect info not updated"
           echo "ran=true" >> "$GITHUB_OUTPUT"
 
       - name: Live scores and alerts

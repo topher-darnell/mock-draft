@@ -126,14 +126,15 @@ def main():
     final_teams = {TEAM.get(r["team"], r["team"]) for r in inj_rows if (r.get("report_status") or "").strip()}
     with open(os.path.join(HERE, "fantasy_status.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["week", "name", "team", "roster", "report", "injury", "final"])
+        w.writerow(["week", "name", "team", "roster", "report", "injury", "final", "number"])
         for r in latest.values():
             if r["status"] == "CUT" or int(r["week"]) < wk - 2:
                 continue                          # released, or not on a roster lately
             rep = report.get(r["full_name"], {}) if r["week"] == str(wk) else {}
             w.writerow([r["week"], r["full_name"], TEAM.get(r["team"], r["team"]), r["status"],
                         rep.get("report_status", ""), rep.get("report_primary_injury", "") or rep.get("practice_primary_injury", ""),
-                        "1" if TEAM.get(r["team"], r["team"]) in final_teams and r["week"] == str(wk) else ""])
+                        "1" if TEAM.get(r["team"], r["team"]) in final_teams and r["week"] == str(wk) else "",
+                        (r.get("jersey_number") or "").split(".")[0]])
     print(f"roster status for week {wk} saved")
 
 
