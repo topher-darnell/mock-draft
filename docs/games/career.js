@@ -245,6 +245,7 @@
       for (const p of top) { if (OFF_W[s]) off += OFF_W[s] * p.r; if (DEF_W[s]) def += DEF_W[s] * p.r; }
     }
     off += cap; def += cap;
+    if (t === S.me.team) { off += dif().team; def += dif().team; }          // difficulty
     return { off, def, ovr: Math.round((off + def) / 2) };
   }
   function score(off, oppDef, edge) {
@@ -272,7 +273,7 @@
   function myLine(pts, oppPts, focus, startNow) {
     const m = S.me, st = blank();
     const hero = !!m.awards;                         // you (not the rival or the rest of the league): the offense looks your way
-    let r = m.rating + (hero ? 4 : 0) + (m.morale - 50) / 25 + gauss() * 2;
+    let r = m.rating + (hero ? 4 + dif().r : 0) + (m.morale - 50) / 25 + gauss() * 2;
     if (hero) {
       if (hasAb("unstoppable")) r += 3;
       if (hasAb("clutch") && Math.abs(pts - oppPts) <= 7) r += 4;
@@ -464,6 +465,22 @@
   // You earn skill points (big games, wins, awards, records, story choices) and spend them on your skills.
   // Your rating is the average of your 4 skills. Abilities unlock at 80, 85, 90 and 95.
   const xpNeed = () => 15;
+  // difficulty: how many skill points you earn, and how tough the games are for you and your team
+  const DIFF = {
+    rookie: { n: "Rookie", e: "🟢", sp: 1.5, r: 3, team: 1, d: "More skill points. You and your team play better." },
+    pro: { n: "Pro", e: "🟡", sp: 1, r: 0, team: 0, d: "The normal game." },
+    allpro: { n: "All-Pro", e: "🟠", sp: 0.75, r: -2, team: -1, d: "Fewer skill points. Tougher games." },
+    legend: { n: "Legend", e: "🔴", sp: 0.6, r: -4, team: -2, d: "Few skill points. Every game is a fight." }
+  };
+  const dif = () => DIFF[(S && S.diff) || "pro"] || DIFF.pro;
+  // skill points go through here so difficulty can scale them (leftover fractions carry over)
+  function addSP(n) {
+    const m = S.me;
+    m.spF = (m.spF || 0) + n * dif().sp;
+    const w = Math.floor(m.spF + 1e-9);
+    m.spF -= w; m.sp = (m.sp || 0) + w;
+    return w;
+  }
   const SKILLS = {
     QB: ["Arm strength", "Accuracy", "Vision", "Mobility"], RB: ["Speed", "Power", "Elusiveness", "Hands"],
     WR: ["Speed", "Hands", "Route running", "Release"], TE: ["Hands", "Route running", "Blocking", "Strength"],
@@ -613,7 +630,7 @@
   function levelUp() {
     const m = S.me; let ups = 0;
     if (m.xp < 0) m.xp = 0;
-    while (m.xp >= 24) { m.xp -= 24; m.sp = (m.sp || 0) + 1; ups++; }
+    while (m.xp >= 24) { m.xp -= 24; ups += addSP(1); }
     if (ups) ui.up = (ui.up || 0) + ups;
     return ups;
   }
@@ -627,7 +644,7 @@
       const key = `${type}-${k}`, had = S.broke.find((b) => b.key === key);
       if (had && had.v >= v) return;
       if (had) had.v = v; else S.broke.push({ key, type, k, v, y: S.year });
-      if (!had) S.me.sp = (S.me.sp || 0) + 3;
+      if (!had) addSP(3);
       if (!had || type === "game") out.push(`${v > r[0] ? "🏆 NEW NFL RECORD" : "🏆 Tied the NFL record"}: ${fmt(v)} ${STAT_NAME[k].toLowerCase()} in a ${type}${v > r[0] ? `, passing ${r[1]}` : ""}!`);
     };
     for (const [k] of STATS) {
@@ -773,7 +790,7 @@
       S.log.push(S.last);
       levelUp();
       if (us < them) { po.out = `Lost in the ${ROUNDS[po.round]}`; endSeason(); return; }
-      m.sp = (m.sp || 0) + 1;
+      addSP(1);
       if (po.round === 3) { po.out = "Won the Super Bowl"; m.rings++; queueStory(`ring:${S.year}`); endSeason(); return; }
     }
     po.round++;
@@ -820,7 +837,7 @@
     for (const a of aw) m.awards.push({ y: S.year, a });
     const AW_SP = { "First-team All-Pro": 5, "Pro Bowl": 3, MVP: 8, "Offensive Player of the Year": 5, "Defensive Player of the Year": 5, "Offensive Rookie of the Year": 4, "Defensive Rookie of the Year": 4 };
     const earned = aw.reduce((n, a) => n + (AW_SP[a] || 0), 0) + (S.po.out === "Won the Super Bowl" ? 5 : 0);
-    m.sp = (m.sp || 0) + earned; S.awSP = earned;
+    S.awSP = addSP(earned);
     const r = S.rec[m.team];
     m.seasons.push({ y: S.year, t: m.team, age: m.age, r: m.rating, st: Object.assign({}, m.sea), rec: `${r[0]}-${r[1]}`, res: S.po.out || (S.po.champ === m.team ? "Won the Super Bowl" : ""), aw });
     S.phase = "offseason";
@@ -848,7 +865,7 @@
     m.age++; m.yearsPro++;
     m.inj = 0;                                        // a new season: you're healthy again
     // the body: young players grow, older ones slow down
-    m.sp = (m.sp || 0) + (m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
+    addSP(m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
     // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
     if (m.age >= 32) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 33 ? (Math.random() < 0.5 ? 1 : 0) : m.age <= 35 ? ri(0, 2) : ri(1, 2))
       - (m.age >= 34 && i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) && Math.random() < 0.5 ? 1 : 0), 40, 99));
@@ -907,6 +924,7 @@
         earned: 0, morale: 60, hype: 15, trust: 0, inj: 0, rings: 0, yearsPro: 0, awards: [], seasons: [], sea: blank(), car: blank(), poCar: blank(), draft: null } };
     S.me.look = Object.assign({}, f.look || DEFAULT_LOOK);
     S.rival = makeRival(); S.rival.look = randLook();
+    S.diff = DIFF[f.diff] ? f.diff : "pro";
     if (f.story === false) { S.noStory = true; S.phase = "combine"; S.storyQ = []; }    // no story: straight to the combine
     else S.storyQ = ["senior", "bowl", "rival"];
     save(); render(true);
@@ -1715,7 +1733,9 @@
         return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${ids.map((id) => esc(abilName(id)[0])).join(" or ")}</p></div></div>`;
       }).join("")}</div>`;
     return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>
-      <button class="cr-link" id="cr-storytog">${storyOn() ? "📖 Story mode is ON · turn it off" : "🏈 Story mode is OFF · turn it on"}</button>` + trophiesTab();
+      <button class="cr-link" id="cr-storytog">${storyOn() ? "📖 Story mode is ON · turn it off" : "🏈 Story mode is OFF · turn it on"}</button>
+      <p class="cr-lab cr-difl">Difficulty</p><div class="fr-chips cr-wrap cr-diff">${Object.entries(DIFF).map(([k, x]) => `<button class="fr-chip${(S.diff || "pro") === k ? " on" : ""}" data-setdiff="${k}">${x.e} ${x.n}</button>`).join("")}</div>
+      <p class="in-note">${esc(dif().d)}</p>` + trophiesTab();
   }
   function trophiesTab() {
     const m = S.me;
@@ -1751,6 +1771,8 @@
       <label class="cr-lab">College<select id="cr-col">${COLLEGES.map((c) => `<option${c === f.college ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
       <p class="cr-lab">Story mode</p>
       <div class="cr-arch cr-two">${[[true, "📖 Story on", "College start, a rival, a mentor and big choices"], [false, "🏈 Just football", "Straight to the draft. No chapters, rival or mentor"]].map(([v, l, d]) => `<button class="cr-fb${(f.story !== false) === v ? " on" : ""}" data-story="${v}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+      <p class="cr-lab">Difficulty</p>
+      <div class="cr-arch cr-two">${Object.entries(DIFF).map(([k, x]) => `<button class="cr-fb${(f.diff || "pro") === k ? " on" : ""}" data-diff="${k}"><b>${x.e} ${x.n}</b><span>${x.d}</span></button>`).join("")}</div>
       <button class="fh-go cr-start" id="cr-create">${f.story === false ? "Go to the combine" : "Start your senior year"}</button>
       </div>
     </div>`;
@@ -1815,12 +1837,14 @@
     on("[data-pos]", (el) => { keep(); ui.f.pos = el.dataset.pos; ui.f.arch = POS[ui.f.pos].arch[0][0]; render(); });
     on("[data-arch]", (el) => { keep(); ui.f.arch = el.dataset.arch; render(); });
     on("[data-story]", (el) => { keep(); ui.f.story = el.dataset.story === "true"; render(); });
+    on("[data-diff]", (el) => { keep(); ui.f.diff = el.dataset.diff; render(); });
+    on("[data-setdiff]", (el) => { S.diff = el.dataset.setdiff; save(); ui.msg = `Difficulty: ${dif().n}.`; render(); });
     if (by("cr-create")) by("cr-create").addEventListener("click", () => {
       keep();
       const f = ui.f;
       if (!f.name.trim()) { by("cr-name").focus(); by("cr-name").classList.add("bad"); return; }
       f.num = String(clamp(parseInt(f.num, 10) || 1, 0, 99));
-      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look, story: f.story !== false });
+      create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look, story: f.story !== false, diff: f.diff || "pro" });
     });
     on("[data-comb]", (el) => combine(el.dataset.comb));
     if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
