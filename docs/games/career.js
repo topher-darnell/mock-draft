@@ -227,7 +227,10 @@
   function fillTeam(R, t) {
     for (const s in D.slots) {
       const have = R[t].filter((p) => p.s === s).length;
-      for (let i = have; i < D.slots[s] + 1; i++) { const r = ri(58, 73); R[t].push({ n: genName(), s, r, a: ri(21, 23), p: clamp(r + ri(2, 18), r, 92) }); }
+      for (let i = have; i < D.slots[s] + 1; i++) {                 // a new player: mostly backups, now and then a first-rounder who can start right away
+        const r = Math.random() < 0.15 ? ri(74, 82) : ri(60, 74);
+        R[t].push({ n: genName(), s, r, a: ri(21, 23), p: clamp(r + ri(4, 20), r, 97) });
+      }
     }
   }
   // the guys at my spot on a team, best first (not counting me)
@@ -300,7 +303,7 @@
       const py = Math.round(passYds * (ar === "gun" ? 1.08 : ar === "dual" ? 0.92 : 1));
       st.py = py; st.att = Math.round(py / rnd(6.6, 7.8)); st.cmp = Math.round(st.att * clamp(0.6 + (r - 75) * 0.004 + (ar === "pocket" ? 0.03 : 0), 0.5, 0.78));
       st.ptd = passTd + (ar === "gun" && Math.random() < 0.12 ? 1 : 0);
-      st.int = pois(clamp(0.78 - (r - 80) * 0.014 + (ar === "gun" ? 0.2 : ar === "pocket" ? -0.1 : 0), 0.35, 1.5));   // starters throw ~8-12
+      st.int = pois(clamp(0.6 - (r - 80) * 0.013 + (ar === "gun" ? 0.2 : ar === "pocket" ? -0.1 : 0), 0.35, 1.5));   // starters throw ~8-12
       const mob = m.skills ? (m.skills[3] - 85) * 0.04 : 0;            // your Mobility skill
       const carMean = { dual: 6.0, gun: 4.0, pocket: 2.8 }[ar] + (r - 88) * 0.03 + mob;
       st.car = clamp(Math.round(carMean + gauss() * 2), 0, 15);
@@ -311,7 +314,7 @@
       // carries first (a starter gets ~12-22, rarely 25+), then yards per carry
       const share = startNow ? 0.55 : 0.22;
       // 2025: leader ~1,800 yds, about 15-20 backs over 1,000. A league-average starter (86) gets ~16 carries a game.
-      const carMean = startNow ? 15.5 + (r - 86) * 0.45 + (pts - 22) * 0.15 : 5;
+      const carMean = startNow ? 15 + (r - 86) * 0.45 + (pts - 22) * 0.15 : 5;
       st.car = clamp(Math.round(carMean + gauss() * 3.5), startNow ? 7 : 1, startNow ? 30 : 12);
       const ypc = clamp(4.35 + (r - 86) * 0.04 + (ar === "speed" ? 0.3 : 0) + gauss() * 1.1, 1.5, 8.5);
       st.ry = Math.round(st.car * ypc + (Math.random() < 0.04 + Math.max(0, r - 86) * 0.003 ? rnd(15, 45) : 0));
@@ -322,17 +325,17 @@
     } else if (m.pos === "WR" || m.pos === "TE") {
       const base = clamp((m.pos === "WR" ? 0.12 : 0.09) + (r - 70) * (m.pos === "WR" ? 0.0105 : 0.008), 0.08, hero ? 0.4 : 0.37)   // 2025: leader ~1,800 yds, #10 ~1,100, ~20 guys over 1,000 - (m.pos === "WR" && !hero ? Math.min(2, rl.rank) * 0.025 : 0);
       const share = (startNow ? base : 0.05) * rnd(0.55, 1.45) * (focus === "reps" ? 1.1 : 1) * (m.pos === "TE" && ar === "block" ? 0.7 : 1);
-      st.rcy = Math.round(passYds * share);
+      st.rcy = Math.round(passYds * share * (m.pos === "WR" ? 1.09 : 1));
       st.rec = st.rcy > 0 ? Math.max(1, Math.round(st.rcy / clamp(13.6 + gauss() * 2.5 + (ar === "deep" ? 2.5 : ar === "route" ? -1.2 : 0) - (m.pos === "TE" ? 1.8 : 0), 6, 24))) : 0;
       st.rctd = binom(passTd, Math.min(0.5, share * (ar === "red" ? 1.2 : 0.8)));
     } else {
-      const d = { EDGE: [0.42, 0.018, 2.6], IDL: [0.26, 0.014, 2.3], LB: [0.18, 0.01, 8.4], CB: [0, 0, 4.0], S: [0.06, 0, 5.4] }[m.pos];
+      const d = { EDGE: [0.39, 0.03, 2.6], IDL: [0.24, 0.02, 2.3], LB: [0.18, 0.01, 8.4], CB: [0, 0, 4.0], S: [0.06, 0, 5.4] }[m.pos];
       const sm = (ar === "speed" || ar === "pass" || ar === "rush" ? 1.15 : ar === "nose" || ar === "tackle" || ar === "box" ? 0.7 : 1);
       st.sk = pois(clamp((d[0] + (r - 80) * d[1]) * sm * u - oppPts * 0.002, 0, 1.6));
       st.tk = pois(clamp((d[2] + (r - 80) * 0.04) * u * (ar === "tackle" || ar === "box" || ar === "physical" || ar === "nose" ? 1.12 : 1), 0.3, 11));
-      const pi = { EDGE: 0.004, IDL: 0.003, LB: 0.045, CB: 0.085, S: 0.08 }[m.pos];
+      const pi = { EDGE: 0.004, IDL: 0.003, LB: 0.045, CB: 0.095, S: 0.085 }[m.pos];
       st.dint = pois(clamp((pi + (r - 80) * pi * 0.06) * u * (ar === "ballhawk" || ar === "cover" ? 1.45 : 1), 0, 0.5));
-      st.pd = st.dint + pois({ EDGE: 0.1, IDL: 0.1, LB: 0.3, CB: 0.75, S: 0.45 }[m.pos] * u * (ar === "lockdown" ? 1.5 : 1));
+      st.pd = st.dint + pois({ EDGE: 0.1, IDL: 0.1, LB: 0.28, CB: 0.5, S: 0.34 }[m.pos] * u * (ar === "lockdown" ? 1.5 : 1));
       st.ff = Math.random() < 0.04 * u ? 1 : 0;
       if (st.sk > st.tk) st.tk = st.sk;
     }
@@ -866,6 +869,14 @@
         return !((p.a >= 34 && Math.random() < 0.4) || p.a >= 38 || p.r < 56);
       });
       fillTeam(S.R, t);
+    }
+    // keep the league as good as it is today: if a position's starters got worse overall (stars retired), the young guys develop to fill the gap
+    for (const s in D.slots) {
+      const k = 32 * D.slots[s];
+      const avg = (list) => { const a = list.map((p) => p.r).sort((x, y) => y - x).slice(0, k); return a.reduce((x, y) => x + y, 0) / Math.max(1, a.length); };
+      const base = avg(D.players.filter((p) => p[2] === s).map((p) => ({ r: p[3] })));
+      const all = TEAMS.flatMap((t) => S.R[t].filter((p) => p.s === s && !p.fict));
+      for (let i = 0; i < 15 && avg(all) < base - 0.3; i++) for (const p of all) if (p.a <= 28 && p.r < 99) p.r++;
     }
   }
   function nextSeason() {
