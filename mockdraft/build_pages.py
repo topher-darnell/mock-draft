@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "153", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "154", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -49,6 +49,83 @@ POS_PLURAL = {"QB": "quarterbacks", "RB": "running backs", "WR": "wide receivers
               "IDL": "interior defensive linemen", "LB": "linebackers", "CB": "cornerbacks", "S": "safeties"}
 POS_ORDER = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "LB", "CB", "S"]
 YEAR_NAME = {"RS Senior": "redshirt senior", "RS Junior": "redshirt junior", "RS Sophomore": "redshirt sophomore"}
+
+# the site menu: a few groups that open into dropdowns. (href, label) or (group label, [(href, label)])
+NAV_GROUPS = [
+    ("", "Home"),
+    ("Draft", [("?start=1", "Mock draft simulator"), ("players/", "Big board"), ("teams/", "Team mocks"), ("experts.html", "Expert mocks"),
+               ("odds.html", "#1 pick odds"), ("insights.html", "1,000 drafts")]),
+    ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
+                 ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
+    ("my-team.html", "My Team"),
+    ("Games", [("games/", "All games"), ("games/franchise.html", "Franchise"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
+               ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
+               ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
+    ("Scores & News", [("scores.html", "Scores"), ("news.html", "News"), ("awards.html", "Award odds")]),
+]
+NAV_JS = ("<script data-nav>(function(){var n=document.currentScript.previousElementSibling;if(!n||n.dataset.ready)return;n.dataset.ready=1;"
+          "function close(x){n.querySelectorAll('.nav-g[aria-expanded=true]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}});}"
+          "n.querySelectorAll('.nav-g').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var m=document.getElementById(b.getAttribute('aria-controls')),open=b.getAttribute('aria-expanded')!=='true';close(b);"
+          "b.setAttribute('aria-expanded',open?'true':'false');m.hidden=!open;if(open){var r=b.getBoundingClientRect(),w=m.offsetWidth,left=Math.max(8,Math.min(r.left,innerWidth-w-8));m.style.left=left+'px';m.style.top=(r.bottom+window.scrollY-n.getBoundingClientRect().top-window.scrollY+6)+'px';}});});"
+          "document.addEventListener('click',function(e){if(!n.contains(e.target))close();});document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});"
+          "var row=n.querySelector('.site-nav-row');if(row)row.addEventListener('scroll',function(){close();});addEventListener('resize',function(){close();});})();</script>")
+
+
+def nav_current(path):
+    """which menu link a page belongs to"""
+    if path in ("index.html", ""):
+        return ""
+    for d, key in (("players/", "players/"), ("teams/", "teams/"), ("fantasy/", "fantasy.html")):
+        if path.startswith(d):
+            return key
+    if path == "games/index.html":
+        return "games/"
+    if path == "fantasy-start-em-sit-em.html":
+        return "fantasy-start-sit.html"
+    return path
+
+
+def nav_html(path, cur=None):
+    """the site menu for a page at `path` (inside docs/)"""
+    root = "../" * path.count("/")
+    hrefs = {a for a, b in NAV_GROUPS if not isinstance(b, list)} | {h for a, b in NAV_GROUPS if isinstance(b, list) for h, _ in b}
+    mine = nav_current(path)
+    cur = mine if mine in hrefs or cur is None else cur
+    href = lambda h: (root + h) if h else (root or "./")
+    row, menus = [], []
+    for i, (a, b) in enumerate(NAV_GROUPS):
+        if isinstance(b, list):
+            on = any(h == cur for h, _ in b)
+            mid = f"nav-m{i}"
+            row.append(f'<button type="button" class="nav-g{" on" if on else ""}" aria-expanded="false" aria-controls="{mid}">{esc(a)}<i aria-hidden="true"></i></button>')
+            menus.append(f'<div class="nav-menu" id="{mid}" hidden>' + "".join(
+                f'<a href="{href(h)}"' + (' aria-current="page"' if h == cur else "") + f">{esc(l)}</a>" for h, l in b) + "</div>")
+        else:
+            row.append(f'<a href="{href(a)}"' + (' aria-current="page"' if a == cur else "") + f">{esc(b)}</a>")
+    return f'<nav class="site-nav" aria-label="Site"><div class="wrap site-nav-row">{"".join(row)}</div>{"".join(menus)}</nav>{NAV_JS}'
+
+
+def refresh_navs():
+    """put the same menu on every page, including the hand-made ones (home, 1,000 drafts, My Team...)"""
+    pat = re.compile(r'<nav class="site-nav".*?</nav>(?:<script data-nav>.*?</script>)?', re.S)
+    n = 0
+    for dirpath, _dirs, files in os.walk(DOCS):
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            full = os.path.join(dirpath, f)
+            rel = os.path.relpath(full, DOCS).replace(os.sep, "/")
+            with open(full, encoding="utf-8") as fh:
+                text = fh.read()
+            if 'class="site-nav"' not in text:
+                continue
+            new = pat.sub(lambda m: nav_html(rel), text, count=1)
+            if new != text:
+                with open(full, "w", encoding="utf-8") as fh:
+                    fh.write(new)
+                n += 1
+    return n
+
 
 NAV = [("", "Home"), ("?start=1", "Mock draft"), ("players/", "Big board"), ("teams/", "Team mocks"), ("odds.html", "#1 pick odds"), ("awards.html", "Award odds"),
        ("experts.html", "Expert mocks"), ("insights.html", "1,000 drafts"), ("fantasy.html", "Fantasy"), ("my-team.html", "My Team"), ("games/", "Games"), ("scores.html", "Scores & News")]
@@ -188,7 +265,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
       <a class="header-cta" href="{root}?start=1">Start <span class="cta-long">mock </span>draft</a>
     </div>
   </header>
-  <nav class="site-nav" aria-label="Site"><div class="wrap site-nav-row">{links}</div></nav>
+  {nav_html(path, cur=nav)}
 
   <main class="wrap pg-main">
     {trail}
@@ -3473,6 +3550,7 @@ def main():
     home_blocks()
     paths += nfl_profiles()
     sitemap(paths)
+    refresh_navs()
     print(f"Built {len(players)} player pages, {len(team_names)} team pages, the odds page, the games pages and sitemap.xml ({len(paths)} pages)")
 
 
