@@ -33,9 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "132", "6", "2"
-CAREER_V = "39"     # bump when career.js changes
-FRANCHISE_V = "46"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+CSS_V, GM_V, SITE_JS_V = "133", "6", "2"
+CAREER_V = "40"
+SAVES_V = "1"       # bump when games/saves.js changes     # bump when career.js changes
+FRANCHISE_V = "47"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
 
@@ -1285,7 +1286,7 @@ def games_pages():
     </div>"""
     write("games/franchise.html", page("games/franchise.html", "Franchise: Draft Any NFL Player and Play the Season · Big Head GM",
           "Franchise is a free NFL game: draft a 22-man starting lineup from every active NFL player in a snake draft against 31 GMs, then play the 2026 season, the playoffs and the Super Bowl.",
-          franchise, nav="games/", scripts=(f"games/franchise.js?v={FRANCHISE_V}",), body_class="info-page game-page"))
+          franchise, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/franchise.js?v={FRANCHISE_V}"), body_class="info-page game-page"))
 
     career = f"""
     <div class="gm-shell fr-shell">
@@ -1297,7 +1298,7 @@ def games_pages():
     </div>"""
     write("games/career.html", page("games/career.html", "Career: Create a Player and Play a Whole NFL Career · Big Head GM",
           "Career is a free NFL game: create a player, get drafted, play week by week, win awards, sign contracts, chase real NFL records and retire into the Hall of Fame.",
-          career, nav="games/", scripts=(f"games/career.js?v={CAREER_V}",), body_class="info-page game-page"))
+          career, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/career.js?v={CAREER_V}"), body_class="info-page game-page"))
 
 
 # ---------- Prospectle (the daily guess-the-prospect game) ----------

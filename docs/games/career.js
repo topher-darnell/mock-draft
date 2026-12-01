@@ -120,31 +120,32 @@
     try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode or full */ }
     const l = idx().filter((x) => x.id !== S.id); l.unshift(summary()); setIdx(l);
   }
-  // put the career you're playing on the shelf (it stays in your list)
+  // put the career you're playing on the shelf (it stays in your list). Resolves true when it's safely stored.
   function shelve() {
-    if (!S) return true;
+    if (!S) return Promise.resolve(true);
     save();
-    try { localStorage.setItem(SLOT(S.id), JSON.stringify(S)); localStorage.removeItem(SAVE); return true; }
-    catch (e) { ui.msg = "Your phone is out of space for careers. Delete an old one first."; return false; }
+    return window.BHGSaves.set(SLOT(S.id), JSON.stringify(S))
+      .then(() => { try { localStorage.removeItem(SAVE); } catch (e) { /* */ } return true; })
+      .catch(() => { ui.msg = "Your device is out of space for careers. Delete an old one first."; return false; });
   }
   function freshUi(extra) { ui = Object.assign({ tab: "home", stv: "log" }, extra || {}); }
-  function newCareer() {
-    if (S && !shelve()) { render(); return; }
+  async function newCareer() {
+    if (S && !(await shelve())) { render(); return; }
     if (idx().length >= MAX_CAREERS) { S = null; freshUi({ load: true }); ui.msg = `You have ${MAX_CAREERS} careers saved. Delete one to start another.`; render(true); return; }
     S = null; freshUi(); render(true);
   }
-  function loadCareer(id) {
+  async function loadCareer(id) {
     if (S && S.id === id) { freshUi(); render(true); return; }
     let next = null;
-    try { next = JSON.parse(localStorage.getItem(SLOT(id)) || "null"); } catch (e) { next = null; }
+    try { next = JSON.parse((await window.BHGSaves.get(SLOT(id))) || "null"); } catch (e) { next = null; }
     if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
-    if (S && !shelve()) { render(); return; }
-    try { localStorage.removeItem(SLOT(id)); } catch (e) { /* */ }
+    if (S && !(await shelve())) { render(); return; }
+    await window.BHGSaves.del(SLOT(id));
     S = next; freshUi(); if (S.me) fixStyle(S.me); save();
     ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
   }
   function deleteCareer(id) {
-    try { localStorage.removeItem(SLOT(id)); } catch (e) { /* */ }
+    window.BHGSaves.del(SLOT(id));
     if (S && S.id === id) { try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; }
     setIdx(idx().filter((x) => x.id !== id)); ui.del = null; ui.msg = "Career deleted."; render();
   }

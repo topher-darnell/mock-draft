@@ -36,6 +36,10 @@
   const ROUNDS = 22;
   const BEST_KEY = "bhg-franchise-best";
   const SAVE_KEY = "bhg-franchise-save";
+  // more than one franchise: the one you're playing lives in SAVE_KEY, the others sit on the shelf (see saves.js)
+  const FIDX = "bhg-franchise-index", FSLOT = (id) => `bhg-franchise-slot-${id}`, MAX_FR = 9;
+  const newFid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let fid = null;            // id of the franchise you're playing
 
   let D = null;              // the data file
   let me = null;             // your team abbr
@@ -63,7 +67,7 @@
 
   fetch("franchise-data.json?v=" + (app.dataset.v || "1"))
     .then((r) => r.json())
-    .then((data) => { D = data; showPickTeam(); })
+    .then((data) => { D = data; showMenu(); })
     .catch(() => { app.innerHTML = `<p class="pg-text">Couldn't load the player list. Check your connection and refresh.</p>`; });
 
   // ---------- saving: the whole franchise lives on this device ----------
@@ -79,10 +83,97 @@
       return v;
     };
     const state = enc({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk, picks, settings, leagueHist, statRec });
-    return JSON.stringify({ v: 1, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
+    if (!fid) fid = newFid();
+    return JSON.stringify({ v: 1, id: fid, screen, saved: Date.now(), team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length, P, state });
   }
   function saveGame(screen) {
     try { localStorage.setItem(SAVE_KEY, packGame(screen)); } catch (e) { /* full or private mode: keep playing without saving */ }
+    putIdx({ id: fid, screen, team: me, year, seasons: history.length, rings: history.filter((h) => h.champ).length });
+  }
+  function fidx() { try { return JSON.parse(localStorage.getItem(FIDX) || "[]") || []; } catch (e) { return []; } }
+  function setFidx(l) { try { localStorage.setItem(FIDX, JSON.stringify(l)); } catch (e) { /* */ } }
+  function putIdx(row) { const l = fidx().filter((x) => x.id !== row.id); row.t = Date.now(); l.unshift(row); setFidx(l); }
+  // the save you were playing before this update has no id yet: give it one and list it
+  function activeSave() {
+    const sv = readSave();
+    if (sv && !sv.id) {
+      sv.id = newFid();
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch (e) { /* */ }
+    }
+    if (sv && !fidx().some((x) => x.id === sv.id)) putIdx({ id: sv.id, screen: sv.screen, team: sv.team, year: sv.year, seasons: sv.seasons, rings: sv.rings });
+    return sv;
+  }
+  // move the franchise you're playing onto the shelf
+  async function shelveActive() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
+    if (!raw) return true;
+    const sv = activeSave();
+    try { await window.BHGSaves.set(FSLOT(sv.id), JSON.stringify(sv)); } catch (e) { return false; }
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* */ }
+    fid = null;
+    return true;
+  }
+  async function newFranchise() {
+    if (!(await shelveActive())) { showLoad("Your device is out of space. Delete an old franchise first."); return; }
+    if (fidx().length >= MAX_FR) { showLoad(`You have ${MAX_FR} franchises saved. Delete one to start another.`); return; }
+    showPickTeam(); window.scrollTo(0, 0);
+  }
+  async function loadFranchise(id) {
+    const act = activeSave();
+    if (act && act.id === id) { resumeSafe(act); return; }
+    let raw = null;
+    try { raw = await window.BHGSaves.get(FSLOT(id)); } catch (e) { raw = null; }
+    if (!raw) { setFidx(fidx().filter((x) => x.id !== id)); showLoad("That franchise couldn't be found."); return; }
+    if (!(await shelveActive())) { showLoad("Your device is out of space. Delete an old franchise first."); return; }
+    try { localStorage.setItem(SAVE_KEY, raw); } catch (e) { showLoad("Your device is out of space. Delete an old franchise first."); return; }
+    await window.BHGSaves.del(FSLOT(id));
+    resumeSafe(JSON.parse(raw));
+  }
+  function resumeSafe(sv) {
+    try { resumeGame(sv); window.scrollTo(0, 0); } catch (e) { showLoad("That save couldn't be opened."); }
+  }
+  async function deleteFranchise(id) {
+    const act = readSave();
+    if (act && act.id === id) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* */ } fid = null; }
+    await window.BHGSaves.del(FSLOT(id));
+    setFidx(fidx().filter((x) => x.id !== id));
+    showLoad("Franchise deleted.");
+  }
+  const frSub = (x) => x.screen === "draft" ? `${x.year} draft in progress` : `${x.year} · ${x.seasons} season${x.seasons === 1 ? "" : "s"} played${x.rings ? ` · ${x.rings} ring${x.rings > 1 ? "s" : ""} 🏆` : ""}`;
+  // the first screen: continue, start a new franchise, or load one
+  function showMenu() {
+    const act = activeSave(), n = fidx().length;
+    app.innerHTML = `<section class="gm-panel fr-menu">
+      ${gm(act ? act.team : "BUF", "happy", 110)}
+      <span class="fr-eyebrow">FRANCHISE MODE</span><h2 class="fr-big">Build a dynasty</h2>
+      <p class="in-note">Draft a team from every active NFL player, then run it for as many seasons as you want.</p>
+      ${act ? `<button class="start fr-menub" id="fr-continue">▶ Continue: ${esc(NAME[act.team] || act.team)}<small>${esc(frSub(act))}</small></button>` : ""}
+      <button class="${act ? "secondary" : "start"} fr-menub" id="fr-newf">➕ Start a new franchise</button>
+      <button class="secondary fr-menub" id="fr-loadf" ${n ? "" : "disabled"}>📂 Load a franchise${n ? ` (${n})` : ""}</button>
+      <p class="in-note">Up to ${MAX_FR} franchises saved on this device.</p></section>`;
+    if ($("fr-continue")) $("fr-continue").addEventListener("click", () => resumeSafe(act));
+    $("fr-newf").addEventListener("click", newFranchise);
+    $("fr-loadf").addEventListener("click", () => showLoad());
+  }
+  let delArmed = null;
+  function showLoad(msg) {
+    const l = fidx(), act = readSave();
+    app.innerHTML = `<section class="gm-panel">
+      ${msg ? `<p class="in-note fr-warn">${esc(msg)}</p>` : ""}
+      <h2 class="fr-h2">Your franchises <em class="cr-cnt">${l.length}/${MAX_FR}</em></h2>
+      ${l.length ? `<ol class="cr-savelist">${l.map((x) => { const on = act && act.id === x.id; return `<li class="${on ? "on" : ""}">
+        ${gm(x.team, "neutral", 44)}<div style="flex:1;min-width:0"><b>${esc(NAME[x.team] || x.team)}</b><span>${esc(frSub(x))}</span></div>
+        <div class="cr-savebtns"><button class="fh-go" data-loadf="${esc(x.id)}">${on ? "Continue" : "Load"}</button>
+        <button class="cr-link" data-delf="${esc(x.id)}">${delArmed === x.id ? "Tap again to delete" : "Delete"}</button></div></li>`; }).join("")}</ol>` : `<div class="fh-empty">No saved franchises yet.</div>`}
+      <button class="start gm-wide" id="fr-newf">➕ Start a new franchise</button>
+      <button class="secondary gm-wide" id="fr-menu">← Franchise menu</button></section>`;
+    app.querySelectorAll("[data-loadf]").forEach((b) => b.addEventListener("click", () => loadFranchise(b.dataset.loadf)));
+    app.querySelectorAll("[data-delf]").forEach((b) => b.addEventListener("click", () => {
+      if (delArmed === b.dataset.delf) { delArmed = null; deleteFranchise(b.dataset.delf); } else { delArmed = b.dataset.delf; showLoad(); }
+    }));
+    $("fr-newf").addEventListener("click", newFranchise);
+    $("fr-menu").addEventListener("click", () => { delArmed = null; showMenu(); window.scrollTo(0, 0); });
   }
   function readSave() {
     try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -96,6 +187,7 @@
       return v;
     };
     const st = dec(sv.state);
+    fid = sv.id || newFid();
     ({ me, order, pool, rosters, open, pickNo, lastPicks, allPicks, year, history, lastRec, lastChamp, nextId, season, offseasonInfo, rk } = st);
     picks = st.picks || []; strRank = null;
     leagueHist = st.leagueHist || [];
@@ -119,16 +211,9 @@
     const teams = Object.keys(DIV_OF).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     let best = null;
     try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "null"); } catch (e) { best = null; }
-    const saved = readSave();
     app.innerHTML = `
       <section class="gm-panel">
-        ${saved ? `<div class="fr-continue">
-          ${gm(saved.team, "happy", 56)}
-          <div><span class="fr-eyebrow">YOUR FRANCHISE</span><b>${esc(NAME[saved.team] || saved.team)}</b>
-          <span>${saved.screen === "draft" ? `${saved.year} draft in progress` : `${saved.year} · ${saved.seasons} season${saved.seasons === 1 ? "" : "s"} played${saved.rings ? ` · ${saved.rings} ring${saved.rings > 1 ? "s" : ""} 🏆` : ""}`}</span></div>
-          <button class="start" id="fr-continue">Continue</button>
-        </div>
-        <p class="in-note">Saved on this device. Picking a team below starts a new franchise and replaces it.</p>` : ""}
+        <button class="cr-link cr-back" id="fr-menu">← Franchise menu</button>
         <p class="pg-text">Build a team from <b>every active NFL player</b>. Draft 22 starters in 22 rounds against 31 GMs, then play the real ${D.season} schedule. Make the playoffs, win the Super Bowl.</p>
         <ul class="gm-rules">
           <li><b>22 rounds:</b> QB, RB, 3 WR, TE, 2 OT, 3 interior line, 2 edge, 2 DL, 2 LB, 3 CB, 2 S.</li>
@@ -138,15 +223,12 @@
         ${best ? `<p class="in-note">Your best: <b>${esc(best.text)}</b></p>` : ""}
         <h2 class="fr-h2">Settings</h2>
         ${settingsHTML()}
-        <h2 class="fr-h2">${saved ? "Or start a new one" : "Pick your team"}</h2>
+        <h2 class="fr-h2">Pick your team</h2>
         <div class="fr-teams">${teams.map((t) => `<button class="fr-team" data-t="${t}">${gm(t, "neutral", 40)}<span>${esc(short(t))}</span></button>`).join("")}</div>
       </section>`;
     app.querySelectorAll(".fr-team").forEach((b) => b.addEventListener("click", () => startDraft(b.dataset.t)));
     bindSettings(() => { const y = window.scrollY; showPickTeam(); window.scrollTo(0, y); });
-    const cont = $("fr-continue");
-    if (cont) cont.addEventListener("click", () => {
-      try { resumeGame(saved); } catch (e) { app.insertAdjacentHTML("afterbegin", `<p class="in-note fr-warn">That save couldn't be opened. Start a new franchise below.</p>`); }
-    });
+    $("fr-menu").addEventListener("click", () => { showMenu(); window.scrollTo(0, 0); });
   }
 
   // ---------- 2. the draft ----------
@@ -165,6 +247,7 @@
   }
 
   function startDraft(team) {
+    fid = newFid();
     me = team;
     const rec = standings2026();
     // a new random order every draft
@@ -775,16 +858,6 @@
     renderHub(true);
   }
 
-  // no browser pop-ups: a second tap on the button confirms
-  let newArmed = 0;
-  function confirmNew() {
-    const b = $("fr-again");
-    if (Date.now() - newArmed < 4000) return true;
-    newArmed = Date.now();
-    b.textContent = "Tap again to start over";
-    setTimeout(() => { if (b.isConnected) b.textContent = "New franchise"; }, 4000);
-    return false;
-  }
 
   // ---------- 5. the offseason: everyone gets a year older ----------
 
@@ -1255,7 +1328,7 @@
       <button class="fh-tile" data-act="tab:trades"><span>Your picks</span><b>${myPicks.filter((k) => k.round === 1).length} first${myPicks.filter((k) => k.round === 1).length === 1 ? "" : "s"}</b><em>${myPicks.length} picks in 2 drafts</em></button>
     </div>`;
     if (stage === "results") {
-      h += `<div class="bz-buttons"><button class="secondary" id="fr-share">Share</button><button class="secondary" id="fr-again">New franchise</button></div><p class="in-note" id="fr-share-note" role="status"></p>`;
+      h += `<div class="bz-buttons"><button class="secondary" id="fr-share">Share</button><button class="secondary" id="fr-again">New franchise</button><button class="secondary" id="fr-loadh">Load</button></div><p class="in-note" id="fr-share-note" role="status"></p>`;
       const po = season.po, myGames = po.log.filter((g) => g.a === me || g.h === me);
       const gameRow = (g, label) => { const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${label}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}${g.star ? `<i class="fh-gstar">${esc(g.star)}</i>` : ""}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
       if (myGames.length) h += `<h2 class="fr-h2">Your playoff run</h2><ol class="fr-games">${myGames.map((g) => gameRow(g, ROUND_NAMES[g.round].replace("Conference Championship", "Conf. title"))).join("")}</ol>`;
@@ -1277,7 +1350,7 @@
     }
     if (history.length > 1) h += `<details class="fh-more"><summary>Franchise history${rings ? ` · ${rings} ring${rings > 1 ? "s" : ""} 🏆` : ""}</summary><ol class="fr-hist">${history.slice().reverse().map((x) => `<li class="${x.champ ? "champ" : ""}"><span>${x.year}</span><b>${x.record}</b><span>${esc(x.result)}${x.champ ? " 🏆" : ""}</span></li>`).join("")}</ol></details>`;
     h += `<h2 class="fr-h2">Settings</h2>${settingsHTML()}`;
-    if (stage === "offseason") h += `<button class="secondary gm-wide" id="fr-again">New franchise</button>`;
+    if (stage === "offseason") h += `<div class="bz-buttons"><button class="secondary" id="fr-again">➕ New franchise</button><button class="secondary" id="fr-loadh">📂 Load a franchise</button></div>`;
     return h;
   }
 
@@ -1625,7 +1698,9 @@
     // home
     bindSettings(() => renderHub());
     const again = $("fr-again");
-    if (again) again.addEventListener("click", () => { if (history.length < 2 || confirmNew()) showPickTeam(); });
+    if (again) again.addEventListener("click", newFranchise);              // your franchise stays saved, so no "are you sure"
+    const loadH = $("fr-loadh");
+    if (loadH) loadH.addEventListener("click", () => { showLoad(); window.scrollTo(0, 0); });
     const shareBtn = $("fr-share");
     if (shareBtn) shareBtn.addEventListener("click", () => share(season.sum.text, season.sum.record, season.sum.result, season.sum.mood));
   }
