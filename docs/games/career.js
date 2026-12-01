@@ -1702,11 +1702,11 @@
     const m = S.me, sk = SKILLS[m.pos];
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
     let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
-      <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your ${esc(POS[m.pos].arch.find((a) => a[0] === m.arch)?.[1] || "style")} style sets each skill's max and how much it counts. A skill at its max counts as a 99.</p></div></div>
+      <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your ${esc(POS[m.pos].arch.find((a) => a[0] === m.arch)?.[1] || "style")} style sets each skill's max. Max out your style to reach 99.</p></div></div>
       <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk.map((name, i) => {
         const v = m.skills[i], c = skillCost(v), P = skillPlan(m), cap = P.cap[i], can = m.sp >= c && v < cap;
-        const tag = P.order[0] === i ? "⭐ " : "", pct = Math.round(P.w[i] * 100);
-        return `<div class="cr-sk"><span>${tag}${esc(name)}<small class="cr-skcap">max ${cap} · counts ${pct}%</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
+        const tag = P.order[0] === i ? "⭐ " : "";
+        return `<div class="cr-sk"><span>${tag}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
       }).join("")}</div>
       <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${milestones().map(([t, ids]) => {
         const got = m.abil[t];
