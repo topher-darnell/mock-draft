@@ -680,6 +680,7 @@
   function nextSeason() {
     const m = S.me;
     m.age++; m.yearsPro++;
+    m.inj = 0;                                        // a new season: you're healthy again
     // the body: young players grow, older ones slow down
     m.sp = (m.sp || 0) + (m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
     // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
