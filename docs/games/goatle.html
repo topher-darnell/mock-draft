@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GOATle: Guess the NFL Legend · Big Head GM</title>
+  <meta name="description" content="GOATle is a free daily NFL legends guessing game. Guess the mystery all-time great in 6 tries from his position, team, jersey number, all-time rank, rings and college. Play daily or unlimited.">
+  <link rel="canonical" href="https://bigheadgm.com/games/goatle.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Big Head GM">
+  <meta property="og:title" content="GOATle: guess today&#x27;s mystery NFL legend">
+  <meta property="og:description" content="GOATle is a free daily NFL legends guessing game. Guess the mystery all-time great in 6 tries from his position, team, jersey number, all-time rank, rings and college. Play daily or unlimited.">
+  <meta property="og:url" content="https://bigheadgm.com/games/goatle.html">
+  <meta property="og:image" content="https://bigheadgm.com/icons/og-image.jpg?v=5">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="../manifest.json?v=5">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=5">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=5">
+  <meta name="theme-color" content="#10151C">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../style.css?v=142">
+  
+  <script>try{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro/.test(location.search);if(a&&!sessionStorage.getItem("bhg-intro")){document.documentElement.classList.add("intro-pending");setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)}}catch(e){}</script>
+</head>
+<body class="info-page game-page">
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../" aria-label="Big Head GM home">
+        <span class="brand-tile"><img src="../icons/mascot-head.png?v=5" alt="" width="40" height="40"></span>
+        <span class="brand-word">BIG HEAD <span>GM</span></span>
+      </a>
+      <a class="header-cta" href="../?start=1">Start <span class="cta-long">mock </span>draft</a>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Site"><div class="wrap site-nav-row"><a href="../">Home</a><a href="../?start=1">Mock draft</a><a href="../players/">Big board</a><a href="../teams/">Team mocks</a><a href="../odds.html">#1 pick odds</a><a href="../awards.html">Award odds</a><a href="../experts.html">Expert mocks</a><a href="../insights.html">1,000 drafts</a><a href="../fantasy.html">Fantasy</a><a href="../my-team.html">My Team</a><a href="../games/" aria-current="page">Games</a><a href="../scores.html">Scores &amp; News</a></div></nav>
+
+  <main class="wrap pg-main">
+    
+
+    <div class="gm-shell pl-shell gt-shell" id="goatle">
+      <div class="gm-top">
+        <div><p class="eyebrow" id="pl-eyebrow">DAILY</p><h1 class="gm-title">GOATle</h1></div>
+        <a class="gm-exit" href="./">All games</a>
+      </div>
+      <div class="in-chips pl-modes" id="pl-modes">
+        <button class="filter active" data-mode="daily" aria-pressed="true">Daily</button>
+        <button class="filter" data-mode="unlimited" aria-pressed="false">Unlimited</button>
+        <button class="filter" data-mode="help" aria-pressed="false">How to play</button>
+        <button class="filter" data-mode="stats" aria-pressed="false">Stats</button>
+      </div>
+
+      <section class="gm-panel" id="pl-help" hidden>
+        <p class="pg-text">Guess the mystery <b>NFL legend</b> in <b>6 tries</b>. Every answer is on the Big Head GM all-time list of the 27 greatest players ever. After each guess, every box tells you how close you are.</p>
+        <ul class="gm-rules">
+          <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same position group, a team in the same division, jersey number within 2, all-time rank within 3, rings within 1.</li>
+          <li>Arrows tell you about the <b>mystery legend</b> compared with your guess: <b>↑ Higher / ↓ Lower</b> number, <b>↑ Better / ↓ Worse</b> all-time rank (better means closer to #1), <b>↑ More / ↓ Fewer</b> rings.</li>
+          <li><b>Team</b> is the team he's best known for. <b>Rings</b> are Super Bowl wins (NFL titles for players before the Super Bowl).</li>
+        </ul>
+        <p class="pg-text">The daily legend is the same for everyone and changes at midnight Eastern. Unlimited gives you a new legend every round.</p>
+        <button class="start gm-wide" id="pl-help-close">Play</button>
+      </section>
+
+      <section class="gm-panel" id="pl-stats" hidden>
+        <div class="pl-statrow" id="pl-statrow"></div>
+        <h2 class="home-h2">Guesses (daily)</h2>
+        <div class="pl-dist" id="pl-dist"></div>
+        <button class="start gm-wide" id="pl-stats-close">Back to the game</button>
+      </section>
+
+      <section class="gm-panel" id="pl-game">
+        <div class="pl-mystery" id="pl-mystery" aria-hidden="true"></div>
+        <p class="in-note pl-count" id="pl-count">Guess 1 of 6</p>
+        <div class="pl-head" aria-hidden="true"><span>Pos</span><span>Team</span><span>#</span><span>Rank</span><span>Rings</span><span>College</span></div>
+        <ol class="pl-board" id="pl-board" aria-live="polite"></ol>
+        <div class="pl-search">
+          <label class="sr-only" for="pl-input">Guess a legend</label>
+          <input id="pl-input" type="search" placeholder="Type a legend's name" autocomplete="off" autocapitalize="words" spellcheck="false">
+          <ul class="pl-suggest" id="pl-suggest" role="listbox" hidden></ul>
+        </div>
+        <div class="pl-done" id="pl-done" hidden>
+          <div class="pl-reveal">
+            <span class="pl-gm" id="pl-gm"></span>
+            <div><p class="pl-result" id="pl-result"></p><a class="pl-name" id="pl-answer" href="#"></a><span class="pl-meta" id="pl-meta"></span></div>
+          </div>
+          <p class="bz-squares pl-squares" id="pl-squares" aria-hidden="true"></p>
+          <div class="bz-buttons">
+            <button class="secondary" id="pl-share">Share</button>
+            <button class="start" id="pl-next">Play unlimited</button>
+          </div>
+          <p class="in-note" id="pl-share-note" role="status"></p>
+          <p class="in-note" id="pl-countdown"></p>
+          <p class="in-note">Chase these legends yourself in <a href="career.html">Career mode</a>.</p>
+        </div>
+        <button class="pl-giveup" id="pl-giveup">Give up</button>
+      </section>
+      <section class="nl" data-from="goatle" hidden>
+      <h2>Get the weekly mock</h2>
+      <p>One email a week: the new top 10, the biggest risers and fallers, and the #1 pick odds. Free, no spam, unsubscribe anytime.</p>
+      <form class="nl-form" method="post">
+        <label class="sr-only" for="nl-email-goatle">Email address</label>
+        <input id="nl-email-goatle" type="email" name="email_address" placeholder="you@email.com" autocomplete="email" required>
+        <button class="pg-button" type="submit">Sign up</button>
+      </form>
+      <p class="nl-note" role="status"></p>
+    </section>
+    </div>
+    <script type="application/json" id="pl-data">[["Tom Brady","QB","NE","New England Patriots",12,1,7,"Michigan","2000–22"],["Jerry Rice","WR","SF","San Francisco 49ers",80,2,3,"Mississippi Valley State","1985–2004"],["Lawrence Taylor","EDGE","NYG","New York Giants",56,3,2,"North Carolina","1981–93"],["Joe Montana","QB","SF","San Francisco 49ers",16,4,4,"Notre Dame","1979–94"],["Jim Brown","RB","CLE","Cleveland Browns",32,5,1,"Syracuse","1957–65"],["Walter Payton","RB","CHI","Chicago Bears",34,6,1,"Jackson State","1975–87"],["Peyton Manning","QB","IND","Indianapolis Colts",18,7,2,"Tennessee","1998–2015"],["Barry Sanders","RB","DET","Detroit Lions",20,8,0,"Oklahoma State","1989–98"],["Ray Lewis","LB","BAL","Baltimore Ravens",52,9,2,"Miami (FL)","1996–2012"],["Reggie White","EDGE","PHI","Philadelphia Eagles",92,10,1,"Tennessee","1985–2000"],["Dan Marino","QB","MIA","Miami Dolphins",13,11,0,"Pittsburgh","1983–99"],["Dick Butkus","LB","CHI","Chicago Bears",51,12,0,"Illinois","1965–73"],["Bruce Smith","EDGE","BUF","Buffalo Bills",78,13,0,"Virginia Tech","1985–2003"],["Mean Joe Greene","IDL","PIT","Pittsburgh Steelers",75,14,4,"North Texas","1969–81"],["Randy Moss","WR","MIN","Minnesota Vikings",84,15,0,"Marshall","1998–2012"],["Aaron Donald","IDL","LAR","Los Angeles Rams",99,16,1,"Pittsburgh","2014–23"],["Deion Sanders","CB","DAL","Dallas Cowboys",21,17,2,"Florida State","1989–2005"],["Tony Gonzalez","TE","KC","Kansas City Chiefs",88,18,0,"California","1997–2013"],["Alan Page","IDL","MIN","Minnesota Vikings",88,19,0,"Notre Dame","1967–81"],["Ronnie Lott","S","SF","San Francisco 49ers",42,20,4,"USC","1981–94"],["Rod Woodson","CB","PIT","Pittsburgh Steelers",26,21,1,"Purdue","1987–2003"],["Jack Lambert","LB","PIT","Pittsburgh Steelers",58,22,4,"Kent State","1974–84"],["Ed Reed","S","BAL","Baltimore Ravens",20,23,1,"Miami (FL)","2002–13"],["Night Train Lane","CB","DET","Detroit Lions",81,24,0,"Scottsbluff JC","1952–65"],["Calvin Johnson","WR","DET","Detroit Lions",81,25,0,"Georgia Tech","2007–15"],["Emlen Tunnell","S","NYG","New York Giants",45,26,2,"Iowa","1948–61"],["Rob Gronkowski","TE","NE","New England Patriots",87,27,4,"Arizona","2010–21"]]</script>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <img class="footer-logo" src="../icons/logo-banner-small.webp?v=5" alt="Big Head GM" width="400" height="225" loading="lazy">
+      <div class="footer-text">
+        <p><b>Big Head GM</b> · a free 2027 NFL mock draft simulator. <a href="../?start=1">Run your own mock</a><span class="app-link"> · <a href="../app.html">Get the app</a></span> · <a href="../privacy.html">Privacy</a> · <a href="../support.html">Support</a></p>
+        <p>Big board: Pro Football Network consensus · Draft order: Tankathon · Team needs: NFL.com · Updated November 30, 2026</p>
+        <p>Not affiliated with the NFL or any NFL team. Every GM is an original character.</p>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="gd-tabs" aria-label="Sections"><a class="t-home" href="../"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a class="t-team" href="../my-team.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Team</a><a class="t-draft" href="../?start=1"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Draft</a><a class="t-games" href="../games/" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/></svg>Games</a><a class="t-news" href="../scores.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>Scores</a></nav>
+  <script src="../gm.js?v=6"></script>
+  <script src="../site.js?v=2"></script>
+  <script src="../newsletter.js?v=1"></script>
+  <script src="../getapp.js?v=13"></script>
+  <script src="../appfeel.js?v=4"></script>
+  <script src="../games/mystery.js?v=2"></script>
+  <script src="../games/goatle.js?v=2"></script>
+  <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
+  <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

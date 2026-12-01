@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-title" content="Big Head GM">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=141">
+  <link rel="stylesheet" href="style.css?v=142">
   <script>try{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro\b/.test(location.search);if(a&&!sessionStorage.getItem("bhg-intro")){document.documentElement.classList.add("intro-pending");setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)}}catch(e){}</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
           </a>
           <div class="fx-card fx-gm">
             <span class="fx-eye">Daily games <b class="fx-num"></b></span>
-            <span class="fx-name">Fantasle, Prospectle &amp; 17-0</span>
+            <span class="fx-name">Today's games</span>
             <a class="fx-mini fx-fl" href="games/fantasle.html" data-game="fl">
               <span class="fx-board" aria-hidden="true"><span class="fx-row"><i class="g">WR</i><i class="g">SEA</i><i class="g">25.7</i><i class="g">9</i></span></span>
               <span class="fx-mini-name">Fantasle</span>
@@ -89,6 +89,13 @@
               <span class="fx-board" aria-hidden="true"><span class="fx-row"><i class="g">SEC</i><i class="g">WR</i><i class="g">6-2</i><i class="g">#7</i></span></span>
               <span class="fx-mini-name">Prospectle</span>
               <span class="fx-line">Guess the 2027 draft prospect.</span>
+              <span class="fx-status" hidden></span>
+              <span class="fx-go">Play →</span>
+            </a>
+            <a class="fx-mini fx-gt" href="games/goatle.html" data-game="gt">
+              <span class="fx-board" aria-hidden="true"><span class="fx-row"><i class="g">WR</i><i class="g">SF</i><i class="g">#80</i><i class="g">💍3</i></span></span>
+              <span class="fx-mini-name">GOATle</span>
+              <span class="fx-line">Guess the NFL legend.</span>
               <span class="fx-status" hidden></span>
               <span class="fx-go">Play →</span>
             </a>
@@ -143,7 +150,7 @@
               a.classList.add("fx-done");
               go.textContent = "Result →";
             } else if (d && d.day === day && d.guesses && d.guesses.length) {
-              st.hidden = false; st.textContent = d.guesses.length + " of 8 used";
+              st.hidden = false; st.textContent = d.guesses.length + " of " + (d.max || 8) + " used";
               go.textContent = "Keep going →";
             } else if (s && s.streak > 0) {
               st.hidden = false; st.textContent = "🔥 " + s.streak + "-day streak";

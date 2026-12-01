@@ -33,9 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "141", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "142", "6", "2"
 CAREER_V = "40"
-SAVES_V = "1"       # bump when games/saves.js changes     # bump when career.js changes
+SAVES_V = "1"
+GOATLE_V = "2"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "53"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
@@ -1128,6 +1129,12 @@ def games_pages():
     <h2 class="home-h2 gh-h2">Daily games <span class="gh-badge">NEW</span></h2>
     <p class="in-note">A new mystery player every day at midnight Eastern. Share your score and see if your friends can beat it.</p>
     <div class="gh-grid gh-daily">
+      <a class="gh-card" href="goatle.html">
+        <span class="gh-art gh-pl" aria-hidden="true"><i class="g">WR</i><i class="y">SF</i><i class="g">#80</i><i>💍3</i></span>
+        <span class="gh-text"><b>GOATle <span class="gh-badge">NEW</span></b>
+          <span>Guess the mystery NFL legend in 6 tries from his position, team, number, all-time rank, rings and college. New legend every day, or play unlimited.</span>
+          <span class="pg-go">Play →</span></span>
+      </a>
       <a class="gh-card" href="prospectle.html">
         <span class="gh-art gh-pl" aria-hidden="true"><i class="g">SEC</i><i class="y">WR</i><i>6-2</i><i class="g">#7</i></span>
         <span class="gh-text"><b>Prospectle</b>
@@ -1299,6 +1306,110 @@ def games_pages():
     write("games/career.html", page("games/career.html", "Career: Create a Player and Play a Whole NFL Career · Big Head GM",
           "Career is a free NFL game: create a player, get drafted, play week by week, win awards, sign contracts, chase real NFL records and retire into the Hall of Fame.",
           career, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/career.js?v={CAREER_V}"), body_class="info-page game-page"))
+
+
+# ---------- GOATle (the daily guess-the-legend game) ----------
+# The Big Head GM all-time list, in order (same order as Career mode's Legends in docs/games/career.js).
+# [name, pos, team, team name, number, rings (Super Bowls; NFL titles before the Super Bowl), college, years]
+# Main team = where he played the most or is best known. Checked against Pro Football Hall of Fame and Wikipedia.
+GOATLE = [
+    ["Tom Brady", "QB", "NE", "New England Patriots", 12, 7, "Michigan", "2000–22"],
+    ["Jerry Rice", "WR", "SF", "San Francisco 49ers", 80, 3, "Mississippi Valley State", "1985–2004"],
+    ["Lawrence Taylor", "EDGE", "NYG", "New York Giants", 56, 2, "North Carolina", "1981–93"],
+    ["Joe Montana", "QB", "SF", "San Francisco 49ers", 16, 4, "Notre Dame", "1979–94"],
+    ["Jim Brown", "RB", "CLE", "Cleveland Browns", 32, 1, "Syracuse", "1957–65"],
+    ["Walter Payton", "RB", "CHI", "Chicago Bears", 34, 1, "Jackson State", "1975–87"],
+    ["Peyton Manning", "QB", "IND", "Indianapolis Colts", 18, 2, "Tennessee", "1998–2015"],
+    ["Barry Sanders", "RB", "DET", "Detroit Lions", 20, 0, "Oklahoma State", "1989–98"],
+    ["Ray Lewis", "LB", "BAL", "Baltimore Ravens", 52, 2, "Miami (FL)", "1996–2012"],
+    ["Reggie White", "EDGE", "PHI", "Philadelphia Eagles", 92, 1, "Tennessee", "1985–2000"],
+    ["Dan Marino", "QB", "MIA", "Miami Dolphins", 13, 0, "Pittsburgh", "1983–99"],
+    ["Dick Butkus", "LB", "CHI", "Chicago Bears", 51, 0, "Illinois", "1965–73"],
+    ["Bruce Smith", "EDGE", "BUF", "Buffalo Bills", 78, 0, "Virginia Tech", "1985–2003"],
+    ["Mean Joe Greene", "IDL", "PIT", "Pittsburgh Steelers", 75, 4, "North Texas", "1969–81"],
+    ["Randy Moss", "WR", "MIN", "Minnesota Vikings", 84, 0, "Marshall", "1998–2012"],
+    ["Aaron Donald", "IDL", "LAR", "Los Angeles Rams", 99, 1, "Pittsburgh", "2014–23"],
+    ["Deion Sanders", "CB", "DAL", "Dallas Cowboys", 21, 2, "Florida State", "1989–2005"],
+    ["Tony Gonzalez", "TE", "KC", "Kansas City Chiefs", 88, 0, "California", "1997–2013"],
+    ["Alan Page", "IDL", "MIN", "Minnesota Vikings", 88, 0, "Notre Dame", "1967–81"],
+    ["Ronnie Lott", "S", "SF", "San Francisco 49ers", 42, 4, "USC", "1981–94"],
+    ["Rod Woodson", "CB", "PIT", "Pittsburgh Steelers", 26, 1, "Purdue", "1987–2003"],
+    ["Jack Lambert", "LB", "PIT", "Pittsburgh Steelers", 58, 4, "Kent State", "1974–84"],
+    ["Ed Reed", "S", "BAL", "Baltimore Ravens", 20, 1, "Miami (FL)", "2002–13"],
+    ["Night Train Lane", "CB", "DET", "Detroit Lions", 81, 0, "Scottsbluff JC", "1952–65"],
+    ["Calvin Johnson", "WR", "DET", "Detroit Lions", 81, 0, "Georgia Tech", "2007–15"],
+    ["Emlen Tunnell", "S", "NYG", "New York Giants", 45, 2, "Iowa", "1948–61"],
+    ["Rob Gronkowski", "TE", "NE", "New England Patriots", 87, 4, "Arizona", "2010–21"],
+]
+
+
+def goatle_page():
+    rows = [[n, pos, ab, team, num, i + 1, rings, col, yrs] for i, (n, pos, ab, team, num, rings, col, yrs) in enumerate(GOATLE)]
+    data = json.dumps(rows, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    body = f"""
+    <div class="gm-shell pl-shell gt-shell" id="goatle">
+      <div class="gm-top">
+        <div><p class="eyebrow" id="pl-eyebrow">DAILY</p><h1 class="gm-title">GOATle</h1></div>
+        <a class="gm-exit" href="./">All games</a>
+      </div>
+      <div class="in-chips pl-modes" id="pl-modes">
+        <button class="filter active" data-mode="daily" aria-pressed="true">Daily</button>
+        <button class="filter" data-mode="unlimited" aria-pressed="false">Unlimited</button>
+        <button class="filter" data-mode="help" aria-pressed="false">How to play</button>
+        <button class="filter" data-mode="stats" aria-pressed="false">Stats</button>
+      </div>
+
+      <section class="gm-panel" id="pl-help" hidden>
+        <p class="pg-text">Guess the mystery <b>NFL legend</b> in <b>6 tries</b>. Every answer is on the Big Head GM all-time list of the {len(GOATLE)} greatest players ever. After each guess, every box tells you how close you are.</p>
+        <ul class="gm-rules">
+          <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same position group, a team in the same division, jersey number within 2, all-time rank within 3, rings within 1.</li>
+          <li>Arrows tell you about the <b>mystery legend</b> compared with your guess: <b>↑ Higher / ↓ Lower</b> number, <b>↑ Better / ↓ Worse</b> all-time rank (better means closer to #1), <b>↑ More / ↓ Fewer</b> rings.</li>
+          <li><b>Team</b> is the team he's best known for. <b>Rings</b> are Super Bowl wins (NFL titles for players before the Super Bowl).</li>
+        </ul>
+        <p class="pg-text">The daily legend is the same for everyone and changes at midnight Eastern. Unlimited gives you a new legend every round.</p>
+        <button class="start gm-wide" id="pl-help-close">Play</button>
+      </section>
+
+      <section class="gm-panel" id="pl-stats" hidden>
+        <div class="pl-statrow" id="pl-statrow"></div>
+        <h2 class="home-h2">Guesses (daily)</h2>
+        <div class="pl-dist" id="pl-dist"></div>
+        <button class="start gm-wide" id="pl-stats-close">Back to the game</button>
+      </section>
+
+      <section class="gm-panel" id="pl-game">
+        <div class="pl-mystery" id="pl-mystery" aria-hidden="true"></div>
+        <p class="in-note pl-count" id="pl-count">Guess 1 of 6</p>
+        <div class="pl-head" aria-hidden="true"><span>Pos</span><span>Team</span><span>#</span><span>Rank</span><span>Rings</span><span>College</span></div>
+        <ol class="pl-board" id="pl-board" aria-live="polite"></ol>
+        <div class="pl-search">
+          <label class="sr-only" for="pl-input">Guess a legend</label>
+          <input id="pl-input" type="search" placeholder="Type a legend's name" autocomplete="off" autocapitalize="words" spellcheck="false">
+          <ul class="pl-suggest" id="pl-suggest" role="listbox" hidden></ul>
+        </div>
+        <div class="pl-done" id="pl-done" hidden>
+          <div class="pl-reveal">
+            <span class="pl-gm" id="pl-gm"></span>
+            <div><p class="pl-result" id="pl-result"></p><a class="pl-name" id="pl-answer" href="#"></a><span class="pl-meta" id="pl-meta"></span></div>
+          </div>
+          <p class="bz-squares pl-squares" id="pl-squares" aria-hidden="true"></p>
+          <div class="bz-buttons">
+            <button class="secondary" id="pl-share">Share</button>
+            <button class="start" id="pl-next">Play unlimited</button>
+          </div>
+          <p class="in-note" id="pl-share-note" role="status"></p>
+          <p class="in-note" id="pl-countdown"></p>
+          <p class="in-note">Chase these legends yourself in <a href="career.html">Career mode</a>.</p>
+        </div>
+        <button class="pl-giveup" id="pl-giveup">Give up</button>
+      </section>
+      {signup("goatle")}
+    </div>
+    <script type="application/json" id="pl-data">{data}</script>"""
+    write("games/goatle.html", page("games/goatle.html", "GOATle: Guess the NFL Legend · Big Head GM",
+          "GOATle is a free daily NFL legends guessing game. Guess the mystery all-time great in 6 tries from his position, team, jersey number, all-time rank, rings and college. Play daily or unlimited.",
+          body, nav="games/", scripts=("games/mystery.js?v=2", f"games/goatle.js?v={GOATLE_V}"), body_class="info-page game-page", og_title="GOATle: guess today's mystery NFL legend"))
 
 
 # ---------- Prospectle (the daily guess-the-prospect game) ----------
@@ -2800,6 +2911,7 @@ def home_feature():
     fl = tiles([[("g", "WR"), ("g", "SEA"), ("g", "25.7"), ("g", "9")]])
     pl = tiles([[("g", "SEC"), ("g", "WR"), ("g", "6-2"), ("g", "#7")]])
     p17 = tiles([[("g", "W"), ("g", "W"), ("g", "W"), ("g", "17-0")]])
+    gt = tiles([[("g", "WR"), ("g", "SF"), ("g", "#80"), ("g", "💍3")]])
     return f"""<!-- home-feature:start (written by build_pages.py) -->
     <section class="fx" aria-labelledby="fx-h">
       <div class="wrap">
@@ -2828,7 +2940,7 @@ def home_feature():
           </a>
           <div class="fx-card fx-gm">
             <span class="fx-eye">Daily games <b class="fx-num"></b></span>
-            <span class="fx-name">Fantasle, Prospectle &amp; 17-0</span>
+            <span class="fx-name">Today's games</span>
             <a class="fx-mini fx-fl" href="games/fantasle.html" data-game="fl">
               <span class="fx-board" aria-hidden="true">{fl}</span>
               <span class="fx-mini-name">Fantasle</span>
@@ -2840,6 +2952,13 @@ def home_feature():
               <span class="fx-board" aria-hidden="true">{pl}</span>
               <span class="fx-mini-name">Prospectle</span>
               <span class="fx-line">Guess the 2027 draft prospect.</span>
+              <span class="fx-status" hidden></span>
+              <span class="fx-go">Play →</span>
+            </a>
+            <a class="fx-mini fx-gt" href="games/goatle.html" data-game="gt">
+              <span class="fx-board" aria-hidden="true">{gt}</span>
+              <span class="fx-mini-name">GOATle</span>
+              <span class="fx-line">Guess the NFL legend.</span>
               <span class="fx-status" hidden></span>
               <span class="fx-go">Play →</span>
             </a>
@@ -2894,7 +3013,7 @@ def home_feature():
               a.classList.add("fx-done");
               go.textContent = "Result →";
             }} else if (d && d.day === day && d.guesses && d.guesses.length) {{
-              st.hidden = false; st.textContent = d.guesses.length + " of 8 used";
+              st.hidden = false; st.textContent = d.guesses.length + " of " + (d.max || 8) + " used";
               go.textContent = "Keep going →";
             }} else if (s && s.streak > 0) {{
               st.hidden = false; st.textContent = "🔥 " + s.streak + "-day streak";
@@ -3174,7 +3293,7 @@ def sitemap(paths):
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -3205,6 +3324,7 @@ def main():
     write("my-team.html", my_team_page())
     games_pages()
     prospectle_page()
+    goatle_page()
     fantasle_page()
     perfect_page()
     home_blocks()
