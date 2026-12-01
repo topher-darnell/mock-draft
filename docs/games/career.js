@@ -1505,34 +1505,88 @@
     const p = S.legP || 0, nx = LEG_N - 1 - p;
     return `<button class="cr-goatline" data-goat>${p >= LEG_N ? "🐐 You're the GOAT · see the Legends list" : `🏛️ ${p ? `#${legRank(p)} all-time` : "Unranked"} · next up: ${nx === 0 ? "👑 ???" : esc(LEGENDS[nx][0])}`} →</button>`;
   }
+  // ---------- the Legends lane: left (#129) to right (#1), your player runs past the legends ----------
+  // a cartoon look for each legend, the same every time (made up from his name, not a likeness)
+  function legLook(name) {
+    let h = 2166136261;
+    for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const r = (n) => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return (h >>> 0) % n; };
+    return { skin: r(6), top: r(9), eyes: [0, 0, 1, 3, 4][r(5)], brows: r(4), mouth: [0, 1, 3, 3][r(4)], beard: [0, 0, 1, 2, 3, 4, 5][r(7)], glasses: [0, 0, 0, 0, 0, 1][r(6)], outfit: r(8) };
+  }
+  const LANE_W = 84;
+  const lastName = (n) => n.split(" ").slice(-1)[0];
+  function legSlot(i, st, at) {
+    const L = LEGENDS[i], hid = st === "hid";
+    const sil = `<i class="cr-sil"></i>`;
+    const pic = hid ? sil : avatar(legLook(L[0]), st === "done" ? "sad" : "neutral", 64, false, sil);
+    return `<button class="cr-ls ${st}${at != null ? " run" : ""}"${at != null ? ` style="--at:${at.toFixed(2)}s"` : ""}${hid ? " disabled" : ` data-lg="${i}"`}>
+      <span class="cr-lsr">#${st === "done" ? i + 2 : i + 1}</span>${pic}<b>${hid ? (i === 0 ? "👑 ???" : "???") : esc(lastName(L[0]))}</b></button>`;
+  }
+  function meSlot(run, rank) {
+    return `<div class="cr-ls me${run ? " run" : ""}"${run ? ` style="--k:${run.k};--t:${run.t.toFixed(2)}s;--bobs:${run.bobs}"` : ""}>
+      <span class="cr-lsr">${rank ? `#${rank}` : "YOU"}</span>${avatar(S.me.look, "happy", 78, false, `<i class="cr-sil me"></i>`)}<b>${esc(lastName(S.me.name))}</b></div>`;
+  }
+  // timing for a run past k legends: when you reach each one
+  function runPlan(k) {
+    const t = 0.5 + k * 0.55, dist = k * LANE_W + 40;
+    return { k, t, bobs: Math.max(2, Math.round(t / 0.3)), at: (j) => 0.3 + t * (40 + j * LANE_W + LANE_W / 2) / dist };
+  }
+  // everything you've won, all in one place
+  function trophyCase() {
+    const m = S.me, aw = m.awards || [], cnt = (x) => aw.filter((w) => w.a === x).length;
+    const known = ["MVP", "Offensive Player of the Year", "Defensive Player of the Year", "Offensive Rookie of the Year", "Defensive Rookie of the Year", "First-team All-Pro", "Pro Bowl"];
+    const T = [["💍", m.rings || 0, m.rings === 1 ? "Ring" : "Rings"], ["🏆", cnt("MVP"), "MVP"],
+      POS[m.pos].off ? ["⭐", cnt("Offensive Player of the Year"), "Off. Player of the Year"] : ["⭐", cnt("Defensive Player of the Year"), "Def. Player of the Year"],
+      ["🥇", cnt("First-team All-Pro"), "First-team All-Pro"], ["🎖️", cnt("Pro Bowl"), "Pro Bowl"],
+      ["🌱", cnt("Offensive Rookie of the Year") + cnt("Defensive Rookie of the Year"), "Rookie of the Year"]];
+    const other = {};
+    aw.forEach((w) => { if (!known.includes(w.a)) other[w.a] = (other[w.a] || 0) + 1; });
+    Object.entries(other).forEach(([a, n]) => T.push(["🏅", n, a]));
+    const car = m.car || {}, seasons = (m.seasons || []).length;
+    const stats = (KEY[m.pos] || []).slice(0, 3).map((k) => [Number(car[k] || 0), STAT_NAME[k] || k, k === "sk" ? 1 : 0]);
+    return `<div class="cr-trophy"><h3>🏛️ Trophy case</h3><div class="cr-tc">${T.map(([e, n, l]) => `<div class="${n ? "" : "zero"}"><span>${e}</span><b>${n}</b><em>${esc(l)}</em></div>`).join("")}</div>
+      <div class="cr-tcs">${S.hof ? `<span class="cr-lgc hof">🏛️ ${esc(S.hof)}</span>` : ""}<span class="cr-lgc">Legacy ${hofScore()}</span><span class="cr-lgc">${seasons} season${seasons === 1 ? "" : "s"}</span>
+      ${stats.map(([v, l, d]) => `<span class="cr-lgc">${(d ? v.toFixed(1).replace(/\.0$/, "") : Math.round(v).toLocaleString())} ${esc(l.toLowerCase().replace("tds", "TDs"))}</span>`).join("")}</div></div>`;
+  }
   function legendsView() {
     const p = S.legP || 0, nx = LEG_N - 1 - p, me = hofScore(), rank = legRank(p);
+    // the run plays once, the first time you open the list after a season where you climbed
+    const lg = S.off && S.off.leg, ran = lg && lg.to > lg.from && ui.laneRan !== `${S.year}-${lg.to}`;
+    const k = ran ? Math.min(8, lg.to - lg.from) : 0, plan = k ? runPlan(k) : null;
+    if (ran) ui.laneRan = `${S.year}-${lg.to}`;
     let h = `<div class="cr-goat${p >= LEG_N ? " is" : ""}"><span>${p >= LEG_N ? "🐐 THE GOAT" : rank ? `#${rank} ALL-TIME` : "UNRANKED"}</span><b>${esc(S.me.name)}</b>
-      ${nx >= 0 ? meter("Legacy", me, legNeed(nx), "hof") + `<p class="in-note">${Math.max(0, legNeed(nx) - me)} more legacy to pass ${nx === 0 ? "#1" : esc(LEGENDS[nx][0])}. You move up at the end of each season.</p>` : `<p class="in-note">You passed all ${LEG_N}. Nobody has done more.</p>`}</div>
-      <p class="in-note">Legacy comes from All-Pros, Pro Bowls, MVPs, Player of the Year awards, rings, records and career stats. Legends above you stay hidden until you're chasing them.</p><ol class="cr-legends">`;
-    for (let i = 0; i < nx; i++) h += `<li class="cr-lgr hid${i === 0 ? " one" : ""}"><span class="cr-lgn">#${i + 1}</span><div><b>${i === 0 ? "👑 ???" : "???"}</b><em>Keep climbing to find out</em></div></li>`;
-    if (nx === 0) h += `<li class="cr-lgr hid one next"><span class="cr-lgn">#1</span><div><b>👑 ???</b><em>The greatest ever. Pass him to find out who he is.</em><small>Legacy ${legNeed(0)} to pass</small></div></li>`;
-    else if (nx > 0) h += legRow(LEGENDS[nx], nx + 1, "next", `<small>Legacy ${legNeed(nx)} to pass</small>`);
-    const cnt = (x) => S.me.awards.filter((w) => w.a === x).length, poy = cnt("Offensive Player of the Year") + cnt("Defensive Player of the Year");
-    const yrs = (S.me.seasons || []).length ? `${S.me.seasons[0].y}–${String(S.me.seasons[S.me.seasons.length - 1].y).slice(2)}` : "";
-    h += `<li class="cr-lgr me"><span class="cr-lgn">${rank ? `#${rank}` : "–"}</span><div><b>${esc(S.me.name)} (you)</b><em>${S.me.pos}${yrs ? ` · ${yrs}` : ""} · legacy ${me}</em>
-      <p>${legChips([S.me.name, S.me.pos, "", S.me.rings, cnt("MVP"), cnt("First-team All-Pro"), cnt("Pro Bowl")])}${poy ? `<span class="cr-lgc">${POS[S.me.pos].off ? "OPOY" : "DPOY"} ${poy}</span>` : ""}</p></div></li>`;
-    for (let i = nx + 1; i < LEG_N; i++) h += legRow(LEGENDS[i], i + 2, "done", `<small>Passed ✓</small>`);
-    return h + `</ol>`;
+      ${nx >= 0 ? meter("Legacy", me, legNeed(nx), "hof") + `<p class="in-note">${Math.max(0, legNeed(nx) - me)} more legacy to pass ${nx === 0 ? "#1" : esc(LEGENDS[nx][0])}. You move up at the end of each season.</p>` : `<p class="in-note">You passed all ${LEG_N}. Nobody has done more.</p>`}</div>`;
+    h += trophyCase();
+    h += `<div class="cr-lanehd"><span>⬅ #${LEG_N}</span><b>The climb</b><span>#1 👑 ➡</span></div><div class="cr-lane${plan ? " running" : ""}" data-k="${k}"${plan ? ` data-t="${plan.t}"` : ""}>`;
+    for (let i = LEG_N - 1; i > nx; i--) {
+      const j = k - (i - nx);                       // 0 = the first one you passed this season
+      h += legSlot(i, "done", plan && j >= 0 ? plan.at(j) : null);
+    }
+    h += meSlot(plan, rank);
+    for (let i = nx; i >= 0; i--) h += legSlot(i, i === nx && i > 0 ? "next" : "hid");
+    if (nx < 0) h += `<div class="cr-ls goatend"><span class="cr-lsr">🐐</span><i class="cr-goatico">🐐</i><b>GOAT</b></div>`;
+    h += `</div><ol class="cr-legends cr-lgsel" id="cr-lgsel">${nx > 0 ? legRow(LEGENDS[nx], nx + 1, "next", `<small>Next up · legacy ${legNeed(nx)} to pass</small>`) : nx === 0 ? `<li class="cr-lgr hid one next"><span class="cr-lgn">#1</span><div><b>👑 ???</b><em>The greatest ever. Pass him to find out who he is.</em><small>Legacy ${legNeed(0)} to pass</small></div></li>` : ""}</ol>
+      <p class="in-note">Tap a legend to see his résumé. Legacy comes from All-Pros, Pro Bowls, MVPs, Player of the Year awards, rings, records and career stats. Legends ahead of you stay hidden until you're chasing them.</p>`;
+    return h;
   }
-  // the end-of-season climb: who you passed, revealed one by one
+  // the end-of-season climb: your player runs past everyone you passed
   function legendClimb(lg) {
     if (!lg || lg.to <= lg.from) return "";
     const anim = ui.climbed !== S.year, passed = [];
     for (let i = LEG_N - 1 - lg.from; i >= LEG_N - lg.to; i--) passed.push(i);
-    const goat = lg.to >= LEG_N, more = Math.max(0, passed.length - 8), shown = passed.slice(more), step = shown.length > 5 ? 0.3 : 0.45;
-    const rows = (more ? `<li class="more"><em>…and ${more} more</em></li>` : "") + shown.map((i, j) => `<li style="animation-delay:${anim ? 0.6 + j * step : 0}s"><span class="cr-lgn">#${i + 1}</span><b>${esc(LEGENDS[i][0])}</b><em>${LEGENDS[i][1]} · ${LEGENDS[i][2]}</em></li>`).join("");
-    const nx = LEG_N - 1 - lg.to;
+    const goat = lg.to >= LEG_N, more = Math.max(0, passed.length - 8), shown = passed.slice(more);
+    const plan = anim ? runPlan(shown.length) : null, nx = LEG_N - 1 - lg.to;
     if (anim) ui.climbed = S.year;
-    return `<div class="cr-climb${anim ? " anim" : ""}${goat ? " goat" : ""}" style="--d:${0.6 + shown.length * step}s">
+    let lane = more ? `<div class="cr-ls morel"><span class="cr-lsr">&nbsp;</span><i class="cr-more">+${more}</i><b>more</b></div>` : "";
+    lane += shown.map((i, j) => legSlot(i, "done", plan ? plan.at(j) : null)).join("");
+    lane += meSlot(plan, legRank(lg.to));
+    lane += nx >= 0 ? legSlot(nx, nx > 0 ? "next" : "hid") : `<div class="cr-ls goatend"><span class="cr-lsr">🐐</span><i class="cr-goatico">🐐</i><b>GOAT</b></div>`;
+    const d = plan ? plan.t + 0.4 : 0;
+    return `<div class="cr-climb${anim ? " anim" : ""}${goat ? " goat" : ""}" style="--d:${d.toFixed(2)}s">
       <p class="cr-eye">${goat ? "🐐 GREATEST OF ALL TIME" : "🏛️ LEGENDS LIST"}</p>
+      <div class="cr-lane mini${plan ? " running" : ""}" data-k="${shown.length}"${plan ? ` data-t="${plan.t}"` : ""}>${lane}</div>
       <h2>${goat ? "You're the GOAT." : lg.from ? `#${legRank(lg.from)} → #${legRank(lg.to)}` : `You're on the list at #${legRank(lg.to)}`}</h2>
-      <p class="in-note">${passed.length === 1 ? "You passed" : `You passed ${passed.length} legends`}</p><ol>${rows}</ol>
+      <p class="in-note">${passed.length === 1 ? `You passed ${esc(LEGENDS[passed[0]][0])}` : `You passed ${passed.length} legends`}</p>
       ${goat ? `<p class="cr-goatsay">Nobody in the history of the game has done more than ${esc(S.me.name)}.</p>` : `<p class="cr-climbnext">Next up: <b>${nx === 0 ? "👑 #1. Who is he? Pass him to find out." : esc(LEGENDS[nx][0])}</b></p>`}
       <button class="cr-link" data-goat>See the full list</button></div>`;
   }
@@ -1714,6 +1768,26 @@
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
     on("[data-goat]", () => { ui.tab = "stats"; ui.stv = "legends"; render(true); });
+    on("[data-lg]", (el) => {
+      const i = Number(el.dataset.lg), box = by("cr-lgsel"), p = S.legP || 0;
+      app.querySelectorAll(".cr-ls.sel").forEach((x) => x.classList.remove("sel")); el.classList.add("sel");
+      if (box) box.innerHTML = legRow(LEGENDS[i], i < LEG_N - p ? i + 1 : i + 2, i < LEG_N - p ? "next" : "done", `<small>${i < LEG_N - p ? `Next up · legacy ${legNeed(i)} to pass` : "Passed ✓"}</small>`);
+    });
+    app.querySelectorAll(".cr-lane").forEach((lane) => {
+      const meEl = lane.querySelector(".cr-ls.me"); if (!meEl) return;
+      const k = Number(lane.dataset.k) || 0, t = Number(lane.dataset.t) || 0;
+      const end = Math.max(0, meEl.offsetLeft + LANE_W * 1.5 - lane.clientWidth * 0.62);
+      if (!t || !lane.classList.contains("running")) { lane.scrollLeft = end; return; }
+      const start = Math.max(0, meEl.offsetLeft - k * LANE_W - 60 - 20);
+      lane.scrollLeft = start;
+      const t0 = performance.now() + 300;
+      const tick = (now) => {
+        const f = clamp((now - t0) / (t * 1000), 0, 1);
+        lane.scrollLeft = start + (Math.max(start, end) - start) * f;
+        if (f < 1 && lane.isConnected) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
     on("[data-po]", (el) => playPlayoffRound("none"));
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
