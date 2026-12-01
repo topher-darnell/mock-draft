@@ -4129,3 +4129,7 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-lgsel { margin-top: 10px; }
 /* fantasle: 9 boxes (OVR added) */
 #fantasle .pl-head, #fantasle .pl-tiles { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }
+/* career: skill ceilings from your style */
+.cr-sk i { position: relative; }
+.cr-sk i u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255,255,255,.7); text-decoration: none; }
+.cr-sk span .cr-skcap { display: block; font-size: 10.5px; font-weight: 600; opacity: .6; }

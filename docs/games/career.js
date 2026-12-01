@@ -177,7 +177,7 @@
     if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
     if (S && !(await shelve())) { render(); return; }
     await window.BHGSaves.del(SLOT(id));
-    S = next; freshUi(); if (S.me) fixStyle(S.me); fixLeg(); save();
+    S = next; freshUi(); if (S.me) { fixStyle(S.me); fixOvr(S.me); } fixLeg(); save();
     ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
   }
   function deleteCareer(id) {
@@ -330,7 +330,7 @@
       st.ff = Math.random() < 0.04 * u ? 1 : 0;
       if (st.sk > st.tk) st.tk = st.sk;
     }
-    if (hero) abilityBoost(st);
+    if (hero) { skillShape(st); abilityBoost(st); }
     return { st, played: true };
   }
   function abilityBoost(st) {
@@ -519,7 +519,6 @@
   const abilName = (id) => (ABILS[id] ? [ABILS[id].n, ABILS[id].d] : ABIL[id] ? (ABIL[id].length > 1 && !POS[S.me.pos].off ? ABIL[id][1] : ABIL[id][0]) : [id, ""]);
   const hasAb = (fx) => !!(S.me.abil && Object.values(S.me.abil).some((id) => id === fx || (ABILS[id] && ABILS[id].fx === fx)));
   const skillCost = (v) => (v < 80 ? 1 : v < 88 ? 2 : v < 94 ? 3 : 4);
-  const ovrOf = (sk) => Math.round(sk.reduce((a, b) => a + b, 0) / sk.length);
   // your style decides your best skills (best first), and your forty time moves your speed skill
   const STYLE_SKILLS = {
     QB: { pocket: [1, 2, 0, 3], dual: [3, 1, 2, 0], gun: [0, 2, 1, 3] },
@@ -532,21 +531,68 @@
     CB: { ballhawk: [2, 1, 0, 3], lockdown: [1, 3, 0, 2], physical: [3, 1, 0, 2] },
     S: { ballhawk: [2, 1, 0, 3], box: [3, 0, 1, 2], hybrid: [1, 3, 2, 0] }
   };
+  // your style also sets each skill's ceiling and how much it counts toward your overall.
+  // Best skill first: it can reach 99 and counts most. The last one tops out lower and counts least.
+  // A skill at its ceiling counts as a 99, so a pocket passer can be a 99 overall without being a runner.
+  const ARCH_CAP = [99, 99, 94, 82], ARCH_W = [0.34, 0.3, 0.22, 0.14];
+  const ARCH_CAP_X = { QB: { dual: [99, 99, 94, 86] }, TE: { block: [99, 99, 92, 80] } };
+  function skillPlan(m) {
+    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3], caps = ((ARCH_CAP_X[m.pos] || {})[m.arch]) || ARCH_CAP;
+    const cap = [99, 99, 99, 99], w = [0.25, 0.25, 0.25, 0.25];
+    order.forEach((sk, i) => { cap[sk] = caps[i]; w[sk] = ARCH_W[i]; });
+    return { cap, w, order };
+  }
+  const skillCap = (m, i) => skillPlan(m).cap[i];
+  function ovrOf(sk, m) {
+    const P = m && m.arch ? skillPlan(m) : { cap: [99, 99, 99, 99], w: [0.25, 0.25, 0.25, 0.25] };
+    return clamp(Math.round(sk.reduce((a, v, i) => a + P.w[i] * Math.min(99, v * 99 / P.cap[i]), 0)), 40, 99);
+  }
+  // how much each skill moves your stats (per point above or below your overall): [stat, change per point]
+  const SKILL_FX = {
+    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]]],
+    RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]]],
+    WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]]],
+    TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]]],
+    EDGE: [[["sk", 0.022]], [["sk", 0.01], ["tk", 0.008]], [["sk", 0.022]], [["tk", 0.016]]],
+    IDL: [[["tk", 0.01], ["sk", 0.01]], [["sk", 0.022]], [["tk", 0.02]], [["sk", 0.016]]],
+    LB: [[["tk", 0.016]], [["dint", 0.03], ["pd", 0.02]], [["sk", 0.03]], [["tk", 0.008]]],
+    CB: [[["pd", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.02], ["pd", 0.008]]],
+    S: [[["tk", 0.006], ["dint", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.016]]]
+  };
+  function skillShape(st) {
+    const m = S.me, fx = SKILL_FX[m.pos];
+    if (!fx || !m.skills) return;
+    const mult = {};
+    fx.forEach((list, i) => list.forEach(([k, per]) => { mult[k] = (mult[k] || 1) + per * (m.skills[i] - m.rating); }));
+    for (const k in mult) {
+      const x = (st[k] || 0) * clamp(mult[k], 0.6, 1.6);
+      st[k] = k === "sk" ? Math.round(x * 2) / 2 : Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
+    }
+    if (st.cmp > st.att) st.cmp = st.att;
+  }
   const SPEED_SKILL = { QB: 3, RB: 0, WR: 0, EDGE: 0, IDL: 3, LB: 3, CB: 0, S: 0 };
   const FORTY = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 };
   function initSkills(m) {
-    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3], off = [3, 1, -1, -3];
+    const { order, cap } = skillPlan(m), off = [7, 3, -3, -9], target = m.rating;
     if (Math.random() < 0.4) [off[1], off[2]] = [off[2], off[1]];             // a little variety, your best skill stays your best
     m.skills = [0, 0, 0, 0];
-    order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, 99); });
+    order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, cap[sk]); });
     const sp = SPEED_SKILL[m.pos];
     if (m.forty && sp != null) {                       // fast forty: more speed, a bit less elsewhere (your overall stays where the draft put you)
       const adj = Math.round((FORTY[m.pos] - m.forty) * 40), give = adj / 3;
-      m.skills = m.skills.map((v, i) => clamp(i === sp ? v + adj : Math.round(v - give), 40, 99));
+      m.skills = m.skills.map((v, i) => clamp(i === sp ? v + adj : Math.round(v - give), 40, cap[i]));
+    }
+    // keep your overall where the draft put you
+    for (let k = 0; k < 6; k++) {
+      const d = target - ovrOf(m.skills, m);
+      if (!d) break;
+      m.skills = m.skills.map((v, i) => clamp(v + d, 40, cap[i]));
     }
     m.sp = m.sp || 0; m.abil = m.abil || {}; m.styleFix = true;
-    m.rating = ovrOf(m.skills);
+    m.rating = ovrOf(m.skills, m);
   }
+  // older careers: rate them with the style-based overall
+  function fixOvr(m) { if (m && m.skills && m.arch && !m.ovr2) { m.ovr2 = true; m.rating = ovrOf(m.skills, m); } }
   // old saves: make sure the skill your style is built on is your best one (same overall)
   function fixStyle(m) {
     if (!m.skills || m.styleFix) return;
@@ -559,8 +605,8 @@
   const pendingAbility = () => milestones().find(([t]) => S.me.rating >= t && !S.me.abil[t]);
   function upgrade(i) {
     const m = S.me, c = skillCost(m.skills[i]);
-    if (m.sp < c || m.skills[i] >= 99) return;
-    m.sp -= c; m.skills[i]++; const before = m.rating; m.rating = ovrOf(m.skills);
+    if (m.sp < c || m.skills[i] >= skillCap(m, i)) return;
+    m.sp -= c; m.skills[i]++; const before = m.rating; m.rating = ovrOf(m.skills, m);
     if (m.rating > before) ui.msg = `Rating up to ${m.rating}!${pendingAbility() ? " New ability unlocked below." : ""}`;
     save(); render();
   }
@@ -806,7 +852,7 @@
     // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
     if (m.age >= 32) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 33 ? (Math.random() < 0.5 ? 1 : 0) : m.age <= 35 ? ri(0, 2) : ri(1, 2))
       - (m.age >= 34 && i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) && Math.random() < 0.5 ? 1 : 0), 40, 99));
-    m.rating = ovrOf(m.skills);
+    m.rating = ovrOf(m.skills, m);
     m.yrs--;
     ageLeague();
     rivalOffseason();
@@ -1656,10 +1702,11 @@
     const m = S.me, sk = SKILLS[m.pos];
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
     let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
-      <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your rating is the average of your 4 skills.</p></div></div>
+      <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your ${esc(POS[m.pos].arch.find((a) => a[0] === m.arch)?.[1] || "style")} style sets each skill's max and how much it counts. A skill at its max counts as a 99.</p></div></div>
       <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk.map((name, i) => {
-        const v = m.skills[i], c = skillCost(v), can = m.sp >= c && v < 99;
-        return `<div class="cr-sk"><span>${esc(name)}</span><i><b style="width:${v}%"></b></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= 99 ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
+        const v = m.skills[i], c = skillCost(v), P = skillPlan(m), cap = P.cap[i], can = m.sp >= c && v < cap;
+        const tag = P.order[0] === i ? "⭐ " : "", pct = Math.round(P.w[i] * 100);
+        return `<div class="cr-sk"><span>${tag}${esc(name)}<small class="cr-skcap">max ${cap} · counts ${pct}%</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
       }).join("")}</div>
       <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${milestones().map(([t, ids]) => {
         const got = m.abil[t];
@@ -1855,7 +1902,7 @@
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
     if (S && S.me && !S.me.look) S.me.look = randLook();
     if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
-    if (S && S.me) fixStyle(S.me);
+    if (S && S.me) { fixStyle(S.me); fixOvr(S.me); }
     if (S && (!S.id || !idx().some((x) => x.id === S.id))) save();
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
