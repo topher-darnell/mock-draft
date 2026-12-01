@@ -52,9 +52,9 @@ def mock_trades(sims):
         if t["round"] != 1 or t["pct"] < MIN_TRADE_PCT or len(out) >= MAX_MOCK_TRADES:
             continue
         picks = {t["pick"], *t["gave"]}
-        if t["to"] in used or t["from"] in used or picks & used:
+        if t["to"] in used or t["from"] in used or picks & used or ("p:" + t["player"]) in used:
             continue
-        used |= {t["to"], t["from"], *picks}
+        used |= {t["to"], t["from"], *picks, "p:" + t["player"]}
         out.append({"pick": t["pick"], "to": t["to"], "gave": t["gave"], "player": t["player"],
                     "why": f"This trade happens in {t['pct']:.0f}% of our {sims['sims']:,} simulated drafts."})
     return out

@@ -1212,9 +1212,13 @@ function cpuTradeUp(pick) {
   if (pick.round > 2 || (cpuDone[pick.round] || 0) >= (C.max[pick.round] || 0) || cpuDone.teams.has(owner)) return null;
   if (available.some((p) => p.lock === pick.pick)) return null;
   const best = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, 3);
+  const seen = new Set();                                              // each team only with its very next pick
   for (const later of draftOrder) {
     if (later.pick <= pick.pick) continue;
     if (later.pick > pick.pick + C.window) break;
+    if (seen.has(later.team)) continue;
+    seen.add(later.team);
+    if (later.pick - pick.pick < 2) continue;                          // nobody trades up one spot
     if (later.team === myTeam || later.team === owner || cpuDone.teams.has(later.team)) continue;
     const tn = needs[later.team] || [];
     for (const p of best) {
@@ -1231,8 +1235,10 @@ function cpuTradeUp(pick) {
       }
       if (Math.random() >= odds) continue;
       const need = value(pick) * TRADE_UP_PREMIUM;
-      const pool = draftOrder.filter((x) => x.team === later.team && x.pick > later.pick);
-      const { pkg, total } = buildPackage([later, ...pool], need);
+      // they always give up their next pick (the one they're moving up from), plus whatever else it takes
+      const rest = draftOrder.filter((x) => x.team === later.team && x.pick > later.pick);
+      const extra = buildPackage(rest, need - value(later));
+      const pkg = [later, ...extra.pkg], total = value(later) + extra.total;
       if (total < need || pkg.length > C.picks) continue;
       cpuDone[pick.round] = (cpuDone[pick.round] || 0) + 1;
       cpuDone.teams.add(later.team); cpuDone.teams.add(owner);

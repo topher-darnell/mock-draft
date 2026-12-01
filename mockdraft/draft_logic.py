@@ -42,11 +42,17 @@ def cpu_trade_up(pick, order, by_name, available, chart, user_teams, done):
         return None
     owner = by_name[pick.team]
     best = sorted(available, key=lambda p: expert_signal.value(p.rank, p.name))[:3]
+    seen = set()                                           # each team only with its very next pick
     for later in order:
         if later.number <= pick.number or later.team in user_teams or later.team == pick.team or later.team in done.get("teams", ()) or pick.team in done.get("teams", ()):
             continue
         if later.number > pick.number + CPU_TRADE_WINDOW:
             break
+        if later.team in seen:
+            continue
+        seen.add(later.team)
+        if later.number - pick.number < 2:
+            continue                                       # nobody trades up one spot
         team = by_name[later.team]
         for p in best:
             if later.number - expert_signal.value(p.rank, p.name) < CPU_TRADE_GAP:
@@ -63,9 +69,11 @@ def cpu_trade_up(pick, order, by_name, available, chart, user_teams, done):
                 continue
             if random.random() >= odds:
                 continue
-            pool = [x for x in order if x.team == team.name and x.number >= later.number]
+            # they always give up their next pick (that's the one they're moving up from), plus whatever else it takes
             from trades import build_package
-            package, total = build_package([later] + [x for x in pool if x is not later], chart[pick.number] * TRADE_UP_PREMIUM, chart)
+            rest = [x for x in order if x.team == team.name and x.number > later.number]
+            extra, extra_total = build_package(rest, chart[pick.number] * TRADE_UP_PREMIUM - chart[later.number], chart)
+            package, total = [later] + extra, chart[later.number] + extra_total
             if total < chart[pick.number] * TRADE_UP_PREMIUM or len(package) > CPU_TRADE_PICKS:
                 continue
             done[pick.round] = done.get(pick.round, 0) + 1
