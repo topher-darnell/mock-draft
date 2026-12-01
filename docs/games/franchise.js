@@ -36,6 +36,8 @@
   const ROUNDS = 22;
   const BEST_KEY = "bhg-franchise-best";
   const SAVE_KEY = "bhg-franchise-save";
+  // website on a wide screen: which screens use the full width (the CSS never applies it in the app)
+  const wideScreen = (on) => document.body.classList.toggle("fr-wide", on);
   // more than one franchise: the one you're playing lives in SAVE_KEY, the others sit on the shelf (see saves.js)
   const FIDX = "bhg-franchise-index", FSLOT = (id) => `bhg-franchise-slot-${id}`, MAX_FR = 9;
   const newFid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -67,7 +69,7 @@
 
   fetch("franchise-data.json?v=" + (app.dataset.v || "1"))
     .then((r) => r.json())
-    .then((data) => { D = data; showMenu(); })
+    .then((data) => { D = data; document.body.classList.add("fr-page"); showMenu(); })
     .catch(() => { app.innerHTML = `<p class="pg-text">Couldn't load the player list. Check your connection and refresh.</p>`; });
 
   // ---------- saving: the whole franchise lives on this device ----------
@@ -143,6 +145,7 @@
   const frSub = (x) => x.screen === "draft" ? `${x.year} draft in progress` : `${x.year} · ${x.seasons} season${x.seasons === 1 ? "" : "s"} played${x.rings ? ` · ${x.rings} ring${x.rings > 1 ? "s" : ""} 🏆` : ""}`;
   // the first screen: continue, start a new franchise, or load one
   function showMenu() {
+    wideScreen(false);
     const act = activeSave(), n = fidx().length;
     app.innerHTML = `<section class="gm-panel fr-menu">
       <img src="../icons/mascot-full.webp" alt="" width="120" height="120" class="cr-menuimg">
@@ -158,6 +161,7 @@
   }
   let delArmed = null;
   function showLoad(msg) {
+    wideScreen(false);
     const l = fidx(), act = readSave();
     app.innerHTML = `<section class="gm-panel">
       ${msg ? `<p class="in-note fr-warn">${esc(msg)}</p>` : ""}
@@ -208,6 +212,7 @@
   // ---------- 1. pick your team ----------
 
   function showPickTeam() {
+    wideScreen(true);
     const teams = Object.keys(DIV_OF).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     let best = null;
     try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "null"); } catch (e) { best = null; }
@@ -402,6 +407,7 @@
 
   // stay: re-draw in place (a filter, sort, tab or team change) without jumping back to the top
   function renderDraft(justTook, stay) {
+    wideScreen(true);
     const anchor = stay && app.querySelector(".fr-tabs");
     const before = anchor ? anchor.getBoundingClientRect().top : 0;
     const chipsLeft = stay && app.querySelector(".fr-chips") ? app.querySelector(".fr-chips").scrollLeft : 0;
@@ -419,7 +425,9 @@
         : justTook.rating < 70 ? pickOne(["Bold.", "I'm sure he's great in the locker room.", "We'll call that a project."])
         : pickOne(["Solid. Keep stacking.", "Good value right there.", "He fits what we do."]))
       : `Round ${round} · pick ${pickNo + 1} of ${32 * ROUNDS} · you pick #${order.indexOf(me) + 1} in round 1`;
-    app.innerHTML = `
+    const feed = lastPicks.length ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : "";
+    // on a wide screen (website only) the clock, your lineup and the latest picks sit in a column on the left
+    app.innerHTML = `<div class="frd"><aside class="frd-side">
       <div class="fr-clock">
         <div class="fr-clock-text">
           <span class="fr-eyebrow">${justTook ? "YOU TOOK" : `ON THE CLOCK · ROUND ${round}`}</span>
@@ -429,6 +437,9 @@
         ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
       </div>
       ${done ? "" : capBar(me)}
+      ${done || justTook ? "" : `<button class="secondary gm-wide fr-auto fr-auto-top" id="fr-auto">⚡ Auto-draft the rest for me</button>`}
+      ${!done && !justTook ? `<div class="frd-desk"><h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}${view === "players" ? feed : ""}</div>` : ""}
+      </aside><div class="frd-main">
       ${done || justTook ? "" : `
       <div class="fr-tabs" role="tablist">
         ${[["suggest", "Suggested"], ["players", "Available"], ["board", `Picks (${allPicks.length})`], ["teams", "Teams"]].map(([k, l]) => `<button class="fr-tab${view === k ? " on" : ""}" role="tab" aria-selected="${view === k}" data-v="${k}">${l}</button>`).join("")}
@@ -445,10 +456,9 @@
             <span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
             ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
           </li>`).join("")}
-      </ol>
-      <button class="secondary gm-wide fr-auto" id="fr-auto">Auto-draft the rest for me</button>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
+      </ol>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
       ${justTook || done ? `<h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}` : ""}
-      ${lastPicks.length && view === "players" ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : ""}`;
+      ${view === "players" ? `<div class="frd-phone">${feed}</div>` : ""}</div></div>`;
     app.querySelectorAll(".fr-tab").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; if (view === "board") boardRound = null; renderDraft(null, true); }));
     const sel = $("fr-team-pick");
     if (sel) sel.addEventListener("change", () => { viewTeam = sel.value; renderDraft(null, true); });
@@ -732,6 +742,7 @@
   }
 
   function showSeason() {
+    wideScreen(false);
     STR = {};
     for (const t in rosters) STR[t] = strength(t);
     const rec = {};
@@ -1289,6 +1300,7 @@
   }
 
   function renderHub(toTop) {
+    wideScreen(true);
     saveGame(stage === "results" ? "results" : "offseason");
     const y = window.scrollY;
     const body = { home: homeTab, team: teamTab, trades: tradesTab, signings: signingsTab, league: leagueTab }[hub.tab]();
@@ -1847,6 +1859,7 @@
 
   let rkFilter = "All";
   function renderRookieDraft() {
+    wideScreen(false);
     const n = rk.pick, round = Math.floor(n / 32) + 1;
     const myStarterAt = (sl) => rosters[me].filter((x) => x.slot === sl).sort((a, b) => b.rating - a.rating).slice(0, D.slots[sl]);
     const wouldStart = (p) => { const st = myStarterAt(p.slot); return st.length < D.slots[p.slot] || st[st.length - 1].rating < p.rating; };

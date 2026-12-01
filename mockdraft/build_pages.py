@@ -33,10 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "133", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "136", "6", "2"
 CAREER_V = "40"
 SAVES_V = "1"       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "48"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "50"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
 

@@ -4021,3 +4021,23 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .fr-menub small { display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }
 .fr-menub:disabled { opacity: .4; }
 .cr-savelist li > img, .cr-savelist li > .gm-img { flex: 0 0 auto; }
+/* ===== Franchise: auto-draft up top; website on a wide screen (never in the app) ===== */
+.fr-auto-top { margin: 10px 0 4px !important; }
+.frd-desk { display: none; }
+@media (min-width: 1000px) {
+  html:not(.in-app) body.fr-page.fr-wide .fr-shell { max-width: 1180px; }
+  html:not(.in-app) .frd { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; }
+  html:not(.in-app) .frd-side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; }
+  html:not(.in-app) .frd-side::-webkit-scrollbar { display: none; }
+  html:not(.in-app) .frd-side .fr-clock b { font-size: 26px; }
+  html:not(.in-app) .frd-desk { display: block; }
+  html:not(.in-app) .frd-phone { display: none; }
+  html:not(.in-app) .frd-main .fr-tabs { margin-top: 0; }
+  html:not(.in-app) .frd-main .fr-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  html:not(.in-app) .frd-main .fr-chips { flex-wrap: wrap; overflow: visible; }
+  /* the hub: more room per row */
+  html:not(.in-app) body.fr-page .fh-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:not(.in-app) body.fr-page .fr-teams { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  html:not(.in-app) body.fr-page .gm-panel { max-width: 1180px; }
+  html:not(.in-app) body.fr-page .fh-divs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
