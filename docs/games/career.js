@@ -413,10 +413,41 @@
   const hasAb = (fx) => !!(S.me.abil && Object.values(S.me.abil).some((id) => id === fx || (ABILS[id] && ABILS[id].fx === fx)));
   const skillCost = (v) => (v < 80 ? 1 : v < 88 ? 2 : v < 94 ? 3 : 4);
   const ovrOf = (sk) => Math.round(sk.reduce((a, b) => a + b, 0) / sk.length);
+  // your style decides your best skills (best first), and your forty time moves your speed skill
+  const STYLE_SKILLS = {
+    QB: { pocket: [1, 2, 0, 3], dual: [3, 1, 2, 0], gun: [0, 2, 1, 3] },
+    RB: { power: [1, 2, 0, 3], speed: [0, 2, 1, 3], receiving: [3, 2, 0, 1] },
+    WR: { deep: [0, 1, 3, 2], route: [2, 1, 3, 0], red: [1, 3, 2, 0] },
+    TE: { receiving: [0, 1, 3, 2], block: [2, 3, 0, 1], hybrid: [0, 2, 1, 3] },
+    EDGE: { speed: [0, 2, 3, 1], power: [1, 2, 3, 0], stand: [0, 2, 3, 1] },
+    IDL: { pass: [1, 3, 0, 2], nose: [2, 0, 1, 3], hybrid: [0, 1, 2, 3] },
+    LB: { tackle: [0, 3, 1, 2], rush: [2, 3, 0, 1], cover: [1, 3, 0, 2] },
+    CB: { ballhawk: [2, 1, 0, 3], lockdown: [1, 3, 0, 2], physical: [3, 1, 0, 2] },
+    S: { ballhawk: [2, 1, 0, 3], box: [3, 0, 1, 2], hybrid: [1, 3, 2, 0] }
+  };
+  const SPEED_SKILL = { QB: 3, RB: 0, WR: 0, EDGE: 0, IDL: 3, LB: 3, CB: 0, S: 0 };
+  const FORTY = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 };
   function initSkills(m) {
-    const off = [3, 1, -1, -3].sort(() => Math.random() - 0.5);
-    m.skills = off.map((o) => clamp(m.rating + o, 40, 99)); m.sp = m.sp || 0; m.abil = m.abil || {};
+    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3], off = [3, 1, -1, -3];
+    if (Math.random() < 0.4) [off[1], off[2]] = [off[2], off[1]];             // a little variety, your best skill stays your best
+    m.skills = [0, 0, 0, 0];
+    order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, 99); });
+    const sp = SPEED_SKILL[m.pos];
+    if (m.forty && sp != null) {                       // fast forty: more speed, a bit less elsewhere (your overall stays where the draft put you)
+      const adj = Math.round((FORTY[m.pos] - m.forty) * 40), give = adj / 3;
+      m.skills = m.skills.map((v, i) => clamp(i === sp ? v + adj : Math.round(v - give), 40, 99));
+    }
+    m.sp = m.sp || 0; m.abil = m.abil || {}; m.styleFix = true;
     m.rating = ovrOf(m.skills);
+  }
+  // old saves: make sure the skill your style is built on is your best one (same overall)
+  function fixStyle(m) {
+    if (!m.skills || m.styleFix) return;
+    m.styleFix = true;
+    const top = ((STYLE_SKILLS[m.pos] || {})[m.arch] || [])[0];
+    if (top == null) return;
+    const hi = m.skills.indexOf(Math.max(...m.skills));
+    if (hi !== top) [m.skills[hi], m.skills[top]] = [m.skills[top], m.skills[hi]];
   }
   const pendingAbility = () => milestones().find(([t]) => S.me.rating >= t && !S.me.abil[t]);
   function upgrade(i) {
@@ -713,9 +744,9 @@
   }
   function combine(choice) {
     const m = S.me;
-    const forty = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 }[m.pos];
+    const forty = FORTY[m.pos];
     let bump = 0, note = "";
-    if (choice === "speed") { const t = Math.round((forty + rnd(-0.12, 0.1)) * 100) / 100; bump = (forty - t) * 45; note = `You ran a ${t.toFixed(2)} forty.`; }
+    if (choice === "speed") { const t = Math.round((forty + rnd(-0.12, 0.1)) * 100) / 100; bump = (forty - t) * 45; m.forty = t; note = `You ran a ${t.toFixed(2)} forty.`; }
     else if (choice === "interviews") { bump = 2; m.trust += 6; note = "Teams loved your interviews and football IQ."; }
     else { bump = rnd(-4, 6); note = bump > 2 ? "Your pro day was electric." : bump < 0 ? "Your pro day was just OK." : "Solid pro day."; }
     const stock = m.rating + 6 + (S.stock || 0) + bump + rnd(-3, 3);
@@ -1618,6 +1649,7 @@
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
     if (S && S.me && !S.me.look) S.me.look = randLook();
     if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
+    if (S && S.me) fixStyle(S.me);
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
