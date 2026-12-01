@@ -145,7 +145,7 @@
   function showMenu() {
     const act = activeSave(), n = fidx().length;
     app.innerHTML = `<section class="gm-panel fr-menu">
-      ${gm(act ? act.team : "BUF", "happy", 110)}
+      <img src="../icons/mascot-full.webp" alt="" width="120" height="120" class="cr-menuimg">
       <span class="fr-eyebrow">FRANCHISE MODE</span><h2 class="fr-big">Build a dynasty</h2>
       <p class="in-note">Draft a team from every active NFL player, then run it for as many seasons as you want.</p>
       ${act ? `<button class="start fr-menub" id="fr-continue">▶ Continue: ${esc(NAME[act.team] || act.team)}<small>${esc(frSub(act))}</small></button>` : ""}
