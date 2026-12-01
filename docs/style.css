@@ -4136,3 +4136,28 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-difl { margin-top: 14px; }
 .cr-diff { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .cr-diff .fr-chip { padding-left: 4px; padding-right: 4px; font-size: 13px; white-space: nowrap; }
+/* career: hero / villain saga */
+.cr-story.cr-saga { border: 1px solid rgba(242,169,59,.45); }
+.cr-opt.hero { border-left: 4px solid #4caf7a; }
+.cr-opt.vill { border-left: 4px solid #e0524f; }
+.cr-side { text-align: center; }
+.cr-sidet { display: block; font-size: 22px; font-weight: 900; margin: 2px 0 10px; }
+.cr-rep2 { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 6px; font-size: 20px; }
+.cr-rep2 i { position: relative; display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #e0524f, #3a3f4b 45%, #3a3f4b 55%, #4caf7a); }
+.cr-rep2 i u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: rgba(255,255,255,.45); }
+.cr-rep2 i b { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #F2A93B; border: 3px solid #12151C; box-shadow: 0 0 0 2px #F2A93B; }
+.cr-ladders { display: grid; gap: 12px; margin: 12px 0; }
+@media (min-width: 700px) { .cr-ladders { grid-template-columns: 1fr 1fr; } }
+.cr-ladders h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
+.cr-lad { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cr-lad li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card, rgba(127,127,127,.08)); border: 1px solid rgba(127,127,127,.18); opacity: .6; }
+.cr-lad li.on { opacity: 1; }
+.cr-lad li.hero.on { border-color: #4caf7a; background: rgba(76,175,122,.1); }
+.cr-lad li.vill.on { border-color: #e0524f; background: rgba(224,82,79,.1); }
+.cr-lad li > span { font-size: 20px; }
+.cr-lad b { display: block; font-size: 14.5px; }
+.cr-lad em { font-style: normal; font-size: 11.5px; font-weight: 700; opacity: .65; }
+.cr-lad p { margin: 3px 0 0; font-size: 12.5px; }
+.cr-lad p.cost, .cr-cost { color: #f0a59a; }
+.cr-end.hero { border-color: #4caf7a; }
+.cr-end.villain { border-color: #e0524f; }

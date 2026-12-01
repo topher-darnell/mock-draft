@@ -245,7 +245,10 @@
       for (const p of top) { if (OFF_W[s]) off += OFF_W[s] * p.r; if (DEF_W[s]) def += DEF_W[s] * p.r; }
     }
     off += cap; def += cap;
-    if (t === S.me.team) { off += dif().team; def += dif().team; }          // difficulty
+    if (t === S.me.team) {                                                   // difficulty, team chemistry and hero/villain abilities
+      const x = dif().team + (S.chem || 0) + (heroT(2) ? 1.5 : 0) - (villT(2) ? 1.5 : 0);
+      off += x; def += x;
+    }
     return { off, def, ovr: Math.round((off + def) / 2) };
   }
   function score(off, oppDef, edge) {
@@ -273,7 +276,7 @@
   function myLine(pts, oppPts, focus, startNow) {
     const m = S.me, st = blank();
     const hero = !!m.awards;                         // you (not the rival or the rest of the league): the offense looks your way
-    let r = m.rating + (hero ? 4 + dif().r : 0) + (m.morale - 50) / 25 + gauss() * 2;
+    let r = m.rating + (hero ? 4 + dif().r + sideRating(pts, oppPts) : 0) + (m.morale - 50) / 25 + gauss() * 2;
     if (hero) {
       if (hasAb("unstoppable")) r += 3;
       if (hasAb("clutch") && Math.abs(pts - oppPts) <= 7) r += 4;
@@ -331,7 +334,7 @@
       st.ff = Math.random() < 0.04 * u ? 1 : 0;
       if (st.sk > st.tk) st.tk = st.sk;
     }
-    if (hero) { skillShape(st); abilityBoost(st); }
+    if (hero) { skillShape(st); sideStats(st); abilityBoost(st); }
     return { st, played: true };
   }
   function abilityBoost(st) {
@@ -444,7 +447,7 @@
     const m = S.me;
     if (m.yrs === 1 && m.rating >= 78 && !S.extOffered && S.week >= 6) {
       S.extOffered = true;
-      const pay = marketPay(m.rating, m.pos, m.age) * 0.93, yrs = m.age < 28 ? 4 : m.age < 31 ? 3 : 2;
+      const pay = marketPay(m.rating, m.pos, m.age) * 0.93 * payMul(), yrs = m.age < 28 ? 4 : m.age < 31 ? 3 : 2;
       S.ev = { t: "Contract extension", q: `The ${short(m.team)} offer a ${yrs}-year extension at ${money(pay)} a year. Sign now or bet on yourself and hit the open market?`, ext: [pay, yrs] };
       return;
     }
@@ -694,14 +697,17 @@
     if (m.inj > 0) { out = true; m.inj--; }
     else {
       const rl = role();
+      S.curHome = home;
       m.rating += S.rivBoost || 0;
       const r = myLine(us, them, focus, rl.start);
       m.rating -= S.rivBoost || 0; S.rivBoost = 0;
       line = r.st; played = r.played;
       if (S.revenge) { S.revenge = false; m.morale = clamp(m.morale + 2, 0, 100); }
       // injury
-      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 33) * 0.004) * (hasAb("iron") ? 0.4 : 1)) {
-        m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
+      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 33) * 0.004) * (hasAb("iron") ? 0.4 : 1) * (heroT(3) ? 1.3 : 1)) {
+        m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); m.injWhy = "Injured"; ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
+      } else if (played && villT(3) && Math.random() < 0.03) {
+        m.inj = ri(1, 2); m.injWhy = "Suspended"; ui.msg = `😈 Suspended ${m.inj} game${m.inj > 1 ? "s" : ""} for a dirty play. That's the price of being Ruthless.`;
       }
     }
     const gr = played ? gradeOf(line) : null;
@@ -782,7 +788,7 @@
       const home = mine.h === m.team, us = home ? mine.r[1] : mine.r[0], them = home ? mine.r[0] : mine.r[1], opp = home ? mine.a : mine.h;
       let line = blank(), played = false, hurt = false;
       if (m.inj > 0) { m.inj--; hurt = true; }
-      else { m.rating += S.rivBoost || 0; const res = myLine(us, them, focus, role().start); m.rating -= S.rivBoost || 0; S.rivBoost = 0; line = res.st; played = res.played; }
+      else { S.curHome = home; m.rating += S.rivBoost || 0; const res = myLine(us, them, focus, role().start); m.rating -= S.rivBoost || 0; S.rivBoost = 0; line = res.st; played = res.played; }
       for (const k in line) m.poCar[k] += line[k];
       const gr = played ? gradeOf(line) : null;
       if (played) m.xp += Math.round(12 * Math.min(2.5, gr.x));
@@ -863,7 +869,9 @@
   function nextSeason() {
     const m = S.me;
     m.age++; m.yearsPro++;
-    m.inj = 0;                                        // a new season: you're healthy again
+    m.inj = 0; m.injWhy = "";                         // a new season: you're healthy again
+    S.chem = Math.round((S.chem || 0) * 0.5 * 10) / 10;  // team chemistry fades over an offseason
+    if (villT(1)) bump("trust", -2, -20, 40);
     // the body: young players grow, older ones slow down
     addSP(m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
     // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
@@ -879,7 +887,7 @@
     save(); render(true);
   }
   function offers() {
-    const m = S.me, mk = marketPay(m.rating, m.pos, m.age), yrs = m.age < 27 ? 4 : m.age < 30 ? 3 : m.age < 33 ? 2 : 1;
+    const m = S.me, mk = marketPay(m.rating, m.pos, m.age) * payMul(), yrs = m.age < 27 ? 4 : m.age < 30 ? 3 : m.age < 33 ? 2 : 1;
     const need = TEAMS.filter((t) => t !== m.team).map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r, teamStrength(t).ovr])
       .sort((a, b) => a[1] - b[1]).slice(0, 10).sort(() => Math.random() - 0.5).slice(0, 3);
     return [
@@ -903,8 +911,8 @@
       QB: c.py / 1500 + c.ptd / 12, RB: (c.ry + c.rcy) / 400 + (c.rtd + c.rctd) / 4, WR: c.rcy / 350 + c.rctd / 4, TE: c.rcy / 250 + c.rctd / 3,
       EDGE: c.sk * 0.45, IDL: c.sk * 0.55, LB: c.tk / 40 + c.sk / 3 + c.dint, CB: c.dint * 0.9 + c.pd / 12, S: c.dint * 0.8 + c.tk / 60
     }[m.pos];
-    return Math.round(stat + cnt("First-team All-Pro") * 9 + cnt("Pro Bowl") * 3 + cnt("MVP") * 15 + cnt("Offensive Player of the Year") * 8 +
-      cnt("Defensive Player of the Year") * 8 + m.rings * 5 + S.broke.filter((b) => b.type !== "game").length * 6);
+    return Math.round(legacyMul() * (stat + cnt("First-team All-Pro") * 9 + cnt("Pro Bowl") * 3 + cnt("MVP") * 15 + cnt("Offensive Player of the Year") * 8 +
+      cnt("Defensive Player of the Year") * 8 + m.rings * 5 + S.broke.filter((b) => b.type !== "game").length * 6));
   }
   function retire() {
     S.phase = "retired";
@@ -912,7 +920,7 @@
     S.hof = h >= 110 ? "First-ballot Hall of Famer" : h >= 75 ? "Hall of Famer" : h >= 50 ? "Hall of Very Good" : "Solid career";
     S.hofScore = h;
     S.legP = Math.max(S.legP || 0, legPassed(h)); S.legN = LEG_N;
-    S.storyQ = []; queueStory("speech");
+    S.storyQ = []; if (S.saga && !S.sagaEnd) sagaEnding(); queueStory("speech");
     ui.tab = "home"; save(); render(true);
   }
 
@@ -1155,7 +1163,7 @@
   const mentorHere = () => S.mentor && S.flags.mentor && S.R[S.me.team].some((p) => p.n === S.mentor.n);
   const chance = (p) => Math.random() < p;
   const bump = (k, v, lo, hi) => { S.me[k] = clamp(S.me[k] + v, lo, hi); };
-  const rep = (v) => { S.rep = clamp((S.rep || 0) + v, -50, 50); };
+  const rep = (v) => { S.rep = clamp((S.rep || 0) + v, -130, 130); };
 
   const SCENES = {
     senior: () => ({ ch: "Senior Day", who: "coach", t: OFF()
@@ -1230,21 +1238,160 @@
     lastRide: () => ({ ch: "One Last Ride?", who: "media", t: `You're ${S.me.age}. Mornings hurt. Everyone wants to know if this is it.`,
       o: [["Announce my final season", () => { S.flags.farewell = true; bump("hype", 15, 0, 100); rep(6); return "Farewell tour. Every stadium will give you a standing ovation."; }],
         ["I've got more in the tank", () => "Not done yet."]] }),
+    saga: (k) => SAGA[k](),
     speech: () => ({ ch: S.hof.includes("Hall of Fam") ? "Canton" : "The Last Press Conference", who: "media", t: S.hof.includes("Hall of Fam") ? `Gold jacket. Bronze bust. You're a ${S.hof}. Time for the speech. Who do you thank first?` : "Your career is over. One last press conference. What do you say?",
       o: [...(S.flags.mentor ? [[`${S.mentor.n}`, () => { S.epilogue = `${S.me.name} thanked ${S.mentor.n} first: "He taught me how to be a pro."`; return "There isn't a dry eye in the room."; }]] : []),
         ...(S.rival ? [[`${S.rival.name}, my rival`, () => { S.epilogue = `${S.me.name} thanked his rival ${S.rival.name}: "You made me better every single year."`; return S.rival.heat >= 3 ? `${S.rival.name}, in the crowd, finally smiles.` : `${S.rival.name} stands and claps.`; }]] : []),
         ["My family", () => { S.epilogue = `${S.me.name} thanked his family first. "I did it for you."`; return "Your family gives you a standing ovation."; }]] }),
   };
-  const WHO = { coach: ["Coach", "neutral"], agent: ["Your agent", "trade"], media: ["Reporter", "focused"], doctor: ["Team doctor", "sad"], rival: ["Rival", ""], mentor: ["Mentor", ""] };
+  // =================== THE SAGA: a 10-season story where you become a hero or a villain ===================
+  // Two chapters a season (one in camp, one around week 10). Every choice moves you toward Hero or Villain.
+  // Go far enough down either road and you unlock that side's abilities, but each one costs you something.
+  const sg = () => (S.saga = S.saga || { bud: genName(), kid: genName(), f: {} });
+  const sagaOn = () => storyOn() && S.me && S.me.team;
+  // hero/villain ladder: [rep needed, name, what you get, what it costs]
+  const HERO_AB = [[30, "Fan Favorite", "+2 to your rating in home games", "Hometown discount: your contracts pay 15% less"],
+    [70, "Locker Room Leader", "Your whole team plays better", "Team first: your own stats drop 6%"],
+    [110, "Hometown Legend", "+4 in close games and 10% more legacy", "Plays through anything: 30% more injuries"]];
+  const VILL_AB = [[30, "Trash Talker", "+3 on the road and against your rival", "Boo birds: -2 in home games, and coaches trust you less every year"],
+    [70, "Stat Chaser", "+10% to all your stats", "Bad chemistry: your team plays worse"],
+    [110, "Ruthless", "+5 in the playoffs and contracts pay 25% more", "Hall of Fame voters hate you (-15% legacy) and you can get suspended"]];
+  function sideTier() {
+    const r = storyOn() ? S.rep || 0 : 0;
+    return { h: HERO_AB.filter(([n]) => r >= n).length, v: VILL_AB.filter(([n]) => -r >= n).length };
+  }
+  const heroT = (n) => sideTier().h >= n, villT = (n) => sideTier().v >= n;
+  const payMul = () => (heroT(1) ? 0.85 : 1) * (villT(3) ? 1.25 : 1);
+  const legacyMul = () => (heroT(3) ? 1.1 : 1) * (villT(3) ? 0.85 : 1);
+  function sideRating(pts, oppPts) {
+    let r = 0;
+    const home = S.curHome, vsRival = S.rival && S.curOpp === S.rival.team;
+    if (heroT(1) && home === true) r += 2;
+    if (villT(1)) { if (home === false || vsRival) r += 3; if (home === true) r -= 2; }
+    if (heroT(3) && Math.abs(pts - oppPts) <= 7) r += 4;
+    if (villT(3) && S.phase === "playoffs") r += 5;
+    return r;
+  }
+  function scaleLine(st, f) {
+    for (const k of ["py", "ptd", "ry", "rtd", "rec", "rcy", "rctd", "sk", "tk", "dint", "pd", "cmp", "att"]) {
+      if (!st[k]) continue;
+      const x = st[k] * f;
+      st[k] = k === "sk" ? Math.round(x * 2) / 2 : Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
+    }
+  }
+  function sideStats(st) { if (heroT(2)) scaleLine(st, 0.94); if (villT(2)) scaleLine(st, 1.1); }
+  const chem = (v) => { S.chem = clamp((S.chem || 0) + v, -3, 3); };
+  // a choice's alignment: moves the meter and says so
+  function side(v) { rep(v); return v > 0 ? ` (Hero +${v})` : ` (Villain +${-v})`; }
+  function tradeMe(how, best) {
+    const pool = TEAMS.filter((x) => x !== S.me.team).map((x) => [x, teamStrength(x).ovr]).sort((a, b) => b[1] - a[1]);
+    const t = best ? pool[ri(0, 2)][0] : pick(pool)[0];
+    S.moves.push({ y: S.year, from: S.me.team, to: t, how }); S.me.team = t; S.me.trust = 2;
+    return t;
+  }
+  const yr = () => S.me.yearsPro + 1;
+  const rivName = () => (S.rival ? S.rival.name : "your rival");
+  const SAGA = {
+    "1a": () => ({ ch: "Rookie Tax", who: "bud", t: `${sg().bud}, a 9-year vet and the loudest voice in the locker room, slides you the check for the whole team's dinner. $40,000. "Rookie tax. Welcome to the league."`,
+      o: [["Pay it and order dessert for everybody", () => { S.me.earned -= 0.04; chem(0.5); sg().f.budFriend = true; return `The vets bang on the table for you. ${sg().bud} says, "This kid gets it."` + side(8); }],
+        ["Post the receipt online: \"Hazing??\"", () => { bump("hype", 8, 0, 100); chem(-0.5); sg().f.budMad = true; return `A million views by morning. ${sg().bud} stops talking to you.` + side(-8); }]] }),
+    "1b": () => ({ ch: "The Gloves", who: "fan", t: `After the game, a kid in the front row is holding a sign: "I SKIPPED SCHOOL TO SEE YOU." A memorabilia dealer is waving $50,000 for your game-worn gloves at the same time.`,
+      o: [["Give the gloves to the kid", () => { sg().f.gloves = true; bump("hype", 4, 0, 100); return "The video of his face goes viral. You just became a lot of people's favorite player." + side(10); }],
+        ["Sell them to the dealer", () => { S.me.earned += 0.05; sg().f.sold = true; return "Cash in hand. Somebody filmed the kid's face as you walked by. That goes viral too." + side(-10); }]] }),
+    "2a": () => ({ ch: "Lights, Camera", who: "agent", t: `Your agent, Marcus Vale: "A streaming service wants a docuseries following you all season. Huge money. Coach hates the idea."`,
+      o: [["\"No cameras. This is about the team.\"", () => { bump("trust", 5, -20, 40); return "Coach shakes your hand. Marcus sighs." + side(8); }],
+        ["\"Roll the cameras\"", () => { sg().f.doc = true; S.me.earned += 1; bump("hype", 12, 0, 100); bump("trust", -4, -20, 40); return "$1M and a trailer that breaks the internet. The locker room is not thrilled." + side(-8); }]] }),
+    "2b": () => ({ ch: "The Fumble", who: "media", t: `${sg().bud} fumbles with 40 seconds left and you lose. Reporter Dana Price${sg().f.doc ? ", with the docuseries crew filming behind her," : ""}: "Did ${sg().bud} cost you the game?"`,
+      o: [["\"We win together and we lose together\"", () => { chem(1); sg().f.budFriend = true; sg().f.budMad = false; return `${sg().bud} finds you after the press conference. "I owe you one."` + side(8); }],
+        ["\"Ask him. I did my job.\"", () => { chem(-1); bump("hype", 5, 0, 100); sg().f.budMad = true; return "The clip is everywhere. Half the internet loves your honesty. Your locker room doesn't." + side(-10); }]] }),
+    "3a": () => ({ ch: "Down Goes the Rival", who: "rival", t: `${rivName()} tore up his knee in the preseason. He'll be back, but he won't be the same this year. Reporters want your reaction.`,
+      o: [["\"Praying for him. Come back stronger.\"", () => { if (S.rival) { S.rival.heat = Math.max(0, S.rival.heat - 1); S.rival.rating = clamp(S.rival.rating - 3, 55, 99); } return `${rivName()} likes your post. Bad blood cools a little.` + side(8); }],
+        ["\"Guess he couldn't keep up\"", () => { if (S.rival) { S.rival.heat += 2; S.rival.rating = clamp(S.rival.rating - 3, 55, 99); } bump("hype", 6, 0, 100); return `Cold. ${rivName()} screenshots it and pins it to his wall.` + side(-10); }]] }),
+    "3b": () => { const r = S.rec[S.me.team]; return { ch: "The Team Meeting", who: "bud", t: `You're ${r[0]}-${r[1]} and guys are pointing fingers. ${sg().bud}${sg().f.budMad ? ", still not really talking to you," : ""} wants a players-only meeting.`,
+      o: [["Run the meeting yourself", () => { chem(1.5); bump("trust", 3, -20, 40); return "You stand up and own your mistakes first. The room follows you." + side(8); }],
+        ["Skip it and post \"some of us are trying to win\"", () => { chem(-1.5); S.me.xp += 20; bump("hype", 6, 0, 100); return "You spend the night in the film room alone. You'll earn skill points. The team notices you weren't there." + side(-10); }]] }; },
+    "4a": () => ({ ch: "Giving Back", who: "agent", t: `Marcus has two pitches: start a youth foundation in your city (it costs you $3M to launch), or launch your own clothing line (it pays you $4M).`,
+      o: [["Start the foundation", () => { S.me.earned -= 3; sg().f.found = true; bump("morale", 10, 0, 100); return "Opening day, 400 kids show up. You stay until every one gets an autograph." + side(12); }],
+        ["Launch the clothing line", () => { S.me.earned += 4; bump("hype", 6, 0, 100); return "It sells out in an hour. Your face is on every billboard in town." + side(-6); }]] }),
+    "4b": () => ({ ch: "The Leak", who: "media", t: `A video leaks from a party at your place the night before a loss. Dana Price: "Anything to say?"`,
+      o: [["Own it and apologize to the team", () => { bump("trust", 3, -20, 40); chem(0.5); return "It stings, but owning it ends the story in a day." + side(8); }],
+        ["\"It's fake. Next question.\"", () => { sg().f.lied = true; bump("hype", 4, 0, 100); return "Nobody believes you, but nobody can prove it either. Dana writes your name down." + side(-10); }]] }),
+    "5a": () => ({ ch: "The Secret", who: "bud", t: `${sg().bud} pulls you into the trainer's room and shuts the door. "Positive test. If you don't say anything, nobody will ever know. You need me for this run."`,
+      o: [["\"I can't cover for you\"", () => { sg().f.truth = true; chem(-1); return `${sg().bud} gets suspended 6 games. The team is worse without him, but you can sleep at night.` + side(12); }],
+        ["\"Your secret's safe with me\"", () => { sg().f.cover = true; chem(1); return `${sg().bud} stays on the field and the team keeps rolling. For now.` + side(-12); }]] }),
+    "5b": () => ({ ch: "Halftime", who: "media", t: `Five seasons in. Dana Price asks the question everyone's asking: "How do you want to be remembered?"`,
+      o: [["\"As a good teammate and a better person\"", () => { bump("morale", 8, 0, 100); return "The quote ends up on a mural downtown." + side(8); }],
+        ["\"As the best. Nobody has to like me.\"", () => { S.me.xp += 20; bump("hype", 8, 0, 100); return "You'll earn skill points. You also just made a lot of enemies." + side(-8); }]] }),
+    "6a": () => ({ ch: "Two Phone Calls", who: "owner", t: `The owner calls: "Sign long-term at a hometown discount and we'll build this team around you." Ten minutes later, Marcus: "Three contenders want you. Demand a trade and we pick the best one."`,
+      o: [["Take the hometown deal", () => { S.me.sal = Math.round(S.me.sal * 0.85 * 10) / 10; S.me.yrs = Math.max(S.me.yrs, 4); chem(1); return `Signed through ${S.year + S.me.yrs - 1}. The city throws you a parade, and you haven't even won anything yet.` + side(10); }],
+        ["Demand the trade", () => { const t = tradeMe("Demanded a trade", true); bump("hype", 6, 0, 100); return `Done. You're a ${short(t)} now, one of the best teams in football. Your old fans burn your jersey.` + side(-10); }]] }),
+    "6b": () => ({ ch: "Tunnel Vision", who: "rival", t: `Before your game against ${rivName()}'s team, he's waiting in the tunnel. "${S.rival && S.rival.heat >= 3 ? "Been waiting years for this." : "Let's put on a show."}" Cameras are everywhere.`,
+      o: [["Shake his hand and walk past", () => { S.rivBoost = 2; return "Locked in (+2 this week)." + side(6); }],
+        ["Get in his face", () => { S.me.inj = Math.max(S.me.inj, 1); S.me.injWhy = "Suspended"; if (S.rival) S.rival.heat += 2; bump("hype", 10, 0, 100); return "It turns into a shoving match. The league suspends you 1 game. Worth it?" + side(-12); }]] }),
+    "7a": () => sg().f.cover
+      ? ({ ch: "The Investigation", who: "media", t: `The league reopened ${sg().bud}'s old test. Investigators want to know what you knew, and Dana Price already has a source.`,
+        o: [["Tell the truth, finally", () => { S.me.inj = Math.max(S.me.inj, 2); S.me.injWhy = "Suspended"; sg().f.cover = false; sg().f.redeemed = true; return "You're suspended 2 games for covering it up. People respect that you came clean." + side(15); }],
+          ["Blame the training staff", () => { chem(-1); sg().f.blamed = true; return "The head trainer gets fired. You're in the clear. Everybody in the building knows what happened." + side(-15); }]] })
+      : ({ ch: "Second Chance", who: "bud", t: `${sg().bud} is back and clean${sg().f.truth ? ", two years after you turned him in" : ""}. He stands up in the locker room: "${sg().f.truth ? "He saved my career. I hated him for a year. He was right." : "This guy has had my back since day one."}"`,
+        o: [["Hug it out", () => { chem(1.5); bump("morale", 10, 0, 100); return "The whole room is cheering." + side(8); }],
+          ["\"Just play your game, man\"", () => { S.me.xp += 15; return "Keep it business. You'll earn skill points." + side(-4); }]] }),
+    "7b": () => ({ ch: "The Sponsor", who: "agent", t: `Marcus: "A sports betting app wants you as its face. $10M. Your foundation people are going to hate it."`,
+      o: [["Pass on it", () => { return "Marcus hangs up on you. Then calls back to say he's proud of you." + side(8); }],
+        ["Sign it", () => { S.me.earned += 10; bump("hype", 8, 0, 100); return "$10M. Your face is on every phone in America." + side(-10); }]] }),
+    "8a": () => ({ ch: "The Kid", who: "coach", t: `The team drafted ${sg().kid} in the first round. Same position as you. Coach: "He grew up with your poster on his wall. He's going to want your job."`,
+      o: [["Take him under my wing", () => { sg().f.mentor8 = true; chem(1); return `${sg().kid} is at your house at 6 AM every day. You're slower than you were. He's getting faster.` + side(10); }],
+        ["Freeze him out", () => { sg().f.freeze = true; S.me.xp += 30; chem(-1); return `You don't say a word to ${sg().kid} all camp. You train harder than ever. You'll earn skill points.` + side(-10); }]] }),
+    "8b": () => sg().f.freeze
+      ? ({ ch: "Cold War", who: "media", t: `${sg().kid} tells reporters you haven't spoken to him once. Dana Price: "Is that true?"`,
+        o: [["Apologize to him, on camera", () => { sg().f.freeze = false; chem(1.5); return "Two hours later you're running routes together. People didn't think you had it in you." + side(14); }],
+          ["\"Good. He should be scared.\"", () => { bump("hype", 6, 0, 100); return "That quote follows you for the rest of your career." + side(-10); }]] })
+      : ({ ch: "Passing the Torch", who: "kid", t: `${sg().kid} makes the biggest play of his life and runs straight to you on the sideline.`,
+        o: [["Celebrate with him", () => { bump("morale", 12, 0, 100); return "That photo ends up on the front page." + side(6); }],
+          ["Remind him whose team this is", () => { S.rivBoost = 2; return "You want it back. +2 next week." + side(-6); }]] }),
+    "9a": () => ({ ch: "One More Run", who: "owner", t: `The owner: "There's a star free agent who wants to play with you. We can only afford him if you take less."`,
+      o: [["Take the pay cut", () => { S.me.sal = Math.round(S.me.sal * 0.7 * 10) / 10; chem(2); return "He signs the next morning. On paper, you're the best team in football." + side(12); }],
+        ["\"Pay me what I'm worth\"", () => { S.me.sal = Math.round(S.me.sal * 1.2 * 10) / 10; chem(-1); return "You get your money. The star signs somewhere else." + side(-10); }]] }),
+    "9b": () => ({ ch: "The Last Showdown", who: "rival", t: S.rival && !S.rival.retired ? `${rivName()} says next week is the last time you two will play each other. "One more time. Winner gets the last word."` : `${rivName()} is retired now, but he's in the booth calling your game this week. He says on the air you were "${S.rival && S.rival.heat >= 3 ? "the guy I hated most" : "the guy who made me better"}."`,
+      o: [["Thank him on the field", () => { S.rivBoost = 3; if (S.rival) S.rival.heat = 0; return "Respect, finally. +3 this week." + side(8); }],
+        ["Win and walk off without a word", () => { S.rivBoost = 4; return "Ice cold. +4 this week." + side(-8); }]] }),
+    "10a": () => ({ ch: "The Final Chapter", who: "media", t: `Ten seasons. Dana Price: "Everybody already has their opinion of you. ${(S.rep || 0) >= 30 ? "To most of them, you're a hero." : (S.rep || 0) <= -30 ? "To most of them, you're the villain." : "Most of them still can't decide."} What do you want this year to be?"`,
+      o: [["A thank-you tour: every city, every fan", () => { bump("hype", 10, 0, 100); bump("morale", 10, 0, 100); return "Standing ovations, even in enemy stadiums." + side(10); }],
+        ["Say what I really think about everybody", () => { bump("hype", 15, 0, 100); return "You light up every podcast in America. Some bridges burn for good." + side(-10); }]] }),
+    "10b": () => ({ ch: "How It Ends", who: "owner", t: `The last game of the season is coming. The owner, Marcus, Dana, ${sg().bud}, even ${sg().kid}: everyone is waiting to see how your story ends. One last choice.`,
+      o: [["Give the game ball to the fans", () => { const x = side(10); sagaEnding(); return "You toss it into the front row and point at the kid who caught it." + x; }],
+        ["Keep the ball. You earned it.", () => { const x = side(-10); sagaEnding(); return "You walk off with it under your arm and don't look back." + x; }]] })
+  };
+  // the ending you earned
+  function sagaEnding() {
+    const r = S.rep || 0, f = sg().f;
+    if (r >= 30) {
+      S.sagaEnd = "hero";
+      S.sagaText = `THE HERO. ${f.found ? "Your foundation has helped thousands of kids. " : ""}${f.gloves ? "The kid with the gloves grew up and plays college ball now. " : ""}${f.redeemed ? "You made mistakes, and then you made them right. " : ""}${f.mentor8 ? `${sg().kid} wears your number. ` : ""}They're building a statue of you outside the stadium.`;
+    } else if (r <= -30) {
+      S.sagaEnd = "villain";
+      S.sagaText = `THE VILLAIN. ${f.blamed ? "A trainer lost his job so you could keep yours. " : ""}${f.sold ? "Somebody still has that video of the kid with the sign. " : ""}${f.freeze ? `${sg().kid} still won't say your name. ` : ""}Every stadium in America booed you. Every one of them sold out to do it. Nobody will ever forget you.`;
+    } else {
+      S.sagaEnd = "both";
+      S.sagaText = "THE ANTIHERO. Half the fans want your statue, the other half want your head. Maybe that's what being great looks like.";
+    }
+  }
+  const WHO = { coach: ["Coach", "neutral"], agent: ["Your agent", "trade"], media: ["Reporter", "focused"], doctor: ["Team doctor", "sad"], rival: ["Rival", ""], mentor: ["Mentor", ""],
+    owner: ["The owner", ""], bud: ["Teammate", ""], fan: ["A young fan", ""], kid: ["The rookie", ""] };
   const storyOn = () => !S.noStory;
   const rivalShown = () => storyOn() && S.rival && S.rival.team && !S.rival.retired;
   function queueStory(id) { if (S.noStory) return; S.storyQ = S.storyQ || []; S.done = S.done || {}; if (S.done[id] || S.storyQ.includes(id)) return; S.storyQ.push(id); }
   const curStory = () => (S.storyQ && S.storyQ[0]) || null;
-  const sceneOf = (id) => SCENES[id.split(":")[0]]();
+  const sceneOf = (id) => { const [k, a] = id.split(":"); return SCENES[k](a); };
   function answerStory(i) {
     const id = curStory(), sc = sceneOf(id);
     const [label, fx] = sc.o[i];
-    const res = fx();
+    const t0 = sideTier();
+    let res = fx();
+    const t1 = sideTier();
+    if (t1.h > t0.h) res += ` 🦸 Hero ability unlocked: ${HERO_AB[t1.h - 1][1]}!`;
+    if (t1.v > t0.v) res += ` 😈 Villain ability unlocked: ${VILL_AB[t1.v - 1][1]}!`;
+    if (t1.h < t0.h) res += ` You lost ${HERO_AB[t0.h - 1][1]}.`;
+    if (t1.v < t0.v) res += ` You lost ${VILL_AB[t0.v - 1][1]}.`;
     S.storyQ.shift(); S.done[id] = true;
     S.journal.unshift({ y: S.year, ch: sc.ch, t: sc.t, pick: label.replace(/"/g, ""), res });
     ui.msg = res;
@@ -1260,8 +1407,10 @@
     const g = myGame(S.week), R = S.rival;
     if (g && R && !R.retired && R.team !== m.team && (g[1] === R.team || g[2] === R.team) && !S.done[`rivalry:${S.year}`]) queueStory(`rivalry:${S.year}`);
     if (g && m.hype >= 55 && rl.start && !S.done.primetime && S.week >= 3) queueStory("primetime");
+    if (sagaOn() && S.phase === "season" && S.week === 10 && yr() <= 10) queueStory(`saga:${yr()}b`);
   }
   function storySeasonStart() {
+    if (sagaOn() && yr() <= 10) queueStory(`saga:${yr()}a`);
     if (!S.mentor && S.me.yearsPro === 0 && storyOn()) { S.mentor = pickMentor(); if (S.mentor) queueStory("mentor"); }
     if (S.mentor && S.flags.mentor && !S.done.mentorBye && !mentorHere()) {
       S.mentor.gone = TEAMS.some((t) => S.R[t].some((p) => p.n === S.mentor.n)) ? "left" : "retired";
@@ -1302,20 +1451,36 @@
     if (who === "rival" && S.rival) return `<span class="cr-jersey" style="--jt:${tint(S.rival.team || "LV")};width:54px;height:54px;font-size:22px">${esc(S.rival.num)}</span>`;
     if (who === "mentor" && S.mentor) return `<span class="cr-jersey" style="--jt:${tint(S.mentor.t)};width:54px;height:54px;font-size:15px">${esc(S.mentor.s)}</span>`;
     if (S.me.team && WHO[who] && WHO[who][1]) return `<span class="cr-spk">${gmImg(S.me.team, WHO[who][1], 56)}</span>`;
-    return `<span class="cr-spk cr-spk-e">${{ coach: "🏈", agent: "💼", media: "🎙️", doctor: "🩺" }[who] || "🏈"}</span>`;
+    return `<span class="cr-spk cr-spk-e">${{ coach: "🏈", agent: "💼", media: "🎙️", doctor: "🩺", owner: "🏢", bud: "🤝", fan: "🧢", kid: "🌟" }[who] || "🏈"}</span>`;
   }
   function storyCard() {
     const id = curStory(), sc = sceneOf(id);
     const n = (S.journal || []).length + 1;
     const name = who => (who === "rival" ? S.rival.name : who === "mentor" ? S.mentor.n : WHO[who][0]);
-    return `<div class="cr-card cr-story"><p class="cr-eye">CHAPTER ${n} · ${esc(sc.ch.toUpperCase())}</p>
-      <div class="cr-say">${speaker(sc.who)}<div><b>${esc(name(sc.who))}</b><p>${esc(sc.t)}</p></div></div>
-      <div class="cr-opts">${sc.o.map(([l], i) => `<button class="cr-opt" data-st="${i}">${esc(l)}</button>`).join("")}</div></div>`;
+    const saga = id.startsWith("saga:");
+    const nm = (who) => (who === "bud" ? sg().bud : who === "kid" ? sg().kid : who === "media" && saga ? "Dana Price" : who === "agent" && saga ? "Marcus Vale" : name(who));
+    return `<div class="cr-card cr-story${saga ? " cr-saga" : ""}"><p class="cr-eye">${saga ? `SEASON ${yr()} OF 10 · ` : ""}CHAPTER ${n} · ${esc(sc.ch.toUpperCase())}</p>
+      <div class="cr-say">${speaker(sc.who)}<div><b>${esc(nm(sc.who))}</b><p>${esc(sc.t)}</p></div></div>
+      <div class="cr-opts">${sc.o.map(([l], i) => `<button class="cr-opt${saga ? (i === 0 ? " hero" : " vill") : ""}" data-st="${i}">${saga ? (i === 0 ? "🦸 " : "😈 ") : ""}${esc(l)}</button>`).join("")}</div></div>`;
   }
   function collegeView() {
     const m = S.me;
     return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · SENIOR YEAR</span><h2 class="fr-big">${esc(m.name)}</h2>
       <p class="in-note">${m.pos} · Rating ${m.rating} · Potential ${m.pot}</p></div>${curStory() ? storyCard() : ""}`;
+  }
+  // the hero/villain meter and both ability ladders
+  function sideView() {
+    const r = S.rep || 0, T = sideTier(), done = Object.keys(S.done || {}).filter((k) => k.startsWith("saga:")).length;
+    const title = T.h ? "🦸 " + HERO_AB[T.h - 1][1] : T.v ? "😈 " + VILL_AB[T.v - 1][1] : r > 0 ? "Leaning hero" : r < 0 ? "Leaning villain" : "Undecided";
+    const ticks = [-110, -70, -30, 30, 70, 110].map((x) => `<u style="left:${(x + 130) / 2.6}%"></u>`).join("");
+    const lad = (L, got, cls, ic) => L.map(([n, nm, gain, cost], i) => `<li class="${cls}${i < got ? " on" : ""}"><span>${i < got ? ic : "🔒"}</span><div><b>${nm}</b><em>${n} ${cls === "hero" ? "hero" : "villain"}</em><p>✅ ${esc(gain)}</p><p class="cost">⚠️ ${esc(cost)}</p></div></li>`).join("");
+    return `<h2 class="fr-h2">Hero or villain</h2>
+      <div class="cr-card cr-side"><p class="cr-eye">${S.sagaEnd ? "STORY COMPLETE" : `THE SAGA · ${done} OF 20 CHAPTERS`}</p><b class="cr-sidet">${title}</b>
+        <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 130) / 2.6}%"></b></i><span>🦸</span></div>
+        <p class="in-note">${r > 0 ? `Hero ${r}` : r < 0 ? `Villain ${-r}` : "Right in the middle"}. Every big choice pushes you one way. Go further down a road to unlock more of its abilities, but every ability costs you something.</p></div>
+      ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">HOW YOUR STORY ENDED</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
+      <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(HERO_AB, T.h, "hero", "🦸")}</ol></div>
+        <div><h3>😈 Villain road</h3><ol class="cr-lad">${lad(VILL_AB, T.v, "vill", "😈")}</ol></div></div>`;
   }
   function storyTab() {
     const R = S.rival, k = headline();
@@ -1328,8 +1493,7 @@
         <p class="in-note">Bad blood: ${"🔥".repeat(clamp(R.heat, 0, 5)) || "none"}</p></div>`;
     }
     if (S.mentor) h += `<h2 class="fr-h2">Mentor</h2><div class="cr-card"><div class="cr-say">${speaker("mentor")}<div><b>${esc(S.mentor.n)}</b><p>${S.flags.mentor ? (mentorHere() ? "Training with you. You improve faster." : "Not your teammate anymore, but still in your corner.") : "You turned him down."}</p></div></div></div>`;
-    const r = S.rep || 0;
-    h += `<h2 class="fr-h2">Reputation</h2><div class="cr-rep"><span>Villain</span><i><b style="left:${(r + 50)}%"></b></i><span>Fan favorite</span></div>`;
+    h += sideView();
     if (S.epilogue) h += `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>`;
     h += `<h2 class="fr-h2">Your story</h2>`;
     h += (S.journal || []).length ? `<ol class="cr-journal">${S.journal.map((j, i) => `<li><span>Ch. ${S.journal.length - i} · ${j.y}</span><b>${esc(j.ch)}</b><p>${esc(j.t)}</p><p class="pk">You: ${esc(j.pick)}</p><p class="rs">${esc(j.res)}</p></li>`).join("")}</ol>` : `<div class="fh-empty">Your story starts soon.</div>`;
@@ -1352,7 +1516,7 @@
         <div class="fh-name"><b>${esc(m.name)}</b><span>${m.pos}${rl ? ` · ${short(m.team)} · ${rl.start ? "Starter" : "Backup"}` : S.phase === "retired" ? " · Retired" : ""} · Age ${m.age}</span></div>
         <div class="cr-ovr"><b>${m.rating}</b><span>${m.sp ? `⭐ ${m.sp} pts` : "OVR"}</span></div>
       </div>
-      <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>Injured (${m.inj} wk)</em>` : ""}</p>
+      <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>${m.injWhy || "Injured"} (${m.inj} wk)</em>` : ""}</p>
       <nav class="fh-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" class="fh-tab${ui.tab === k ? " on" : ""}" data-tab="${k}">${l}${k === "player" && m.skills && (m.sp >= 1 || pendingAbility()) ? "<i>!</i>" : ""}</button>`).join("")}</nav>
     </div>`;
   }
@@ -1563,6 +1727,7 @@
       <h2 class="fr-big cr-hof">${esc(S.hof)}</h2>
       <p class="in-note">Legacy score ${S.hofScore} · ${cnt("Pro Bowl")} Pro Bowls · ${cnt("First-team All-Pro")} All-Pro · ${m.rings} ring${m.rings === 1 ? "" : "s"} · ${money(m.earned)} earned</p></div>
       <button class="cr-goatline big" data-goat>${S.legP >= LEG_N ? "🐐 The Greatest of All Time" : S.legP ? `🏛️ #${legRank(S.legP)} on the all-time Legends list` : "🏛️ Unranked on the Legends list"}</button>
+      ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">${S.sagaEnd === "hero" ? "🦸 HOW YOUR STORY ENDED" : S.sagaEnd === "villain" ? "😈 HOW YOUR STORY ENDED" : "⚖️ HOW YOUR STORY ENDED"}</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
       ${S.epilogue ? `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>` : ""}
       <h2 class="fr-h2">Career</h2><p class="cr-line">${esc(lineText(Object.assign({}, m.car)))}</p>
       <button class="fh-go cr-again" id="cr-newc">Start a new career</button>
@@ -1732,6 +1897,8 @@
         if (m.rating >= t) return `<div class="cr-ab pick"><span>${t}</span><div><b>Pick one</b>${ids.map((id) => `<button data-ab="${t}:${id}"><b>${esc(abilName(id)[0])}</b><small>${esc(abilName(id)[1])}</small></button>`).join("")}</div></div>`;
         return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${ids.map((id) => esc(abilName(id)[0])).join(" or ")}</p></div></div>`;
       }).join("")}</div>`;
+    const T = sideTier(), act = [...HERO_AB.slice(0, T.h).map((x) => ["🦸", x]), ...VILL_AB.slice(0, T.v).map((x) => ["😈", x])];
+    if (act.length) h += `<h2 class="fr-h2">Story abilities</h2><div class="cr-abils">${act.map(([ic, [, nm, gain, cost]]) => `<div class="cr-ab on"><span>${ic}</span><div><b>${esc(nm)}</b><p>${esc(gain)}</p><p class="cr-cost">⚠️ ${esc(cost)}</p></div></div>`).join("")}</div>`;
     return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>
       <button class="cr-link" id="cr-storytog">${storyOn() ? "📖 Story mode is ON · turn it off" : "🏈 Story mode is OFF · turn it on"}</button>
       <p class="cr-lab cr-difl">Difficulty</p><div class="fr-chips cr-wrap cr-diff">${Object.entries(DIFF).map(([k, x]) => `<button class="fr-chip${(S.diff || "pro") === k ? " on" : ""}" data-setdiff="${k}">${x.e} ${x.n}</button>`).join("")}</div>
@@ -1803,7 +1970,7 @@
         <b class="cr-sidename">${esc(m.name)}</b>
         <span class="cr-sidesub">${m.pos}${rl ? ` · ${esc(full(m.team))} · ${rl.start ? "Starter" : "Backup"}` : ""} · Age ${m.age}</span>
         <div class="cr-sidenums"><div><b>${m.rating}</b><span>Overall</span></div><div><b>${m.sp || 0}</b><span>Skill pts</span></div><div><b>${r ? `${r[0]}-${r[1]}` : "-"}</b><span>Record</span></div></div>
-        <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>Injured (${m.inj} wk)</em>` : ""}</p>
+        <p class="cr-status">${status}${m.inj > 0 && S.phase !== "retired" ? ` · <em>${m.injWhy || "Injured"} (${m.inj} wk)</em>` : ""}</p>
       </div>
       ${S.rec && S.phase !== "retired" ? snapshot() : ""}`;
   }
