@@ -640,44 +640,61 @@
     return list.length ? list[list.length - 1][0] : null;
   }
   const blank = () => ({ g: 0, py: 0, ptd: 0, int: 0, ry: 0, rtd: 0, rec: 0, rcy: 0, rctd: 0, sk: 0, dint: 0, tk: 0 });
-  function depth(t) {
+  function depth(t, game) {
     const by = {};
-    for (const s of ORDER) by[s] = rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating);
+    // on game day some players sit (about 1 game in 9 missed, a bit more for running backs), so backups play
+    const sits = (p) => game && Math.random() < (p.slot === "RB" ? 0.13 : p.slot === "QB" ? 0.07 : 0.1);
+    for (const s of ORDER) {
+      const all = rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating);
+      const up = all.filter((p) => !sits(p));
+      by[s] = up.length >= Math.min(all.length, D.slots[s]) ? up : all;
+    }
     return by;
+  }
+  // how much a QB runs: from his real game for known runners, otherwise a little (rookies are sometimes runners)
+  const DUAL_QB = new Set(["Lamar Jackson", "Jalen Hurts", "Jayden Daniels", "Justin Fields", "Josh Allen", "Kyler Murray", "Anthony Richardson", "Malik Willis", "Jaxson Dart", "Bo Nix", "Daniel Jones"]);
+  const MOBILE_QB = new Set(["Patrick Mahomes", "Caleb Williams", "Drake Maye", "Jordan Love", "Trevor Lawrence", "Bryce Young", "Tyler Huntley", "Russell Wilson", "C.J. Stroud", "Justin Herbert", "Michael Penix Jr.", "Cam Ward", "Shedeur Sanders", "Jacoby Brissett", "Aaron Rodgers", "Baker Mayfield", "Geno Smith"]);
+  function qbRun(p) {
+    if (p.mob == null) p.mob = DUAL_QB.has(p.name) ? 2 : MOBILE_QB.has(p.name) ? 1 : p.rookieYear && p.rookieYear > D.season ? (Math.random() < 0.2 ? 2 : Math.random() < 0.35 ? 1 : 0) : 0;
+    return p.mob;
   }
   // one team's offense for one game
   function offenseBox(t, pts) {
-    const d = depth(t), box = new Map();
+    const d = depth(t, true), box = new Map();
     const add = (p, k, v) => { if (!p || !v) return; if (!box.has(p)) box.set(p, blank()); box.get(p)[k] += v; };
     const qb = d.QB[0], rb = d.RB[0], rb2 = d.RB[1], wrs = d.WR.slice(0, 3), te = d.TE[0];
     const qr = qb ? qb.rating : 65;
     let tds = clampN(Math.round((pts - 3 * Math.max(0, Math.round(rnd(0, 2.6))) ) / 7), 0, Math.floor(pts / 6));
-    const passTd = Array.from({ length: tds }, () => Math.random() < clampN(0.58 + (qr - 82) / 150, 0.35, 0.8)).filter(Boolean).length;
+    const mob = qb ? qbRun(qb) : 0;
+    // tuned to the 2025 season: ~8-10 QBs over 4,000 yards, ~7-10 backs over 1,000, ~20 receivers over 1,000
+    const passTd = Array.from({ length: tds }, () => Math.random() < clampN(0.56 + (qr - 82) / 200 - mob * 0.05, 0.35, 0.72)).filter(Boolean).length;
     const rushTd = tds - passTd;
-    const passYds = Math.round(clampN(178 + (qr - 80) * 3.2 + pts * 1.5 + gauss() * 52, 60, 540));
-    const ints = poissonN(clampN(0.95 - (qr - 80) * 0.025, 0.25, 1.6));
-    const rushYds = Math.round(clampN(88 + ((rb ? rb.rating : 70) - 80) * 1.6 + pts * 1.0 + gauss() * 36, 15, 330));
-    add(qb, "py", passYds); add(qb, "ptd", passTd); add(qb, "int", ints);
-    // carries: the lead back gets most of it
-    const rushers = [[rb, 0.56 + rnd(-0.12, 0.1)], [rb2, 0.22], [qb, 0.1 + ((qr >= 85 && Math.random() < 0.35) ? 0.12 : 0)], [wrs[0], 0.04]].filter(([p]) => p);
-    const rTot = rushers.reduce((n, [, w]) => n + w, 0);
-    rushers.forEach(([p, w]) => add(p, "ry", Math.round(rushYds * w / rTot)));
-    for (let i = 0; i < rushTd; i++) add(pickW([[rb, 0.58], [rb2, 0.2], [qb, 0.14], [te, 0.08]].filter(([p]) => p)), "rtd", 1);
+    const passYds = Math.round(clampN(181 + (qr - 80) * 2.8 + pts * 1.35 + gauss() * 50, 60, 500) - mob * 12);
+    const ints = poissonN(clampN(0.58 - (qr - 80) * 0.015, 0.26, 1));
+    // the QB's own runs (scrambles and designed runs), then the backs share the rest
+    const qbRush = qb ? Math.max(-5, Math.round([9, 24, 42][mob] * rnd(0.3, 1.7) + gauss() * 8)) : 0;
+    const rbR = rb ? rb.rating : 70;
+    const rushYds = Math.round(clampN(71 + (rbR - 80) * 2.3 + pts * 0.9 + gauss() * 32, 10, 300));
+    add(qb, "py", passYds); add(qb, "ptd", passTd); add(qb, "int", ints); add(qb, "ry", qbRush);
+    // carries: a lead back gets about half, the second back a quarter
+    // fixed shares: what the named backs don't get goes to backups who aren't on the depth chart
+    [[rb, Math.min(0.75, (0.52 + rnd(-0.1, 0.08)) * Math.min(1.35, Math.pow(rbR / 85, 2)))], [rb2, 0.25], [wrs[0], 0.03]].forEach(([p, w]) => add(p, "ry", Math.round(rushYds * w)));
+    for (let i = 0; i < rushTd; i++) add(pickW([[rb, 0.5], [rb2, 0.2], [qb, [0.06, 0.13, 0.3][mob]], [te, 0.05], [null, 0.12]]), "rtd", 1);
     // targets: by spot and rating, with game-to-game swing
-    const tgt = [[wrs[0], 0.27], [wrs[1], 0.2], [wrs[2], 0.13], [te, 0.17], [rb, 0.11], [rb2, 0.04], [d.TE[1], 0.04], [d.WR[3], 0.04]]
+    const tgt = [[wrs[0], 0.25], [wrs[1], 0.19], [wrs[2], 0.13], [te, 0.16], [rb, 0.12], [rb2, 0.05], [d.TE[1], 0.05], [d.WR[3], 0.05]]
       .filter(([p]) => p).map(([p, w]) => [p, w * Math.pow(p.rating / 85, 1.5) * rnd(0.55, 1.45)]);
     const tTot = tgt.reduce((n, [, w]) => n + w, 0);
     tgt.forEach(([p, w]) => {
       const yds = Math.round(passYds * w / tTot);
       if (yds <= 0) return;
-      add(p, "rcy", yds); add(p, "rec", Math.max(1, Math.round(yds / clampN(12.8 + gauss() * 2.5 + (p.slot === "RB" ? -4.5 : p.slot === "TE" ? -1.5 : 0), 5, 22))));
+      add(p, "rcy", yds); add(p, "rec", Math.max(1, Math.round(yds / clampN(12.7 + gauss() * 2.5 + (p.slot === "RB" ? -5 : p.slot === "TE" ? -2 : 0), 5, 22))));
     });
     for (let i = 0; i < passTd; i++) add(pickW(tgt), "rctd", 1);
     return { box, ints };
   }
   // one team's defense: sacks, and the interceptions the other QB threw
   function defenseBox(t, oppPts, ints, box) {
-    const d = depth(t);
+    const d = depth(t, true);
     const add = (p, k, v) => { if (!p || !v) return; if (!box.has(p)) box.set(p, blank()); box.get(p)[k] += v; };
     const rushW = [...d.EDGE.slice(0, 2).map((p) => [p, 0.27]), ...d.IDL.slice(0, 2).map((p) => [p, 0.15]), ...d.LB.slice(0, 2).map((p) => [p, 0.08]), ...d.EDGE.slice(2, 3).map((p) => [p, 0.1])]
       .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 2)]);
@@ -685,11 +702,11 @@
     const sacks = poissonN(clampN(2.2 + (pr - 80) * 0.05 - oppPts * 0.01, 0.6, 4.5));
     for (let i = 0; i < sacks; i++) add(pickW(rushW), "sk", 1);
     const cover = [...d.CB.slice(0, 3).map((p) => [p, 0.16]), ...d.S.slice(0, 2).map((p) => [p, 0.17]), ...d.LB.slice(0, 2).map((p) => [p, 0.05])]
-      .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 2)]);
+      .map(([p, w]) => [p, w * Math.pow(p.rating / 85, 4)]);
     for (let i = 0; i < ints; i++) add(pickW(cover), "dint", 1);
     // tackles: ~62 a game for a defense; LBs make the most, then safeties, corners, edge, interior
     const tot = clampN(62 + gauss() * 8, 40, 85);
-    const TW = { LB: [0.135, 0.11, 0.05], S: [0.095, 0.085], CB: [0.075, 0.07, 0.04], EDGE: [0.05, 0.045, 0.025], IDL: [0.045, 0.04, 0.02] };
+    const TW = { LB: [0.14, 0.08, 0.045], S: [0.075, 0.068], CB: [0.066, 0.06, 0.04], EDGE: [0.05, 0.045, 0.025], IDL: [0.045, 0.04, 0.02] };
     for (const s in TW) TW[s].forEach((w, i) => { const p = d[s][i]; if (p) add(p, "tk", poissonN(tot * w * Math.sqrt(p.rating / 85))); });
   }
   function topList(list, e, n = 10) {
@@ -901,6 +918,33 @@
     return { log, champ: sb, seeds: { AFC: champs.AFCseeds, NFC: champs.NFCseeds } };
   }
 
+  // ---------- season awards (same idea as Career: a running QB's rushing counts toward MVP) ----------
+  function seasonAwards(rec) {
+    const all = [];
+    for (const t in rosters) for (const p of rosters[t]) if (p.sea && p.sea.g >= 8) all.push([p, t]);
+    const OFF = { QB: 1, RB: 0.85, WR: 0.8, TE: 0.8 };
+    const offScore = (p) => p.slot === "QB" ? (p.sea.py + p.sea.ry * 1.5) / 25 + (p.sea.ptd + p.sea.rtd) * 4 - p.sea.int * 2
+      : ((p.sea.ry + p.sea.rcy) / 10 + (p.sea.rtd + p.sea.rctd) * 6 + p.sea.rec * 0.5) * OFF[p.slot];
+    const defScore = (p) => p.sea.sk * 4.5 + p.sea.dint * 6 + p.sea.tk * 0.12;
+    const best = (list, f) => list.slice().sort((a, b) => f(b) - f(a))[0];
+    const offense = all.filter(([p]) => OFF[p.slot]), defense = all.filter(([p]) => !OFF[p.slot]);
+    const out = [];
+    const put = (a, x) => { if (!x) return; const [p, t] = x; out.push({ a, id: p.id, n: p.name, t, s: p.slot, line: statLine(p.sea) }); (p.awards = p.awards || []).push(`${year} ${a}`); };
+    const mvp = best(offense, ([p, t]) => offScore(p) * (p.slot === "QB" ? 1 : 0.9) + rec[t].w * 6);
+    put("MVP", mvp);
+    put("Offensive Player of the Year", best(offense.filter((x) => x !== mvp), ([p]) => offScore(p)));
+    put("Defensive Player of the Year", best(defense, ([p]) => defScore(p)));
+    const rookies = all.filter(([p]) => p.rookieYear === year);
+    put("Offensive Rookie of the Year", best(rookies.filter(([p]) => OFF[p.slot]), ([p]) => offScore(p)));
+    put("Defensive Rookie of the Year", best(rookies.filter(([p]) => !OFF[p.slot]), ([p]) => defScore(p)));
+    return out;
+  }
+  function awardsHTML(list) {
+    if (!list || !list.length) return "";
+    const icon = { MVP: "🏆" };
+    return `<h2 class="fr-h2">${year} awards</h2><ol class="fr-awards">${list.map((x) => `<li class="${x.t === me ? "me" : ""}">${gm(x.t, "happy", 30)}<div><span>${icon[x.a] || "🏅"} ${esc(x.a)}</span><b>${esc(x.n)} <em>${x.s} · ${esc(short(x.t))}</em></b><small>${esc(x.line)}</small></div></li>`).join("")}</ol>`;
+  }
+
   function finishSeason() {
     const { rec } = season;
     const po = season.po || playoffs(rec);
@@ -925,7 +969,8 @@
       lastRec = rec; lastChamp = po.champ;
       history.push({ year, record, result: short_, champ: po.champ === me });
       const sb = po.log.find((g) => g.round === 3);
-      leagueHist.push({ year, champ: po.champ, runner: sb ? (sb.a === po.champ ? sb.h : sb.a) : null, leaders: closeSeasonStats(),
+      season.awards = seasonAwards(rec);
+      leagueHist.push({ year, champ: po.champ, runner: sb ? (sb.a === po.champ ? sb.h : sb.a) : null, leaders: closeSeasonStats(), awards: season.awards,
         rec: Object.fromEntries(Object.keys(rec).map((t) => [t, [rec[t].w, rec[t].l, rec[t].pf, rec[t].pa]])) });
       saveBest(text, r.w, po.champ === me, myGames.length);
       season.done = true;
@@ -1413,6 +1458,7 @@
       h += `<div class="bz-buttons"><button class="secondary" id="fr-share">Share</button><button class="secondary" id="fr-again">New franchise</button><button class="secondary" id="fr-loadh">Load</button></div><p class="in-note" id="fr-share-note" role="status"></p>`;
       const po = season.po, myGames = po.log.filter((g) => g.a === me || g.h === me);
       const gameRow = (g, label) => { const home = g.h === me, us = home ? g.hs : g.as, them = home ? g.as : g.hs, opp = home ? g.a : g.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">${label}</span>${gm(opp, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(opp))}${g.star ? `<i class="fh-gstar">${esc(g.star)}</i>` : ""}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
+      h += awardsHTML(season.awards);
       if (myGames.length) h += `<h2 class="fr-h2">Your playoff run</h2><ol class="fr-games">${myGames.map((g) => gameRow(g, ROUND_NAMES[g.round].replace("Conference Championship", "Conf. title"))).join("")}</ol>`;
       h += `<details class="fh-more"><summary>Your ${year} games</summary><ol class="fr-games">${season.mine.map((g) => gameRow(g, `W${g.week}`)).join("")}</ol></details>`;
     } else {
@@ -1493,6 +1539,7 @@
   // last season and career in the franchise, or the real stat line before the first season
   function statsBlock(p) {
     const lines = [];
+    if (p.awards && p.awards.length) lines.push(`<p class="fh-sl fr-paw">${p.awards.slice().reverse().map((a) => `<span class="cr-lgc">🏅 ${esc(a)}</span>`).join(" ")}</p>`);
     if (p.sea && p.sea.g) lines.push(`<p class="fh-sl"><span>${stage === "offseason" ? year - 1 : year}</span>${esc(statLine(p.sea) || `${p.sea.g} games`)}</p>`);
     if (p.car && p.car.g && (!p.sea || p.car.g > p.sea.g)) lines.push(`<p class="fh-sl"><span>Career</span>${esc(statLine(p.car) || `${p.car.g} games`)} <i>(${p.car.g} games)</i></p>`);
     if (!lines.length && p.line) lines.push(`<p class="in-note">${esc(p.line)}</p>`);
