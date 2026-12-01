@@ -10,8 +10,8 @@
   const URL = "bigheadgm.com/games/goatle.html";
   const START = Date.UTC(2026, 10, 10);           // same day count as the other daily games (so Home can show your result)
   const FIRST = 21;                               // GOATle #1 is day 21 (November 30, 2026)
-  // position is yellow when he's on the same side of the ball (offense or defense)
-  const GROUP = { QB: "off", RB: "off", WR: "off", TE: "off", EDGE: "def", IDL: "def", LB: "def", CB: "def", S: "def" };
+  // position is yellow when he's on the same side of the ball (offense, defense or special teams)
+  const GROUP = { QB: "off", RB: "off", WR: "off", TE: "off", OT: "off", IOL: "off", EDGE: "def", IDL: "def", LB: "def", CB: "def", S: "def", K: "st", P: "st", KR: "st" };
   const DIV = { NE: "AE", MIA: "AE", BUF: "AE", NYJ: "AE", PIT: "AN", BAL: "AN", CLE: "AN", CIN: "AN", IND: "AS", HOU: "AS", JAX: "AS", TEN: "AS",
     KC: "AW", DEN: "AW", LV: "AW", LAC: "AW", DAL: "NE", NYG: "NE", PHI: "NE", WAS: "NE", CHI: "NN", DET: "NN", GB: "NN", MIN: "NN",
     ATL: "NS", NO: "NS", TB: "NS", CAR: "NS", SF: "NW", LAR: "NW", SEA: "NW", ARI: "NW" };
@@ -38,7 +38,7 @@
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  const PICKED = { 21: "Jerry Rice" };            // hand-picked days (launch day), by day number
+  const PICKED = { 21: "Jerry Rice", 22: "Tony Gonzalez" };   // 22: picked before the list grew to 129, kept so today's answer doesn't change            // hand-picked days (launch day), by day number
 
   function eastern(now = new Date()) {
     const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric",

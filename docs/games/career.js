@@ -68,23 +68,59 @@
   // Sources: Wikipedia, Pro Football Reference, Pro Football Hall of Fame. Reorder freely: the score to pass follows the order.
   const LEGENDS = [
     ["Tom Brady", "QB", "2000–22", 7, 3, 3, 15], ["Jerry Rice", "WR", "1985–2004", 3, 0, 10, 13], ["Lawrence Taylor", "EDGE", "1981–93", 2, 1, 8, 10],
-    ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8], ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9],
-    ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10], ["Ray Lewis", "LB", "1996–2012", 2, 0, 7, 13],
-    ["Reggie White", "EDGE", "1985–2000", 1, 0, 8, 13], ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9], ["Dick Butkus", "LB", "1965–73", 0, 0, 5, 8],
-    ["Bruce Smith", "EDGE", "1985–2003", 0, 0, 8, 11], ["Mean Joe Greene", "IDL", "1969–81", 4, 0, 5, 10], ["Randy Moss", "WR", "1998–2012", 0, 0, 4, 6],
-    ["Aaron Donald", "IDL", "2014–23", 1, 0, 8, 10], ["Deion Sanders", "CB", "1989–2005", 2, 0, 6, 8], ["Tony Gonzalez", "TE", "1997–2013", 0, 0, 6, 14],
-    ["Alan Page", "IDL", "1967–81", 0, 1, 5, 9], ["Ronnie Lott", "S", "1981–94", 4, 0, 8, 10], ["Rod Woodson", "CB", "1987–2003", 1, 0, 6, 11],
-    ["Jack Lambert", "LB", "1974–84", 4, 0, 6, 9], ["Ed Reed", "S", "2002–13", 1, 0, 5, 9], ["Night Train Lane", "CB", "1952–65", 0, 0, 7, 7],
-    ["Calvin Johnson", "WR", "2007–15", 0, 0, 3, 6], ["Emlen Tunnell", "S", "1948–61", 2, 0, 6, 9, true], ["Rob Gronkowski", "TE", "2010–21", 4, 0, 4, 5]
+    ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9], ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8],
+    ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10], ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9],
+    ["Reggie White", "EDGE", "1985–2000", 1, 0, 8, 13], ["Johnny Unitas", "QB", "1956–73", 3, 3, 5, 10], ["Otto Graham", "QB", "1946–55", 7, 0, 7, 5, true],
+    ["Dick Butkus", "LB", "1965–73", 0, 0, 5, 8], ["Bruce Smith", "EDGE", "1985–2003", 0, 0, 8, 11], ["Ray Lewis", "LB", "1996–2012", 2, 0, 7, 13],
+    ["Emmitt Smith", "RB", "1990–2004", 3, 1, 4, 8], ["Aaron Rodgers", "QB", "2005–now", 1, 4, 4, 10], ["Mean Joe Greene", "IDL", "1969–81", 4, 0, 5, 10],
+    ["Randy Moss", "WR", "1998–2012", 0, 0, 4, 6], ["Anthony Munoz", "OT", "1980–92", 0, 0, 9, 11], ["Patrick Mahomes", "QB", "2017–now", 3, 2, 2, 6],
+    ["Aaron Donald", "IDL", "2014–23", 1, 0, 8, 10], ["John Elway", "QB", "1983–98", 2, 1, 0, 9], ["Eric Dickerson", "RB", "1983–93", 0, 0, 5, 6],
+    ["Larry Allen", "IOL", "1994–2007", 1, 0, 6, 11], ["Don Hutson", "WR", "1935–45", 3, 0, 8, 4, true], ["Alan Page", "IDL", "1967–81", 0, 1, 5, 9],
+    ["Brett Favre", "QB", "1991–2010", 1, 3, 3, 11], ["Junior Seau", "LB", "1990–2009", 0, 0, 6, 12], ["Bruce Matthews", "IOL", "1983–2001", 0, 0, 7, 14],
+    ["O.J. Simpson", "RB", "1969–79", 0, 1, 5, 6], ["Emlen Tunnell", "S", "1948–61", 2, 0, 6, 9, true], ["Tony Gonzalez", "TE", "1997–2013", 0, 0, 6, 14],
+    ["Deacon Jones", "EDGE", "1961–74", 0, 0, 5, 8], ["Sammy Baugh", "QB", "1937–52", 2, 0, 4, 6, true], ["Drew Brees", "QB", "2001–20", 1, 0, 1, 13],
+    ["Rod Woodson", "CB", "1987–2003", 1, 0, 6, 11], ["Bob Lilly", "IDL", "1961–74", 1, 0, 7, 11], ["Mike Singletary", "LB", "1981–92", 1, 0, 7, 10],
+    ["J.J. Watt", "EDGE", "2011–22", 0, 0, 5, 5], ["Ronnie Lott", "S", "1981–94", 4, 0, 8, 10], ["Night Train Lane", "CB", "1952–65", 0, 0, 7, 7],
+    ["Ed Reed", "S", "2002–13", 1, 0, 5, 9], ["Larry Fitzgerald", "WR", "2004–20", 0, 0, 1, 11], ["Roger Staubach", "QB", "1969–79", 2, 0, 0, 6],
+    ["Steve Young", "QB", "1985–99", 3, 2, 3, 7], ["Deion Sanders", "CB", "1989–2005", 2, 0, 6, 8], ["Rob Gronkowski", "TE", "2010–21", 4, 0, 4, 5],
+    ["LaDainian Tomlinson", "RB", "2001–11", 0, 1, 3, 5], ["Terrell Owens", "WR", "1996–2010", 0, 0, 5, 6], ["Joe Thomas", "OT", "2007–17", 0, 0, 6, 10],
+    ["Adrian Peterson", "RB", "2007–21", 0, 1, 4, 7], ["Mel Blount", "CB", "1970–83", 4, 0, 2, 5], ["Earl Campbell", "RB", "1978–85", 0, 1, 3, 5],
+    ["Darrell Green", "CB", "1983–2002", 2, 0, 1, 7], ["Steve Largent", "WR", "1976–89", 0, 0, 1, 7], ["Jack Lambert", "LB", "1974–84", 4, 0, 6, 9],
+    ["Mike Webster", "IOL", "1974–90", 4, 0, 5, 9], ["Gale Sayers", "RB", "1965–71", 0, 0, 5, 4], ["Marshall Faulk", "RB", "1994–2005", 1, 1, 3, 7],
+    ["Travis Kelce", "TE", "2013–now", 3, 0, 4, 11], ["Jim Otto", "IOL", "1960–74", 0, 0, 10, 12], ["Jim Parker", "OT", "1957–67", 2, 0, 8, 8, true],
+    ["Derrick Brooks", "LB", "1995–2008", 1, 0, 5, 11], ["Gino Marchetti", "EDGE", "1952–66", 2, 0, 7, 11, true], ["Mike Haynes", "CB", "1976–89", 1, 0, 2, 9],
+    ["Calvin Johnson", "WR", "2007–15", 0, 0, 3, 6], ["Merlin Olsen", "IDL", "1962–76", 0, 0, 5, 14], ["Ken Houston", "S", "1967–80", 0, 0, 2, 12],
+    ["Marvin Harrison", "WR", "1996–2008", 1, 0, 3, 8], ["Jonathan Ogden", "OT", "1996–2007", 1, 0, 4, 11], ["Lance Alworth", "WR", "1962–72", 2, 0, 6, 7],
+    ["Randy White", "IDL", "1975–88", 1, 0, 7, 9], ["Lenny Moore", "RB", "1956–67", 2, 0, 5, 7, true], ["Brian Dawkins", "S", "1996–2011", 0, 0, 4, 9],
+    ["Jack Ham", "LB", "1971–82", 4, 0, 6, 8], ["Randall McDaniel", "IOL", "1988–2001", 0, 0, 7, 12], ["Larry Wilson", "S", "1960–72", 0, 0, 5, 8],
+    ["Kellen Winslow", "TE", "1979–87", 0, 0, 3, 5], ["Joe Schmidt", "LB", "1953–65", 2, 0, 8, 10, true], ["John Hannah", "IOL", "1973–85", 0, 0, 7, 9],
+    ["Shannon Sharpe", "TE", "1990–2003", 3, 0, 4, 8], ["Franco Harris", "RB", "1972–84", 4, 0, 1, 9], ["Derrick Henry", "RB", "2016–now", 0, 0, 1, 5],
+    ["Michael Irvin", "WR", "1988–99", 3, 0, 1, 5], ["Paul Warfield", "WR", "1964–77", 3, 0, 3, 8], ["Terry Bradshaw", "QB", "1970–83", 4, 1, 1, 3],
+    ["Warren Sapp", "IDL", "1995–2007", 1, 0, 4, 7], ["Fran Tarkenton", "QB", "1961–78", 0, 1, 1, 9], ["Mike Ditka", "TE", "1961–72", 2, 0, 2, 5],
+    ["Forrest Gregg", "OT", "1956–71", 6, 0, 7, 9], ["Rosey Brown", "OT", "1953–65", 1, 0, 6, 9, true], ["Chuck Bednarik", "LB", "1949–62", 2, 0, 6, 8, true],
+    ["Buck Buchanan", "IDL", "1963–75", 1, 0, 4, 8], ["Dwight Stephenson", "IOL", "1980–87", 0, 0, 4, 5], ["Bart Starr", "QB", "1956–71", 5, 1, 1, 4],
+    ["Adam Vinatieri", "K", "1996–2019", 4, 0, 3, 3], ["Derrick Thomas", "EDGE", "1989–99", 0, 0, 2, 9], ["Dermontti Dawson", "IOL", "1988–2000", 0, 0, 6, 7],
+    ["Charles Woodson", "CB", "1998–2015", 1, 0, 4, 9], ["Tony Dorsett", "RB", "1977–88", 1, 0, 1, 4], ["Troy Polamalu", "S", "2003–14", 2, 0, 4, 8],
+    ["Michael Strahan", "EDGE", "1993–2007", 1, 0, 4, 7], ["Larry Little", "IOL", "1967–80", 2, 0, 5, 5], ["Sean Taylor", "S", "2004–07", 0, 0, 0, 2],
+    ["Troy Aikman", "QB", "1989–2000", 3, 0, 0, 6], ["Steve Van Buren", "RB", "1944–51", 2, 0, 5, 0, true], ["Marion Motley", "RB", "1946–55", 5, 0, 2, 1, true],
+    ["Marcus Allen", "RB", "1982–97", 1, 1, 2, 6], ["Devin Hester", "KR", "2006–16", 0, 0, 3, 4], ["Mel Hein", "IOL", "1931–45", 2, 0, 8, 4, true],
+    ["Danny Fortmann", "IOL", "1936–43", 3, 0, 6, 3, true], ["Lee Roy Selmon", "EDGE", "1976–84", 0, 0, 1, 6], ["Ray Guy", "P", "1973–86", 3, 0, 6, 7],
+    ["Raymond Berry", "WR", "1955–67", 2, 0, 3, 6, true], ["Cris Carter", "WR", "1987–2002", 0, 0, 2, 8], ["John Mackey", "TE", "1963–72", 1, 0, 1, 5],
+    ["Thurman Thomas", "RB", "1988–2000", 0, 1, 2, 5], ["Kurt Warner", "QB", "1998–2009", 1, 2, 2, 4], ["Dan Fouts", "QB", "1973–87", 0, 0, 1, 6],
+    ["Justin Tucker", "K", "2012–24", 1, 0, 5, 7], ["Art Shell", "OT", "1968–82", 2, 0, 2, 8], ["Gene Upshaw", "IOL", "1967–81", 2, 0, 3, 7],
+    ["Ray Nitschke", "LB", "1958–72", 5, 0, 2, 1], ["John Randle", "IDL", "1990–2003", 0, 0, 6, 7], ["Ted Hendricks", "LB", "1969–83", 4, 0, 4, 8],
+    ["Champ Bailey", "CB", "1999–2013", 0, 0, 3, 12], ["Paul Krause", "S", "1964–79", 0, 0, 3, 8], ["Morten Andersen", "K", "1982–2007", 0, 0, 4, 7]
   ];
   const LEG_N = LEGENDS.length;
   // legacy score needed to pass the legend at index i (0 = #1). The last one is about a first-ballot Hall of Famer, #1 takes a monster career.
   function legNeed(i) {
     if (i === 0) return 425;
-    return Math.round(110 + 250 * Math.pow((LEG_N - 1 - i) / (LEG_N - 2), 1.5));
+    return Math.round(95 + 265 * Math.pow((LEG_N - 1 - i) / (LEG_N - 2), 1.5));
   }
   function legPassed(score) { let p = 0; for (let i = LEG_N - 1; i >= 0 && score >= legNeed(i); i--) p++; return p; }
   const legRank = (p) => (p ? LEG_N + 1 - p : null);
+  // the list grew (27 → 129): place older careers on the new list from their legacy score
+  function fixLeg() { if (S && S.me && S.me.car && (S.legP == null || S.legN !== LEG_N)) { S.legP = legPassed(hofScore()); S.legN = LEG_N; } }
 
   const NFL_REC = {
     game: { py: [554, "Norm Van Brocklin", 1951], ptd: [7, "8 QBs tied", 2015], ry: [296, "Adrian Peterson", 2007], rtd: [6, "Ernie Nevers & Alvin Kamara", 2020],
@@ -112,7 +148,7 @@
   function summary() {
     const m = S.me || {};
     return { id: S.id, name: m.name || "Your player", pos: m.pos || "", team: m.team || "", age: m.age || 0, year: S.year || 0, rating: m.rating || 0,
-      phase: S.phase, legP: S.legP || 0, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now() };
+      phase: S.phase, legP: S.legP || 0, legN: LEG_N, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now() };
   }
   function save() {
     if (!S) return;
@@ -141,7 +177,7 @@
     if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
     if (S && !(await shelve())) { render(); return; }
     await window.BHGSaves.del(SLOT(id));
-    S = next; freshUi(); if (S.me) fixStyle(S.me); save();
+    S = next; freshUi(); if (S.me) fixStyle(S.me); fixLeg(); save();
     ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
   }
   function deleteCareer(id) {
@@ -153,7 +189,7 @@
     const l = idx();
     const sub = (c) => c.phase === "retired" ? `Retired · ${c.seasons} seasons${c.hof ? ` · ${c.hof}` : ""}`
       : c.team ? `${short(c.team)} · Age ${c.age} · ${c.year} · ${c.rating} OVR` : c.phase === "college" ? "Senior year of college" : "Getting ready for the draft";
-    const leg = (c) => c.legP >= LEG_N ? "🐐 GOAT" : c.legP ? `🏛️ #${legRank(c.legP)} all-time` : "";
+    const leg = (c) => c.legN !== LEG_N ? "" : c.legP >= LEG_N ? "🐐 GOAT" : c.legP ? `🏛️ #${legRank(c.legP)} all-time` : "";
     return `<div class="cr-saves"><h2 class="fr-h2">Your careers <em class="cr-cnt">${l.length}/${MAX_CAREERS}</em></h2>
       ${l.length ? `<ol class="cr-savelist">${l.map((c) => `<li class="${S && S.id === c.id ? "on" : ""}">
         <div><b>${esc(c.name)} <em>${esc(c.pos)}</em></b><span>${esc(sub(c))}</span>${leg(c) ? `<small>${leg(c)}</small>` : ""}</div>
@@ -731,7 +767,7 @@
     S.phase = "offseason";
     S.off = { aw, step: "review", before: m.rating };
     const lp = Math.max(S.legP || 0, legPassed(hofScore()));
-    S.off.leg = { from: S.legP || 0, to: lp }; S.legP = lp;
+    S.off.leg = { from: S.legP || 0, to: lp }; S.legP = lp; S.legN = LEG_N;
     rivalSeasonEnd();
     if (S.flags.farewell && S.flags.farewellYear !== S.year) S.flags.farewellYear = S.year;
     storyOffseason();
@@ -799,7 +835,7 @@
     const h = hofScore();
     S.hof = h >= 110 ? "First-ballot Hall of Famer" : h >= 75 ? "Hall of Famer" : h >= 50 ? "Hall of Very Good" : "Solid career";
     S.hofScore = h;
-    S.legP = Math.max(S.legP || 0, legPassed(h));
+    S.legP = Math.max(S.legP || 0, legPassed(h)); S.legN = LEG_N;
     S.storyQ = []; queueStory("speech");
     ui.tab = "home"; save(); render(true);
   }
@@ -1489,11 +1525,11 @@
     if (!lg || lg.to <= lg.from) return "";
     const anim = ui.climbed !== S.year, passed = [];
     for (let i = LEG_N - 1 - lg.from; i >= LEG_N - lg.to; i--) passed.push(i);
-    const goat = lg.to >= LEG_N;
-    const rows = passed.map((i, j) => `<li style="animation-delay:${anim ? 0.6 + j * 0.45 : 0}s"><span class="cr-lgn">#${i + 1}</span><b>${esc(LEGENDS[i][0])}</b><em>${LEGENDS[i][1]} · ${LEGENDS[i][2]}</em></li>`).join("");
+    const goat = lg.to >= LEG_N, more = Math.max(0, passed.length - 8), shown = passed.slice(more), step = shown.length > 5 ? 0.3 : 0.45;
+    const rows = (more ? `<li class="more"><em>…and ${more} more</em></li>` : "") + shown.map((i, j) => `<li style="animation-delay:${anim ? 0.6 + j * step : 0}s"><span class="cr-lgn">#${i + 1}</span><b>${esc(LEGENDS[i][0])}</b><em>${LEGENDS[i][1]} · ${LEGENDS[i][2]}</em></li>`).join("");
     const nx = LEG_N - 1 - lg.to;
     if (anim) ui.climbed = S.year;
-    return `<div class="cr-climb${anim ? " anim" : ""}${goat ? " goat" : ""}" style="--d:${0.6 + passed.length * 0.45}s">
+    return `<div class="cr-climb${anim ? " anim" : ""}${goat ? " goat" : ""}" style="--d:${0.6 + shown.length * step}s">
       <p class="cr-eye">${goat ? "🐐 GREATEST OF ALL TIME" : "🏛️ LEGENDS LIST"}</p>
       <h2>${goat ? "You're the GOAT." : lg.from ? `#${legRank(lg.from)} → #${legRank(lg.to)}` : `You're on the list at #${legRank(lg.to)}`}</h2>
       <p class="in-note">${passed.length === 1 ? "You passed" : `You passed ${passed.length} legends`}</p><ol>${rows}</ol>
@@ -1737,7 +1773,7 @@
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
-    if (S && S.me && S.me.car && S.legP == null) S.legP = legPassed(hofScore());
+    fixLeg();
     if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS };
     render();
     loadArt();

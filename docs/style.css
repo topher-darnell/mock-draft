@@ -4077,3 +4077,4 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .gt-shell .pl-head, .gt-shell .pl-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .gt-shell .pl-tile.xlong { font-size: 8.5px; line-height: 1.1; word-break: break-word; }
 .fx-gt { --c: #E8B931; }
+.cr-climb li.more { display: block; text-align: center; background: none; padding: 2px; }
