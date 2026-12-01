@@ -105,7 +105,67 @@
   let ui = { tab: "home", stv: "log" };
 
   // ---------- save ----------
-  function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+  // ---------- saves: the career you're playing lives in SAVE, the others sit on the shelf (one key each) ----------
+  const IDX = "bhg-career-index", SLOT = (id) => `bhg-career-slot-${id}`, MAX_CAREERS = 8;
+  function idx() { try { return JSON.parse(localStorage.getItem(IDX) || "[]") || []; } catch (e) { return []; } }
+  function setIdx(l) { try { localStorage.setItem(IDX, JSON.stringify(l)); } catch (e) { /* */ } }
+  function summary() {
+    const m = S.me || {};
+    return { id: S.id, name: m.name || "Your player", pos: m.pos || "", team: m.team || "", age: m.age || 0, year: S.year || 0, rating: m.rating || 0,
+      phase: S.phase, legP: S.legP || 0, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now() };
+  }
+  function save() {
+    if (!S) return;
+    if (!S.id) S.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode or full */ }
+    const l = idx().filter((x) => x.id !== S.id); l.unshift(summary()); setIdx(l);
+  }
+  // put the career you're playing on the shelf (it stays in your list)
+  function shelve() {
+    if (!S) return true;
+    save();
+    try { localStorage.setItem(SLOT(S.id), JSON.stringify(S)); localStorage.removeItem(SAVE); return true; }
+    catch (e) { ui.msg = "Your phone is out of space for careers. Delete an old one first."; return false; }
+  }
+  function freshUi(extra) { ui = Object.assign({ tab: "home", stv: "log" }, extra || {}); }
+  function newCareer() {
+    if (S && !shelve()) { render(); return; }
+    if (idx().length >= MAX_CAREERS) { S = null; freshUi({ load: true }); ui.msg = `You have ${MAX_CAREERS} careers saved. Delete one to start another.`; render(true); return; }
+    S = null; freshUi(); render(true);
+  }
+  function loadCareer(id) {
+    if (S && S.id === id) { freshUi(); render(true); return; }
+    let next = null;
+    try { next = JSON.parse(localStorage.getItem(SLOT(id)) || "null"); } catch (e) { next = null; }
+    if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
+    if (S && !shelve()) { render(); return; }
+    try { localStorage.removeItem(SLOT(id)); } catch (e) { /* */ }
+    S = next; freshUi(); if (S.me) fixStyle(S.me); save();
+    ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
+  }
+  function deleteCareer(id) {
+    try { localStorage.removeItem(SLOT(id)); } catch (e) { /* */ }
+    if (S && S.id === id) { try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; }
+    setIdx(idx().filter((x) => x.id !== id)); ui.del = null; ui.msg = "Career deleted."; render();
+  }
+  function careersView() {
+    const l = idx();
+    const sub = (c) => c.phase === "retired" ? `Retired · ${c.seasons} seasons${c.hof ? ` · ${c.hof}` : ""}`
+      : c.team ? `${short(c.team)} · Age ${c.age} · ${c.year} · ${c.rating} OVR` : c.phase === "college" ? "Senior year of college" : "Getting ready for the draft";
+    const leg = (c) => c.legP >= LEG_N ? "🐐 GOAT" : c.legP ? `🏛️ #${legRank(c.legP)} all-time` : "";
+    return `<div class="cr-saves"><h2 class="fr-h2">Your careers</h2>
+      ${l.length ? `<ol class="cr-savelist">${l.map((c) => `<li class="${S && S.id === c.id ? "on" : ""}">
+        <div><b>${esc(c.name)} <em>${esc(c.pos)}</em></b><span>${esc(sub(c))}</span>${leg(c) ? `<small>${leg(c)}</small>` : ""}</div>
+        <div class="cr-savebtns"><button class="fh-go" data-load="${esc(c.id)}">${S && S.id === c.id ? "Playing" : "Load"}</button>
+        <button class="cr-link" data-del="${esc(c.id)}">${ui.del === c.id ? "Tap again to delete" : "Delete"}</button></div></li>`).join("")}</ol>`
+        : `<div class="fh-empty">No saved careers yet.</div>`}
+      <button class="fh-go cr-start" id="cr-newc">➕ Start a new career</button>
+      ${S ? `<button class="cr-link" id="cr-loadback">← Back to ${esc(S.me ? S.me.name : "your career")}</button>` : ""}
+      <p class="in-note">Careers are saved on this device. Starting a new one keeps your others here.</p></div>`;
+  }
+  function careerButtons() {
+    return `<div class="cr-savebar"><button class="cr-link" id="cr-newc">➕ Start a new career</button><button class="cr-link" id="cr-loadopen">📂 Load a career</button></div>`;
+  }
   function load() { try { const s = JSON.parse(localStorage.getItem(SAVE) || "null"); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
 
   // ---------- the league ----------
@@ -1381,7 +1441,8 @@
       <button class="cr-goatline big" data-goat>${S.legP >= LEG_N ? "🐐 The Greatest of All Time" : S.legP ? `🏛️ #${legRank(S.legP)} on the all-time Legends list` : "🏛️ Unranked on the Legends list"}</button>
       ${S.epilogue ? `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>` : ""}
       <h2 class="fr-h2">Career</h2><p class="cr-line">${esc(lineText(Object.assign({}, m.car)))}</p>
-      <button class="fh-go cr-again" id="cr-new">Start a new career</button>`;
+      <button class="fh-go cr-again" id="cr-newc">Start a new career</button>
+      <button class="cr-link" id="cr-loadopen">📂 Load a career</button>`;
   }
 
   // ---------- Legends views ----------
@@ -1506,7 +1567,7 @@
       <h2 class="fr-h2">NFL records</h2>
       ${S.broke.length ? `<ol class="cr-div">${S.broke.map((b) => `<li><b>🏆 ${esc(STAT_NAME[b.k])} in a ${b.type}</b><em>${fmt(b.v)} · ${b.y}</em></li>`).join("")}</ol>` : `<div class="fh-empty">None yet. Check Stats → Records to see how close you are.</div>`}
       <h2 class="fr-h2">Career earnings</h2><p class="cr-line">${money(m.earned)}</p>
-      <button class="cr-link cr-retire" id="cr-quit">${ui.quit ? "Tap again to delete this career and start over" : "Start a new career"}</button>`;
+      ${careerButtons()}`;
   }
 
   // ----- setup screens -----
@@ -1515,6 +1576,7 @@
     return `<div class="cr-new">
       ${lookEditor(f.look)}
       <div class="cr-form">
+      ${idx().length ? `<button class="cr-goatline" id="cr-loadopen">📂 Load a saved career (${idx().length}) →</button>` : ""}
       <p class="in-note">Create your player, get drafted and play out a whole NFL career, one week at a time.</p>
       <label class="cr-lab">Name<input id="cr-name" maxlength="24" placeholder="Your player's name" value="${esc(f.name)}"></label>
       <p class="cr-lab">Position</p>
@@ -1561,7 +1623,8 @@
   }
   function render(toTop) {
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
-    if (!S) { app.innerHTML = `<div class="cr-body">${createView()}</div>`; bind(); return; }
+    if (ui.load) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${careersView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
+    if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); top(toTop); return; }
@@ -1636,11 +1699,11 @@
     });
     if (by("cr-stay")) by("cr-stay").addEventListener("click", () => { S.off.step = "review"; render(); });
     if (by("cr-retire")) by("cr-retire").addEventListener("click", () => { if (S.off && S.off.confirm) retire(); else { S.off.confirm = true; ui.msg = "Tap Retire again to hang up your cleats for good."; render(); } });
-    if (by("cr-quit")) by("cr-quit").addEventListener("click", () => {
-      if (!ui.quit) { ui.quit = true; render(); return; }
-      try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; ui = { tab: "home", stv: "log" }; render(true);
-    });
-    if (by("cr-new")) by("cr-new").addEventListener("click", () => { try { localStorage.removeItem(SAVE); } catch (e) { /* */ } S = null; ui = { tab: "home", stv: "log" }; render(true); });
+    on("#cr-newc", () => newCareer());
+    on("#cr-loadopen", () => { ui.load = true; ui.del = null; render(true); });
+    on("#cr-loadback", () => { ui.load = false; render(true); });
+    on("[data-load]", (el) => loadCareer(el.dataset.load));
+    on("[data-del]", (el) => { if (ui.del === el.dataset.del) deleteCareer(el.dataset.del); else { ui.del = el.dataset.del; render(); } });
   }
   // paychecks: 1/18 of the salary each week
   function payWeek() { S.me.earned = Math.round((S.me.earned + S.me.sal / 18) * 100) / 100; }
@@ -1653,6 +1716,7 @@
     if (S && S.me && !S.me.look) S.me.look = randLook();
     if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
     if (S && S.me) fixStyle(S.me);
+    if (S && (!S.id || !idx().some((x) => x.id === S.id))) save();
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }

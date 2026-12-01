@@ -3987,3 +3987,16 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-climb.goat h2 { font-size: 32px; }
 .cr-goatsay { font-weight: 700; }
 @keyframes cr-flip { from { opacity: 0; transform: rotateX(90deg); } to { opacity: 1; transform: none; } }
+/* career: saved careers */
+.cr-saves { max-width: 640px; margin: 0 auto; }
+.cr-savelist { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 8px; }
+.cr-savelist li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--card, rgba(127,127,127,.08)); border: 1px solid rgba(127,127,127,.2); }
+.cr-savelist li.on { border-color: #F2A93B; }
+.cr-savelist b { display: block; font-size: 16px; }
+.cr-savelist b em { font-style: normal; font-size: 12px; font-weight: 800; opacity: .65; margin-left: 4px; }
+.cr-savelist span { display: block; font-size: 13px; opacity: .75; }
+.cr-savelist small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: #F2A93B; }
+.cr-savebtns { display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex-shrink: 0; }
+.cr-savebtns .fh-go { margin: 0; padding: 8px 16px; font-size: 14px; min-width: 86px; }
+.cr-savebtns .cr-link { margin: 0; padding: 4px; font-size: 12px; }
+.cr-savebar { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; margin-top: 12px; }
