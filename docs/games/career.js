@@ -102,11 +102,11 @@
 
   let D = null;      // franchise-data.json
   let S = null;      // the save
-  let ui = { tab: "home", stv: "log" };
+  let ui = { tab: "home", stv: "log", menu: true };     // open on the career menu
 
   // ---------- save ----------
   // ---------- saves: the career you're playing lives in SAVE, the others sit on the shelf (one key each) ----------
-  const IDX = "bhg-career-index", SLOT = (id) => `bhg-career-slot-${id}`, MAX_CAREERS = 8;
+  const IDX = "bhg-career-index", SLOT = (id) => `bhg-career-slot-${id}`, MAX_CAREERS = 9;
   function idx() { try { return JSON.parse(localStorage.getItem(IDX) || "[]") || []; } catch (e) { return []; } }
   function setIdx(l) { try { localStorage.setItem(IDX, JSON.stringify(l)); } catch (e) { /* */ } }
   function summary() {
@@ -153,15 +153,25 @@
     const sub = (c) => c.phase === "retired" ? `Retired · ${c.seasons} seasons${c.hof ? ` · ${c.hof}` : ""}`
       : c.team ? `${short(c.team)} · Age ${c.age} · ${c.year} · ${c.rating} OVR` : c.phase === "college" ? "Senior year of college" : "Getting ready for the draft";
     const leg = (c) => c.legP >= LEG_N ? "🐐 GOAT" : c.legP ? `🏛️ #${legRank(c.legP)} all-time` : "";
-    return `<div class="cr-saves"><h2 class="fr-h2">Your careers</h2>
+    return `<div class="cr-saves"><h2 class="fr-h2">Your careers <em class="cr-cnt">${l.length}/${MAX_CAREERS}</em></h2>
       ${l.length ? `<ol class="cr-savelist">${l.map((c) => `<li class="${S && S.id === c.id ? "on" : ""}">
         <div><b>${esc(c.name)} <em>${esc(c.pos)}</em></b><span>${esc(sub(c))}</span>${leg(c) ? `<small>${leg(c)}</small>` : ""}</div>
         <div class="cr-savebtns"><button class="fh-go" data-load="${esc(c.id)}">${S && S.id === c.id ? "Playing" : "Load"}</button>
         <button class="cr-link" data-del="${esc(c.id)}">${ui.del === c.id ? "Tap again to delete" : "Delete"}</button></div></li>`).join("")}</ol>`
         : `<div class="fh-empty">No saved careers yet.</div>`}
       <button class="fh-go cr-start" id="cr-newc">➕ Start a new career</button>
-      ${S ? `<button class="cr-link" id="cr-loadback">← Back to ${esc(S.me ? S.me.name : "your career")}</button>` : ""}
+      <button class="cr-link" id="cr-loadback">← Career menu</button>
       <p class="in-note">Careers are saved on this device. Starting a new one keeps your others here.</p></div>`;
+  }
+  // the first screen of Career mode
+  function menuView() {
+    const l = idx();
+    return `<div class="cr-menu"><img src="../icons/mascot-full.webp" alt="" width="120" height="120" class="cr-menuimg">
+      <span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">Chase the GOAT</h2><p class="in-note">Create a player, get drafted and play out a whole NFL career.</p>
+      ${S && S.me ? `<button class="fh-go cr-menub" id="cr-cont">▶ Continue: ${esc(S.me.name)}<small>${esc(S.me.pos)}${S.me.team ? ` · ${esc(short(S.me.team))}` : ""}${S.year ? ` · ${S.year}` : ""}</small></button>` : ""}
+      <button class="${S && S.me ? "cr-menub alt" : "fh-go cr-menub"}" id="cr-newc">➕ Start a new career</button>
+      <button class="cr-menub alt" id="cr-loadopen" ${l.length ? "" : "disabled"}>📂 Load a career${l.length ? ` (${l.length})` : ""}</button>
+      <p class="in-note">Up to ${MAX_CAREERS} careers saved on this device, one for every position.</p></div>`;
   }
   function careerButtons() {
     return `<div class="cr-savebar"><button class="cr-link" id="cr-newc">➕ Start a new career</button><button class="cr-link" id="cr-loadopen">📂 Load a career</button></div>`;
@@ -1576,7 +1586,7 @@
     return `<div class="cr-new">
       ${lookEditor(f.look)}
       <div class="cr-form">
-      ${idx().length ? `<button class="cr-goatline" id="cr-loadopen">📂 Load a saved career (${idx().length}) →</button>` : ""}
+      <button class="cr-link cr-back" id="cr-menu">← Career menu</button>
       <p class="in-note">Create your player, get drafted and play out a whole NFL career, one week at a time.</p>
       <label class="cr-lab">Name<input id="cr-name" maxlength="24" placeholder="Your player's name" value="${esc(f.name)}"></label>
       <p class="cr-lab">Position</p>
@@ -1623,6 +1633,7 @@
   }
   function render(toTop) {
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
+    if (ui.menu) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${menuView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (ui.load) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${careersView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
@@ -1700,8 +1711,10 @@
     if (by("cr-stay")) by("cr-stay").addEventListener("click", () => { S.off.step = "review"; render(); });
     if (by("cr-retire")) by("cr-retire").addEventListener("click", () => { if (S.off && S.off.confirm) retire(); else { S.off.confirm = true; ui.msg = "Tap Retire again to hang up your cleats for good."; render(); } });
     on("#cr-newc", () => newCareer());
-    on("#cr-loadopen", () => { ui.load = true; ui.del = null; render(true); });
-    on("#cr-loadback", () => { ui.load = false; render(true); });
+    on("#cr-cont", () => { ui.menu = false; render(true); });
+    on("#cr-menu", () => { ui.menu = true; render(true); });
+    on("#cr-loadopen", () => { ui.menu = false; ui.load = true; ui.del = null; render(true); });
+    on("#cr-loadback", () => { ui.load = false; ui.menu = true; render(true); });
     on("[data-load]", (el) => loadCareer(el.dataset.load));
     on("[data-del]", (el) => { if (ui.del === el.dataset.del) deleteCareer(el.dataset.del); else { ui.del = el.dataset.del; render(); } });
   }
