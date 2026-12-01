@@ -14,7 +14,7 @@
   const count = (path, title) => window.BHG && window.BHG.countEvent(path, title);
 
   const players = RAW.map((r) => ({ name: r[0], abbr: r[1], team: r[2], div: r[3], pos: r[4], ppg: r[5], td: r[6],
-    yds: r[7], rec: r[8], pool: r[9] === 1, slug: r[10], age: r[11] || 0, school: r[2].split(" ").pop(), num: r[12] || "" }));
+    yds: r[7], rec: r[8], pool: r[9] === 1, slug: r[10], age: r[11] || 0, school: r[2].split(" ").pop(), num: r[12] || "", ovr: r[13] || 0 }));
   const byName = new Map(players.map((p) => [p.name, p]));
 
   // a fixed shuffle of the answer pool, so day N always gives the same player
@@ -90,6 +90,7 @@
       num(g.yds, a.yds, 150, g.yds.toLocaleString("en-US"), "More", "Fewer"),
       num(g.td, a.td, 2, g.td, "More", "Fewer"),
       age,
+      g.ovr && a.ovr ? num(g.ovr, a.ovr, 3, g.ovr, "Higher", "Lower") : { v: g.ovr || "—", c: "x", arrow: "", word: "" },
     ];
   }
 
@@ -109,7 +110,7 @@
     const box = $("pl-mystery");
     if (!box || !window.BHGMystery) return;
     const a = byName.get(game.answer), all = game.done;
-    const hit = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all || game.guesses.some((n) => compare(byName.get(n), a)[i].c === "g"));
+    const hit = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => all || game.guesses.some((n) => compare(byName.get(n), a)[i].c === "g"));
     const key = `${game.day}|${game.answer}`;
     const was = seen && seen.key === key ? seen.hit : hit.map(() => false);
     const fresh = hit.map((h, i) => h && !was[i] && game.guesses.length > 0);
@@ -120,7 +121,7 @@
       mood: game.done ? (game.won ? "happy" : "sad") : fresh.some(Boolean) ? "shocked" : "neutral",
       above: { label: "PPR per game", value: hit[4] ? a.ppg.toFixed(1) : null },
       fresh: { uniform: fresh[0], number: fresh[3], above: fresh[4] },
-      tags: [tag(0, "Team", a.abbr), tag(2, "Pos", a.pos), tag(1, "Div", a.div), tag(5, "Yards", a.yds.toLocaleString("en-US")), tag(6, "TD", a.td), tag(7, "Age", a.age || "—")],
+      tags: [tag(0, "Team", a.abbr), tag(2, "Pos", a.pos), tag(1, "Div", a.div), tag(5, "Yards", a.yds.toLocaleString("en-US")), tag(6, "TD", a.td), tag(7, "Age", a.age || "—"), tag(8, "OVR", a.ovr || "—")],
     });
   }
   if (window.BHGMystery) window.BHGMystery.ready(() => game && mystery());
@@ -208,13 +209,15 @@
   let picks = [];
   let active = 0;
   function suggest(text) {
-    const q = text.trim().toLowerCase();
+    // ignore periods, apostrophes and dashes: "aj brown" finds A.J. Brown, "jamarr" finds Ja'Marr Chase
+    const norm = (x) => x.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    const q = norm(text);
     const box = $("pl-suggest");
     if (q.length < 2) { box.hidden = true; picks = []; return; }
     const starts = [], has = [];
     for (const p of players) {
       if (game.guesses.includes(p.name)) continue;
-      const n = p.name.toLowerCase();
+      const n = norm(p.name);
       if (n.startsWith(q) || n.split(" ").some((w) => w.startsWith(q))) starts.push(p);
       else if (n.includes(q)) has.push(p);
     }

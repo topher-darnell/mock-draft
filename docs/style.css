@@ -4127,3 +4127,5 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-climb .cr-lane .cr-ls { animation-name: none; }
 .cr-climb .cr-lane .cr-ls.me.run { animation: cr-run var(--t) linear .3s both; }
 .cr-lgsel { margin-top: 10px; }
+/* fantasle: 9 boxes (OVR added) */
+#fantasle .pl-head, #fantasle .pl-tiles { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }

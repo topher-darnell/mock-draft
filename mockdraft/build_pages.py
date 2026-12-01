@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "145", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "146", "6", "2"
 CAREER_V = "43"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -2729,6 +2729,12 @@ def fantasle_page():
                 numbers[_r["name"]] = _r["number"]; numbers.setdefault(_base(_r["name"]), _r["number"])
     except Exception:
         numbers = {}
+    # our own player ratings (the same ones Franchise and My Team use)
+    with open(os.path.join(DOCS, "games", "franchise-data.json"), encoding="utf-8") as fh:
+        roster = [(x[0], x[1], x[2], x[3], x[4]) for x in json.load(fh)["players"]]
+    ovr, rage = {}, {}
+    for n, _ab, _pos, o, _age in roster:
+        ovr.setdefault(_base(n), o); rage.setdefault(_base(n), _age)
     rows = []
     for r in lead:
         s_ = stats[r["n"]]
@@ -2741,7 +2747,33 @@ def fantasle_page():
                      r["p"], round(r["s"]["ppr"] / r["g"], 1),
                      int(fantasy.f(s_["pass_td"]) + fantasy.f(s_["rush_td"]) + fantasy.f(s_["rec_td"])),
                      int(fantasy.f(s_["pass_yds"]) + fantasy.f(s_["rush_yds"]) + fantasy.f(s_["rec_yds"])),
-                     int(fantasy.f(s_["rec"])), 1 if r["n"] in pool else 0, slug(r["n"]), ages.get(r["n"], 0), numbers.get(r["n"]) or numbers.get(_base(r["n"]), "")])
+                     int(fantasy.f(s_["rec"])), 1 if r["n"] in pool else 0, slug(r["n"]), ages.get(r["n"]) or rage.get(_base(r["n"]), 0), numbers.get(r["n"]) or numbers.get(_base(r["n"]), ""),
+                     ovr.get(_base(r["n"]), 0)])
+    # the same man twice under two first names (Kenneth / Kenny): keep the one with more yards
+    best = {}
+    for r in rows:
+        k = (r[0].split(" ")[0][:1], _base(" ".join(r[0].split(" ")[1:])), r[1], r[4])
+        if k not in best or (r[9], r[7]) > (best[k][9], best[k][7]):
+            best[k] = r
+    rows = [r for r in rows if best[(r[0].split(" ")[0][:1], _base(" ".join(r[0].split(" ")[1:])), r[1], r[4])] is r]
+    # everyone else on an NFL roster at QB/RB/WR/TE can be guessed too (never the answer): stats from the weekly box scores
+    have = {_base(r[0]) for r in rows}
+    wk = {}
+    for w in fantasy.read("fantasy_weekly.csv"):
+        t = wk.setdefault(_base(w["name"]), {"g": 0, "py": 0, "ptd": 0, "int": 0, "ry": 0, "rtd": 0, "rec": 0, "rcy": 0, "rctd": 0})
+        t["g"] += 1
+        for k, c in (("py", "pass_yds"), ("ptd", "pass_td"), ("int", "int"), ("ry", "rush_yds"), ("rtd", "rush_td"), ("rec", "rec"), ("rcy", "rec_yds"), ("rctd", "rec_td")):
+            t[k] += fantasy.f(w[c])
+    for n, ab, pos, o, age in roster:
+        if pos not in ("QB", "RB", "WR", "TE") or _base(n) in have or ab not in DIVISION:
+            continue
+        have.add(_base(n))
+        t = wk.get(_base(n)) or {"g": 0, "py": 0, "ptd": 0, "int": 0, "ry": 0, "rtd": 0, "rec": 0, "rcy": 0, "rctd": 0}
+        ppr = t["py"] * 0.04 + t["ptd"] * 4 - t["int"] * 2 + (t["ry"] + t["rcy"]) * 0.1 + (t["rtd"] + t["rctd"]) * 6 + t["rec"]
+        team = full.get(FF_TEAM.get(ab, ""), ab)
+        rows.append([n, ab, team, DIVISION[ab].replace("North", "N").replace("South", "S").replace("East", "E").replace("West", "W"), pos,
+                     round(ppr / t["g"], 1) if t["g"] else 0.0, int(t["ptd"] + t["rtd"] + t["rctd"]), int(t["py"] + t["ry"] + t["rcy"]), int(t["rec"]),
+                     0, slug(n), age or 0, numbers.get(n) or numbers.get(_base(n), ""), o])
     data = json.dumps(rows, separators=(",", ":")).replace("</", "<\\/")
     body = f"""
     <div class="gm-shell pl-shell" id="fantasle">
@@ -2757,10 +2789,11 @@ def fantasle_page():
       </div>
 
       <section class="gm-panel" id="pl-help" hidden>
-        <p class="pg-text">Guess the mystery <b>NFL fantasy player</b> in <b>8 tries</b>. Every QB, RB, WR and TE in our 2026 fantasy rankings is fair game. After each guess, every box tells you how close you are.</p>
+        <p class="pg-text">Guess the mystery <b>NFL fantasy player</b> in <b>8 tries</b>. The answer is always one of the top {FANTASLE_POOL} in PPR points per game, but you can guess any QB, RB, WR or TE on an NFL roster. After each guess, every box tells you how close you are.</p>
         <ul class="gm-rules">
           <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
-          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Division is yellow when he's in the same conference (AFC or NFC). Position is yellow for another RB/WR/TE. Numbers are yellow within 3 PPG, 150 yards, 2 touchdowns, 2 years of age or 2 jersey numbers.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Division is yellow when he's in the same conference (AFC or NFC). Position is yellow for another RB/WR/TE. Numbers are yellow within 3 PPG, 150 yards, 2 touchdowns, 2 years of age, 2 jersey numbers or 3 overall.</li>
+          <li><b>OVR</b> is his overall rating in Big Head GM (the same rating as Franchise mode), out of 99.</li>
           <li><b>↑</b> means the mystery player's number is higher. <b>↓</b> means it's lower.</li>
           <li>Arrows and words describe the <b>mystery player</b> compared with your guess: <b>↑ Higher / ↓ Lower</b> PPG, <b>↑ More / ↓ Fewer</b> yards and touchdowns, <b>↑ Older / ↓ Younger</b>.</li>
           <li><b>PPG</b> is PPR fantasy points per game. <b>Yds</b> and <b>TD</b> count passing, rushing and receiving together. Season totals {fantasy.STATS_AS_OF}.</li>
@@ -2779,7 +2812,7 @@ def fantasle_page():
       <section class="gm-panel" id="pl-game">
         <div class="pl-mystery" id="pl-mystery" aria-hidden="true"></div>
         <p class="in-note pl-count" id="pl-count">Guess 1 of 8</p>
-        <div class="pl-head" aria-hidden="true"><span>Team</span><span>Div</span><span>Pos</span><span>#</span><span>PPG</span><span>Yds</span><span>TD</span><span>Age</span></div>
+        <div class="pl-head" aria-hidden="true"><span>Team</span><span>Div</span><span>Pos</span><span>#</span><span>PPG</span><span>Yds</span><span>TD</span><span>Age</span><span>OVR</span></div>
         <ol class="pl-board" id="pl-board" aria-live="polite"></ol>
         <div class="pl-search">
           <label class="sr-only" for="pl-input">Guess an NFL player</label>
@@ -2807,7 +2840,7 @@ def fantasle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/fantasle.html", page("games/fantasle.html", "Fantasle: Guess the NFL Fantasy Player · Big Head GM",
           "Fantasle is a free daily NFL fantasy football guessing game. Guess the mystery player in 8 tries from his team, division, position, PPR points per game, touchdowns, yards and catches.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=10"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
+          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=11"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
 
 
 # ---------- home page: today's games and fantasy leaders ----------
