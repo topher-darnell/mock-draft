@@ -10,7 +10,8 @@
   const URL = "bigheadgm.com/games/goatle.html";
   const START = Date.UTC(2026, 10, 10);           // same day count as the other daily games (so Home can show your result)
   const FIRST = 21;                               // GOATle #1 is day 21 (November 30, 2026)
-  const GROUP = { QB: "QB", RB: "skill", WR: "skill", TE: "skill", EDGE: "front", IDL: "front", LB: "front", CB: "DB", S: "DB" };
+  // position is yellow when he's on the same side of the ball (offense or defense)
+  const GROUP = { QB: "off", RB: "off", WR: "off", TE: "off", EDGE: "def", IDL: "def", LB: "def", CB: "def", S: "def" };
   const DIV = { NE: "AE", MIA: "AE", BUF: "AE", NYJ: "AE", PIT: "AN", BAL: "AN", CLE: "AN", CIN: "AN", IND: "AS", HOU: "AS", JAX: "AS", TEN: "AS",
     KC: "AW", DEN: "AW", LV: "AW", LAC: "AW", DAL: "NE", NYG: "NE", PHI: "NE", WAS: "NE", CHI: "NN", DET: "NN", GB: "NN", MIN: "NN",
     ATL: "NS", NO: "NS", TB: "NS", CAR: "NS", SF: "NW", LAR: "NW", SEA: "NW", ARI: "NW" };
@@ -83,7 +84,7 @@
       const d = av - gv;
       return { c: d === 0 ? "g" : Math.abs(d) <= near ? "y" : "x", arrow: d > 0 ? "↑" : d < 0 ? "↓" : "", word: d > 0 ? up : d < 0 ? down : "" };
     };
-    // yellow: same position group, same division today, number within 2, rank within 3, rings within 1, a decade off, All-Pros within 2
+    // yellow: same side of the ball, same division today, number within 2, rank within 3, rings within 1, a decade off, All-Pros within 2
     return [
       { v: g.pos, c: g.pos === a.pos ? "g" : GROUP[g.pos] === GROUP[a.pos] ? "y" : "x" },
       { v: g.abbr, c: g.abbr === a.abbr ? "g" : DIV[g.abbr] === DIV[a.abbr] ? "y" : "x" },

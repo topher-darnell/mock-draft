@@ -36,7 +36,7 @@ DRAFT_DATE = "April 29, 2027"
 CSS_V, GM_V, SITE_JS_V = "143", "6", "2"
 CAREER_V = "40"
 SAVES_V = "1"
-GOATLE_V = "3"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
+GOATLE_V = "4"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "53"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
@@ -1363,7 +1363,7 @@ def goatle_page():
         <p class="pg-text">Guess the mystery <b>NFL legend</b> in <b>6 tries</b>. Every answer is on the Big Head GM all-time list of the {len(GOATLE)} greatest players ever. After each guess, every box tells you how close you are.</p>
         <ul class="gm-rules">
           <li><span class="pl-key g"></span> <b>Green</b>: exact match.</li>
-          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same position group, a team in the same division, jersey number within 2, all-time rank within 3, rings within 1, started one decade off, All-Pros within 2.</li>
+          <li><span class="pl-key y"></span> <b>Yellow</b>: close. Same side of the ball (offense or defense), a team in the same division, jersey number within 2, all-time rank within 3, rings within 1, started one decade off, All-Pros within 2.</li>
           <li>Arrows tell you about the <b>mystery legend</b> compared with your guess: <b>↑ Higher / ↓ Lower</b> number, <b>↑ Better / ↓ Worse</b> all-time rank (better means closer to #1), <b>↑ More / ↓ Fewer</b> rings and All-Pros, <b>↑ Newer / ↓ Older</b> era.</li>
           <li><b>Team</b> is the team he's best known for. <b>Rings</b> are Super Bowl wins (NFL titles for players before the Super Bowl). <b>Era</b> is the decade he started. <b>All-Pro</b> counts first-team All-Pro selections.</li>
         </ul>
