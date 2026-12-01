@@ -123,7 +123,15 @@ def sims_data():
         rounds = [number(row[k]) for k in sorted(row) if k.startswith("round")]
         off = [number(row[k]) for k in ("first_off", "second_off", "third_off")]
         positions.append({"pos": row["position"], "rounds": rounds, "off": off})
-    return {"sims": int(picks[0]["sims"]), "slots": slots, "positions": positions}
+    out = {"sims": int(picks[0]["sims"]), "slots": slots, "positions": positions}
+    if os.path.exists("sim_trades.csv") and os.path.exists("sim_trades_meta.json"):   # computer teams trading up
+        with open("sim_trades_meta.json") as fh:
+            meta = json.load(fh)
+        rows = [r for r in read_csv("sim_trades.csv") if r.get("pick")]
+        out["trades"] = {"per_draft": meta["per_draft"], "r1": meta["r1"],
+                         "top": [{"pick": int(r["pick"]), "round": int(r["round"]), "from": r["from"], "to": r["to"], "pct": number(r["pct"]),
+                                  "player": r["player"], "pos": r["position"], "gave": [int(x) for x in r["gave"].split()]} for r in rows[:25]]}
+    return out
 
 
 def save(name, data):

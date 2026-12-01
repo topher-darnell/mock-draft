@@ -22,8 +22,8 @@ from datetime import datetime
 
 from config import TEAMS_FILE, PLAYERS_FILE, ORDER_FILE, CHART_FILE, RESULTS_FOLDER
 from data import load_teams, load_players, load_draft_order, load_trade_chart, save_results
-from draft_logic import cpu_pick, value_label, LABEL_POINTS, show_grades
-from trades import show_pick_values, trade_down_menu, trade_up_menu
+from draft_logic import cpu_pick, cpu_trade_up, value_label, LABEL_POINTS, show_grades
+from trades import show_pick_values, trade_down_menu, trade_up_menu, make_trade
 
 
 def show_board(available, count=20, position=None):
@@ -74,9 +74,11 @@ def user_pick(team, available, pick, order, chart, user_teams):
             show_board(available, count=50, position=choice)
 
 
-def run_draft(teams, players, order, rounds, user_teams, chart, locks=None):
-    """locks: pick number -> player name; that pick is made for the team (our editorial calls, mock_locks.csv)"""
+def run_draft(teams, players, order, rounds, user_teams, chart, locks=None, cpu_trades=False, trade_log=None):
+    """locks: pick number -> player name; that pick is made for the team (our editorial calls, mock_locks.csv)
+    cpu_trades: computer teams can trade up with each other (trade_log gets one dict per trade)"""
     locks = locks or {}
+    done = {}
     by_name = {t.name: t for t in teams}
     available = list(players)
     results = []
@@ -103,6 +105,20 @@ def run_draft(teams, players, order, rounds, user_teams, chart, locks=None):
             team = by_name[pick.team]        # changes if you traded the pick away
         if player is None and pick.number in locks:
             player = next((p for p in available if p.name == locks[pick.number]), None)
+        if player is None and cpu_trades:
+            deal = cpu_trade_up(pick, order, by_name, available, chart, user_teams, done)
+            if deal:
+                new_team, package, player = deal
+                old = pick.team
+                pick.cpu_from = old                  # who owned it before this simulated trade
+                for q in package:
+                    q.cpu_from = new_team
+                make_trade(pick, old, new_team, package)
+                team = by_name[new_team]
+                print(f"  *** TRADE: {new_team} move up to #{pick.number} with {old}, sending {', '.join('#' + str(p.number) for p in package)} ***")
+                if trade_log is not None:
+                    trade_log.append({"pick": pick.number, "round": pick.round, "from": old, "to": new_team,
+                                      "gave": sorted(p.number for p in package), "player": player.name, "position": player.position})
         if player is None:
             player = cpu_pick(team, available, pick.round, pick.number)
 

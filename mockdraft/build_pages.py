@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "152", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "153", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -262,6 +262,9 @@ for s in sims["slots"]:
     slots_by_team.setdefault(s["team"], []).append(s)
 MOCK_LIST = consensus.build()                       # [(slot, player)] for every pick, in order
 MOCK = {s_["pick"]: p for s_, p in MOCK_LIST}
+slots_by_team = {}                                   # our mock has trades, so a pick can belong to a new team
+for s_, _p in MOCK_LIST:
+    slots_by_team.setdefault(s_["team"], []).append(s_)
 favorites = {}
 for r in read_csv("sim_teams.csv"):
     favorites.setdefault(r["team"], []).append((r["name"], r["position"], float(r["pct"])))
@@ -548,6 +551,7 @@ def pick_row(s, root, show_team=False):
           <span class="in-pick-name">{player_link(name, root)}</span>
           <span class="in-pick-meta">{pos} · {esc(college)}</span>
           {f'<span class="in-pick-alt">Sims also like: {others}</span>' if others else ''}
+          {f'<span class="in-pick-alt in-pick-trade">🔁 Trade: the {esc(short(s["team"]))} move up with the {esc(short(s["trade"]["from"]))}, sending {", ".join("#" + str(n) for n in s["trade"]["gave"])}</span>' if s.get("trade") else ''}
         </span>
         {f'<span class="in-pick-pct" title="Taken here in {pct(share)} of simulated drafts">{pct(share)}</span>' if share else ''}
       </li>"""
@@ -2854,6 +2858,10 @@ def home_mock():
         t = s_["team"]
         tint = gm_info.get(t, {}).get("tint", "#2A323D")
         frm = f' <i>via {esc(short(via[s_["pick"]]))}</i>' if via.get(s_["pick"]) else ""
+        if s_.get("trade"):
+            frm = f' <i class="hm-trade" title="{esc(s_["trade"]["why"])}">🔁 trade with {esc(short(s_["trade"]["from"]))}</i>'
+        elif s_.get("sent"):
+            frm = f' <i>via {esc(short(s_["sent"]["from"]))} (trade)</i>'
         nm = f'<a class="hm-name" href="players/{pl["slug"]}.html">{esc(pl["name"])}</a>' if pl.get("slug") else f'<b class="hm-name">{esc(pl["name"])}</b>'
         out += (f'<li data-round="{s_["round"]}" data-team="{esc(t)}"{"" if s_["round"] == 1 else " hidden"}><span class="hm-pick">{s_["pick"]}</span>'
                 f'<a class="hm-team" href="teams/{slug(t)}.html" style="--tint:{tint}">{esc(short(t))}</a>'

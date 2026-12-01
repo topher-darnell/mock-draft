@@ -37,6 +37,9 @@ const VALUE_MARGIN_RATE = 0.12;      // value labels: cushion for later picks
 const LABEL_POINTS = { STEAL: 3, Value: 2, Fair: 1, Reach: 0 };  // grade points per pick
 const TRADE_WINDOW = 15;             // teams within this many picks of you make offers
 const TRADE_UP_PREMIUM = 1.05;       // moving up costs 5% more than the pick is worth
+// computer teams trading up with each other (same numbers as config.py / cpu_trade_up in draft_logic.py)
+const CPU_TRADE = { window: 10, gap: 5, max: { 1: 4, 2: 2 }, picks: 3, odds: { QB: 0.25, 0: 0.05, 1: 0.025 } };
+let cpuDone = { teams: new Set() };
 
 // Data, filled in once the files load
 let allPlayers = [];
@@ -765,6 +768,7 @@ function startDraft() {
   setMyGM("neutral");
   document.getElementById("action-bar").hidden = false;
   draftOrder = baseOrder.map((p) => ({ ...p }));   // fresh copy, so trades don't carry over
+  cpuDone = { teams: new Set() };
 
   renderFilters();
   renderBoard();
@@ -910,6 +914,19 @@ function runDraft() {
   }
 
   if (maybeMoveUpCall(pick)) return;   // a team ahead of you offers its pick; wait for your answer
+  const deal = cpuTradeUp(pick);
+  if (deal) {
+    const old = pick.team, sh = (t) => (HAS_GM ? GM.short(t) : t);
+    pick.from = pick.from || old;
+    pick.team = deal.team;
+    for (const p of deal.pkg) { p.from = p.from || deal.team; p.team = old; }
+    pick.wants = deal.player;
+    pick.trade = { from: old, gave: deal.pkg.map((p) => p.pick).sort((a, b) => a - b) };
+    countEvent("cpu-trade", "Computer teams traded");
+    statusWithGM(deal.team, "trade", `<b>🔁 TRADE! The ${sh(deal.team)} move up to #${pick.pick}</b><span class="status-quote">The ${sh(old)} get ${pick.trade.gave.map((n) => "#" + n).join(", ")}.</span>`);
+    scheduleNext(Math.max(pickDelay(), 1800));
+    return;
+  }
   statusWithGM(pick.team, "focused", `<b>Pick ${pick.pick} · ${pick.team}</b><span class="status-quote">On the clock…</span>`);
   const target = myTarget(pick);
   const wanted = pick.wants && available.includes(pick.wants) ? pick.wants : null;
@@ -1188,6 +1205,43 @@ function buildPackage(pool, needed) {
   return { pkg, total };
 }
 
+// A computer team picking soon after this pick sees a player it loves sliding and moves up for him.
+// Same rules as cpu_trade_up in draft_logic.py.
+function cpuTradeUp(pick) {
+  const C = CPU_TRADE, owner = pick.team;
+  if (pick.round > 2 || (cpuDone[pick.round] || 0) >= (C.max[pick.round] || 0) || cpuDone.teams.has(owner)) return null;
+  if (available.some((p) => p.lock === pick.pick)) return null;
+  const best = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, 3);
+  for (const later of draftOrder) {
+    if (later.pick <= pick.pick) continue;
+    if (later.pick > pick.pick + C.window) break;
+    if (later.team === myTeam || later.team === owner || cpuDone.teams.has(later.team)) continue;
+    const tn = needs[later.team] || [];
+    for (const p of best) {
+      if (later.pick - expertValue(p) < C.gap) continue;               // he'd probably still be there
+      if ((needs[owner] || [])[0] === p.position) continue;            // the team on the clock wants him too
+      let odds;
+      if (p.position === "QB") {
+        if (FRANCHISE_QB.has(later.team) || !tn.slice(0, 3).includes("QB")) continue;
+        odds = C.odds.QB;
+      } else {
+        const i = tn.indexOf(p.position);
+        if (i < 0 || i > 1) continue;
+        odds = C.odds[i];
+      }
+      if (Math.random() >= odds) continue;
+      const need = value(pick) * TRADE_UP_PREMIUM;
+      const pool = draftOrder.filter((x) => x.team === later.team && x.pick > later.pick);
+      const { pkg, total } = buildPackage([later, ...pool], need);
+      if (total < need || pkg.length > C.picks) continue;
+      cpuDone[pick.round] = (cpuDone[pick.round] || 0) + 1;
+      cpuDone.teams.add(later.team); cpuDone.teams.add(owner);
+      return { team: later.team, pkg, player: p };
+    }
+  }
+  return null;
+}
+
 // Teams picking soon after you offer their pick plus extras to match yours
 function findTradeOffers(myPick) {
   const myValue = value(myPick);
@@ -1418,7 +1472,26 @@ function gradeTeams() {
   return teams;
 }
 
+// every computer-to-computer trade this draft, under your grade
+function tradeRecap() {
+  const old = document.getElementById("trade-recap");
+  if (old) old.remove();
+  const done = draftOrder.filter((p) => p.trade && p.round <= rounds);
+  const anchor = document.getElementById("my-grade-detail");
+  if (!done.length || !anchor) return;
+  const sh = (t) => (HAS_GM ? GM.short(t) : t);
+  const box = document.createElement("div");
+  box.id = "trade-recap";
+  box.className = "trade-recap";
+  box.innerHTML = `<p class="trade-recap-h">🔁 TRADES THIS DRAFT · ${done.length}</p>` + done.map((p) => {
+    const r = results.find((x) => x.pick === p);
+    return `<p><b>${sh(p.team)}</b> moved up to #${p.pick} with the ${sh(p.trade.from)} (${p.trade.gave.map((n) => "#" + n).join(", ")})${r ? ` for <b>${r.player.name}</b>` : ""}</p>`;
+  }).join("");
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
+}
+
 function showResults() {
+  setTimeout(tradeRecap, 0);
   const teams = gradeTeams();
   const me = teams.find((t) => t.name === myTeam);
   const mine = results.filter((r) => r.team === myTeam);
@@ -1523,9 +1596,10 @@ function renderFeed() {
     card.innerHTML = `
       ${avatar(team, moodForLabel(label), 32)}
       <span class="tick-text">
-        <span class="tick-top">${pick.pick} · ${HAS_GM ? GM.short(team) : team}</span>
+        <span class="tick-top">${pick.trade ? "🔁 " : ""}${pick.pick} · ${HAS_GM ? GM.short(team) : team}</span>
         <span class="tick-name">${player.name}</span>
         <span class="tick-bottom">${player.position} · <span class="label ${label.toLowerCase()}">${label}</span></span>
+        ${pick.trade ? `<span class="tick-trade">Traded up from ${HAS_GM ? GM.short(pick.trade.from) : pick.trade.from}</span>` : ""}
       </span>`;
     card.tabIndex = 0;
     card.setAttribute("role", "button");

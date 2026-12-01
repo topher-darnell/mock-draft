@@ -21,6 +21,7 @@ import contextlib
 import csv
 import os
 import io
+import json
 import sys
 from collections import Counter, defaultdict
 
@@ -39,6 +40,9 @@ def load_locks():
         return {int(r["pick"]): r["player"].strip() for r in csv.DictReader(f) if r.get("pick") and r.get("player")}
 
 
+TRADES = []                              # every computer-to-computer trade in every simulated draft
+
+
 def one_draft(rounds):
     # load fresh data each time, since a draft changes team needs
     teams = load_teams(TEAMS_FILE)
@@ -46,7 +50,7 @@ def one_draft(rounds):
     order = load_draft_order(ORDER_FILE, teams)
     chart = load_trade_chart(CHART_FILE)
     with contextlib.redirect_stdout(io.StringIO()):   # hide the pick-by-pick output
-        return run_draft(teams, players, order, rounds, set(), chart, load_locks())
+        return run_draft(teams, players, order, rounds, set(), chart, load_locks(), cpu_trades=True, trade_log=TRADES)
 
 
 ADP_FILE = "adp.csv"
@@ -96,6 +100,31 @@ def save_first(sims, slots):
             for (name, pos), n in counts.most_common()]
     write_csv(FIRST_FILE, rows)
     print(f"Saved {FIRST_FILE}: {len(rows)} players went #1")
+
+
+TRADES_FILE = "sim_trades.csv"
+
+
+def save_trades(sims):
+    """the most common trade-ups: who moved up, from where, and for whom"""
+    by = defaultdict(lambda: {"n": 0, "players": Counter(), "gave": Counter()})
+    for t in TRADES:
+        k = (t["pick"], t["round"], t["from"], t["to"])
+        by[k]["n"] += 1
+        by[k]["players"][(t["player"], t["position"])] += 1
+        by[k]["gave"][" ".join(str(x) for x in t["gave"])] += 1
+    rows = []
+    for (pick, rnd, frm, to), v in sorted(by.items(), key=lambda kv: -kv[1]["n"]):
+        (name, pos), _ = v["players"].most_common(1)[0]
+        rows.append({"pick": pick, "round": rnd, "from": frm, "to": to, "pct": round(100 * v["n"] / sims, 1),
+                     "player": name, "position": pos, "gave": v["gave"].most_common(1)[0][0]})
+    if not rows:
+        rows = [{"pick": "", "round": "", "from": "", "to": "", "pct": "", "player": "", "position": "", "gave": ""}]
+    write_csv(TRADES_FILE, rows[:60])
+    per = len(TRADES) / sims
+    with open("sim_trades_meta.json", "w") as f:
+        json.dump({"per_draft": round(per, 2), "r1": round(sum(1 for t in TRADES if t["round"] == 1) / sims, 2), "sims": sims}, f)
+    print(f"Saved {TRADES_FILE}: {len(TRADES)} trades in {sims} drafts ({per:.1f} a draft)")
 
 
 def save_team_favorites(sims, teams_by_player, positions):
@@ -166,7 +195,7 @@ def main():
         qbs = 0
         seen = Counter()
         for pick, player in results:
-            slots.setdefault(pick.number, (pick.round, pick.team, Counter()))[2][(player.name, player.position)] += 1
+            slots.setdefault(pick.number, (pick.round, getattr(pick, "cpu_from", None) or pick.team, Counter()))[2][(player.name, player.position)] += 1
             per_round[player.position][pick.round] += 1
             if seen[player.position] < 3:
                 nth_off[player.position][seen[player.position]].append(pick.number)
@@ -211,6 +240,7 @@ def main():
         save_positions(sims, rounds, per_round, nth_off)
         save_first(sims, slots)
         save_team_favorites(sims, teams_by_player, position_of)
+        save_trades(sims)
 
 
 if __name__ == "__main__":

@@ -34,10 +34,52 @@ def _read_json(name):
         return json.load(f)
 
 
+MAX_MOCK_TRADES = 3             # trade-ups in our mock (round 1)
+MIN_TRADE_PCT = 4.0             # ...taken from the most common ones in the 1,000 simulations
+
+
+def mock_trades(sims):
+    """The trades in our mock. mock_trades.csv (pick,to,gave,player,why) wins if it has rows;
+    otherwise the most common round-1 trade-ups from the 1,000 simulated drafts, one per team."""
+    path = os.path.join(HERE, "mock_trades.csv")
+    if os.path.exists(path):
+        rows = [r for r in _read_csv("mock_trades.csv") if r.get("pick", "").strip()]
+        if rows:
+            return [{"pick": int(r["pick"]), "to": r["to"].strip(), "gave": [int(x) for x in r["gave"].split()],
+                     "player": r.get("player", "").strip(), "why": r.get("why", "").strip()} for r in rows]
+    out, used = [], set()
+    for t in (sims.get("trades") or {}).get("top", []):
+        if t["round"] != 1 or t["pct"] < MIN_TRADE_PCT or len(out) >= MAX_MOCK_TRADES:
+            continue
+        picks = {t["pick"], *t["gave"]}
+        if t["to"] in used or t["from"] in used or picks & used:
+            continue
+        used |= {t["to"], t["from"], *picks}
+        out.append({"pick": t["pick"], "to": t["to"], "gave": t["gave"], "player": t["player"],
+                    "why": f"This trade happens in {t['pct']:.0f}% of our {sims['sims']:,} simulated drafts."})
+    return out
+
+
 def build():
-    """returns [(slot, player_dict)] for every pick in order"""
+    """returns [(slot, player_dict)] for every pick in order. A traded slot carries "trade": {from, to, gave, why}."""
     players = _read_json("players.json")
     sims = _read_json("sims.json")
+    sims["slots"] = [dict(s) for s in sims["slots"]]
+    by_pick = {s["pick"]: s for s in sims["slots"]}
+    forced = {}
+    for t in mock_trades(sims):
+        s = by_pick.get(t["pick"])
+        if not s or s["team"] == t["to"]:
+            continue
+        old = s["team"]
+        s["trade"] = {"from": old, "to": t["to"], "gave": t["gave"], "why": t["why"]}
+        s["team"] = t["to"]
+        for n in t["gave"]:
+            if n in by_pick:
+                by_pick[n]["team"] = old
+                by_pick[n]["sent"] = {"from": t["to"], "for": t["pick"]}
+        if t["player"]:
+            forced[t["pick"]] = t["player"]
     needs = {t["name"]: list(t["needs"]) for t in _read_json("teams.json")}
     adp = {r["name"]: float(r["avg_pick"]) for r in _read_csv("adp.csv") if r["avg_pick"] and float(r["drafted_pct"] or 0) > 0}
     where = lambda p: adp.get(p["name"], 260 + p["rank"])
@@ -66,6 +108,8 @@ def build():
             return sc
 
         best = min(cands, key=score)
+        if pick in forced:                       # the player they traded up for
+            best = next((p for p in pool if p["name"] == forced[pick] and p["name"] not in taken), best)
         if pick in locks:
             best = next((p for p in pool if p["name"] == locks[pick] and p["name"] not in taken), best)
         taken.add(best["name"])

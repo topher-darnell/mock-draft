@@ -4169,3 +4169,10 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-lad li.l4hid { opacity: .75; margin-top: 6px; border-style: dashed; font-family: ui-monospace, monospace; letter-spacing: .08em; }
 .cr-lad li.l4hid b, .cr-lad li.l4hid p { filter: blur(.6px); animation: cr-flicker 1.6s infinite; }
 @keyframes cr-flicker { 0%, 100% { opacity: .9; } 45% { opacity: .5; } 50% { opacity: 1; } 55% { opacity: .6; } }
+/* mock draft: computer teams trading up */
+.tick-trade { display: block; font-size: 10.5px; font-weight: 800; color: #F2A93B; }
+.trade-recap { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(242,169,59,.1); border: 1px solid rgba(242,169,59,.35); text-align: left; }
+.trade-recap p { margin: 4px 0; font-size: 13.5px; }
+.trade-recap-h { font-size: 11.5px !important; font-weight: 900; letter-spacing: .06em; color: #F2A93B; }
+.hm-trade { color: #F2A93B; font-style: normal; font-weight: 800; }
+.in-pick-trade { color: #F2A93B; font-weight: 700; }

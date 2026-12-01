@@ -5,7 +5,8 @@ import random
 import expert_signal
 
 from config import (NEED_BONUS, RANDOMNESS, LOOK_AHEAD, VALUE_MIN_MARGIN, VALUE_MARGIN_RATE,
-                    FRANCHISE_QB, QB_PENALTY, stack_penalty)
+                    FRANCHISE_QB, QB_PENALTY, stack_penalty, TRADE_UP_PREMIUM,
+                    CPU_TRADE_WINDOW, CPU_TRADE_GAP, CPU_TRADE_MAX, CPU_TRADE_ODDS, CPU_TRADE_PICKS)
 
 LABEL_POINTS = {"STEAL": 3, "Value": 2, "Fair": 1, "Reach": 0}
 
@@ -31,6 +32,46 @@ def cpu_pick(team, available, round_no=1, pick_number=1):
         return expert_signal.value(p.rank, p.name) - bonus + extra + random.uniform(-swing, swing)
 
     return min(candidates, key=score)
+
+
+def cpu_trade_up(pick, order, by_name, available, chart, user_teams, done):
+    """A computer team picking soon after `pick` sees a player it loves sliding and trades up to get him.
+    Returns (new_team, package, player) or None. `done` counts trade-ups so far in each round.
+    The same rules run in docs/app.js, so the website's mocks trade the same way."""
+    if pick.round > 2 or done.get(pick.round, 0) >= CPU_TRADE_MAX.get(pick.round, 0) or pick.team in user_teams:
+        return None
+    owner = by_name[pick.team]
+    best = sorted(available, key=lambda p: expert_signal.value(p.rank, p.name))[:3]
+    for later in order:
+        if later.number <= pick.number or later.team in user_teams or later.team == pick.team or later.team in done.get("teams", ()) or pick.team in done.get("teams", ()):
+            continue
+        if later.number > pick.number + CPU_TRADE_WINDOW:
+            break
+        team = by_name[later.team]
+        for p in best:
+            if later.number - expert_signal.value(p.rank, p.name) < CPU_TRADE_GAP:
+                continue                                   # he'd probably still be there
+            if owner.needs[:1] == [p.position]:
+                continue                                   # the team on the clock wants him too
+            if p.position == "QB":
+                if team.name in FRANCHISE_QB or "QB" not in team.needs[:3]:
+                    continue
+                odds = CPU_TRADE_ODDS["QB"]
+            elif p.position in team.needs[:2]:
+                odds = CPU_TRADE_ODDS[team.needs.index(p.position)]
+            else:
+                continue
+            if random.random() >= odds:
+                continue
+            pool = [x for x in order if x.team == team.name and x.number >= later.number]
+            from trades import build_package
+            package, total = build_package([later] + [x for x in pool if x is not later], chart[pick.number] * TRADE_UP_PREMIUM, chart)
+            if total < chart[pick.number] * TRADE_UP_PREMIUM or len(package) > CPU_TRADE_PICKS:
+                continue
+            done[pick.round] = done.get(pick.round, 0) + 1
+            done.setdefault("teams", set()).update({team.name, pick.team})
+            return team.name, package, p
+    return None
 
 
 def value_label(pick_number, rank):

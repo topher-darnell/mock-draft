@@ -50,3 +50,10 @@ VALUE_MARGIN_RATE = 0.12        # cushion for later picks, as a share of the pic
 # Trades
 TRADE_UP_PREMIUM = 1.05         # moving up costs 5% more than the pick is worth
 TRADE_WINDOW = 15               # teams within this many picks of you make offers
+
+# ---------- computer teams trading with each other (same numbers in docs/app.js) ----------
+CPU_TRADE_WINDOW = 10           # a team picking within this many picks after the one on the clock can move up
+CPU_TRADE_GAP = 5               # ...if the player it wants is valued at least this many spots better than its own pick
+CPU_TRADE_MAX = {1: 4, 2: 2}    # most trade-ups per draft in each round (none after round 2)
+CPU_TRADE_PICKS = 3             # a trade-up package is at most this many picks, and a team trades up once per draft
+CPU_TRADE_ODDS = {"QB": 0.25, 0: 0.05, 1: 0.025}   # chance per chance: a QB-needy team for a QB, or for its top need / 2nd need

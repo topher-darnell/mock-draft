@@ -31,7 +31,7 @@ function college(name) { return players[name] ? players[name].college : ""; }
 
 function route() {
   const [tab, team] = (location.hash.replace("#", "") || "mock").split("/");
-  const name = ["mock", "runs", "teams"].includes(tab) ? tab : "mock";
+  const name = ["mock", "runs", "teams", "trades"].includes(tab) ? tab : "mock";
   for (const t of document.querySelectorAll(".in-tab")) {
     const on = t.dataset.tab === name;
     t.setAttribute("aria-selected", on ? "true" : "false");
@@ -39,6 +39,25 @@ function route() {
   }
   for (const p of document.querySelectorAll(".in-panel")) p.hidden = p.id !== `panel-${name}`;
   if (name === "teams") showTeam(team ? sims.teams.find((t) => slug(t) === team) : null);
+}
+
+// ---------- trades: computer teams moving up ----------
+
+function renderTrades() {
+  const box = document.getElementById("trades-list"), T = sims.trades;
+  if (!box) return;
+  if (!T || !T.top.length) { box.innerHTML = '<li class="in-note">No trades yet.</li>'; return; }
+  document.getElementById("trades-note").textContent =
+    `In ${sims.sims.toLocaleString()} simulated drafts, computer teams made about ${T.per_draft.toFixed(1)} trades a draft (${T.r1.toFixed(1)} in round 1), almost always to move up for a player sliding down the board. These happen most:`;
+  box.innerHTML = T.top.map((t) => `<li class="in-pick in-trade">
+      <span class="in-pick-no">${t.pick}</span>${avatar(t.to, "trade", 40)}
+      <span class="in-pick-text">
+        <span class="in-pick-team">🔁 ${esc(short(t.to))} move up from #${Math.min(...t.gave)}</span>
+        <span class="in-pick-name">${esc(t.player)}</span>
+        <span class="in-pick-meta">${esc(t.pos)} · ${esc(college(t.player))} · the ${esc(short(t.from))} get ${t.gave.slice().sort((a, b) => a - b).map((n) => "#" + n).join(", ")}</span>
+      </span>
+      <span class="in-pick-pct" title="This trade happened in ${t.pct}% of simulated drafts">${t.pct < 1 ? t.pct.toFixed(1) : Math.round(t.pct)}%</span>
+    </li>`).join("");
 }
 
 // ---------- consensus mock ----------
@@ -205,7 +224,7 @@ async function start() {
       location.hash = next.dataset.tab; next.focus();
     });
   }
-  renderRounds(); renderMock(); renderR1(); renderPositions(); renderRuns(); renderTeamGrid();
+  renderRounds(); renderMock(); renderR1(); renderPositions(); renderRuns(); renderTeamGrid(); renderTrades();
   window.addEventListener("hashchange", route);
   route();
 }
