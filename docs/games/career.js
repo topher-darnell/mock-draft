@@ -310,9 +310,10 @@
     } else if (m.pos === "RB") {
       // carries first (a starter gets ~12-22, rarely 25+), then yards per carry
       const share = startNow ? 0.55 : 0.22;
-      const carMean = startNow ? 13 + (r - 86) * 0.3 + (pts - 22) * 0.12 : 5;   // league starters average 86 overall
-      st.car = clamp(Math.round(carMean + gauss() * 3.5), startNow ? 6 : 1, startNow ? 27 : 12);
-      const ypc = clamp(4.25 + (r - 86) * 0.035 + (ar === "speed" ? 0.3 : 0) + gauss() * 1.1, 1.5, 8.5);
+      // 2025: leader ~1,800 yds, about 15-20 backs over 1,000. A league-average starter (86) gets ~16 carries a game.
+      const carMean = startNow ? 15.5 + (r - 86) * 0.45 + (pts - 22) * 0.15 : 5;
+      st.car = clamp(Math.round(carMean + gauss() * 3.5), startNow ? 7 : 1, startNow ? 30 : 12);
+      const ypc = clamp(4.35 + (r - 86) * 0.04 + (ar === "speed" ? 0.3 : 0) + gauss() * 1.1, 1.5, 8.5);
       st.ry = Math.round(st.car * ypc + (Math.random() < 0.04 + Math.max(0, r - 86) * 0.003 ? rnd(15, 45) : 0));
       st.rtd = binom(rushTd, share * 0.88 * (ar === "power" ? 1.2 : 1));
       st.rec = pois((startNow ? 2.8 : 1.2) * (ar === "receiving" ? 1.8 : 1));
