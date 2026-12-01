@@ -4074,6 +4074,6 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .fr-paw { display: flex; flex-wrap: wrap; gap: 4px; }
 @media (min-width: 1000px) { html:not(.in-app) body.fr-page .fr-awards { grid-template-columns: 1fr 1fr; } }
 /* GOATle: 6 columns, college names can be long */
-.gt-shell .pl-head, .gt-shell .pl-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.gt-shell .pl-head, .gt-shell .pl-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .gt-shell .pl-tile.xlong { font-size: 8.5px; line-height: 1.1; word-break: break-word; }
 .fx-gt { --c: #E8B931; }

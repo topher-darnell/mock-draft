@@ -1,5 +1,5 @@
 // GOATle: guess the mystery NFL legend in 6 tries. The legends are the Big Head GM all-time list (Career mode's Legends).
-// Every guess shows position, main team, jersey number, all-time rank, rings and college,
+// Every guess shows position, main team, jersey number, all-time rank, rings, era and All-Pros,
 // colored green (match), yellow (close) or gray, with arrows for higher/lower.
 // Daily: the same legend for everyone, changes at midnight Eastern. Unlimited: a new legend every round.
 
@@ -16,8 +16,9 @@
     ATL: "NS", NO: "NS", TB: "NS", CAR: "NS", SF: "NW", LAR: "NW", SEA: "NW", ARI: "NW" };
   const count = (path, title) => window.BHG && window.BHG.countEvent(path, title);
 
-  // [name, pos, team abbr, team name, number, all-time rank, rings, college, years]
-  const players = RAW.map((r) => ({ name: r[0], pos: r[1], abbr: r[2], team: r[3], num: r[4], rank: r[5], rings: r[6], school: r[7], yrs: r[8], pool: true }));
+  // [name, pos, team abbr, team name, number, all-time rank, rings, first-team All-Pros, years, decade he started]
+  const players = RAW.map((r) => ({ name: r[0], pos: r[1], abbr: r[2], team: r[3], num: r[4], rank: r[5], rings: r[6], ap: r[7], yrs: r[8], era: r[9], pool: true }));
+  const eraName = (e) => `${String(e).slice(2)}s`;
   const byName = new Map(players.map((p) => [p.name, p]));
 
   // a fixed shuffle of the answer pool, so day N always gives the same player
@@ -82,14 +83,15 @@
       const d = av - gv;
       return { c: d === 0 ? "g" : Math.abs(d) <= near ? "y" : "x", arrow: d > 0 ? "↑" : d < 0 ? "↓" : "", word: d > 0 ? up : d < 0 ? down : "" };
     };
-    // yellow: same position group, same division today, number within 2, rank within 3, rings within 1
+    // yellow: same position group, same division today, number within 2, rank within 3, rings within 1, a decade off, All-Pros within 2
     return [
       { v: g.pos, c: g.pos === a.pos ? "g" : GROUP[g.pos] === GROUP[a.pos] ? "y" : "x" },
       { v: g.abbr, c: g.abbr === a.abbr ? "g" : DIV[g.abbr] === DIV[a.abbr] ? "y" : "x" },
       Object.assign({ v: g.num }, num(+g.num, +a.num, 2, "Higher", "Lower")),
       Object.assign({ v: `#${g.rank}` }, num(-g.rank, -a.rank, 3, "Better", "Worse")),
       Object.assign({ v: g.rings }, num(g.rings, a.rings, 1, "More", "Fewer")),
-      { v: g.school, c: g.school === a.school ? "g" : "x" },
+      Object.assign({ v: eraName(g.era) }, num(g.era / 10, a.era / 10, 1, "Newer", "Older")),
+      Object.assign({ v: g.ap }, num(g.ap, a.ap, 2, "More", "Fewer")),
     ];
   }
 
@@ -109,7 +111,7 @@
     const box = $("pl-mystery");
     if (!box || !window.BHGMystery) return;
     const a = byName.get(game.answer), all = game.done;
-    const hit = [0, 1, 2, 3, 4, 5].map((i) => all || game.guesses.some((n) => compare(byName.get(n), a)[i].c === "g"));
+    const hit = [0, 1, 2, 3, 4, 5, 6].map((i) => all || game.guesses.some((n) => compare(byName.get(n), a)[i].c === "g"));
     const key = `${game.day}|${game.answer}`;
     const was = seen && seen.key === key ? seen.hit : hit.map(() => false);
     const fresh = hit.map((h, i) => h && !was[i] && game.guesses.length > 0);
@@ -120,7 +122,7 @@
       mood: game.done ? (game.won ? "happy" : "sad") : fresh.some(Boolean) ? "shocked" : "neutral",
       above: { label: "all-time", value: hit[3] ? `#${a.rank}` : null },
       fresh: { uniform: fresh[1], number: fresh[2], above: fresh[3] },
-      tags: [tag(0, "Pos", a.pos), tag(1, "Team", a.team.split(" ").pop()), tag(4, "Rings", a.rings), tag(5, "College", a.school)],
+      tags: [tag(0, "Pos", a.pos), tag(1, "Team", a.team.split(" ").pop()), tag(4, "Rings", a.rings), tag(5, "Era", eraName(a.era)), tag(6, "All-Pro", a.ap)],
     });
   }
   if (window.BHGMystery) window.BHGMystery.ready(() => game && mystery());
@@ -153,7 +155,7 @@
       : "The mystery legend was";
     $("pl-answer").textContent = a.name;
     $("pl-answer").href = "career.html";
-    $("pl-meta").textContent = `${a.pos} · ${a.team} · #${a.num} · ${a.yrs} · #${a.rank} all-time · ${a.rings} ring${a.rings === 1 ? "" : "s"}`;
+    $("pl-meta").textContent = `${a.pos} · ${a.team} · #${a.num} · ${a.yrs} · #${a.rank} all-time · ${a.rings} ring${a.rings === 1 ? "" : "s"} · ${a.ap}x All-Pro`;
     const gm = $("pl-gm");
     gm.innerHTML = "";
     if (a.team) {
