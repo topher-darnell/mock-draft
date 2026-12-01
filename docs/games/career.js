@@ -631,9 +631,11 @@
   function awards() {
     const m = S.me, s = m.sea, out = [], rookie = m.yearsPro === 0;
     const scrim = s.ry + s.rcy, wins = S.rec[m.team][0];
+    // QBs: rushing counts too (a rushing yard is worth 1.5 passing yards), so a Lamar Jackson season wins MVP
+    const qbY = s.py + s.ry * 1.5, qbTD = s.ptd + s.rtd;
     let pb = false, ap = false;
     const T = {
-      QB: [s.py >= 4000 && s.ptd >= 28, s.py >= 4600 && s.ptd >= 38], RB: [scrim >= 1350, scrim >= 1750], WR: [s.rcy >= 1150, s.rcy >= 1500],
+      QB: [qbY >= 4000 && qbTD >= 28, qbY >= 4600 && qbTD >= 38], RB: [scrim >= 1350, scrim >= 1750], WR: [s.rcy >= 1150, s.rcy >= 1500],
       TE: [s.rcy >= 850, s.rcy >= 1100], EDGE: [s.sk >= 10, s.sk >= 15], IDL: [s.sk >= 7.5, s.sk >= 11], LB: [s.tk >= 115 || s.sk >= 8, s.tk >= 145 || (s.tk >= 110 && s.sk >= 8)],
       CB: [s.dint >= 4 || s.pd >= 16, s.dint >= 6 || s.pd >= 22], S: [s.dint >= 4 || s.tk >= 100, s.dint >= 6]
     }[m.pos];
