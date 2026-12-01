@@ -1165,11 +1165,11 @@
   const chance = (p) => Math.random() < p;
   const bump = (k, v, lo, hi) => { S.me[k] = clamp(S.me[k] + v, lo, hi); };
   const rep = (v) => {
-    S.rep = clamp((S.rep || 0) + v, -170, 170);
-    if (!S.sideLock && S.rep >= 160) S.sideLock = "hero";
-    if (!S.sideLock && S.rep <= -160) S.sideLock = "villain";
-    if (S.sideLock === "hero") S.rep = Math.max(S.rep, 160);           // level 4: no going back
-    if (S.sideLock === "villain") S.rep = Math.min(S.rep, -160);
+    S.rep = clamp((S.rep || 0) + v, -155, 155);
+    if (!S.sideLock && S.rep >= 145) S.sideLock = "hero";
+    if (!S.sideLock && S.rep <= -145) S.sideLock = "villain";
+    if (S.sideLock === "hero") S.rep = Math.max(S.rep, 145);           // level 4: no going back
+    if (S.sideLock === "villain") S.rep = Math.min(S.rep, -145);
   };
 
   const SCENES = {
@@ -1264,8 +1264,8 @@
     [70, "Stat Chaser", "+10% to all your stats", "Bad chemistry: your team plays worse"],
     [110, "Ruthless", "+5 in the playoffs and contracts pay 25% more", "Hall of Fame voters hate you (-15% legacy) and you can get suspended"]];
   // level 4: secret until you reach it. No cost, but once you hit it you're locked on that side for good.
-  const HERO4 = [160, "Living Legend", "+3 to your rating in every game and 15% more legacy", ""];
-  const VILL4 = [160, "Most Feared", "+3 to your rating in every game, and the teams you play score less", ""];
+  const HERO4 = [145, "Living Legend", "+3 to your rating in every game and 15% more legacy", ""];
+  const VILL4 = [145, "Most Feared", "+3 to your rating in every game, and the teams you play score less", ""];
   const heroList = () => (S.sideLock === "hero" ? [...HERO_AB, HERO4] : HERO_AB);
   const villList = () => (S.sideLock === "villain" ? [...VILL_AB, VILL4] : VILL_AB);
   function sideTier() {
@@ -1489,13 +1489,13 @@
   function sideView() {
     const r = S.rep || 0, T = sideTier(), done = Object.keys(S.done || {}).filter((k) => k.startsWith("saga:")).length;
     const title = T.h === 4 ? "🌟 " + HERO4[1] : T.v === 4 ? "💀 " + VILL4[1] : T.h ? "🦸 " + HERO_AB[T.h - 1][1] : T.v ? "😈 " + VILL_AB[T.v - 1][1] : r > 0 ? "Leaning hero" : r < 0 ? "Leaning villain" : "Undecided";
-    const ticks = [-110, -70, -30, 30, 70, 110].map((x) => `<u style="left:${(x + 170) / 3.4}%"></u>`).join("");
+    const ticks = [-110, -70, -30, 30, 70, 110].map((x) => `<u style="left:${(x + 155) / 3.1}%"></u>`).join("");
     const lad = (L, got, cls, ic) => L.map(([n, nm, gain, cost], i) => i === 3
       ? `<li class="${cls} on l4"><span>${cls === "hero" ? "🌟" : "💀"}</span><div><b>${nm}</b><em>SECRET LEVEL 4 · LOCKED IN FOR GOOD</em><p>✅ ${esc(gain)}</p><p class="nocost">No cost. No going back.</p></div></li>`
       : `<li class="${cls}${i < got ? " on" : ""}"><span>${i < got ? ic : "🔒"}</span><div><b>${nm}</b><em>${n} ${cls === "hero" ? "hero" : "villain"}</em><p>✅ ${esc(gain)}</p><p class="cost">⚠️ ${esc(cost)}</p></div></li>`).join("");
     return `<h2 class="fr-h2">Hero or villain</h2>
       <div class="cr-card cr-side"><p class="cr-eye">${S.sagaEnd ? "STORY COMPLETE" : `THE SAGA · ${done} OF 20 CHAPTERS`}</p><b class="cr-sidet">${title}</b>
-        <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 170) / 3.4}%"></b></i><span>🦸</span></div>
+        <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 155) / 3.1}%"></b></i><span>🦸</span></div>
         <p class="in-note">${r > 0 ? `Hero ${r}` : r < 0 ? `Villain ${-r}` : "Right in the middle"}. Every big choice pushes you one way. Go further down a road to unlock more of its abilities, but every ability costs you something.</p></div>
       ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">HOW YOUR STORY ENDED</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
       <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(heroList(), T.h, "hero", "🦸")}</ol></div>
