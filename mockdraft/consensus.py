@@ -39,15 +39,19 @@ MIN_TRADE_PCT = 4.0             # ...taken from the most common ones in the 1,00
 
 
 def mock_trades(sims):
-    """The trades in our mock. mock_trades.csv (pick,to,gave,player,why) wins if it has rows;
-    otherwise the most common round-1 trade-ups from the 1,000 simulated drafts, one per team."""
+    """The trades in our mock: our own calls first (mock_trades.csv: pick,to,gave,player,why),
+    then the most common round-1 trade-ups from the 1,000 simulated drafts, one per team, player and pick."""
+    out, used = [], set()
     path = os.path.join(HERE, "mock_trades.csv")
     if os.path.exists(path):
-        rows = [r for r in _read_csv("mock_trades.csv") if r.get("pick", "").strip()]
-        if rows:
-            return [{"pick": int(r["pick"]), "to": r["to"].strip(), "gave": [int(x) for x in r["gave"].split()],
-                     "player": r.get("player", "").strip(), "why": r.get("why", "").strip()} for r in rows]
-    out, used = [], set()
+        owner = {s["pick"]: s["team"] for s in sims["slots"]}
+        for r in _read_csv("mock_trades.csv"):
+            if not r.get("pick", "").strip():
+                continue
+            t = {"pick": int(r["pick"]), "to": r["to"].strip(), "gave": [int(x) for x in r["gave"].split()],
+                 "player": r.get("player", "").strip(), "why": r.get("why", "").strip()}
+            out.append(t)
+            used |= {t["to"], owner.get(t["pick"], ""), t["pick"], *t["gave"], "p:" + t["player"]}
     for t in (sims.get("trades") or {}).get("top", []):
         if t["round"] != 1 or t["pct"] < MIN_TRADE_PCT or len(out) >= MAX_MOCK_TRADES:
             continue
