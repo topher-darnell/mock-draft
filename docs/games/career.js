@@ -68,14 +68,14 @@
   // Sources: Wikipedia, Pro Football Reference, Pro Football Hall of Fame. Reorder freely: the score to pass follows the order.
   const LEGENDS = [
     ["Tom Brady", "QB", "2000–22", 7, 3, 3, 15], ["Jerry Rice", "WR", "1985–2004", 3, 0, 10, 13], ["Lawrence Taylor", "EDGE", "1981–93", 2, 1, 8, 10],
-    ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9], ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8],
-    ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Reggie White", "EDGE", "1985–2000", 1, 0, 8, 13], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10],
-    ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9], ["Ray Lewis", "LB", "1996–2012", 2, 0, 7, 13], ["Dick Butkus", "LB", "1965–73", 0, 0, 5, 8],
-    ["Mean Joe Greene", "IDL", "1969–81", 4, 0, 5, 10], ["Bruce Smith", "EDGE", "1985–2003", 0, 0, 8, 11], ["Aaron Donald", "IDL", "2014–23", 1, 0, 8, 10],
-    ["Randy Moss", "WR", "1998–2012", 0, 0, 4, 6], ["Calvin Johnson", "WR", "2007–15", 0, 0, 3, 6], ["Alan Page", "IDL", "1967–81", 0, 1, 5, 9],
-    ["Deion Sanders", "CB", "1989–2005", 2, 0, 6, 8], ["Jack Lambert", "LB", "1974–84", 4, 0, 6, 9], ["Tony Gonzalez", "TE", "1997–2013", 0, 0, 6, 14],
-    ["Ronnie Lott", "S", "1981–94", 4, 0, 8, 10], ["Ed Reed", "S", "2002–13", 1, 0, 5, 9], ["Rod Woodson", "CB", "1987–2003", 1, 0, 6, 11],
-    ["Night Train Lane", "CB", "1952–65", 0, 0, 7, 7], ["Rob Gronkowski", "TE", "2010–21", 4, 0, 4, 5], ["Emlen Tunnell", "S", "1948–61", 2, 0, 6, 9, true]
+    ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8], ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9],
+    ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10], ["Ray Lewis", "LB", "1996–2012", 2, 0, 7, 13],
+    ["Reggie White", "EDGE", "1985–2000", 1, 0, 8, 13], ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9], ["Dick Butkus", "LB", "1965–73", 0, 0, 5, 8],
+    ["Bruce Smith", "EDGE", "1985–2003", 0, 0, 8, 11], ["Mean Joe Greene", "IDL", "1969–81", 4, 0, 5, 10], ["Randy Moss", "WR", "1998–2012", 0, 0, 4, 6],
+    ["Aaron Donald", "IDL", "2014–23", 1, 0, 8, 10], ["Deion Sanders", "CB", "1989–2005", 2, 0, 6, 8], ["Tony Gonzalez", "TE", "1997–2013", 0, 0, 6, 14],
+    ["Alan Page", "IDL", "1967–81", 0, 1, 5, 9], ["Ronnie Lott", "S", "1981–94", 4, 0, 8, 10], ["Rod Woodson", "CB", "1987–2003", 1, 0, 6, 11],
+    ["Jack Lambert", "LB", "1974–84", 4, 0, 6, 9], ["Ed Reed", "S", "2002–13", 1, 0, 5, 9], ["Night Train Lane", "CB", "1952–65", 0, 0, 7, 7],
+    ["Calvin Johnson", "WR", "2007–15", 0, 0, 3, 6], ["Emlen Tunnell", "S", "1948–61", 2, 0, 6, 9, true], ["Rob Gronkowski", "TE", "2010–21", 4, 0, 4, 5]
   ];
   const LEG_N = LEGENDS.length;
   // legacy score needed to pass the legend at index i (0 = #1). The last one is about a first-ballot Hall of Famer, #1 takes a monster career.
