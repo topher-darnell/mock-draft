@@ -479,7 +479,7 @@
   // skill points go through here so difficulty can scale them (leftover fractions carry over)
   function addSP(n) {
     const m = S.me;
-    m.spF = (m.spF || 0) + n * dif().sp;
+    m.spF = (m.spF || 0) + n * dif().sp * (heroT(3) ? 0.8 : 1);      // Hometown Legend costs skill points
     const w = Math.floor(m.spF + 1e-9);
     m.spF -= w; m.sp = (m.sp || 0) + w;
     return w;
@@ -704,7 +704,7 @@
       line = r.st; played = r.played;
       if (S.revenge) { S.revenge = false; m.morale = clamp(m.morale + 2, 0, 100); }
       // injury
-      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 33) * 0.004) * (hasAb("iron") ? 0.4 : 1) * (heroT(3) ? 1.3 : 1)) {
+      if (played && Math.random() < (0.02 + (S.flags && S.flags.rushed > 0 ? 0.02 : 0) + Math.max(0, m.age - 33) * 0.004) * (hasAb("iron") ? 0.4 : 1)) {
         m.inj = pick([1, 1, 1, 2, 2, 3, 4, 6, 8]); m.injWhy = "Injured"; ui.msg = `Injury: you'll miss ${m.inj} week${m.inj > 1 ? "s" : ""}.`;
       } else if (played && villT(3) && Math.random() < 0.03) {
         m.inj = ri(1, 2); m.injWhy = "Suspended"; ui.msg = `😈 Suspended ${m.inj} game${m.inj > 1 ? "s" : ""} for a dirty play. That's the price of being Ruthless.`;
@@ -1252,7 +1252,7 @@
   // hero/villain ladder: [rep needed, name, what you get, what it costs]
   const HERO_AB = [[30, "Fan Favorite", "+2 to your rating in home games", "Hometown discount: your contracts pay 15% less"],
     [70, "Locker Room Leader", "Your whole team plays better", "Team first: your own stats drop 6%"],
-    [110, "Hometown Legend", "+4 in close games and 10% more legacy", "Plays through anything: 30% more injuries"]];
+    [110, "Hometown Legend", "+4 in close games and 10% more legacy", "Stretched thin: all the charity work means 20% fewer skill points"]];
   const VILL_AB = [[30, "Trash Talker", "+3 on the road and against your rival", "Boo birds: -2 in home games, and coaches trust you less every year"],
     [70, "Stat Chaser", "+10% to all your stats", "Bad chemistry: your team plays worse"],
     [110, "Ruthless", "+5 in the playoffs and contracts pay 25% more", "Hall of Fame voters hate you (-15% legacy) and you can get suspended"]];
