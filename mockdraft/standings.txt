@@ -1,16 +1,16 @@
-# 2027 draft order after Week 11 (Nov 23, 2026, incl. MNF WAS 22-20 CIN), per profootballmania.com (updated Nov 23, "through Week 11"). Records and SOS match nflverse final scores. One line per group of teams with the same record.
+# 2027 draft order after Week 12 (Nov 30, 2026, incl. MNF CAR 38-20 TB), matching WalterFootball (updated Dec 1) and Athlon (Nov 30). Records match nflverse final scores. One line per group of teams with the same record; playoff teams (if the season ended today) go after non-playoff teams, so the 6-5 group is split.
 TEN LAC MIA
-IND NYJ ARI
-TB NO PHI ATL
-BAL LV
+IND ARI
+TB NO ATL
+BAL NYJ
+PHI
+DAL LV
 HOU
 WAS
-DAL
-NE
-LAR SEA
-CAR
-CLE PIT GB
+CLE GB SEA
+CAR NE
+PIT LAR
 NYG
-CIN JAX MIN
-KC DET DEN CHI
+KC CIN DET DEN MIN JAX
+CHI
 SF BUF
