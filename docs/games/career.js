@@ -583,7 +583,7 @@
     }
     // every game this week
     for (const x of S.sched) if (x[0] === wk && x !== g) finishGame(x, playGame(x[1], x[2]));
-    if (!g) { rivalWeek(wk); leagueWeek(wk); S.last = { bye: true, wk }; S.week++; if (S.fillIn > 0) S.fillIn--; afterWeek(); return; }
+    if (!g) { rivalWeek(wk); leagueWeek(wk); const healed = S.me.inj > 0; if (healed) S.me.inj--; S.last = { bye: true, wk, healed }; S.week++; if (S.fillIn > 0) S.fillIn--; afterWeek(); return; }
     const res = playGame(g[1], g[2]);
     finishGame(g, res);
     const rivLine = rivalWeek(wk);
@@ -672,7 +672,7 @@
         }
         po.alive[c] = next;
       }
-      if (po.round === 0 && po.alive[myConf].includes(m.team) && !mine) { po.round++; ui.msg = "First-round bye as the 1 seed!"; S.last = { bye: true }; save(); render(); return; }
+      if (po.round === 0 && po.alive[myConf].includes(m.team) && !mine) { if (m.inj > 0) m.inj--; po.round++; ui.msg = "First-round bye as the 1 seed!"; S.last = { bye: true }; save(); render(); return; }
     } else {
       const a = po.alive.AFC[0], h = po.alive.NFC[0];
       const r = playGame(a, h, true); mine = { a, h, r };
@@ -1251,7 +1251,7 @@
   }
   function resultCard(L) {
     if (!L) return "";
-    if (L.bye) return `<div class="cr-card"><p class="cr-eye">LAST WEEK</p><b>Bye week</b><p class="in-note">You got some rest.</p></div>`;
+    if (L.bye) return `<div class="cr-card"><p class="cr-eye">LAST WEEK</p><b>Bye week</b><p class="in-note">${L.healed ? (S.me.inj > 0 ? `The bye counted toward your injury. ${S.me.inj} more week${S.me.inj > 1 ? "s" : ""} out.` : "You healed up over the bye. You're back!") : "You got some rest."}</p></div>`;
     const m = S.me;
     return `<div class="cr-card cr-res ${L.won ? "w" : "l"}">
       <p class="cr-eye">${L.po ? L.po.toUpperCase() : `WEEK ${L.wk}`} · ${L.home ? "vs" : "@"} ${esc(short(L.opp)).toUpperCase()}</p>
@@ -1476,7 +1476,10 @@
     for (let i = 0; i < nx; i++) h += `<li class="cr-lgr hid${i === 0 ? " one" : ""}"><span class="cr-lgn">#${i + 1}</span><div><b>${i === 0 ? "👑 ???" : "???"}</b><em>Keep climbing to find out</em></div></li>`;
     if (nx === 0) h += `<li class="cr-lgr hid one next"><span class="cr-lgn">#1</span><div><b>👑 ???</b><em>The greatest ever. Pass him to find out who he is.</em><small>Legacy ${legNeed(0)} to pass</small></div></li>`;
     else if (nx > 0) h += legRow(LEGENDS[nx], nx + 1, "next", `<small>Legacy ${legNeed(nx)} to pass</small>`);
-    h += `<li class="cr-lgr me"><span class="cr-lgn">${rank ? `#${rank}` : "–"}</span><div><b>${esc(S.me.name)} (you)</b><em>${S.me.pos} · legacy ${me}</em></div></li>`;
+    const cnt = (x) => S.me.awards.filter((w) => w.a === x).length, poy = cnt("Offensive Player of the Year") + cnt("Defensive Player of the Year");
+    const yrs = (S.me.seasons || []).length ? `${S.me.seasons[0].y}–${String(S.me.seasons[S.me.seasons.length - 1].y).slice(2)}` : "";
+    h += `<li class="cr-lgr me"><span class="cr-lgn">${rank ? `#${rank}` : "–"}</span><div><b>${esc(S.me.name)} (you)</b><em>${S.me.pos}${yrs ? ` · ${yrs}` : ""} · legacy ${me}</em>
+      <p>${legChips([S.me.name, S.me.pos, "", S.me.rings, cnt("MVP"), cnt("First-team All-Pro"), cnt("Pro Bowl")])}${poy ? `<span class="cr-lgc">${POS[S.me.pos].off ? "OPOY" : "DPOY"} ${poy}</span>` : ""}</p></div></li>`;
     for (let i = nx + 1; i < LEG_N; i++) h += legRow(LEGENDS[i], i + 2, "done", `<small>Passed ✓</small>`);
     return h + `</ol>`;
   }

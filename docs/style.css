@@ -4013,3 +4013,4 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-menub:not(.alt) { background: #F2A93B; color: #1b1b1b; border: 0; }
 .cr-menu .fr-big { font-size: 34px; line-height: 1.1; }
 .cr-savebtns .fh-go { background: #F2A93B; color: #1b1b1b; border: 0; }
+.cr-lgr.me .cr-lgc { background: rgba(0,0,0,.14); }
