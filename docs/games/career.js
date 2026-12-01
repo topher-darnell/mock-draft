@@ -742,15 +742,28 @@
     const qbY = s.py + s.ry * 1.5, qbTD = s.ptd + s.rtd;
     let pb = false, ap = false;
     const T = {
-      QB: [qbY >= 4000 && qbTD >= 28, qbY >= 4600 && qbTD >= 38], RB: [scrim >= 1350, scrim >= 1750], WR: [s.rcy >= 1150, s.rcy >= 1500],
+      QB: [qbY >= 4000 && qbTD >= 28, (qbY >= 4600 && qbTD >= 34) || qbY >= 5200 || qbTD >= 42], RB: [scrim >= 1350, scrim >= 1750], WR: [s.rcy >= 1150, s.rcy >= 1500],
       TE: [s.rcy >= 850, s.rcy >= 1100], EDGE: [s.sk >= 10, s.sk >= 15], IDL: [s.sk >= 7.5, s.sk >= 11], LB: [s.tk >= 115 || s.sk >= 8, s.tk >= 145 || (s.tk >= 110 && s.sk >= 8)],
       CB: [s.dint >= 4 || s.pd >= 16, s.dint >= 6 || s.pd >= 22], S: [s.dint >= 4 || s.tk >= 100, s.dint >= 6]
     }[m.pos];
     pb = T[0] || (m.hype >= 70 && m.rating >= 85 && s.gs >= 12); ap = T[1];
+    // MVP: a points race. Big numbers count most, winning counts too, and a record-breaking season on a decent team wins it.
+    const R = NFL_REC.season, tds = s.rtd + s.rctd;
+    let mvp = false;
+    if (m.pos === "QB") {
+      const score = (qbY - 4200) / 120 + (qbTD - 30) * 0.9 + (wins - 10) * 2 - Math.max(0, s.int - 10) * 0.5;
+      mvp = (wins >= 9 && score >= 12) || (wins >= 8 && (s.py > R.py[0] || s.ptd > R.ptd[0] || qbTD >= 50 || qbY >= 6000));
+    } else if (m.pos === "RB" || m.pos === "WR" || m.pos === "TE") {
+      const big = (m.pos === "RB" && (scrim >= 2300 || (scrim >= 2000 && tds >= 20))) || (m.pos !== "RB" && s.rcy >= 1850 && s.rctd >= 14);
+      const record = s.ry > R.ry[0] || s.rtd > R.rtd[0] || s.rcy > R.rcy[0] || s.rctd > R.rctd[0] || s.rec > R.rec[0];
+      mvp = (big && wins >= 10) || (record && wins >= 8);
+    } else {
+      mvp = wins >= 10 && (s.sk > R.sk[0] || s.dint > R.dint[0]);          // Lawrence Taylor 1986 territory
+    }
+    if (mvp) { ap = pb = true; }
     if (ap) out.push("First-team All-Pro"); if (pb) out.push("Pro Bowl");
-    if (m.pos === "QB" && ap && wins >= 12) out.push("MVP");
-    else if (m.pos !== "QB" && POS[m.pos].off && ((m.pos === "RB" && scrim >= 2200) || (m.pos === "WR" && s.rcy >= 1800)) && wins >= 11) out.push("MVP");
-    if (POS[m.pos].off && ap && !out.includes("MVP") && (scrim >= 2000 || s.rcy >= 1650 || (m.pos === "TE" && s.rcy >= 1300))) out.push("Offensive Player of the Year");
+    if (mvp) out.push("MVP");
+    if (POS[m.pos].off && ap && !mvp && (scrim >= 2000 || s.rcy >= 1650 || (m.pos === "TE" && s.rcy >= 1300) || (m.pos === "QB" && (qbY >= 5200 || qbTD >= 44)))) out.push("Offensive Player of the Year");
     if (!POS[m.pos].off && ap && (s.sk >= 17 || s.dint >= 8 || (s.tk >= 160))) out.push("Defensive Player of the Year");
     if (rookie && (pb || (POS[m.pos].off ? fantasy(s) >= 190 : defPts(s) >= 95))) out.push(POS[m.pos].off ? "Offensive Rookie of the Year" : "Defensive Rookie of the Year");
     return out;
