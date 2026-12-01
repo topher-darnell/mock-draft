@@ -4166,3 +4166,6 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-lad li.vill.l4 { border-color: #b3261e; background: linear-gradient(135deg, rgba(179,38,30,.35), rgba(20,20,20,.3)); }
 .cr-lad li.l4 em { color: #F2A93B; opacity: 1; }
 .cr-lad p.nocost { color: #F2A93B; font-weight: 700; }
+.cr-lad li.l4hid { opacity: .75; margin-top: 6px; border-style: dashed; font-family: ui-monospace, monospace; letter-spacing: .08em; }
+.cr-lad li.l4hid b, .cr-lad li.l4hid p { filter: blur(.6px); animation: cr-flicker 1.6s infinite; }
+@keyframes cr-flicker { 0%, 100% { opacity: .9; } 45% { opacity: .5; } 50% { opacity: 1; } 55% { opacity: .6; } }

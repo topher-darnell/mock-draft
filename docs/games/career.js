@@ -1486,6 +1486,12 @@
     return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · SENIOR YEAR</span><h2 class="fr-big">${esc(m.name)}</h2>
       <p class="in-note">${m.pos} · Rating ${m.rating} · Potential ${m.pot}</p></div>${curStory() ? storyCard() : ""}`;
   }
+  // level 4 before you reach it: you can see there's something there, but not what
+  function secret4(cls) {
+    const G = "ΔΞΨΩλψ§¥¤‡†ƒΣ#%&@▓▒░█";
+    const junk = (n) => Array.from({ length: n }, () => (Math.random() < 0.15 ? " " : G[Math.floor(Math.random() * G.length)])).join("").trim();
+    return `<ol class="cr-lad"><li class="${cls} l4hid"><span>❓</span><div><b>${junk(11)}</b><em>LEVEL 4 · ???</em><p>${junk(28)}</p><p class="cost">${junk(18)}</p></div></li></ol>`;
+  }
   // the hero/villain meter and both ability ladders
   function sideView() {
     const r = S.rep || 0, T = sideTier(), done = Object.keys(S.done || {}).filter((k) => k.startsWith("saga:")).length;
@@ -1499,8 +1505,8 @@
         <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 155) / 3.1}%"></b></i><span>🦸</span></div>
         <p class="in-note">${r > 0 ? `Hero ${r}` : r < 0 ? `Villain ${-r}` : "Right in the middle"}. Every big choice pushes you one way. Go further down a road to unlock more of its abilities, but every ability costs you something.</p></div>
       ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">HOW YOUR STORY ENDED</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
-      <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(heroList(), T.h, "hero", "🦸")}</ol></div>
-        <div><h3>😈 Villain road</h3><ol class="cr-lad">${lad(villList(), T.v, "vill", "😈")}</ol></div></div>`;
+      <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(heroList(), T.h, "hero", "🦸")}${T.h < 4 ? secret4("hero") : ""}</ol></div>
+        <div><h3>😈 Villain road</h3><ol class="cr-lad">${lad(villList(), T.v, "vill", "😈")}${T.v < 4 ? secret4("vill") : ""}</ol></div></div>`;
   }
   function storyTab() {
     const R = S.rival, k = headline();
