@@ -206,6 +206,7 @@
     if (sv.screen === "draft") renderDraft();
     else if (sv.screen === "season" || sv.screen === "results") finishSeason();
     else if (sv.screen === "rookie") renderRookieDraft();
+    else if (sv.screen === "inseason") { stage = "season"; hub.tab = "home"; renderHub(true); }
     else { stage = "offseason"; hub.tab = "home"; renderHub(true); }
   }
 
@@ -385,7 +386,7 @@
 
   function runToMyPick() {
     while (pickNo < 32 * ROUNDS && teamAt(pickNo) !== me) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
-    if (pickNo >= 32 * ROUNDS) return showSeason();
+    if (pickNo >= 32 * ROUNDS) return startSeason();
     saveGame("draft");
     renderDraft();
   }
@@ -402,7 +403,7 @@
 
   function autoRest() {
     while (pickNo < 32 * ROUNDS) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
-    showSeason();
+    startSeason();
   }
 
   // stay: re-draw in place (a filter, sort, tab or team change) without jumping back to the top
@@ -741,6 +742,72 @@
     return leaders;
   }
 
+  // ---------- the season, one week at a time (like Career). Trades are open from week 1 to the deadline. ----------
+  const DEADLINE = 9;                                   // trades close after week 9, like the NFL
+  const LAST_WEEK = () => Math.max(...D.schedule.map((g) => g[0]));
+  const tradesOpen = () => stage === "offseason" || (stage === "season" && season && season.wk <= DEADLINE);
+  const tctx = () => (stage === "season" ? season : offseasonInfo);     // where trade offers and the trade log live
+  function startSeason() {
+    for (const t in rosters) STR[t] = strength(t);
+    const rec = {};
+    for (const t in rosters) rec[t] = { w: 0, l: 0, pf: 0, pa: 0, dw: 0, dl: 0 };
+    for (const t in rosters) for (const p of rosters[t]) p.sea = blank();
+    for (const p of pool) delete p.sea;
+    season = { rec, mine: [], wk: 1, live: true, trades: [], offersIn: [] };
+    stage = "season";
+    season.offersIn = genOffers();
+    hub.tab = "home"; hub.sel = null; tr = null;
+    renderHub(true);
+  }
+  function myGameOf(wk) { return D.schedule.find(([w, a, h]) => w === wk && (a === me || h === me)); }
+  function playWeek() {
+    const wk = season.wk, rec = season.rec;
+    for (const t in rosters) STR[t] = strength(t);
+    for (const [week, a, h] of D.schedule) {
+      if (week !== wk) continue;
+      const g = playGame(a, h, false);
+      boxGame(g, week);
+      const win = g.as > g.hs ? a : h, lose = win === a ? h : a;
+      rec[win].w++; rec[lose].l++;
+      rec[a].pf += g.as; rec[a].pa += g.hs; rec[h].pf += g.hs; rec[h].pa += g.as;
+      if (DIV_OF[a] === DIV_OF[h]) { rec[win].dw++; rec[lose].dl++; }
+      if (a === me || h === me) season.mine.push(Object.assign({ week }, g));
+    }
+    season.last = myGameOf(wk) ? season.mine[season.mine.length - 1] : { bye: true, week: wk };
+    season.wk++;
+    if (season.wk === DEADLINE + 1) season.offersIn = [];                 // the deadline passed
+    else if (season.wk === 5) season.offersIn = (season.offersIn || []).concat(genOffers()).slice(-4);   // more calls before the deadline
+  }
+  function seasonOver() { return season.wk > LAST_WEEK(); }
+  function endRegular() { season.po = playoffs(season.rec); season.live = false; finishSeason(); }
+  function simWeeks(toWeek) {
+    while (!seasonOver() && season.wk <= toWeek) playWeek();
+    if (seasonOver()) return endRegular();
+    renderHub(true);
+  }
+  // Home during the season: next game, last result, your games so far
+  function seasonHomeTab() {
+    const wk = season.wk, r = season.rec[me], g = myGameOf(wk), L = season.last;
+    const opp = g ? (g[1] === me ? g[2] : g[1]) : null;
+    const div = ranked(DIVS[DIV_OF[me]], season.rec);
+    const row = (x) => { const home = x.h === me, us = home ? x.hs : x.as, them = home ? x.as : x.hs, o = home ? x.a : x.h; return `<li class="${us > them ? "win" : "loss"}"><span class="fr-wk">W${x.week}</span>${gm(o, us > them ? "disappointed" : "happy", 26)}<span class="fr-opp">${home ? "vs" : "@"} ${esc(short(o))}${x.star ? `<i class="fh-gstar">${esc(x.star)}</i>` : ""}</span><b>${us > them ? "W" : "L"} ${us}-${them}</b></li>`; };
+    let h = "";
+    if (L && !L.bye) {
+      const home = L.h === me, us = home ? L.hs : L.as, them = home ? L.as : L.hs, o = home ? L.a : L.h, won = us > them;
+      h += `<div class="fr-wkres ${won ? "w" : "l"}">${HAS_GM ? GM.img(NAME[me], won ? "happy" : (us + 14 <= them ? "angry" : "disappointed"), 64) : ""}
+        <div><span class="fr-eyebrow">WEEK ${L.week} · ${home ? "VS" : "@"} ${esc(short(o)).toUpperCase()}</span><b>${won ? "W" : "L"} ${us}-${them}</b>${L.star ? `<em>⭐ ${esc(L.star)}</em>` : ""}</div></div>`;
+    } else if (L && L.bye) h += `<div class="fr-wkres"><div><span class="fr-eyebrow">WEEK ${L.week}</span><b>Bye week</b></div></div>`;
+    h += `<div class="fh-next"><span>WEEK ${wk} · ${r.w}-${r.l}</span><b>${g ? `${g[2] === me ? "vs" : "@"} ${esc(NAME[opp])}` : "Bye week"}</b>
+      ${g ? `<p class="fr-nextsub">${esc(short(opp))}: ${season.rec[opp].w}-${season.rec[opp].l} · team ${strength(opp).ovr} OVR · you ${strength(me).ovr}</p>` : ""}
+      <button class="fh-go" data-act="week">${g ? `Play week ${wk} →` : "Skip the bye week →"}</button>
+      <div class="fr-simrow">${wk <= DEADLINE ? `<button class="secondary" data-act="simdl">Sim to deadline</button>` : ""}<button class="secondary" data-act="simall">Sim to playoffs</button></div></div>`;
+    h += `<p class="in-note fr-deadline">${wk <= DEADLINE ? `🔁 Trades are open until the deadline after week ${DEADLINE}${liveOffers().length ? ` · <b>${liveOffers().length} offer${liveOffers().length > 1 ? "s" : ""} waiting</b>` : ""}.` : "The trade deadline has passed. Trades open again in the offseason."}</p>`;
+    h += `<h2 class="fr-h2">${esc(DIV_OF[me])}</h2><ol class="fr-divmini">${div.map((t) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}">${gm(t, "neutral", 26)}<span>${esc(short(t))}</span><b>${season.rec[t].w}-${season.rec[t].l}</b></li>`).join("")}</ol>`;
+    if (season.mine.length) h += `<h2 class="fr-h2">Your ${year} games</h2><ol class="fr-games">${season.mine.slice().reverse().map(row).join("")}</ol>`;
+    h += `<div class="bz-buttons"><button class="secondary" id="fr-again">➕ New franchise</button><button class="secondary" id="fr-loadh">📂 Load a franchise</button></div>`;
+    return h;
+  }
+
   function showSeason() {
     wideScreen(false);
     STR = {};
@@ -1022,9 +1089,10 @@
     for (const k of giveK) k.owner = t;
     for (const k of getK) k.owner = me;
     recalcOpen(me); recalcOpen(t); strRank = null;
-    (offseasonInfo.trades = offseasonInfo.trades || []).push({ t, got: [...getP.map((p) => p.name), ...getK.map((k) => `${k.year} R${k.round} pick`)], gave: [...giveP.map((p) => p.name), ...giveK.map((k) => `${k.year} R${k.round} pick`)] });
+    (tctx().trades = tctx().trades || []).push({ t, got: [...getP.map((p) => p.name), ...getK.map((k) => `${k.year} R${k.round} pick`)], gave: [...giveP.map((p) => p.name), ...giveK.map((k) => `${k.year} R${k.round} pick`)] });
     // offers that involved anyone who just moved are off the table
-    offseasonInfo.offersIn = (offseasonInfo.offersIn || []).filter((o) => o.t !== t && rosters[me].some((p) => p.id === o.want));
+    tctx().offersIn = (tctx().offersIn || []).filter((o) => o.t !== t && rosters[me].some((p) => p.id === o.want));
+    if (stage === "season") for (const x of [me, t]) STR[x] = strength(x);
   }
 
   // ----- computer teams calling you -----
@@ -1065,7 +1133,7 @@
     return { want, getP, getK, valid: want && getP.length === o.getP.length && getK.length === o.getK.length };
   }
   function offersInHTML() {
-    const list = (offseasonInfo.offersIn || []).map((o, i) => ({ o, i, x: offerParts(o) })).filter((r) => r.x.valid);
+    const list = (tctx().offersIn || []).map((o, i) => ({ o, i, x: offerParts(o) })).filter((r) => r.x.valid);
     if (!list.length) return "";
     return `<h2 class="fr-h2">Trade offers · ${list.length}</h2>` + list.map(({ o, i, x }) => `
       <div class="fr-offerin">
@@ -1076,16 +1144,16 @@
   }
   function bindOffersIn() {
     app.querySelectorAll(".fr-oin-yes").forEach((b) => b.addEventListener("click", () => {
-      const o = offseasonInfo.offersIn[Number(b.dataset.i)], x = offerParts(o);
+      const o = tctx().offersIn[Number(b.dataset.i)], x = offerParts(o);
       if (!x.valid) return;
       const r = evalTrade(o.t, [x.want], x.getP, [], x.getK);
       if (r.problem) { hub.msg = r.problem; renderHub(); return; }
       executeTrade(o.t, [x.want], x.getP, [], x.getK);
       hub.msg = `Trade done with the ${short(o.t)}.`; renderHub();
     }));
-    app.querySelectorAll(".fr-oin-no").forEach((b) => b.addEventListener("click", () => { offseasonInfo.offersIn.splice(Number(b.dataset.i), 1); renderHub(); }));
+    app.querySelectorAll(".fr-oin-no").forEach((b) => b.addEventListener("click", () => { tctx().offersIn.splice(Number(b.dataset.i), 1); renderHub(); }));
     app.querySelectorAll(".fr-oin-counter").forEach((b) => b.addEventListener("click", () => {
-      const o = offseasonInfo.offersIn[Number(b.dataset.i)];
+      const o = tctx().offersIn[Number(b.dataset.i)];
       tr = { t: o.t, give: new Set([o.want]), get: new Set(o.getP), giveK: new Set(), getK: new Set(o.getK), msg: "Their offer. Change it and see what they say." };
       hub.tradeSide = "give"; setTab("trades");
     }));
@@ -1256,7 +1324,7 @@
   // Home (what's next), Team (depth chart / field / list), Trades, Signings, League.
   // Tapping things keeps you where you are; only switching tabs goes back to the top.
 
-  let stage = "results";                       // "results" (season just ended) or "offseason"
+  let stage = "results";                       // "season" (week by week), "results" (season just ended) or "offseason"
   const hub = { tab: "home", teamView: "depth", side: "off", sel: null, sort: null, msg: "", league: "standings", lteam: null, lq: "", lpos: "All", lsort: { k: "rating", dir: -1 } };
   let leagueHist = [];          // [{year, champ, runner, rec: {team: [w, l, pf, pa]}}]
   const TABS = [["home", "Home"], ["team", "Team"], ["trades", "Trades"], ["signings", "Signings"], ["league", "League"]];
@@ -1267,7 +1335,7 @@
   const phase = () => (offseasonInfo ? offseasonInfo.phase : "contracts");
   const expiringMine = () => rosters[me].filter((p) => p.expiring).sort((a, b) => b.rating - a.rating);
   const holesMine = () => ORDER.reduce((n, s) => n + open[me][s], 0);
-  const liveOffers = () => (stage === "offseason" ? (offseasonInfo.offersIn || []).filter((o) => offerParts(o).valid) : []);
+  const liveOffers = () => (tradesOpen() && tctx() ? (tctx().offersIn || []).filter((o) => offerParts(o).valid) : []);
 
   // the one thing to do next, as a big button
   function nextStep() {
@@ -1284,10 +1352,11 @@
   }
 
   function hubHeader() {
-    const statusLine = stage === "results"
+    const statusLine = stage === "season" ? `${year} · Week ${Math.min(season.wk, LAST_WEEK())} · ${season.rec[me].w}-${season.rec[me].l}`
+      : stage === "results"
       ? `${year} · ${season.sum.record} · ${season.sum.result}`
       : `${year} offseason · ${{ contracts: "Contracts", draft: "Rookie draft", fa: faDay() <= FA_DAYS ? `Free agency day ${faDay()}` : "Free agency" }[phase()]}`;
-    const mood = stage === "results" ? season.sum.mood : "neutral";
+    const mood = stage === "results" ? season.sum.mood : stage === "season" && season.last && !season.last.bye ? (((season.last.h === me) ? season.last.hs > season.last.as : season.last.as > season.last.hs) ? "happy" : "disappointed") : "neutral";
     const badges = { trades: liveOffers().length, signings: stage === "offseason" ? (expiringMine().length || (phase() === "fa" ? holesMine() : 0)) : 0 };
     return `<div class="fh">
       <div class="fh-top">
@@ -1301,7 +1370,7 @@
 
   function renderHub(toTop) {
     wideScreen(true);
-    saveGame(stage === "results" ? "results" : "offseason");
+    saveGame(stage === "results" ? "results" : stage === "season" ? "inseason" : "offseason");
     const y = window.scrollY;
     const body = { home: homeTab, team: teamTab, trades: tradesTab, signings: signingsTab, league: leagueTab }[hub.tab]();
     app.innerHTML = `${hubHeader()}<div class="fh-body">${hub.msg ? `<p class="fh-msg">${esc(hub.msg)}</p>` : ""}${body}</div>${hub.sel != null ? playerSheet() : ""}`;
@@ -1314,6 +1383,7 @@
 
   // ----- Home -----
   function homeTab() {
+    if (stage === "season") return seasonHomeTab();
     const nx = nextStep();
     const rings = history.filter((h) => h.champ).length;
     const last = history[history.length - 1];
@@ -1423,7 +1493,7 @@
   // last season and career in the franchise, or the real stat line before the first season
   function statsBlock(p) {
     const lines = [];
-    if (p.sea && p.sea.g) lines.push(`<p class="fh-sl"><span>${stage === "results" ? year : year - 1}</span>${esc(statLine(p.sea) || `${p.sea.g} games`)}</p>`);
+    if (p.sea && p.sea.g) lines.push(`<p class="fh-sl"><span>${stage === "offseason" ? year - 1 : year}</span>${esc(statLine(p.sea) || `${p.sea.g} games`)}</p>`);
     if (p.car && p.car.g && (!p.sea || p.car.g > p.sea.g)) lines.push(`<p class="fh-sl"><span>Career</span>${esc(statLine(p.car) || `${p.car.g} games`)} <i>(${p.car.g} games)</i></p>`);
     if (!lines.length && p.line) lines.push(`<p class="in-note">${esc(p.line)}</p>`);
     return lines.join("");
@@ -1434,6 +1504,7 @@
     if (!p) { hub.sel = null; return ""; }
     const isStarter = starters(owner).includes(p);
     const canAct = stage === "offseason" && phase() !== "draft";
+    const canTrade = canAct || (stage === "season" && tradesOpen());
     if (owner !== me) return `<div class="fh-sheet-bg" id="fh-close"></div><div class="fh-sheet" role="dialog" aria-label="${esc(p.name)}">
       <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${esc(short(owner))} · ${isStarter ? "Starter" : "Bench"} · Age ${p.age} · ${potTag(p)}</span></div><button class="fh-x-btn" id="fh-close2" aria-label="Close">✕</button></div>
       <div class="fh-facts">
@@ -1442,8 +1513,8 @@
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${esc(short(owner))}${/s$/.test(short(owner)) ? "'" : "'s"} ${p.slot} #${rosters[owner].filter((x) => x.slot === p.slot).sort((a, b) => b.rating - a.rating).indexOf(p) + 1}</em></div>
       </div>
       ${statsBlock(p)}
-      ${canAct && !p.expiring ? `<div class="bz-buttons"><button class="start" id="fh-trade-for" data-pid="${p.id}" data-team="${owner}">Trade for him</button><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div>`
-        : `<div class="bz-buttons"><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div><p class="in-note">${p.expiring ? "His contract is up: he can't be traded right now." : "Trades open in the offseason."}</p>`}
+      ${canTrade && !p.expiring ? `<div class="bz-buttons"><button class="start" id="fh-trade-for" data-pid="${p.id}" data-team="${owner}">Trade for him</button><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div>`
+        : `<div class="bz-buttons"><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div><p class="in-note">${p.expiring ? "His contract is up: he can't be traded right now." : stage === "season" ? "The trade deadline has passed." : "Trades open in the offseason."}</p>`}
     </div>`;
     return `<div class="fh-sheet-bg" id="fh-close"></div><div class="fh-sheet" role="dialog" aria-label="${esc(p.name)}">
       <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${isStarter ? "Starter" : "Bench"} · Age ${p.age} · ${potTag(p)}</span></div><button class="fh-x-btn" id="fh-close2" aria-label="Close">✕</button></div>
@@ -1453,23 +1524,28 @@
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${p.change ? `${p.change > 0 ? "+" : ""}${p.change} this offseason` : ""}</em></div>
       </div>
       ${statsBlock(p)}
-      ${canAct ? `<div class="bz-buttons">${p.expiring ? `<button class="start" data-act="tab:signings">Re-sign or let go</button>` : `<button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button><button class="secondary" id="fh-release" data-pid="${p.id}">Release</button>`}</div>` : `<p class="in-note">Trades and releases open in the offseason.</p>`}
+      ${canAct ? `<div class="bz-buttons">${p.expiring ? `<button class="start" data-act="tab:signings">Re-sign or let go</button>` : `<button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button><button class="secondary" id="fh-release" data-pid="${p.id}">Release</button>`}</div>`
+        : canTrade ? `<div class="bz-buttons"><button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button></div><p class="in-note">Releases open in the offseason.</p>`
+        : `<p class="in-note">${stage === "season" ? "The trade deadline has passed. Trades open again in the offseason." : "Trades and releases open in the offseason."}</p>`}
     </div>`;
   }
 
   // ----- Trades -----
   function tradesTab() {
-    if (stage !== "offseason") return `<div class="fh-empty">Trades open in the offseason. Start it from Home.</div>`;
-    let h = offersInHTML() || `<p class="fh-sub">No trade offers right now. Teams call at the start of the offseason and when free agency opens.</p>`;
-    if ((offseasonInfo.trades || []).length) h += `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${offseasonInfo.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>`;
-    if (phase() === "draft") return h;
+    if (stage === "season" && !tradesOpen()) return `<div class="fh-empty">The trade deadline (after week ${DEADLINE}) has passed. Trades open again in the offseason.</div>`;
+    if (stage !== "offseason" && stage !== "season") return `<div class="fh-empty">Trades open in the offseason. Start it from Home.</div>`;
+    const ctx = tctx();
+    let h = (stage === "season" ? `<p class="in-note fr-deadline">🔁 In-season trades: open until the deadline after week ${DEADLINE}. You're in week ${season.wk}.</p>` : "")
+      + (offersInHTML() || `<p class="fh-sub">No trade offers right now. ${stage === "season" ? "Teams call at the start of the season and again around week 5." : "Teams call at the start of the offseason and when free agency opens."}</p>`);
+    if ((ctx.trades || []).length) h += `<h2 class="fr-h2">Your trades</h2><ol class="fr-feed">${ctx.trades.map((x) => `<li>${gm(x.t, "happy", 26)}<span>With the <b>${esc(short(x.t))}</b>: got ${x.got.map(esc).join(", ") || "nothing"} · gave ${x.gave.map(esc).join(", ") || "nothing"}</span></li>`).join("")}</ol>`;
+    if (stage === "offseason" && phase() === "draft") return h;
     if (!tr) { const teams = Object.keys(rosters).filter((x) => x !== me).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b)); tr = { t: teams[0], give: new Set(), get: new Set(), giveK: new Set(), getK: new Set(), msg: "" }; }
     return h + `<h2 class="fr-h2">Build a trade</h2>` + tradeBuilderHTML();
   }
 
   // ----- Signings -----
   function signingsTab() {
-    if (stage !== "offseason") return `<div class="fh-empty">Re-signing and free agency open in the offseason. Start it from Home.</div>`;
+    if (stage !== "offseason") return `<div class="fh-empty">Re-signing and free agency open in the offseason.${stage === "season" ? " Finish the season first." : " Start it from Home."}</div>`;
     const ph = phase();
     const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${yrs(p.ask.yrs)}</span>` : ""}</span>${extra}</li>`;
     if (ph === "contracts") {
@@ -1497,12 +1573,12 @@
   }
   const teamsAZ = () => Object.keys(rosters).sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
   function leagueStandings() {
-    const rec = lastRec || (season && season.rec);
+    const rec = stage === "season" ? season.rec : lastRec || (season && season.rec);
     const champ = lastChamp || (season && season.po && season.po.champ);
     const power = Object.keys(rosters).map((t) => [t, strength(t).ovr]).sort((a, b) => b[1] - a[1]);
     let h = "";
     if (champ) h += `<h2 class="fr-h2">Last champion</h2><div class="fr-champ">${gm(champ, "happy", 44)}<span><b>${esc(NAME[champ])}</b><span>${rec ? `${rec[champ].w}-${rec[champ].l}` : ""}</span></span></div>`;
-    if (rec) h += `<h2 class="fr-h2">${year - (stage === "offseason" ? 1 : 0)} standings</h2><div class="fh-divs">${Object.keys(DIVS).map((d) => `<div class="fh-div"><h3>${d}</h3><ol>${ranked(DIVS[d], rec).map((t) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}">${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("")}</ol></div>`).join("")}</div>`;
+    if (rec) h += `<h2 class="fr-h2">${year - (stage === "offseason" ? 1 : 0)} standings${stage === "season" ? ` · through week ${season.wk - 1}` : ""}</h2><div class="fh-divs">${Object.keys(DIVS).map((d) => `<div class="fh-div"><h3>${d}</h3><ol>${ranked(DIVS[d], rec).map((t) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}">${esc(short(t))}<b>${rec[t].w}-${rec[t].l}</b></li>`).join("")}</ol></div>`).join("")}</div>`;
     h += `<h2 class="fr-h2">Power rankings · right now</h2><ol class="fh-power">${power.map(([t, o], i) => `<li class="${t === me ? "me" : ""}" data-lteam="${t}"><span>${i + 1}</span>${gm(t, "neutral", 24)}<b>${esc(short(t))}</b><em>${o}</em></li>`).join("")}</ol>`;
     if (stage === "offseason") {
       const bigRet = offseasonInfo.retired.slice().sort((a, b) => b.p.rating - a.p.rating).slice(0, 8);
@@ -1631,8 +1707,11 @@
         if (rosters[me].length > 22 + BENCH || holesMine()) return;
         updateReplacement();
         for (const t in rosters) if (t !== me) fillTeam(t);
-        return showSeason();
+        return startSeason();
       }
+      if (a === "week") { playWeek(); if (seasonOver()) return endRegular(); return renderHub(true); }
+      if (a === "simdl") return simWeeks(DEADLINE);
+      if (a === "simall") return simWeeks(99);
     }));
     // league views
     app.querySelectorAll("[data-lview]").forEach((b) => b.addEventListener("click", () => { hub.league = b.dataset.lview; renderHub(); }));
