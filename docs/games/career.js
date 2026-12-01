@@ -257,6 +257,7 @@
   }
   function playGame(a, h, neutral) {
     const A = teamStrength(a), H = teamStrength(h);
+    if (S.me && villT(4) && S.me.inj === 0) { if (a === S.me.team) H.off -= 2; else if (h === S.me.team) A.off -= 2; }   // Most Feared
     let as = score(A.off, H.def, neutral ? 0 : -1.3), hs = score(H.off, A.def, neutral ? 0 : 1.3);
     if (as === hs) { if (Math.random() < 0.5 + (A.ovr - H.ovr) * 0.03) as += 3; else hs += 3; }
     return [as, hs];
@@ -1163,7 +1164,13 @@
   const mentorHere = () => S.mentor && S.flags.mentor && S.R[S.me.team].some((p) => p.n === S.mentor.n);
   const chance = (p) => Math.random() < p;
   const bump = (k, v, lo, hi) => { S.me[k] = clamp(S.me[k] + v, lo, hi); };
-  const rep = (v) => { S.rep = clamp((S.rep || 0) + v, -130, 130); };
+  const rep = (v) => {
+    S.rep = clamp((S.rep || 0) + v, -170, 170);
+    if (!S.sideLock && S.rep >= 160) S.sideLock = "hero";
+    if (!S.sideLock && S.rep <= -160) S.sideLock = "villain";
+    if (S.sideLock === "hero") S.rep = Math.max(S.rep, 160);           // level 4: no going back
+    if (S.sideLock === "villain") S.rep = Math.min(S.rep, -160);
+  };
 
   const SCENES = {
     senior: () => ({ ch: "Senior Day", who: "coach", t: OFF()
@@ -1256,13 +1263,19 @@
   const VILL_AB = [[30, "Trash Talker", "+3 on the road and against your rival", "Boo birds: -2 in home games, and coaches trust you less every year"],
     [70, "Stat Chaser", "+10% to all your stats", "Bad chemistry: your team plays worse"],
     [110, "Ruthless", "+5 in the playoffs and contracts pay 25% more", "Hall of Fame voters hate you (-15% legacy) and you can get suspended"]];
+  // level 4: secret until you reach it. No cost, but once you hit it you're locked on that side for good.
+  const HERO4 = [160, "Living Legend", "+3 to your rating in every game and 15% more legacy", ""];
+  const VILL4 = [160, "Most Feared", "+3 to your rating in every game, and the teams you play score less", ""];
+  const heroList = () => (S.sideLock === "hero" ? [...HERO_AB, HERO4] : HERO_AB);
+  const villList = () => (S.sideLock === "villain" ? [...VILL_AB, VILL4] : VILL_AB);
   function sideTier() {
     const r = storyOn() ? S.rep || 0 : 0;
-    return { h: HERO_AB.filter(([n]) => r >= n).length, v: VILL_AB.filter(([n]) => -r >= n).length };
+    return { h: HERO_AB.filter(([n]) => r >= n).length + (storyOn() && S.sideLock === "hero" ? 1 : 0),
+      v: VILL_AB.filter(([n]) => -r >= n).length + (storyOn() && S.sideLock === "villain" ? 1 : 0) };
   }
   const heroT = (n) => sideTier().h >= n, villT = (n) => sideTier().v >= n;
   const payMul = () => (heroT(1) ? 0.85 : 1) * (villT(3) ? 1.25 : 1);
-  const legacyMul = () => (heroT(3) ? 1.1 : 1) * (villT(3) ? 0.85 : 1);
+  const legacyMul = () => (heroT(3) ? 1.1 : 1) * (heroT(4) ? 1.15 : 1) * (villT(3) ? 0.85 : 1);
   function sideRating(pts, oppPts) {
     let r = 0;
     const home = S.curHome, vsRival = S.rival && S.curOpp === S.rival.team;
@@ -1270,6 +1283,7 @@
     if (villT(1)) { if (home === false || vsRival) r += 3; if (home === true) r -= 2; }
     if (heroT(3) && Math.abs(pts - oppPts) <= 7) r += 4;
     if (villT(3) && S.phase === "playoffs") r += 5;
+    if (heroT(4) || villT(4)) r += 3;
     return r;
   }
   function scaleLine(st, f) {
@@ -1282,7 +1296,10 @@
   function sideStats(st) { if (heroT(2)) scaleLine(st, 0.94); if (villT(2)) scaleLine(st, 1.1); }
   const chem = (v) => { S.chem = clamp((S.chem || 0) + v, -3, 3); };
   // a choice's alignment: moves the meter and says so
-  function side(v) { rep(v); return v > 0 ? ` (Hero +${v})` : ` (Villain +${-v})`; }
+  function side(v) {
+    if ((S.sideLock === "hero" && v < 0) || (S.sideLock === "villain" && v > 0)) return ` (You're ${S.sideLock === "hero" ? "a Living Legend" : "Most Feared"}. There's no going back.)`;
+    rep(v); return v > 0 ? ` (Hero +${v})` : ` (Villain +${-v})`;
+  }
   function tradeMe(how, best) {
     const pool = TEAMS.filter((x) => x !== S.me.team).map((x) => [x, teamStrength(x).ovr]).sort((a, b) => b[1] - a[1]);
     const t = best ? pool[ri(0, 2)][0] : pick(pool)[0];
@@ -1366,10 +1383,10 @@
     const r = S.rep || 0, f = sg().f;
     if (r >= 30) {
       S.sagaEnd = "hero";
-      S.sagaText = `THE HERO. ${f.found ? "Your foundation has helped thousands of kids. " : ""}${f.gloves ? "The kid with the gloves grew up and plays college ball now. " : ""}${f.redeemed ? "You made mistakes, and then you made them right. " : ""}${f.mentor8 ? `${sg().kid} wears your number. ` : ""}They're building a statue of you outside the stadium.`;
+      S.sagaText = `${S.sideLock === "hero" ? "THE LIVING LEGEND" : "THE HERO"}. ${f.found ? "Your foundation has helped thousands of kids. " : ""}${f.gloves ? "The kid with the gloves grew up and plays college ball now. " : ""}${f.redeemed ? "You made mistakes, and then you made them right. " : ""}${f.mentor8 ? `${sg().kid} wears your number. ` : ""}They're building a statue of you outside the stadium.`;
     } else if (r <= -30) {
       S.sagaEnd = "villain";
-      S.sagaText = `THE VILLAIN. ${f.blamed ? "A trainer lost his job so you could keep yours. " : ""}${f.sold ? "Somebody still has that video of the kid with the sign. " : ""}${f.freeze ? `${sg().kid} still won't say your name. ` : ""}Every stadium in America booed you. Every one of them sold out to do it. Nobody will ever forget you.`;
+      S.sagaText = `${S.sideLock === "villain" ? "MOST FEARED" : "THE VILLAIN"}. ${f.blamed ? "A trainer lost his job so you could keep yours. " : ""}${f.sold ? "Somebody still has that video of the kid with the sign. " : ""}${f.freeze ? `${sg().kid} still won't say your name. ` : ""}Every stadium in America booed you. Every one of them sold out to do it. Nobody will ever forget you.`;
     } else {
       S.sagaEnd = "both";
       S.sagaText = "THE ANTIHERO. Half the fans want your statue, the other half want your head. Maybe that's what being great looks like.";
@@ -1388,10 +1405,10 @@
     const t0 = sideTier();
     let res = fx();
     const t1 = sideTier();
-    if (t1.h > t0.h) res += ` 🦸 Hero ability unlocked: ${HERO_AB[t1.h - 1][1]}!`;
-    if (t1.v > t0.v) res += ` 😈 Villain ability unlocked: ${VILL_AB[t1.v - 1][1]}!`;
-    if (t1.h < t0.h) res += ` You lost ${HERO_AB[t0.h - 1][1]}.`;
-    if (t1.v < t0.v) res += ` You lost ${VILL_AB[t0.v - 1][1]}.`;
+    if (t1.h > t0.h) res += t1.h === 4 ? ` 🌟 SECRET LEVEL 4: LIVING LEGEND. ${HERO4[2]}. You're a hero forever now. There's no going back.` : ` 🦸 Hero ability unlocked: ${HERO_AB[t1.h - 1][1]}!`;
+    if (t1.v > t0.v) res += t1.v === 4 ? ` 💀 SECRET LEVEL 4: MOST FEARED. ${VILL4[2]}. You're the villain forever now. There's no going back.` : ` 😈 Villain ability unlocked: ${VILL_AB[t1.v - 1][1]}!`;
+    if (t1.h < t0.h) res += ` You lost ${heroList()[t0.h - 1][1]}.`;
+    if (t1.v < t0.v) res += ` You lost ${villList()[t0.v - 1][1]}.`;
     S.storyQ.shift(); S.done[id] = true;
     S.journal.unshift({ y: S.year, ch: sc.ch, t: sc.t, pick: label.replace(/"/g, ""), res });
     ui.msg = res;
@@ -1471,16 +1488,18 @@
   // the hero/villain meter and both ability ladders
   function sideView() {
     const r = S.rep || 0, T = sideTier(), done = Object.keys(S.done || {}).filter((k) => k.startsWith("saga:")).length;
-    const title = T.h ? "🦸 " + HERO_AB[T.h - 1][1] : T.v ? "😈 " + VILL_AB[T.v - 1][1] : r > 0 ? "Leaning hero" : r < 0 ? "Leaning villain" : "Undecided";
-    const ticks = [-110, -70, -30, 30, 70, 110].map((x) => `<u style="left:${(x + 130) / 2.6}%"></u>`).join("");
-    const lad = (L, got, cls, ic) => L.map(([n, nm, gain, cost], i) => `<li class="${cls}${i < got ? " on" : ""}"><span>${i < got ? ic : "🔒"}</span><div><b>${nm}</b><em>${n} ${cls === "hero" ? "hero" : "villain"}</em><p>✅ ${esc(gain)}</p><p class="cost">⚠️ ${esc(cost)}</p></div></li>`).join("");
+    const title = T.h === 4 ? "🌟 " + HERO4[1] : T.v === 4 ? "💀 " + VILL4[1] : T.h ? "🦸 " + HERO_AB[T.h - 1][1] : T.v ? "😈 " + VILL_AB[T.v - 1][1] : r > 0 ? "Leaning hero" : r < 0 ? "Leaning villain" : "Undecided";
+    const ticks = [-110, -70, -30, 30, 70, 110].map((x) => `<u style="left:${(x + 170) / 3.4}%"></u>`).join("");
+    const lad = (L, got, cls, ic) => L.map(([n, nm, gain, cost], i) => i === 3
+      ? `<li class="${cls} on l4"><span>${cls === "hero" ? "🌟" : "💀"}</span><div><b>${nm}</b><em>SECRET LEVEL 4 · LOCKED IN FOR GOOD</em><p>✅ ${esc(gain)}</p><p class="nocost">No cost. No going back.</p></div></li>`
+      : `<li class="${cls}${i < got ? " on" : ""}"><span>${i < got ? ic : "🔒"}</span><div><b>${nm}</b><em>${n} ${cls === "hero" ? "hero" : "villain"}</em><p>✅ ${esc(gain)}</p><p class="cost">⚠️ ${esc(cost)}</p></div></li>`).join("");
     return `<h2 class="fr-h2">Hero or villain</h2>
       <div class="cr-card cr-side"><p class="cr-eye">${S.sagaEnd ? "STORY COMPLETE" : `THE SAGA · ${done} OF 20 CHAPTERS`}</p><b class="cr-sidet">${title}</b>
-        <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 130) / 2.6}%"></b></i><span>🦸</span></div>
+        <div class="cr-rep2"><span>😈</span><i>${ticks}<b style="left:${(r + 170) / 3.4}%"></b></i><span>🦸</span></div>
         <p class="in-note">${r > 0 ? `Hero ${r}` : r < 0 ? `Villain ${-r}` : "Right in the middle"}. Every big choice pushes you one way. Go further down a road to unlock more of its abilities, but every ability costs you something.</p></div>
       ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">HOW YOUR STORY ENDED</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
-      <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(HERO_AB, T.h, "hero", "🦸")}</ol></div>
-        <div><h3>😈 Villain road</h3><ol class="cr-lad">${lad(VILL_AB, T.v, "vill", "😈")}</ol></div></div>`;
+      <div class="cr-ladders"><div><h3>🦸 Hero road</h3><ol class="cr-lad">${lad(heroList(), T.h, "hero", "🦸")}</ol></div>
+        <div><h3>😈 Villain road</h3><ol class="cr-lad">${lad(villList(), T.v, "vill", "😈")}</ol></div></div>`;
   }
   function storyTab() {
     const R = S.rival, k = headline();
@@ -1897,8 +1916,8 @@
         if (m.rating >= t) return `<div class="cr-ab pick"><span>${t}</span><div><b>Pick one</b>${ids.map((id) => `<button data-ab="${t}:${id}"><b>${esc(abilName(id)[0])}</b><small>${esc(abilName(id)[1])}</small></button>`).join("")}</div></div>`;
         return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${ids.map((id) => esc(abilName(id)[0])).join(" or ")}</p></div></div>`;
       }).join("")}</div>`;
-    const T = sideTier(), act = [...HERO_AB.slice(0, T.h).map((x) => ["🦸", x]), ...VILL_AB.slice(0, T.v).map((x) => ["😈", x])];
-    if (act.length) h += `<h2 class="fr-h2">Story abilities</h2><div class="cr-abils">${act.map(([ic, [, nm, gain, cost]]) => `<div class="cr-ab on"><span>${ic}</span><div><b>${esc(nm)}</b><p>${esc(gain)}</p><p class="cr-cost">⚠️ ${esc(cost)}</p></div></div>`).join("")}</div>`;
+    const T = sideTier(), act = [...heroList().slice(0, T.h).map((x, i) => [i === 3 ? "🌟" : "🦸", x]), ...villList().slice(0, T.v).map((x, i) => [i === 3 ? "💀" : "😈", x])];
+    if (act.length) h += `<h2 class="fr-h2">Story abilities</h2><div class="cr-abils">${act.map(([ic, [, nm, gain, cost]]) => `<div class="cr-ab on"><span>${ic}</span><div><b>${esc(nm)}</b><p>${esc(gain)}</p>${cost ? `<p class="cr-cost">⚠️ ${esc(cost)}</p>` : ""}</div></div>`).join("")}</div>`;
     return h + `<button class="cr-link" id="cr-look">✏️ Change your look</button>
       <button class="cr-link" id="cr-storytog">${storyOn() ? "📖 Story mode is ON · turn it off" : "🏈 Story mode is OFF · turn it on"}</button>
       <p class="cr-lab cr-difl">Difficulty</p><div class="fr-chips cr-wrap cr-diff">${Object.entries(DIFF).map(([k, x]) => `<button class="fr-chip${(S.diff || "pro") === k ? " on" : ""}" data-setdiff="${k}">${x.e} ${x.n}</button>`).join("")}</div>

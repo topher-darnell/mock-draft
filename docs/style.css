@@ -4161,3 +4161,8 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .cr-lad p.cost, .cr-cost { color: #f0a59a; }
 .cr-end.hero { border-color: #4caf7a; }
 .cr-end.villain { border-color: #e0524f; }
+.cr-lad li.l4 { opacity: 1; border-width: 2px; animation: cr-glow 2.4s infinite; }
+.cr-lad li.hero.l4 { border-color: #F2A93B; background: linear-gradient(135deg, rgba(242,169,59,.25), rgba(76,175,122,.12)); }
+.cr-lad li.vill.l4 { border-color: #b3261e; background: linear-gradient(135deg, rgba(179,38,30,.35), rgba(20,20,20,.3)); }
+.cr-lad li.l4 em { color: #F2A93B; opacity: 1; }
+.cr-lad p.nocost { color: #F2A93B; font-weight: 700; }
