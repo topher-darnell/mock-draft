@@ -52,7 +52,6 @@ week,name,team,roster,report,injury,final,number
 12,Mack Hollins,NE,ACT,,,1,13
 12,Eric Saubert,SEA,ACT,,,1,81
 12,David Moore,CAR,DEV,,,1,83
-12,Cooper Rush,TB,TRT,,,1,8
 12,Robert Tonyan,PIT,ACT,,,1,85
 12,Jonnu Smith,GB,ACT,,,1,18
 12,Mitchell Trubisky,TEN,ACT,,,1,10
@@ -102,7 +101,7 @@ week,name,team,roster,report,injury,final,number
 12,Will Grier,CAR,RET,,,1,14
 12,Tony Pollard,TEN,ACT,,Not injury related - resting player,1,20
 12,Jarrett Stidham,DEN,ACT,,,1,8
-12,Easton Stick,TB,ACT,,,1,16
+12,Easton Stick,TB,INA,,,1,16
 12,Gardner Minshew,ARI,RES,,,1,15
 12,Scott Miller,CHI,DEV,,,1,82
 12,David Sills,TB,DEV,,,1,80
@@ -136,7 +135,6 @@ week,name,team,roster,report,injury,final,number
 12,Michael Pittman,PIT,ACT,,Foot,1,11
 12,Jauan Jennings,MIN,ACT,,,1,14
 12,Jordan Love,GB,ACT,,,1,10
-12,AJ Dillon,CAR,ACT,,,1,28
 12,D'Andre Swift,CHI,ACT,,,1,4
 12,Cole Kmet,CHI,RES,,,1,85
 12,Darnell Mooney,NYG,ACT,,Groin,1,17
@@ -687,7 +685,7 @@ week,name,team,roster,report,injury,final,number
 12,Deion Burks,IND,ACT,,Not injury related - personal matter,1,80
 12,Dallen Bentley,DEN,INA,,,1,89
 12,Damon Bankston,MIN,DEV,,,1,34
-12,Haynes King,CAR,ACT,,,1,16
+12,Haynes King,CAR,INA,,,1,16
 12,Le'Veon Moss,MIA,RET,,,1,37
 12,Hayden Large,CHI,RES,,,1,43
 12,Jaden Bradley,WAS,DEV,,,1,86
