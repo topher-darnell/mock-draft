@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "160", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "163", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -283,11 +283,11 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
     </div>
   </footer>
 
-  {gd_tabs(root, TAB_OF.get(nav, ""))}
+  {gd_tabs(root, path)}
   <script src="{root}gm.js?v={GM_V}"></script>
   <script src="{root}site.js?v={SITE_JS_V}"></script>
   <script src="{root}newsletter.js?v=1"></script>
-  <script src="{root}getapp.js?v=13"></script>
+  <script src="{root}getapp.js?v=14"></script>
   <script src="{root}appfeel.js?v=4"></script>{tags}
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -2733,16 +2733,66 @@ def my_team_page():
 TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft", "my-gm.html": "games"}
 
 
-def gd_tabs(root="", current="home"):
-    """phone tab bar on every page: Home, Draft, Games, News"""
-    tab = lambda key, href, label, icon: (f'<a class="t-{key}" href="{href}"{" aria-current=\"page\"" if key == current else ""}>'
-                                         f'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{icon}</svg>{label}</a>')
-    return ('<nav class="gd-tabs" aria-label="Sections">'
-            + tab("home", root or "./", "Home", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>')
-            + tab("team", f"{root}my-team.html", "My Team", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
-            + tab("draft", f"{root}?start=1", "Draft", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>')
-            + tab("games", f"{root}games/", "Games", '<rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/>')
-            + tab("news", f"{root}scores.html", "Scores", '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/>') + "</nav>")
+TAB_ICON = {
+    "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    "draft": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+    "fantasy": '<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
+    "team": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    "games": '<rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/>',
+    "news": '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/>',
+}
+TAB_KEY = {"Home": "home", "Draft": "draft", "Fantasy": "fantasy", "My Team": "team", "Games": "games", "Scores & News": "news"}
+TAB_LABEL = {"Scores & News": "Scores"}
+TABS_JS = ("<script data-tabs>(function(){var n=document.currentScript.previousElementSibling.previousElementSibling;if(!n||n.dataset.ready)return;n.dataset.ready=1;"
+           "function close(x){n.querySelectorAll('button[aria-expanded=true]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}});"
+           "document.documentElement.classList.toggle('tabs-open',!!x);}"
+           "n.querySelectorAll('button[aria-controls]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();"
+           "var m=document.getElementById(b.getAttribute('aria-controls')),open=b.getAttribute('aria-expanded')!=='true';close(open?b:null);b.setAttribute('aria-expanded',open?'true':'false');m.hidden=!open;});});"
+           "document.addEventListener('click',function(e){if(!e.target.closest('.tab-sheet-card'))close();});"
+           "document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});addEventListener('pageshow',function(){close();});})();</script>")
+
+
+def gd_tabs(root="", path="index.html"):
+    """phone tab bar on every page: the same groups as the site menu (NAV_GROUPS). Groups open a menu above the bar."""
+    cur = nav_current(path)
+    href = lambda h: (root + h) if h else (root or "./")
+    icon = lambda k: f'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{TAB_ICON[k]}</svg>'
+    bar, sheets = [], []
+    for i, (a, b) in enumerate(NAV_GROUPS):
+        if isinstance(b, list):
+            k = TAB_KEY.get(a, "home")
+            on = any(h == cur for h, _ in b)
+            mid = f"tab-m{i}"
+            bar.append(f'<button type="button" class="t-{k}" aria-expanded="false" aria-controls="{mid}"{" aria-current=\"page\"" if on else ""}>{icon(k)}{esc(TAB_LABEL.get(a, a))}</button>')
+            links = "".join(f'<a href="{href(h)}"' + (' aria-current="page"' if h == cur else "") + f">{esc(l)}</a>" for h, l in b)
+            sheets.append(f'<div class="tab-sheet" id="{mid}" hidden><div class="tab-sheet-card"><p class="tab-sheet-h">{esc(a)}</p>{links}</div></div>')
+        else:
+            k = TAB_KEY.get(b, "home")
+            bar.append(f'<a class="t-{k}" href="{href(a)}"{" aria-current=\"page\"" if a == cur else ""}>{icon(k)}{esc(b)}</a>')
+    return (f'<nav class="gd-tabs" aria-label="Sections">{"".join(bar)}</nav>'
+            f'<div class="tab-sheets">{"".join(sheets)}</div><!--/tabs-->{TABS_JS}')
+
+
+def refresh_tabs():
+    """the same phone tab bar on every page, including the hand-made ones"""
+    pat = re.compile(r'<nav class="gd-tabs".*?</nav>(?:<div class="tab-sheets">.*?<!--/tabs-->)?(?:<script data-tabs>.*?</script>)?', re.S)
+    n = 0
+    for dirpath, _dirs, files in os.walk(DOCS):
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            full = os.path.join(dirpath, f)
+            rel = os.path.relpath(full, DOCS).replace(os.sep, "/")
+            with open(full, encoding="utf-8") as fh:
+                text = fh.read()
+            if 'class="gd-tabs"' not in text:
+                continue
+            new = pat.sub(lambda m: gd_tabs("../" * rel.count("/"), rel), text, count=1)
+            if new != text:
+                with open(full, "w", encoding="utf-8") as fh:
+                    fh.write(new)
+                n += 1
+    return n
 
 
 def startsit_when(week):
@@ -3442,7 +3492,7 @@ def home_blocks():
         text = re.sub(r"<!-- home-vote:start.*?<!-- home-vote:end -->", lambda m: vote, text, flags=re.S)
     else:
         text = text.replace("<!-- home-feature:end -->", "<!-- home-feature:end -->\n\n    " + vote, 1)
-    tabs = f"<!-- tabs:start -->{gd_tabs()}<!-- tabs:end -->"
+    tabs = f"<!-- tabs:start -->{gd_tabs('', 'index.html')}<!-- tabs:end -->"
     if "<!-- tabs:start -->" in text:
         text = re.sub(r"<!-- tabs:start -->.*?<!-- tabs:end -->", lambda m: tabs, text, flags=re.S)
     else:
@@ -3754,6 +3804,7 @@ def main():
     paths += nfl_profiles()
     sitemap(paths)
     refresh_navs()
+    refresh_tabs()
     add_xp_everywhere()
     print(f"Built {len(players)} player pages, {len(team_names)} team pages, the odds page, the games pages and sitemap.xml ({len(paths)} pages)")
 

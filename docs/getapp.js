@@ -100,7 +100,7 @@
     // a light tap feel on buttons
     if (P.Haptics) {
       document.addEventListener("click", (e) => {
-        if (e.target.closest("button, .fx-go, .pg-button, .hero-start, .gd-tabs a")) { try { P.Haptics.impact({ style: "LIGHT" }); } catch (er) {} }
+        if (e.target.closest("button, .fx-go, .pg-button, .hero-start, .gd-tabs a, .tab-sheet a")) { try { P.Haptics.impact({ style: "LIGHT" }); } catch (er) {} }
       }, true);
     }
 
