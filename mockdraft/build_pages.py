@@ -2592,6 +2592,8 @@ def gameday_data():
             why = f"Projected {'D/ST' if p['p'] == 'DEF' else p['p']}{r['rk']} this week"
             if inj.get("s") in ("questionable", "doubtful"):
                 why = INJ_WORD[inj["s"]] + (f" ({inj['inj'].lower()})" if inj.get("inj") else "")
+        if call != "OUT" and inj.get("s") in ("questionable", "doubtful"):     # an injury tag always shows
+            why = INJ_WORD[inj["s"]] + (f": {inj['inj']}" if inj.get("inj") else "")
         n = news.get(p["n"])
         act = done_pts.get(p["n"]) or ([0, 0, 0, "Did not play"] if p["t"] in done_teams and p["p"] != "K" else None)
         k = (r["proj"] / p["ppg"]["ppr"]) if p["ppg"]["ppr"] else 0

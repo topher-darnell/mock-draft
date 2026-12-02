@@ -300,9 +300,11 @@ def injuries(first_week):
             name = ours.get(_key(r["name"]))
             if not name:
                 continue
-            if r.get("final") == "1":
-                final.add(name)
             rep = (r["report"] or "").lower()
+            if r.get("week") and r["week"].isdigit() and int(r["week"]) < first_week:
+                rep = ""                   # last week's game designation doesn't carry into this week
+            elif r.get("final") == "1":
+                final.add(name)
             if r["roster"] == "RES":
                 out[name] = {"s": "ir", "back": first_week + IR_WEEKS, "inj": r["injury"]}
             elif rep in ("out", "doubtful", "questionable"):
