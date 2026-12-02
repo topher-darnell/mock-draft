@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "155", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "156", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -3317,6 +3317,11 @@ def home_blocks():
           <span class="section-note">All 7 rounds · from {SIMS} simulations</span>
         </div>
         <div class="hf-card hf-wide">
+          <a class="hd-cta" href="?start=1">
+            <span class="hd-cta-gms" aria-hidden="true"><img src="gms/nyj-happy.webp" alt="" width="54" height="65"><img src="gms/ten-neutral.webp" alt="" width="54" height="65"><img src="gms/lac-happy.webp" alt="" width="54" height="65"></span>
+            <span class="hd-cta-text"><b>Think you can do better?</b><span>Run your own mock against 31 big-headed GMs. Trade up or down, then get your grade.</span></span>
+            <span class="hd-cta-go">Start mock draft</span>
+          </a>
           <div class="in-chips hf-chips" id="hm-rounds" aria-label="Round">{"".join(f'<button class="filter{" active" if r_ == 1 else ""}" data-round="{r_}" aria-pressed="{"true" if r_ == 1 else "false"}" aria-label="Round {r_}">R{r_}</button>' for r_ in range(1, 8))}</div>
           <label class="hm-team-pick"><span class="hm-team-label">Or pick a team to see its full 7-round mock</span>
             <select id="hm-team"><option value="">🏈 Choose a team</option>{"".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in team_names)}</select></label>
