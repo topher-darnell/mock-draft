@@ -207,12 +207,12 @@
     try { col = JSON.parse(localStorage.getItem("bhg-college-save") || "null"); } catch (e) { col = null; }
     const live = col && col.me && col.phase !== "pro";
     return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or Pro?</h2>
-      <a class="cr-pick cr-pick-col" href="college.html"><img class="cr-pick-img" src="college-cover-sm.webp?v=1" alt="" width="480" height="320"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
-      <button class="cr-pick cr-pick-pro" id="cr-pro"><img class="cr-pick-img" src="pro-cover-sm.webp?v=1" alt="" width="640" height="359"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
+      <a class="cr-pick cr-pick-col" href="college.html"><img class="cr-pick-img" src="college-cover.webp?v=2" srcset="college-cover-sm.webp?v=1 480w, college-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="800"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
+      <button class="cr-pick cr-pick-pro" id="cr-pro"><img class="cr-pick-img" src="pro-cover.webp?v=2" srcset="pro-cover-sm.webp?v=1 640w, pro-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="673"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
   }
   function menuView() {
     const l = idx();
-    return `<div class="cr-menu"><img src="pro-cover.webp?v=1" alt="A receiver in a blue helmet making a one-handed catch over a defender" width="1200" height="673" class="cr-procover">
+    return `<div class="cr-menu"><img src="pro-cover.webp?v=2" alt="A receiver in a blue helmet making a one-handed catch over a defender" width="1200" height="673" class="cr-procover">
       <span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">Chase the GOAT</h2><p class="in-note">Create a player, get drafted and play out a whole NFL career.</p>
       ${S && S.me ? `<button class="fh-go cr-menub" id="cr-cont">▶ Continue: ${esc(S.me.name)}<small>${esc(S.me.pos)}${S.me.team ? ` · ${esc(short(S.me.team))}` : ""}${S.year ? ` · ${S.year}` : ""}</small></button>` : ""}
       <button class="${S && S.me ? "cr-menub alt" : "fh-go cr-menub"}" id="cr-newc">➕ Start a new career</button>

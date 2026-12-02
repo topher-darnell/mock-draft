@@ -429,7 +429,7 @@
     let best = {};
     try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "{}"); } catch (e) { /* ignore */ }
     render(`<div class="pr-hero">
-        <img class="pr-cover" src="process-cover.webp?v=1" alt="The Process: a coach with his arms crossed in front of four players in red jerseys" width="1200" height="800">
+        <img class="pr-cover" src="process-cover.webp?v=2" alt="The Process: a coach with his arms crossed in front of four players in red jerseys" width="1200" height="800">
         <p class="pr-kicker">COLLEGE FOOTBALL DYNASTY</p>
         <h2>Trust <span>the Process.</span></h2>
         <p>Take over a program. Win the conference, make the 12-team playoff and chase national titles. Send your stars to the NFL Draft, then reload through recruiting and the transfer portal. Lose too much and you're fired.</p>

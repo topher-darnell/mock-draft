@@ -36,7 +36,7 @@ DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "6", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "60"
+CAREER_V = "61"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -1240,7 +1240,7 @@ def games_pages():
     <h2 class="home-h2 gh-h2">More games</h2>
     <div class="gh-grid">
       <a class="gh-card" href="process.html">
-        <span class="gh-art gh-pr" aria-hidden="true"><img src="process-cover-sm.webp?v=1" alt="" width="480" height="320" loading="lazy"></span>
+        <span class="gh-art gh-pr" aria-hidden="true"><img src="process-cover.webp?v=2" srcset="process-cover-sm.webp?v=1 480w, process-cover.webp?v=2 1200w" sizes="(min-width: 900px) 480px, 100vw" alt="" width="1200" height="800" loading="lazy"></span>
         <span class="gh-text"><b>The Process <em class="fx-new">NEW</em></b>
           <span>College football dynasty: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.</span>
           <span class="pg-go">Play →</span></span>
@@ -3294,7 +3294,7 @@ def home_feature():
               <span class="fx-line">College football dynasty: take over a program, win the 12-team playoff, recruit and work the transfer portal. Don't get fired.</span>
               <span class="fx-go">Build your dynasty →</span>
             </span>
-            <span class="fx-pr-art" aria-hidden="true"><img src="games/process-cover-sm.webp?v=1" alt="" width="480" height="320" loading="lazy"></span>
+            <span class="fx-pr-art" aria-hidden="true"><img src="games/process-cover.webp?v=2" srcset="games/process-cover-sm.webp?v=1 480w, games/process-cover.webp?v=2 1200w" sizes="(min-width: 1000px) 520px, 100vw" alt="" width="1200" height="800" loading="lazy"></span>
           </a>
           <div class="fx-card fx-gm">
             <span class="fx-eye">Daily games <b class="fx-num"></b></span>
@@ -3673,8 +3673,8 @@ def sitemap(paths):
 
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
-PROCESS_V = "4"
-COLLEGE_V = "3"
+PROCESS_V = "5"
+COLLEGE_V = "4"
 
 
 def my_gm_page():

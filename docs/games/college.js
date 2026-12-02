@@ -279,7 +279,7 @@
     C = load();
     const live = C && C.phase !== "pro";
     render(`<div class="pr-hero cc-hero">
-        <img class="pr-cover" src="college-cover.webp?v=1" alt="A college quarterback in an orange helmet about to throw while a defender in red closes in" width="1200" height="800">
+        <img class="pr-cover" src="college-cover.webp?v=2" alt="A college quarterback in an orange helmet about to throw while a defender in red closes in" width="1200" height="800">
         <p class="pr-kicker">CAREER MODE · COLLEGE</p>
         <h2>From recruit to <span>first-rounder.</span></h2>
         <p>Pick your offer, win the starting job, chase the Heisman and the national title. Then declare for the NFL Draft and take your player pro.</p>
