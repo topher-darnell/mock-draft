@@ -417,7 +417,7 @@
   function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 && s.teams ? s : null; } catch (e) { return null; } }
 
   // ---------- screens ----------
-  function render(html) { app.innerHTML = html; window.scrollTo({ top: app.getBoundingClientRect().top + window.scrollY - 90, behavior: "auto" }); }
+  function render(html) { app.innerHTML = html; const t = app.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > t) window.scrollTo(0, Math.max(0, t)); }
   function head() {
     const R = S.season.rec[S.me];
     return `<div class="pr-head">${coachAv(46)}${badge(S.me, true)}<div><b>${esc(NAME(S.me))}</b>

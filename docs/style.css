@@ -4620,3 +4620,9 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
   .fx-pr-art { width: 46%; max-width: 520px; margin: -18px -18px 0 0; }
   .fx-pr-art img { height: 100%; min-height: 220px; object-fit: cover; border-radius: 0; }
 }
+.cr-pick-col { overflow: hidden; }
+.cr-pick-img { grid-column: 1 / -1; display: block; width: calc(100% + 32px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -16px -16px 12px; }
+.cr-pick-col .cr-pick-ico { grid-row: 2 / 4; }
+.cr-pick-col b, .cr-pick-col > span:last-child { grid-column: 2; }
+.pr-cover { max-width: none; }
+.pr-shell .pr-hero { max-width: 100%; }

@@ -207,7 +207,7 @@
     try { col = JSON.parse(localStorage.getItem("bhg-college-save") || "null"); } catch (e) { col = null; }
     const live = col && col.me && col.phase !== "pro";
     return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or pro?</h2>
-      <a class="cr-pick cr-pick-col" href="college.html"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
+      <a class="cr-pick cr-pick-col" href="college.html"><img class="cr-pick-img" src="college-cover-sm.webp?v=1" alt="" width="480" height="320"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
       <button class="cr-pick" id="cr-pro"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
   }
   function menuView() {

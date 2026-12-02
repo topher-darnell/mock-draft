@@ -33,8 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "163", "6", "2"
-CAREER_V = "57"
+GM_V, SITE_JS_V = "6", "2"
+# the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
+CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
+CAREER_V = "58"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -2807,6 +2809,20 @@ def gd_tabs(root="", path="index.html"):
             f'<div class="tab-sheets">{"".join(sheets)}</div><!--/tabs-->{TABS_JS}')
 
 
+def refresh_css_v():
+    """point every page (hand-made ones too) at the current style.css fingerprint"""
+    for dirpath, _dirs, files in os.walk(DOCS):
+        for f in files:
+            if f.endswith(".html"):
+                full = os.path.join(dirpath, f)
+                with open(full, encoding="utf-8") as fh:
+                    text = fh.read()
+                new = re.sub(r'style\.css\?v=[\w]+', f"style.css?v={CSS_V}", text)
+                if new != text:
+                    with open(full, "w", encoding="utf-8") as fh:
+                        fh.write(new)
+
+
 def refresh_tabs():
     """the same phone tab bar on every page, including the hand-made ones"""
     pat = re.compile(r'<nav class="gd-tabs".*?</nav>(?:<div class="tab-sheets">.*?<!--/tabs-->)?(?:<script data-tabs>.*?</script>)?', re.S)
@@ -3657,8 +3673,8 @@ def sitemap(paths):
 
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
-PROCESS_V = "3"
-COLLEGE_V = "2"
+PROCESS_V = "4"
+COLLEGE_V = "3"
 
 
 def my_gm_page():
@@ -3855,6 +3871,7 @@ def main():
     sitemap(paths)
     refresh_navs()
     refresh_tabs()
+    refresh_css_v()
     add_xp_everywhere()
     print(f"Built {len(players)} player pages, {len(team_names)} team pages, the odds page, the games pages and sitemap.xml ({len(paths)} pages)")
 
