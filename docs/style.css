@@ -4683,3 +4683,18 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cr-card .cc-awards { margin: 8px 0; }
 .cc-err:not([hidden]) { color: #F2876B; }
 .cc-prs { font-size: 13px; opacity: .75; }
+/* creating a player on a computer (College and Pro Career): use the width */
+@media (min-width: 900px) {
+  html:not(.in-app) body:has(.cr-new) .fr-shell { max-width: 1120px; }
+  html:not(.in-app) .cr-new { grid-template-columns: 400px minmax(0, 1fr); gap: 40px; }
+  html:not(.in-app) .cr-new .cr-look { position: static; }
+  html:not(.in-app) .cr-new .cr-look-prev { min-height: 300px; }
+  html:not(.in-app) .cr-new .cr-look-prev .cr-av { width: 200px; }
+  html:not(.in-app) .cr-new .cr-form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+  html:not(.in-app) .cr-new .cr-arch { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  html:not(.in-app) .cr-new .cr-fb { padding: 12px 14px; }
+  html:not(.in-app) .cr-new .cr-fb b { font-size: 16px; }
+  html:not(.in-app) .cr-new .fr-chips { gap: 8px; }
+  html:not(.in-app) .cr-new .cr-form input { max-width: 420px; }
+  html:not(.in-app) .cr-new .cr-start { max-width: 420px; }
+}
