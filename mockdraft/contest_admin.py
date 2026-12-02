@@ -5,7 +5,8 @@ with the FIREBASE_SERVICE_ACCOUNT secret. Never run it with the key pasted anywh
                                      and turns on anonymous sign-in (fans enter without an account)
     python3 contest_admin.py board   reads every entry, scores it, and writes the public leaderboard to board/all
 
-Scoring, per pick: 5 = right player at the exact pick, 3 = off by 1-2 picks, 2 = off by 3-5, 1 = still went in round 1.
+Scoring, per pick: 5 = right player at the exact pick, 3 = off by 1-2 picks, 2 = off by 3-5, 1 = still went in round 1;
++2 for calling a real trade (right team at a traded pick), +1 if your player went to the team you had him going to at another pick.
 Before the draft nobody is ranked (you could just copy the experts); the board shows the field and the fans' consensus.
 On draft night, put the real picks in draft_results_2027.csv (pick,team,player) as they happen; each push re-scores.
 """
@@ -29,7 +30,8 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
         let d = request.resource.data;
         return request.auth != null && request.auth.uid == uid
           && request.time < timestamp.date(2027, 4, 30)
-          && d.keys().hasOnly(['name', 'picks', 'edits', 'log', 'look', 'created', 'updated'])
+          && d.keys().hasOnly(['name', 'picks', 'teams', 'edits', 'log', 'look', 'created', 'updated'])
+          && (!('teams' in d) || (d.teams is list && d.teams.size() == 32))
           && (!('look' in d) || (d.look is string && d.look.size() <= 40))
           && d.name is string && d.name.size() >= 2 && d.name.size() <= 20
           && d.picks is list && d.picks.size() == 32
@@ -179,10 +181,24 @@ def pts(mine, real):
     return 5 if d == 0 else 3 if d <= 2 else 2 if d <= 5 else 1
 
 
-def score(picks, against):
+def score(picks, against, teams=None, real_teams=None, order=None):
+    """player points, +2 for calling the team that really traded into a pick, +1 if your player went to the team
+    you had him going to at a different pick. Same rules as contest.js."""
     at = {n: i + 1 for i, n in enumerate(against) if n}
-    each = [pts(i + 1, at.get(n)) for i, n in enumerate(picks)]
-    return sum(each), sum(1 for p in each if p == 5)
+    went = {n: real_teams[i] for i, n in enumerate(against) if n and real_teams and real_teams[i]}
+    order = order or [""] * 32
+    teams = teams or [""] * 32
+    total = exact = 0
+    for i, n in enumerate(picks):
+        p = pts(i + 1, at.get(n))
+        exact += p == 5
+        rt = real_teams[i] if real_teams else ""
+        if rt and rt != order[i] and teams[i] == rt:
+            p += 2
+        if n in at and at[n] != i + 1 and went.get(n) == (teams[i] or order[i]):
+            p += 1
+        total += p
+    return total, exact
 
 
 def board():
@@ -190,13 +206,16 @@ def board():
     and the fans' consensus. On draft night everyone is scored, and "w" is your rank before the latest pick."""
     s, pid = session()
     base = f"https://firestore.googleapis.com/v1/projects/{pid}/databases/(default)/documents"
-    actual = [""] * 32
+    actual, actual_teams = [""] * 32, [""] * 32
+    with open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8") as fh:
+        order = [s_["team"] for s_ in json.load(fh)[:32]]
     path = os.path.join(HERE, "draft_results_2027.csv")
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r.get("player", "").strip() and 1 <= int(r["pick"]) <= 32:
                     actual[int(r["pick"]) - 1] = r["player"].strip()
+                    actual_teams[int(r["pick"]) - 1] = (r.get("team") or "").strip()
     made = sum(1 for n in actual if n)
     mode = "pre" if not made else "final" if made == 32 else "live"
 
@@ -241,15 +260,16 @@ def board():
     prev = {k: dec(v) for k, v in prev.json().get("fields", {}).items()} if prev.ok else {}
     if mode == "pre":
         entries = [{"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "u": f.get("edits", 0), "t": f.get("updated", ""),
-                    "l": max(0, likes.get(i, 0)), "p": f["picks"]} for i, f in raw]
+                    "l": max(0, likes.get(i, 0)), "p": f["picks"],
+                    "tm": f.get("teams") if isinstance(f.get("teams"), list) and any(f.get("teams")) else []} for i, f in raw]
         entries.sort(key=lambda e: e["t"], reverse=True)
         entries.sort(key=lambda e: -e["l"])                 # most liked first, newest first within a tie
         for e in entries[700:]:                              # keep the board under Firestore's 1 MB limit
-            e.pop("p")
+            e.pop("p"); e.pop("tm")
     else:
         entries = []
         for i, f in raw:
-            sc, ex = score(f["picks"], actual)
+            sc, ex = score(f["picks"], actual, f.get("teams"), actual_teams, order)
             entries.append({"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "s": sc, "x": ex, "c": f.get("created", "")})
         entries.sort(key=lambda e: (-e["s"], -e["x"], e["c"]))
         rank = 0
@@ -269,7 +289,7 @@ def board():
             e.pop("c")
 
     doc = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-           "mode": mode, "made": made, "count": len(entries), "actual": actual, "crowd": crowd,
+           "mode": mode, "made": made, "count": len(entries), "actual": actual, "actualTeams": actual_teams, "crowd": crowd,
            "ones": [{"n": n, "p": round(100 * k / max(1, len(raw)))} for n, k in sorted(ones.items(), key=lambda kv: -kv[1])[:5]],
            "entries": entries[:6000]}
     if mode != "pre":

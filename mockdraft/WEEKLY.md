@@ -181,4 +181,4 @@ Currently: pick 1, Jeremiah Smith (set Nov 18).
 ## Lock-your-mock contest (contest.html)
 - Entries live in Firestore `contest/<id>`; the leaderboard `board/all` is rebuilt every 3 hours by the "Mock contest" workflow.
 - The pre-draft board scores everyone against the experts' consensus (`contest_target.json`, rebuilt from expert_mocks.csv on every build).
-- Draft night (Thu Apr 29, 2027): add each real pick to `mockdraft/draft_results_2027.csv` (`pick,team,player`, names exactly as on the big board) and push. Each push re-scores everyone; the page refreshes every 30 seconds.
+- Draft night (Thu Apr 29, 2027): add each real pick to `mockdraft/draft_results_2027.csv` (`pick,team,player`, names exactly as on the big board; `team` is the full team name that actually made the pick, so trades get scored) and push. Each push re-scores everyone; the page refreshes every 30 seconds.

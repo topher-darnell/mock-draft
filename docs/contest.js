@@ -34,11 +34,21 @@
     const d = Math.abs(mine - real);
     return d === 0 ? 5 : d <= 2 ? 3 : d <= 5 ? 2 : 1;
   }
-  function score(picks, against) {
-    const at = new Map();
-    against.forEach((n, i) => { if (n) at.set(n, i + 1); });
+  // trades: +2 if you called the team that really traded into a pick, +1 if your player went to the team you had him going to (at a different pick)
+  const teamAt = (teams, i) => (teams && teams[i]) || D.order[i] || "";
+  function score(picks, against, teams, realTeams) {
+    const at = new Map(), wentTo = new Map();
+    against.forEach((n, i) => { if (n) { at.set(n, i + 1); if (realTeams && realTeams[i]) wentTo.set(n, realTeams[i]); } });
     let s = 0, exact = 0;
-    const each = picks.map((n, i) => { const p = pts(i + 1, at.get(n)); s += p; if (p === 5) exact++; return p; });
+    const each = picks.map((n, i) => {
+      let p = pts(i + 1, at.get(n));
+      if (p === 5) exact++;
+      const rt = realTeams && realTeams[i];
+      if (rt && rt !== D.order[i] && teams && teams[i] === rt) p += 2;
+      if (at.has(n) && at.get(n) !== i + 1 && wentTo.get(n) === teamAt(teams, i)) p += 1;
+      s += p;
+      return p;
+    });
     return { s, exact, each };
   }
   // before the draft nobody is ranked (you could just copy the experts); you see how many fans agree with each pick
@@ -92,14 +102,14 @@
     return e;
   }
 
-  async function saveEntry(name, picks, log, isNew) {
+  async function saveEntry(name, picks, teams, log, isNew) {
     const a = await auth(true);
     const edits = isNew ? 0 : (entry.edits || 0) + 1;
     const look = window.BHGXP ? BHGXP.code() : "";
-    const fields = enc({ name, picks, edits, log, look }).mapValue.fields;
+    const fields = enc({ name, picks, teams, edits, log, look }).mapValue.fields;
     const write = {
       update: { name: DOC("contest/" + a.uid), fields },
-      updateMask: { fieldPaths: ["name", "picks", "edits", "log", "look"] },
+      updateMask: { fieldPaths: ["name", "picks", "teams", "edits", "log", "look"] },
       updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }],
       currentDocument: { exists: !isNew },
     };
@@ -170,6 +180,8 @@
     return ` <small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</small>`;
   }
 
+  const teamLabel = (teams, i) => esc(nick(teamAt(teams, i))) + (teams && teams[i] ? "<small>🔁 trade</small>" : "");
+
   // ---------- My mock ----------
   function playerBit(n) {
     const p = P.get(n);
@@ -185,8 +197,9 @@
         <button class="filter" data-start="ours">Our mock</button>
         <button class="filter" data-start="target">Experts' consensus</button>
         <button class="filter" data-start="blank">Blank</button></div>` : `<p class="ct-note">Week update: change anything you want, then save. You get one save a week.</p>`}
+      <p class="ct-tip">Tap a team to make a trade.</p>
       <ol class="ct-list ct-edit">${work.picks.map((n, i) => `
-        <li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span>
+        <li class="ct-row"><span class="ct-n">${i + 1}</span><button class="ct-team ct-tbtn${work.teams[i] ? " traded" : ""}" data-team="${i}" aria-label="Trade pick ${i + 1}">${teamLabel(work.teams, i)}</button>
           <button class="ct-slot" data-slot="${i}">${playerBit(n)}</button>
           <span class="ct-mv"><button data-up="${i}" aria-label="Move up" ${i ? "" : "disabled"}>▲</button><button data-down="${i}" aria-label="Move down" ${i < 31 ? "" : "disabled"}>▼</button></span></li>`).join("")}
       </ol>
@@ -211,7 +224,7 @@
     const m = me();
     const md = mode();
     const real = board && board.actual ? board.actual : [];
-    const sc = score(entry.picks, real);
+    const sc = score(entry.picks, real, entry.teams, board && board.actualTeams);
     const madeAt = new Map(real.map((n, i) => [n, i + 1]));
     let head;
     if (md === "pre") {
@@ -239,7 +252,7 @@
         tag = at ? `<em class="ct-hit p${p}">+${p}${at === i + 1 ? " ✓" : ` (went #${at})`}</em>` : "";
         if (realHere && realHere !== n) tag += `<small class="ct-real">Real: ${esc(realHere)}</small>`;
       }
-      return `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span><span class="ct-slot ro">${playerBit(n)}</span>${tag}</li>`;
+      return `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team${entry.teams && entry.teams[i] ? " traded" : ""}">${teamLabel(entry.teams, i)}</span><span class="ct-slot ro">${playerBit(n)}</span>${tag}</li>`;
     }).join("");
     const log = (entry.log || []).slice().reverse().map((l) => `<li><b>${day(Date.parse(l.at))}</b>: ${l.first ? "locked in" : `${l.moved} change${l.moved === 1 ? "" : "s"}`}${l.note ? ` · ${esc(l.note)}` : ""}</li>`).join("");
     return `${gradeCard(graded)}${head}<ol class="ct-list">${rows}</ol>${log ? `<h3 class="ct-h3">Your change log</h3><ul class="ct-log">${log}</ul>` : ""}`;
@@ -249,6 +262,7 @@
     const box = $("ct-mine");
     if (editing || !entry) {
       if (!work) work = store.get(DRAFT_KEY) || { name: "", picks: blank() };
+      if (!Array.isArray(work.teams) || work.teams.length !== 32) work.teams = blank();
       if (!Array.isArray(work.picks) || work.picks.length !== 32) work.picks = blank();
       if (locked() && !entry) { box.innerHTML = `<p class="ct-note">Mocks are locked for 2027. Check the leaderboard!</p>`; return; }
       box.innerHTML = editorHTML();
@@ -294,10 +308,10 @@
     const mocks = list.slice(0, mocksShown).map((x) => {
       const mine = entry && x.id === entry.uid, on = liked.has(x.id), open = openMocks.has(x.id);
       return `<li class="ct-mock">
-        <div class="ct-mock-top">${av(x.a)}<div class="ct-mock-who"><div><b>${esc(x.n)}</b>${mine ? ' <em class="vt-tag">YOU</em>' : ""}</div><span>#1: ${esc(x.p[0])}${x.u ? ` · ${x.u} update${x.u === 1 ? "" : "s"}` : ""}</span></div>
+        <div class="ct-mock-top">${av(x.a)}<div class="ct-mock-who"><div><b>${esc(x.n)}</b>${mine ? ' <em class="vt-tag">YOU</em>' : ""}</div><span>#1: ${esc(x.p[0])}${x.tm && x.tm.filter(Boolean).length ? ` · 🔁 ${x.tm.filter(Boolean).length} trade${x.tm.filter(Boolean).length === 1 ? "" : "s"}` : ""}${x.u ? ` · ${x.u} update${x.u === 1 ? "" : "s"}` : ""}</span></div>
           ${mine ? `<span class="ct-like own">❤️ ${likesOf(x)}</span>` : `<button class="ct-like${on ? " on" : ""}" data-like="${esc(x.id)}" aria-pressed="${on}">${on ? "❤️" : "🤍"} ${likesOf(x)}</button>`}</div>
         <button class="ct-more" data-open="${esc(x.id)}">${open ? "Hide picks" : "See all 32 picks"}</button>
-        ${open ? `<ol class="ct-mini">${x.p.map((n, i) => `<li><span>${i + 1}</span><em>${esc(nick(D.order[i] || ""))}</em><b>${esc(n)}</b></li>`).join("")}</ol>` : ""}
+        ${open ? `<ol class="ct-mini">${x.p.map((n, i) => `<li><span>${i + 1}</span><em${x.tm && x.tm[i] ? ' class="traded"' : ""}>${teamLabel(x.tm, i)}</em><b>${esc(n)}</b></li>`).join("")}</ol>` : ""}
       </li>`;
     }).join("");
     const ones = (board.ones || []).map((o) => `<li><b>${esc(o.n)}</b><span>${o.p}%</span><i><u style="width:${o.p}%"></u></i></li>`).join("");
@@ -313,8 +327,20 @@
   }
 
   // ---------- the player picker ----------
+  let sheetMode = "player";
+  function openTeams(i) {
+    sheetSlot = i; sheetMode = "team";
+    $("ct-sheet-h").textContent = `Who picks at #${i + 1}?`;
+    $("ct-search").hidden = true; $("ct-pos").hidden = true;
+    const orig = D.order[i], cur = work.teams[i];
+    const teams = [...new Set((D.teams || []).concat(D.order))].filter((t) => t !== orig).sort();
+    $("ct-plist").innerHTML = `<li><button class="ct-p${!cur ? " cur" : ""}" data-tm=""><span class="ct-rk"></span><b>${esc(orig)}</b><span>Keeps the pick (no trade)</span></button></li>` +
+      teams.map((t) => `<li><button class="ct-p${cur === t ? " cur" : ""}" data-tm="${esc(t)}"><span class="ct-rk">🔁</span><b>${esc(t)}</b><span>${D.order.includes(t) ? `${D.order.indexOf(t) > i ? "Trades up" : "Trades back"} to #${i + 1} · normally picks #${D.order.indexOf(t) + 1}` : `Trades up to #${i + 1} · no first-round pick now`}</span></button></li>`).join("");
+    $("ct-sheet").hidden = false;
+  }
   function openSheet(i) {
-    sheetSlot = i;
+    sheetSlot = i; sheetMode = "player";
+    $("ct-search").hidden = false; $("ct-pos").hidden = false;
     $("ct-sheet-h").textContent = `Pick #${i + 1} · ${D.order[i] || ""}`;
     $("ct-search").value = "";
     $("ct-sheet").hidden = false;
@@ -364,7 +390,7 @@
     if (isNew) logLine.first = 1;
     const log = ((entry && entry.log) || []).concat([logLine]).slice(-40);
     try {
-      entry = await saveEntry(name, work.picks.slice(), log, isNew);
+      entry = await saveEntry(name, work.picks.slice(), work.teams.slice(), log, isNew);
       graded = { first: isNew, edits: entry.edits, moved, notes: nts };
       editing = false; work = null;
       try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
@@ -396,6 +422,8 @@
       if (best) out.push(`Biggest riser: <b>${esc(best[0])}</b>, up ${best[1]} to #${best[2] + 1}`);
       if (before[0] !== after[0]) out.push(`New #1 pick: <b>${esc(after[0])}</b>`);
     }
+    const tr = (work && work.teams || []).map((t, i) => t ? `<b>${esc(nick(t))}</b> up to #${i + 1}` : "").filter(Boolean);
+    if (tr.length) out.push(`🔁 Your trade${tr.length === 1 ? "" : "s"}: ${tr.join(", ")}`);
     if (board && board.count >= 2) {
       const hot = after.filter((n, i) => (agree(i, n) || 0) < 10).length;
       if (hot) out.push(`🌶️ ${hot} hot take${hot === 1 ? "" : "s"}: picks fewer than 10% of fans made`);
@@ -445,6 +473,7 @@
     if (t.dataset.start) {
       const s = t.dataset.start;
       work.picks = s === "ours" ? D.ours.slice(0, 32) : s === "target" ? target().slice() : blank();
+      work.teams = s === "ours" ? (D.oursTeams || blank()).slice() : blank();
       while (work.picks.length < 32) work.picks.push("");
       keepWork(); renderMine(); return;
     }
@@ -456,10 +485,12 @@
     }
     if (t.dataset.pos) { sheetPos = t.dataset.pos; fillSheet(); return; }
     if (t.dataset.name) { choose(t.dataset.name); return; }
+    if (t.dataset.tm != null && sheetMode === "team") { work.teams[sheetSlot] = t.dataset.tm; keepWork(); closeSheet(); renderMine(); return; }
+    if (t.dataset.team != null) { openTeams(+t.dataset.team); return; }
     if (t.dataset.clear) { work.picks[sheetSlot] = ""; keepWork(); closeSheet(); renderMine(); return; }
     if (t.id === "ct-sheet-x") { closeSheet(); return; }
     if (t.id === "ct-lock") { lock(); return; }
-    if (t.id === "ct-edit") { editing = true; graded = null; work = { name: entry.name, picks: entry.picks.slice() }; renderMine(); return; }
+    if (t.id === "ct-edit") { editing = true; graded = null; work = { name: entry.name, picks: entry.picks.slice(), teams: (entry.teams || blank()).slice() }; renderMine(); return; }
     if (t.id === "ct-cancel") { editing = false; work = null; renderMine(); return; }
     if (t.id === "ct-share") { share(); return; }
   });

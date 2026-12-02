@@ -3653,6 +3653,8 @@ def contest_page():
         "firebase": cfg, "lock": CONTEST_LOCK,
         "order": [s_["team"] for s_ in json.load(open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8"))[:32]],
         "ours": [p["name"] for _, p in r1],
+        "teams": sorted(team_names),
+        "oursTeams": [s_["team"] if s_.get("trade") or s_.get("sent") else "" for s_, _ in r1],
         "target": target,
         "players": [[p["name"], p["position"], p["college"], p["rank"], p["slug"]] for p in pool],
     }
@@ -3687,8 +3689,11 @@ def contest_page():
         <tr><td><b>3</b></td><td>Right player, off by 1 or 2 picks</td></tr>
         <tr><td><b>2</b></td><td>Right player, off by 3 to 5 picks</td></tr>
         <tr><td><b>1</b></td><td>Your player still went in round 1</td></tr>
+        <tr><td><b>+2</b></td><td>You called a real trade: the right team trading into that pick</td></tr>
+        <tr><td><b>+1</b></td><td>Your player went to the team you had him going to, at a different pick</td></tr>
       </tbody></table>
-      <p>Most points wins (160 is perfect). Ties go to more exact picks, then to whoever locked in first.</p>
+      <p><b>Trades:</b> tap the team next to any pick to have another team trade up into it.</p>
+      <p>Most points wins. Ties go to more exact picks, then to whoever locked in first.</p>
       <p><b>The leaderboard opens on draft night.</b> Until then, check out everyone's mocks in the All mocks tab and like your favorites. The most-liked mocks rise to the top.</p>
       <p>Picks are scored by pick number. The team next to each pick follows the current standings, so it will move around until the season ends.</p>
       <p>Your entry is saved to this browser (or the app). If you clear your browsing data, you lose access to it.</p>
@@ -3705,7 +3710,7 @@ def contest_page():
     return page("contest.html", "Lock Your Mock: 2027 NFL Mock Draft Contest | Big Head GM",
                 "Lock in your 2027 first-round mock draft, update it weekly, and get scored live on draft night. Free, no sign-up. Can you be the Best Mocker in America?",
                 f'<main class="wrap ct">{body}</main>', crumbs=[("Mock contest", "contest.html")], nav="contest.html",
-                scripts=("contest.js?v=4",), og_title="Lock your mock: the 2027 mock draft contest")
+                scripts=("contest.js?v=5",), og_title="Lock your mock: the 2027 mock draft contest")
 
 
 def main():

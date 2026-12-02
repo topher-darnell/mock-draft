@@ -4460,3 +4460,12 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .ct-mini span { color: var(--accent); font-weight: 900; }
 .ct-mini em { font-style: normal; color: var(--muted); font-size: 12px; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-showmore { width: 100%; margin-top: 6px; }
+.ct-tbtn { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px dashed transparent; border-radius: 8px; padding: 6px 2px; cursor: pointer; text-align: left; min-height: 40px; }
+.ct-tbtn:hover { border-color: var(--line); }
+.ct-team.traded, .ct-mini em.traded { color: var(--accent); font-weight: 700; }
+.ct-tip { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.ct-row { grid-template-columns: 28px 80px 1fr auto; }
+.ct-team small { display: block; font-size: 10px; font-weight: 800; color: var(--accent); }
+.ct-tbtn { font-size: 12.5px; }
+.ct-mini em small { display: inline; margin-left: 4px; font-size: 10px; }
+@media (max-width: 420px) { .ct-row { grid-template-columns: 22px 74px 1fr auto; gap: 6px; } .ct-mv button { width: 28px; } }
