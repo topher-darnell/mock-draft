@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "156", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "157", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -2611,7 +2611,7 @@ def gameday_data():
     return {"week": wk, "soon": [soon[0], soon[-1]], "players": out, "ww": wire}
 
 
-def lineup_card(ups=2, title="Your lineup this week"):
+def lineup_card(ups=2, title="Your team this week"):
     """the "Your lineup this week" card; gameday.js fills it from the player's saved team"""
     data = json.dumps(gameday_data(), separators=(",", ":")).replace("</", "<\\/")
     return f"""
@@ -2622,7 +2622,7 @@ def lineup_card(ups=2, title="Your lineup this week"):
           </div>
           <p class="gd-alert" id="gd-alert" role="status" hidden></p>
           <div id="gd-empty" class="gd-empty">
-            <p>Add your players and we'll tell you who to start every week, plus injuries and news on your guys.</p>
+            <p>Add your players and we'll show who we recommend starting or sitting every week, plus injuries and news on your guys.</p>
             <button class="hero-start gd-add" id="gd-add">Add your players</button>
           </div>
           <div class="gd-editor" id="gd-editor" hidden>
@@ -2649,7 +2649,7 @@ def lineup_card(ups=2, title="Your lineup this week"):
             <input type="checkbox" role="switch" aria-label="Game-day alerts"><i aria-hidden="true"></i></label>
           <p class="gd-fine" id="gd-fine">Saved on this phone. No account needed. PPR.</p>
           <script type="application/json" id="gd-data">{data}</script>
-          <script src="gameday.js?v=17" defer></script>
+          <script src="gameday.js?v=18" defer></script>
         </section>"""
 
 
@@ -2681,7 +2681,7 @@ def my_team_page():
       <p class="eyebrow">FANTASY FOOTBALL · WEEK {fantasy.rest_of_season()["from"]}</p>
       <h1 class="in-title">My Team</h1>
       <p class="in-sub">Add your fantasy players once. We set your best lineup every week, flag injuries, and find waiver pickups that beat the guys you have. Saved on this phone, no account.</p>
-      {lineup_card(ups=4, title="Your lineup this week")}
+      {lineup_card(ups=4, title="Your team this week")}
       <h2 class="home-h2">Your team in every tool</h2>
       <div class="gd-tools mt-tools">
         <a class="gd-card gd-tool" href="fantasy-start-sit.html"><b>Start or sit</b><span>Tap your players to compare</span></a>

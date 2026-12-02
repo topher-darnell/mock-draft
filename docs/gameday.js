@@ -58,12 +58,14 @@
     const sub = act ? `· final vs ${esc(opp)} · <b>${act[fi()].toFixed(1)}</b> pts (proj ${pts(p).toFixed(1)})`
       : call === "OUT" ? "Not expected to play" : !opp ? "Bye this week"
       : `vs ${esc(opp)} · ${MATCH[m] || "average"} · <b>${pts(p).toFixed(1)}</b> pts`;
+    // our recommendation, not a decision: you set your own lineup
     const pill = act ? `<span class="gd-call DONE"><small>FINAL</small>${act[fi()].toFixed(1)}</span>`
-      : slot ? `<span class="gd-call START">START</span>` : `<span class="gd-call ${out ? call : "BENCH"}">${out ? call : "BENCH"}</span>`;
-    const chip = slot && (slot === "FLEX" || slot === "SF") ? `<span class="gd-pos ${pos} gd-flex">${slot}</span>` : `<span class="gd-pos ${pos}">${posLabel(pos)}</span>`;
+      : out ? `<span class="gd-call ${call}">${call}</span>`
+      : slot ? `<span class="gd-call REC START"><small>RECOMMENDED</small>START</span>` : `<span class="gd-call REC BENCH"><small>RECOMMENDED</small>SIT</span>`;
+    const chip = `<span class="gd-pos ${pos}">${posLabel(pos)}</span>`;
     const nameHtml = KD(pos) ? `<b class="gd-name">${esc(n)}</b>` : `<a class="gd-name" href="fantasy/${slug}.html">${esc(n)}</a>`;
     return `<li class="gd-p${slot ? "" : " gd-bench"}${act ? " gd-played" : ""}">${chip}` +
-      `<span class="gd-pmain">${nameHtml}<span class="gd-meta">${esc(t)}${slot === "FLEX" || slot === "SF" ? " " + pos : ""} ${sub}</span>` +
+      `<span class="gd-pmain">${nameHtml}<span class="gd-meta">${esc(t)}${slot === "FLEX" ? " · as your Flex" : slot === "SF" ? " · as your Superflex" : ""} ${sub}</span>` +
       `<span class="gd-why">${esc(act ? act[3] : (note || why))}</span></span>${pill}</li>`;
   }
 
@@ -76,18 +78,27 @@
       $("gd-list").innerHTML = ps.slice().sort((a, b) => pts(b) - pts(a)).map((p) => row(p, null)).join("");
       return;
     }
-    const { starters, bench } = lineup(ps);
-    const html = starters.map((s) => {
-      if (!s.p) return `<li class="gd-p gd-open"><span class="gd-pos">${s.slot}</span><span class="gd-pmain"><b>Empty ${s.slot === "SF" ? "Superflex" : s.slot === "FLEX" ? "Flex" : posLabel(s.slot)} spot</b>` +
-        `<span class="gd-meta">Add ${s.can[0] === "K" ? "a kicker" : s.can[0] === "DEF" ? "a defense" : (["QB", "TE", "WR"].includes(s.can[0]) ? "a " : "an ") + (s.can.length > 1 ? s.can.slice(0, -1).join(", ") + " or " + s.can[s.can.length - 1] : s.can[0])} to fill it</span></span></li>`;
-      return row(s.p, s.slot);
-    });
-    const close = (b) => {                       // a bench player within a point of someone he could replace
-      if (!plays(b)) return "";
+    const { starters } = lineup(ps);
+    // your players by position, each with our call
+    const slotOf = new Map(starters.filter((s) => s.p).map((s) => [s.p, s.slot]));
+    const ORDER = ["QB", "RB", "WR", "TE", "K", "DEF"];
+    const close = (b) => {                       // a player we'd sit who's within a point of someone we'd start
+      if (!plays(b) || slotOf.has(b)) return "";
       const rival = starters.filter((s) => s.p && s.can.includes(b[2])).sort((x, y) => pts(x.p) - pts(y.p))[0];
       return rival && pts(rival.p) - pts(b) <= 1 ? `Close call with ${lastName(rival.p)} (${pts(rival.p).toFixed(1)} pts)` : "";
     };
-    if (bench.length) html.push(`<li class="gd-sep">Bench</li>`, ...bench.map((b) => row(b, null, close(b))));
+    const sorted = ps.slice().sort((a, b) => ORDER.indexOf(a[2]) - ORDER.indexOf(b[2]) || slotOf.has(b) - slotOf.has(a) || pts(b) - pts(a));
+    const html = [];
+    let last = "";
+    for (const p of sorted) {
+      if (p[2] !== last) { html.push(`<li class="gd-sep">${posLabel(p[2]) === "D/ST" ? "Defense" : posLabel(p[2])}</li>`); last = p[2]; }
+      html.push(row(p, slotOf.get(p) || null, close(p)));
+    }
+    const empty = starters.filter((s) => !s.p);
+    if (empty.length) {
+      const need = [...new Set(empty.map((s) => s.slot === "SF" ? "Superflex" : s.slot === "FLEX" ? "Flex" : posLabel(s.slot)))];
+      html.unshift(`<li class="gd-note">Your league starts more players than you've added. Add a ${need.join(", ")} to get a full recommendation.</li>`);
+    }
     const st = starters.filter((x) => x.p);
     const played = st.filter((x) => x.p[11]);
     if (played.length) {
