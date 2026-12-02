@@ -4577,3 +4577,7 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .gh-art.gh-pr b { display: grid; place-items: center; height: 32px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 900; }
 .pr-drafted li small { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pr-drafted li b { flex: 1 1 40%; }
+.pr-hero { overflow: hidden; }
+.pr-cover { display: block; width: calc(100% + 36px); height: auto; margin: -18px -18px 14px; aspect-ratio: 3 / 2; object-fit: cover; }
+.gh-art.gh-pr { display: block; padding: 0; overflow: hidden; }
+.gh-art.gh-pr img { display: block; width: 100%; height: 100%; object-fit: cover; }

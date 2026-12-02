@@ -1238,7 +1238,7 @@ def games_pages():
     <h2 class="home-h2 gh-h2">More games</h2>
     <div class="gh-grid">
       <a class="gh-card" href="process.html">
-        <span class="gh-art gh-pr" aria-hidden="true"><b style="background:#9E1B32">ALA</b><b style="background:#BB0000">OSU</b><b style="background:#BF5700">TEX</b><b style="background:#0C2340">ND</b></span>
+        <span class="gh-art gh-pr" aria-hidden="true"><img src="process-cover-sm.webp?v=1" alt="" width="480" height="320" loading="lazy"></span>
         <span class="gh-text"><b>The Process <em class="fx-new">NEW</em></b>
           <span>College football dynasty: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.</span>
           <span class="pg-go">Play →</span></span>
@@ -3632,7 +3632,7 @@ def sitemap(paths):
 
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "2"
-PROCESS_V = "1"
+PROCESS_V = "2"
 
 
 def my_gm_page():
