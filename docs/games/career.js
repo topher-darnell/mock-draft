@@ -207,8 +207,8 @@
     try { col = JSON.parse(localStorage.getItem("bhg-college-save") || "null"); } catch (e) { col = null; }
     const live = col && col.me && col.phase !== "pro";
     return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or Pro?</h2>
-      <a class="cr-pick cr-pick-col" href="college.html"><img class="cr-pick-img" src="college-cover.webp?v=2" srcset="college-cover-sm.webp?v=1 480w, college-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="800"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
-      <button class="cr-pick cr-pick-pro" id="cr-pro"><img class="cr-pick-img" src="pro-cover.webp?v=2" srcset="pro-cover-sm.webp?v=1 640w, pro-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="673"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
+      <a class="cr-choice cr-choice-col" href="college.html"><img class="cr-choice-img" src="college-cover.webp?v=2" srcset="college-cover-sm.webp?v=1 480w, college-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="800"><span class="cr-choice-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
+      <button class="cr-choice cr-choice-pro" id="cr-pro"><img class="cr-choice-img" src="pro-cover.webp?v=2" srcset="pro-cover-sm.webp?v=1 640w, pro-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="673"><span class="cr-choice-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
   }
   function menuView() {
     const l = idx();
@@ -2165,7 +2165,7 @@
       (S ? shelve() : Promise.resolve(true)).then((ok) => {
         if (!ok || idx().length >= MAX_CAREERS) { S = null; ui.load = true; ui.msg = `You have ${MAX_CAREERS} careers saved. Delete one, then reload this page to take your college player pro.`; render(true); return; }
         try { localStorage.removeItem("bhg-college-to-pro"); } catch (e) { /* ignore */ }
-        hand.look = randLook(); create(hand);
+        if (!hand.look) hand.look = randLook(); create(hand);
       });
       loadArt();
       return;
