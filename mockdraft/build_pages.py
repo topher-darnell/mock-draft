@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "157", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "159", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -2597,6 +2597,18 @@ def gameday_data():
         k = (r["proj"] / p["ppg"]["ppr"]) if p["ppg"]["ppr"] else 0
         out.append([p["n"], p["t"], p["p"], slug(p["n"]), [round(p["ppg"][f] * k, 1) for f in ("std", "half", "ppr")], r["opp"], se_matchup(r["m"]) if r["opp"] else "",
                     call, r["rk"], why, [n["kind"], n["text"], n["date"]] if n else None, act])
+    # everyone else on an NFL roster at QB/RB/WR/TE (the Franchise players): no projection this week, but you can add them
+    with open(os.path.join(DOCS, "games", "franchise-data.json"), encoding="utf-8") as fh:
+        roster = json.load(fh)["players"]
+    norm = lambda n: re.sub(r"[^a-z]", "", re.sub(r"\s+(jr\.?|sr\.?|ii|iii|iv|v)$", "", n.lower().strip()))
+    ovr = {}
+    for x in roster:
+        ovr.setdefault(norm(x[0]), x[3])
+    have = {norm(x[0]) for x in out}
+    for x in roster:
+        if x[2] in ("QB", "RB", "WR", "TE") and norm(x[0]) not in have:
+            have.add(norm(x[0]))
+            out.append([x[0], x[1], x[2], slug(x[0]), [0, 0, 0], "", "", "NONE", 0, "", None, None])
     out.sort(key=lambda x: -x[4][2])
     # the next few weeks (this week counts most), PPR, so My Team can compare its players with waiver pickups
     soon = list(range(wk, min(ros["to"], wk + fantasy.WAIVER_WEEKS - 1) + 1))
@@ -2606,6 +2618,7 @@ def gameday_data():
     avg = {slug(p["n"]): soon_avg(p) for p in ros["players"] + fantasy.kd_rest_of_season()}
     for x in out:
         x.append(avg.get(x[3], 0))
+        x.append(ovr.get(norm(x[0]), 0))          # our overall rating (the same one Franchise uses), 0 for K and D/ST
     ww = fantasy.waiver_wire()
     wire = [[slug(r["n"]), r["avg"], r["why"][0]] for pos in ww["pos"] for r in ww["pos"][pos]]
     return {"week": wk, "soon": [soon[0], soon[-1]], "players": out, "ww": wire}
@@ -2649,7 +2662,7 @@ def lineup_card(ups=2, title="Your team this week"):
             <input type="checkbox" role="switch" aria-label="Game-day alerts"><i aria-hidden="true"></i></label>
           <p class="gd-fine" id="gd-fine">Saved on this phone. No account needed. PPR.</p>
           <script type="application/json" id="gd-data">{data}</script>
-          <script src="gameday.js?v=18" defer></script>
+          <script src="gameday.js?v=20" defer></script>
         </section>"""
 
 

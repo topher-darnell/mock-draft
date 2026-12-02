@@ -47,26 +47,33 @@
     return { starters, bench };
   }
 
+  // our overall rating (same as Franchise), next to the name
+  const ovr = (p) => (p[13] ? `<span class="gd-ovr" title="Big Head GM overall rating">${p[13]}</span>` : "");
+  const NONE = (p) => p[7] === "NONE";
+
+  // one simple row: position, name + rating, one line of info, our recommendation
   function row(p, slot, note) {
-    const [n, t, pos, slug, , opp, m, call, , why] = p;
+    const [n, t, pos, slug, , opp, , call, , why] = p;
     const out = call === "OUT" || call === "BYE";
+    const nameHtml = KD(pos) || NONE(p) ? `<b class="gd-name">${esc(n)}</b>` : `<a class="gd-name" href="fantasy/${slug}.html">${esc(n)}</a>`;
     if (editing) {
-      return `<li class="gd-p gd-edit-row"><span class="gd-pos ${pos}">${posLabel(pos)}</span><span class="gd-pmain"><b class="gd-name">${esc(n)}</b>` +
+      return `<li class="gd-p gd-edit-row"><span class="gd-pos ${pos}">${posLabel(pos)}</span><span class="gd-pmain"><span class="gd-nm">${nameHtml}${ovr(p)}</span>` +
         `<span class="gd-meta">${esc(t)}</span></span><button class="gd-x" data-del="${slug}" aria-label="Remove ${esc(n)}">✕</button></li>`;
     }
     const act = p[11];
-    const sub = act ? `· final vs ${esc(opp)} · <b>${act[fi()].toFixed(1)}</b> pts (proj ${pts(p).toFixed(1)})`
-      : call === "OUT" ? "Not expected to play" : !opp ? "Bye this week"
-      : `vs ${esc(opp)} · ${MATCH[m] || "average"} · <b>${pts(p).toFixed(1)}</b> pts`;
-    // our recommendation, not a decision: you set your own lineup
+    const info = act ? `${esc(t)} · final: <b>${act[fi()].toFixed(1)}</b> pts`
+      : NONE(p) ? `${esc(t)} · no projection this week`
+      : call === "OUT" ? `${esc(t)} · not expected to play`
+      : !opp ? `${esc(t)} · bye this week`
+      : `${esc(t)} vs ${esc(opp)} · <b>${pts(p).toFixed(1)}</b> pts${slot === "FLEX" ? " · Flex" : slot === "SF" ? " · Superflex" : ""}`;
+    const flag = note || (/^(Questionable|Doubtful|Out)/.test(why || "") ? why : "");
     const pill = act ? `<span class="gd-call DONE"><small>FINAL</small>${act[fi()].toFixed(1)}</span>`
       : out ? `<span class="gd-call ${call}">${call}</span>`
+      : NONE(p) ? `<span class="gd-call BENCH">—</span>`
       : slot ? `<span class="gd-call REC START"><small>RECOMMENDED</small>START</span>` : `<span class="gd-call REC BENCH"><small>RECOMMENDED</small>SIT</span>`;
-    const chip = `<span class="gd-pos ${pos}">${posLabel(pos)}</span>`;
-    const nameHtml = KD(pos) ? `<b class="gd-name">${esc(n)}</b>` : `<a class="gd-name" href="fantasy/${slug}.html">${esc(n)}</a>`;
-    return `<li class="gd-p${slot ? "" : " gd-bench"}${act ? " gd-played" : ""}">${chip}` +
-      `<span class="gd-pmain">${nameHtml}<span class="gd-meta">${esc(t)}${slot === "FLEX" ? " · as your Flex" : slot === "SF" ? " · as your Superflex" : ""} ${sub}</span>` +
-      `<span class="gd-why">${esc(act ? act[3] : (note || why))}</span></span>${pill}</li>`;
+    return `<li class="gd-p gd-simple${slot ? "" : " gd-bench"}${act ? " gd-played" : ""}"><span class="gd-pos ${pos}">${posLabel(pos)}</span>` +
+      `<span class="gd-pmain"><span class="gd-nm">${nameHtml}${ovr(p)}</span><span class="gd-meta">${info}</span>` +
+      (flag ? `<span class="gd-why">${esc(flag)}</span>` : "") + `</span>${pill}</li>`;
   }
 
   function lastName(p) { return p[0].split(" ").slice(-1)[0]; }
@@ -157,7 +164,7 @@
       const w = BY[slug];
       if (!w || team.includes(slug)) continue;
       const pos = w[2];
-      const mine = ps.filter((p) => p[2] === pos).sort((a, b) => (a[12] || 0) - (b[12] || 0));
+      const mine = ps.filter((p) => p[2] === pos && p[7] !== "NONE").sort((a, b) => (a[12] || 0) - (b[12] || 0));
       const openSpot = starters.some((s) => !s.p && s.can.includes(pos) && s.can.length === 1);
       if (openSpot) { out.push({ w, avg, why, over: null, gain: avg }); continue; }
       if (!mine.length || KD(pos) && mine.length > 1) continue;
@@ -265,7 +272,7 @@
     const hay = (p) => (p[0] + (p[2] === "DEF" ? " defense dst def" : p[2] === "K" ? " kicker" : "")).toLowerCase();
     const hits = D.players.filter((p) => !team.includes(p[3]) && hay(p).includes(q)).slice(0, 8);
     box.innerHTML = hits.length ? hits.map((p) =>
-      `<li><button type="button" data-add="${p[3]}"><span class="gd-pos ${p[2]}">${posLabel(p[2])}</span><span>${esc(p[0])} <span class="gd-meta">${esc(p[1])}</span></span></button></li>`).join("")
+      `<li><button type="button" data-add="${p[3]}"><span class="gd-pos ${p[2]}">${posLabel(p[2])}</span><span>${esc(p[0])}${ovr(p)} <span class="gd-meta">${esc(p[1])}</span></span></button></li>`).join("")
       : `<li class="gd-none">No player found</li>`;
     box.hidden = false;
   }
