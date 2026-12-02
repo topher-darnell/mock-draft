@@ -4630,3 +4630,21 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cr-pick-pro .cr-pick-ico { grid-row: 2 / 4; }
 .cr-pick-pro b, .cr-pick-pro > span:last-child { grid-column: 2; }
 .cr-procover { display: block; width: 100%; height: auto; border-radius: 16px; margin-bottom: 12px; aspect-ratio: 16 / 9; object-fit: cover; }
+/* college or pro? on a computer: two cards side by side */
+@media (min-width: 900px) {
+  body:has(.cr-choose) .fr-shell { max-width: 1040px; }
+  .cr-choose { grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; margin-top: 6px; }
+  .cr-choose > .fr-eyebrow, .cr-choose > .fr-big { grid-column: 1 / -1; }
+  .cr-choose > .fr-big { margin-bottom: 8px; }
+  .cr-choose .cr-pick { grid-template-rows: auto auto 1fr; align-content: start; padding: 20px; transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .cr-choose .cr-pick:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .cr-choose .cr-pick-img { width: calc(100% + 40px); margin: -20px -20px 16px; aspect-ratio: 16 / 10; }
+  .cr-choose .cr-pick-ico { grid-row: 2 / 4; align-self: start; font-size: 30px; }
+  .cr-choose .cr-pick b { font-size: 30px; }
+  .cr-choose .cr-pick-pro { border-color: rgba(64,110,230,.5); background: linear-gradient(135deg, #14203A, var(--card)); }
+}
+@media (min-width: 900px) {
+  .cr-menu.cr-choose { max-width: 980px; width: 100%; }
+  .cr-choose .cr-pick-img { aspect-ratio: 16 / 9; }
+  .cr-choose .cr-pick > span:last-child { font-size: 15px; }
+}
