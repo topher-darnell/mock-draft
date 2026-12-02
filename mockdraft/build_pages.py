@@ -3674,7 +3674,7 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "5"
-COLLEGE_V = "4"
+COLLEGE_V = "6"
 
 
 def my_gm_page():
