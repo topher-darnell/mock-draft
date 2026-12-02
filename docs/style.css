@@ -4698,3 +4698,19 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
   html:not(.in-app) .cr-new .cr-form input { max-width: 420px; }
   html:not(.in-app) .cr-new .cr-start { max-width: 420px; }
 }
+/* College Career: the Heisman race */
+.cc-heisline { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: #2A2112; border: 1px solid rgba(242,169,59,.5); border-radius: 12px; padding: 10px 12px; margin: 8px 0; cursor: pointer; }
+.cc-heisline b { color: var(--accent); }
+.cc-heis { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cc-heis li { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.cc-heis li > span { grid-row: 1 / 4; font-weight: 900; color: var(--muted); text-align: center; }
+.cc-heis li b { font-size: 15px; } .cc-heis li em { font-style: normal; color: var(--muted); font-size: 12px; }
+.cc-heis li.me { border-color: var(--accent); background: #2A2112; }
+.cc-heis li.won { border-color: var(--accent); } .cc-heis li.won > span { font-size: 20px; }
+.cc-heis li.gap { display: block; text-align: center; background: none; border: 0; padding: 0; color: var(--muted); }
+.cc-bar { display: block; height: 5px; border-radius: 3px; background: #0E1319; margin-top: 6px; overflow: hidden; }
+.cc-bar u { display: block; height: 100%; background: var(--accent); }
+.fh-seg .fr-segb { white-space: nowrap; }
+.cr-main .fh-seg, .cr-body .fh-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.cr-main .fh-seg::-webkit-scrollbar { display: none; }
+@media (max-width: 480px) { .fh-seg .fr-segb { padding-left: 10px; padding-right: 10px; font-size: 13px; } }

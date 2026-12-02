@@ -1416,6 +1416,7 @@ def games_pages():
         <a class="gm-exit" href="career.html">Career</a>
       </div>
       <div id="cc-app"><p class="in-note">Loading…</p></div>
+      <script type="application/json" id="pr-data">{json.dumps(pdata, separators=(",", ":")).replace("</", "<\\/")}</script>
     </div>"""
     write("games/college.html", page("games/college.html", "College Career: Recruit to Heisman to NFL Draft · Big Head GM",
           "College Career is a free football game: create a high school recruit, pick your school, win the starting job, chase the Heisman and the national title, then declare for the NFL Draft and go pro.",
@@ -3674,7 +3675,7 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "5"
-COLLEGE_V = "8"
+COLLEGE_V = "10"
 
 
 def my_gm_page():

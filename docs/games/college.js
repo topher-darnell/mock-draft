@@ -10,6 +10,7 @@
   const app = document.getElementById("cc-app");
   if (!app || !window.CFB_SCHOOLS) return;
   const SCHOOLS = window.CFB_SCHOOLS;
+  const RAW = (() => { try { return JSON.parse(document.getElementById("pr-data").textContent); } catch (e) { return {}; } })();
   const SAVE = "bhg-college-save", HANDOFF = "bhg-college-to-pro";
 
   // ---------- helpers ----------
@@ -24,7 +25,7 @@
   const stars = (n) => `<em class="pr-stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></em>`;
   const count = (k, l) => { try { window.BHG && BHG.countEvent(k, l); } catch (e) { /* ignore */ } };
   const buzz = (type) => { try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && (type ? C.Haptics.notification({ type }) : C.Haptics.impact({ style: "MEDIUM" })); } catch (e) { /* ignore */ } };
-  const NAME = (t) => SCHOOLS[t][0], ABBR = (t) => SCHOOLS[t][1], CONF = (t) => SCHOOLS[t][2], PR = (t) => SCHOOLS[t][3];
+  const NAME = (t) => SCHOOLS[t][0], ABBR = (t) => SCHOOLS[t][1], CONF = (t) => SCHOOLS[t][2], PR = (t) => (C && C.pr ? C.pr[t] : SCHOOLS[t][3]);
   const badge = (t, big) => `<span class="pr-badge${big ? " big" : ""}" style="background:${SCHOOLS[t][4]}">${esc(ABBR(t))}</span>`;
   const YR = ["", "Freshman", "Sophomore", "Junior", "Senior"];
 
@@ -143,25 +144,240 @@
   }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  // ---------- a season ----------
+  // =================== the league: all 68 schools play every week (like the pro Career's NFL) ===================
+  const CONFS = ["SEC", "Big Ten", "ACC", "Big 12"];
+  const POOL = (t) => (CONF(t) === "Independent" ? "ACC" : CONF(t));
+  const NPC_SLOTS = ["QB", "RB", "WR", "WR", "TE", "EDGE", "IDL", "LB", "CB", "S"];
+  function matching(list, ok) {
+    for (let k = 0; k < 400; k++) {
+      const l = shuffle(list.slice()), out = [];
+      let fail = false;
+      while (l.length) { const a = l.shift(), j = l.findIndex((b) => ok(a, b)); if (j < 0) { fail = true; break; } out.push([a, l.splice(j, 1)[0]]); }
+      if (!fail) return out;
+    }
+    return null;
+  }
+  function makeSchedule() {
+    const N = SCHOOLS.length, all = [...Array(N).keys()];
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const played = new Set(), key = (a, b) => (a < b ? a + "-" + b : b + "-" + a), weeks = [];
+      let bad = false;
+      for (let w = 0; w < 12 && !bad; w++) {
+        let games = [];
+        if (w < 3) { const m = matching(all, (a, b) => POOL(a) !== POOL(b) && !played.has(key(a, b))); if (!m) { bad = true; break; } games = m; }
+        else for (const c of CONFS) { const m = matching(all.filter((t) => POOL(t) === c), (a, b) => !played.has(key(a, b))); if (!m) { bad = true; break; } games.push(...m); }
+        for (const [a, b] of games) played.add(key(a, b));
+        weeks.push(games.map(([a, b]) => (Math.random() < 0.5 ? [a, b, null, null] : [b, a, null, null])));
+      }
+      if (!bad) return weeks;
+    }
+    throw new Error("schedule");
+  }
+  function makePlayers() {
+    const out = [], idx = new Map(SCHOOLS.map((s, i) => [s[0], i]));
+    const real = {};
+    if (C.year === 2026 && RAW.players) for (const [n, p, school, rank] of RAW.players) {
+      const t = idx.get(school); if (t == null || !POS[p]) continue;
+      (real[t + p] = real[t + p] || []).push({ n, r: Math.round(91 - 19 * Math.min(rank - 1, 367) / 367), real: 1 });
+    }
+    SCHOOLS.forEach((s, t) => {
+      const used = {};
+      for (const p of NPC_SLOTS) {
+        const list = (real[t + p] || []).sort((a, b) => b.r - a.r), k = used[p] || 0; used[p] = k + 1;
+        const r0 = list[k];
+        const r = r0 ? r0.r : Math.round(clamp(norm(58 + PR(t) * 4.2, 4.5) + (Math.random() < 0.04 ? 8 : 0) - (k > 0 ? 6 : 0), 52, 93));
+        out.push({ n: r0 ? r0.n : `${pick(FIRST)} ${pick(LAST)}`, t, p, a: pick(POS[p].arch)[0], r, st: blank(), real: r0 ? 1 : 0 });
+      }
+    });
+    return out;
+  }
+  const FIRST = ["Jalen", "Marcus", "Tyler", "Caleb", "Jordan", "Malik", "Trey", "DeShawn", "Brody", "Cole", "Isaiah", "Xavier", "Kendrick", "Cam", "Drew", "Elijah", "Jaylen", "Bryce", "Kyler", "Darius", "Andre", "Devin", "Mason", "Carter", "Ty", "Jace", "Micah", "Zion", "Nico", "Luke", "Garrett", "Kobe", "Amari", "Javon", "Dante", "Colby", "Keon", "Roman", "Tate", "Landon", "Josiah", "Chase", "Eli", "Grant", "Kai", "Lamar", "Nate"];
+  const LAST = ["Johnson", "Williams", "Carter", "Brooks", "Mitchell", "Hayes", "Coleman", "Reed", "Bennett", "Holloway", "Pruitt", "McCoy", "Dawson", "Fields", "Grimes", "Jennings", "Kirkland", "Lockett", "Mosley", "Nash", "Pittman", "Rhodes", "Sutton", "Tatum", "Vance", "Whitfield", "Yates", "Barrow", "Crowder", "Dupree", "Ellison", "Gaines", "Harper", "Knox", "Langston", "Merritt", "Norwood", "Polk", "Ransom", "Stokes", "Underwood", "Wilder", "Bridges", "Cobb", "Darby", "Ferrell", "Hardin", "Ingram", "Kemp", "Lyons"];
+
   function newSeason() {
     const me = C.me, t = me.school;
-    const conf = SCHOOLS.map((s, i) => i).filter((x) => x !== t && (CONF(t) === "Independent" ? CONF(x) === "ACC" : CONF(x) === CONF(t)));
-    const non = SCHOOLS.map((s, i) => i).filter((x) => x !== t && !conf.includes(x));
-    const opps = shuffle(non).slice(0, 3).concat(shuffle(conf).slice(0, 9));
-    C.season = { year: C.year, games: opps.map((o, i) => ({ o, home: i % 2 === 0, conf: i >= 3, res: null, line: null })), wk: 0, w: 0, l: 0, sea: blank(), post: [], postStep: null, confW: false, champ: false, wasStarter: starter() };
-    C.phase = "season";
+    C.pr = C.pr || SCHOOLS.map((s) => s[3]);
+    C.lg = { tr: SCHOOLS.map((s, i) => 60 + PR(i) * 4 + norm(0, 2.5)), sched: makeSchedule(), rec: SCHOOLS.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), pl: makePlayers(), post: null, heis: null };
+    const games = C.lg.sched.map((wk, w) => { const g = wk.find(([a, h]) => a === t || h === t); return { wk: w, o: g[0] === t ? g[1] : g[0], home: g[1] === t, conf: w >= 3 && CONF(t) !== "Independent" && CONF(g[0] === t ? g[1] : g[0]) !== "Independent", res: null, line: null }; });
+    C.season = { year: C.year, games, wk: 0, w: 0, l: 0, sea: blank(), post: [], postStep: null, confW: false, champ: false };
+    C.phase = "season"; C.last = null;
   }
   function teamRating() {
-    const me = C.me, t = me.school;
-    return 60 + PR(t) * 4 + (starter() ? (me.rating - startLine(t)) * (me.pos === "QB" ? 0.45 : 0.18) + (me.pos === "QB" ? 1.5 : 0.5) + (has("team") ? 1.6 : 0) : 0);
+    const me = C.me, t = me.school, base = C.lg ? C.lg.tr[t] : 60 + PR(t) * 4;
+    return base + (starter() ? (me.rating - startLine(t)) * (me.pos === "QB" ? 0.45 : 0.18) + (me.pos === "QB" ? 1.5 : 0.5) + (has("team") ? 1.6 : 0) : 0);
   }
-  function statLine(st, big, ctx) {
-    ctx = ctx || {};
-    const me = C.me, a = me.arch, R = me.rating + (ctx.focus === "film" ? 2 : 0) + (has("unstop") ? 3 : 0) + (ctx.post && has("clutch") ? 4 : 0);
-    const f = clamp(0.7 + (R - 65) * 0.025, 0.55, 1.5) * (st ? 1 : 0.22) * (big ? 1.08 : 1) * (ctx.focus === "reps" ? 1.1 : 1);
+  const teamR = (t) => (t === C.me.school ? teamRating() : C.lg.tr[t]);
+  function simScore(a, h, neutral) {
+    const A = teamR(a), H = teamR(h), e = neutral ? 0 : 1.5;
+    let sa = Math.max(0, Math.round(norm(27 + (A - H) * 0.65 - e, 8.5))), sh = Math.max(0, Math.round(norm(27 + (H - A) * 0.65 + e, 8.5)));
+    const snap = (x) => (x === 1 ? 0 : x === 4 || x === 5 ? 3 : x); sa = snap(sa); sh = snap(sh);
+    if (sa === sh) { if (Math.random() < 0.5 + (A - H) * 0.02) sa += pick([3, 7]); else sh += pick([3, 7]); }
+    return [sa, sh];
+  }
+  function record(a, h, sa, sh, conf) {
+    const R = C.lg.rec, aw = sa > sh;
+    R[a].pf += sa; R[a].pa += sh; R[h].pf += sh; R[h].pa += sa;
+    R[aw ? a : h].w++; R[aw ? h : a].l++;
+    if (conf) { R[aw ? a : h].cw++; R[aw ? h : a].cl++; }
+  }
+  // the stars on every other team put up numbers too (leaders and the Heisman race)
+  function npcGame(t, won) {
+    const me = C.me, mineSits = t === me.school && starter();
+    let skipped = false; const seenWR = {};
+    for (const p of C.lg.pl) {
+      if (p.t !== t) continue;
+      if (mineSits && p.p === me.pos && !skipped) { skipped = true; continue; }
+      if (Math.random() < 0.06) continue;
+      const L = baseLine(p.p, p.a, p.r, true, won);
+      if (p.p === "WR" && seenWR[t]) { L.rec = Math.round(L.rec * 0.7); L.rcy = Math.round(L.rcy * 0.7); L.rctd = Math.round(L.rctd * 0.7); }
+      if (p.p === "WR") seenWR[t] = 1;
+      add(p.st, L);
+    }
+  }
+  // your game
+  function playGame(g, isPost) {
+    const me = C.me;
+    let us, them;
+    if (g.home) { const r = simScore(g.o, me.school, !!g.neutral); us = r[1]; them = r[0]; }
+    else { const r = simScore(me.school, g.o, !!g.neutral); us = r[0]; them = r[1]; }
+    const st = starter(), won = us > them;
+    const line = statLine(st, won, { post: isPost });
+    g.res = [us, them]; g.line = line; g.st = st;
+    const gr = gradeOf(line); g.gr = st ? gr.g : null;
+    add(C.season.sea, line);
+    if (won) C.season.w++; else C.season.l++;
+    g.sp = addXP(((st ? 7 : 4) + Math.min(2.2, gr.x) * 6 + (won ? 2 : 0)) * 1.15);
+    me.hype = clamp((me.hype || 0) + (gr.x - 0.6) * 4 + (won ? 1 : -0.5), 0, 100);
+    buzz(won ? "SUCCESS" : null);
+    return won;
+  }
+  function gradeOf(L) {
+    const x = points(L) / (BASE[C.me.pos] * 0.8);
+    return { x, g: x >= 2.1 ? "A+" : x >= 1.6 ? "A" : x >= 1.3 ? "B+" : x >= 1.05 ? "B" : x >= 0.8 ? "C+" : x >= 0.55 ? "C" : x >= 0.3 ? "D" : "F" };
+  }
+  function playWeek() {
+    const s = C.season, lg = C.lg, wk = s.wk, mine = s.games[wk], me = C.me.school;
+    for (const g of lg.sched[wk]) {
+      const conf = wk >= 3 && CONF(g[0]) !== "Independent" && CONF(g[1]) !== "Independent";
+      if (g[0] === me || g[1] === me) {
+        playGame(mine, false);
+        const [us, them] = mine.res; g[2] = g[0] === me ? us : them; g[3] = g[0] === me ? them : us;
+      } else { const r = simScore(g[0], g[1]); g[2] = r[0]; g[3] = r[1]; }
+      record(g[0], g[1], g[2], g[3], conf);
+      npcGame(g[0], g[2] > g[3]); npcGame(g[1], g[3] > g[2]);
+    }
+    s.wk++;
+    C.last = mine;
+    if (s.wk >= 12) startPost();
+  }
+
+  // ---------- rankings, standings, the Heisman race ----------
+  function power(t) {
+    const r = C.lg.rec[t], g = r.w + r.l, R = C.lg.tr[t];
+    const margin = g ? (r.pf - r.pa) / g : 0;
+    return r.w * 9 - r.l * 13 + (R - 72) * (g ? 0.9 : 2) + clamp(margin, -25, 25) * 0.12 + (PR(t) - 3) * (g ? 0.4 : 1.5);
+  }
+  const topTeams = (n) => SCHOOLS.map((s, i) => [i, power(i)]).sort((a, b) => b[1] - a[1]).slice(0, n || SCHOOLS.length).map((x) => x[0]);
+  const rankOf = (t) => { const r = topTeams(25).indexOf(t); return r < 0 ? 0 : r + 1; };
+  const rk = (t) => { const r = rankOf(t); return r ? `#${r} ` : ""; };
+  function confTable(c) {
+    const R = C.lg.rec;
+    return SCHOOLS.map((s, i) => i).filter((t) => CONF(t) === c).sort((a, b) => (R[b].cw - R[b].cl) - (R[a].cw - R[a].cl) || (R[b].w - R[b].l) - (R[a].w - R[a].l) || power(b) - power(a));
+  }
+  const HW = { QB: 1.15, RB: 1.05, WR: 0.92, TE: 1, EDGE: 1.5, IDL: 1.8, LB: 1.3, CB: 1.5, S: 1.3 };
+  function heismanRace() {
+    const R = C.lg.rec, me = C.me;
+    const score = (st, p, t) => points(st, p) * HW[p] + R[t].w * 13;
+    const rows = C.lg.pl.filter((p) => p.st.g).map((p) => ({ n: p.n, t: p.t, p: p.p, v: score(p.st, p.p, p.t), st: p.st }));
+    if (C.season.sea.g) rows.push({ n: me.name, t: me.school, p: me.pos, v: score(C.season.sea, me.pos, me.school), st: C.season.sea, me: true });
+    return rows.sort((a, b) => b.v - a.v);
+  }
+  const KEY = { QB: ["py", "ptd", "int", "ry"], RB: ["ry", "rtd", "rec", "rcy"], WR: ["rcy", "rec", "rctd"], TE: ["rcy", "rec", "rctd"], EDGE: ["sck", "tkl", "ff"], IDL: ["sck", "tkl", "ff"], LB: ["tkl", "sck", "dint", "pbu"], CB: ["dint", "pbu", "tkl"], S: ["tkl", "dint", "pbu"] };
+  const STAT = { py: "Passing yards", ptd: "Passing TDs", int: "Interceptions", ry: "Rushing yards", rtd: "Rushing TDs", rec: "Catches", rcy: "Receiving yards", rctd: "Receiving TDs", tkl: "Tackles", sck: "Sacks", dint: "Interceptions", pbu: "Pass breakups", ff: "Forced fumbles" };
+  function leaders(k) {
+    const me = C.me, rows = C.lg.pl.map((p) => ({ n: p.n, t: p.t, p: p.p, v: p.st[k] || 0 }));
+    rows.push({ n: me.name, t: me.school, p: me.pos, v: C.season.sea[k] || 0, me: true });
+    return rows.sort((a, b) => b.v - a.v);
+  }
+  function heisLine(st, p) {
+    if (p === "QB") return `${fmt(st.py)} yds · ${st.ptd} TD${st.ry > 200 ? ` · ${fmt(st.ry)} rush` : ""}`;
+    if (p === "RB") return `${fmt(st.ry)} rush yds · ${st.rtd + st.rctd} TD`;
+    if (p === "WR" || p === "TE") return `${st.rec} rec · ${fmt(st.rcy)} yds · ${st.rctd} TD`;
+    return `${st.tkl} tkl · ${st.sck} sacks · ${st.dint} INT`;
+  }
+
+  // ---------- postseason: title games, the Heisman, the 12-team playoff, bowls ----------
+  const ROUNDS = ["Playoff first round", "Playoff quarterfinal", "Playoff semifinal", "National Championship"];
+  function startPost() {
+    C.lg.post = { step: "ccg", ccg: CONFS.map((c) => { const t = confTable(c); return [t[0], t[1], c]; }), champs: [], seeds: null, rounds: [], round: 0, champ: null };
+    C.phase = "post";
+    const mine = C.lg.post.ccg.find(([a, b]) => a === C.me.school || b === C.me.school);
+    C.season.next = mine ? { kind: `${mine[2]} Championship`, o: mine[0] === C.me.school ? mine[1] : mine[0], neutral: true, res: null } : null;
+  }
+  function myPostGame() { return C.season.next && !C.season.next.res ? C.season.next : null; }
+  // plays the next postseason step for everyone (your game included)
+  function advancePost() {
+    const P = C.lg.post, s = C.season, me = C.me.school;
+    if (P.step === "ccg") {
+      P.ccgRes = [];
+      for (const [a, b, c] of P.ccg) {
+        let sa, sb;
+        if (a === me || b === me) { const g = s.next; playGame(g, true); s.post.push(g); [sa, sb] = a === me ? g.res : [g.res[1], g.res[0]]; s.confW = a === me ? sa > sb : sb > sa; C.last = g; }
+        else [sa, sb] = simScore(a, b, true);
+        record(a, b, sa, sb, false); npcGame(a, sa > sb); npcGame(b, sb > sa);
+        P.ccgRes.push([a, b, sa, sb, c]); P.champs.push(sa > sb ? a : b);
+      }
+      // the Heisman goes to the race leader after championship weekend
+      const race = heismanRace(); C.lg.heis = race.slice(0, 4).map((r) => ({ n: r.n, t: r.t, p: r.p, me: !!r.me }));
+      // the field: 4 conference champions + 8 at-large, seeded by the ranking
+      const order = topTeams(), field = new Set(P.champs);
+      for (const t of order) { if (field.size >= 12) break; field.add(t); }
+      P.seeds = order.filter((t) => field.has(t)).slice(0, 12);
+      P.step = "playoff";
+      const seed = P.seeds.indexOf(me);
+      if (seed >= 0) C.flash = seed < 4 ? `🎉 You're in the playoff as the #${seed + 1} seed with a first-round bye!` : `🎉 You're in the 12-team playoff as the #${seed + 1} seed!`;
+      else if (s.w >= 6) { const near = topTeams().filter((t) => t !== me && !P.seeds.includes(t) && C.lg.rec[t].w >= 6).sort((a, b) => Math.abs(power(a) - power(me)) - Math.abs(power(b) - power(me)))[0]; s.bowl = { kind: pick(["Citrus Bowl", "Gator Bowl", "Alamo Bowl", "Holiday Bowl", "Music City Bowl", "Las Vegas Bowl", "Pop-Tarts Bowl", "Liberty Bowl", "Sun Bowl"]), o: near, neutral: true, res: null }; }
+      setNext();
+      return;
+    }
+    if (P.step === "playoff") {
+      if (s.bowl && !s.bowl.res) { playGame(s.bowl, true); s.post.push(s.bowl); C.last = s.bowl; }
+      const games = roundGames(), out = [];
+      for (const [a, h, neutral] of games) {
+        let sa, sh;
+        if (a === me || h === me) { const g = s.next; playGame(g, true); s.post.push(g); C.last = g; [sa, sh] = a === me ? g.res : [g.res[1], g.res[0]]; }
+        else [sa, sh] = simScore(a, h, neutral);
+        record(a, h, sa, sh, false); npcGame(a, sa > sh); npcGame(h, sh > sa);
+        out.push([a, h, sa, sh]);
+      }
+      P.rounds.push(out); P.round++;
+      if (P.round === 4) { const g = out[0]; P.champ = g[2] > g[3] ? g[0] : g[1]; P.step = "done"; s.champ = P.champ === me; }
+      setNext();
+    }
+  }
+  function roundGames() {
+    const P = C.lg.post, s = P.seeds;
+    if (P.round === 0) return [[s[11], s[4], false], [s[10], s[5], false], [s[9], s[6], false], [s[8], s[7], false]];
+    const prev = P.rounds[P.round - 1].map((g) => (g[2] > g[3] ? g[0] : g[1]));
+    if (P.round === 1) return [[prev[3], s[0], true], [prev[2], s[1], true], [prev[1], s[2], true], [prev[0], s[3], true]];
+    if (P.round === 2) return [[prev[0], prev[3], true], [prev[1], prev[2], true]];
+    return [[prev[0], prev[1], true]];
+  }
+  function setNext() {
+    const P = C.lg.post, s = C.season, me = C.me.school;
+    s.next = null;
+    if (P.step !== "playoff") return;
+    const g = roundGames().find(([a, h]) => a === me || h === me);
+    if (g) s.next = { kind: ROUNDS[P.round], o: g[0] === me ? g[1] : g[0], home: g[1] === me && !g[2], neutral: g[2], res: null };
+    else if (s.bowl && !s.bowl.res) s.next = s.bowl;
+  }
+  const seasonDone = () => C.phase === "post" && !myPostGame();
+  function finishPost() { while (C.lg.post && C.lg.post.step !== "done") advancePost(); }
+
+  function baseLine(pos, a, R, st, big) {
+    const f = clamp(0.7 + (R - 65) * 0.025, 0.55, 1.5) * (st ? 1 : 0.22) * (big ? 1.08 : 1);
     const L = blank(); L.g = 1;
-    switch (me.pos) {
+    switch (pos) {
       case "QB": {
         if (!st) { L.att = ri(0, 6); L.cmp = Math.round(L.att * 0.6); L.py = L.cmp * ri(7, 11); L.ptd = Math.random() < 0.15 ? 1 : 0; break; }
         L.att = Math.max(14, Math.round(norm(31, 5)));
@@ -176,7 +392,7 @@
         L.rtd = pois(1.05 * f + (a === "power" ? 0.35 : 0)); L.rec = pois((1.8 + (a === "receiving" ? 1.6 : 0)) * (st ? 1 : 0.3)); L.rcy = Math.round(L.rec * Math.max(2, norm(8, 3))); L.rctd = pois((0.12 + (a === "receiving" ? 0.12 : 0)) * f);
         break;
       case "WR": case "TE": {
-        const te = me.pos === "TE";
+        const te = pos === "TE";
         L.rec = pois((te ? 3.1 : 5) * f + (a === "route" || (te && a === "receiving") ? 1.2 : 0) - (te && a === "block" ? 1.2 : 0));
         L.rcy = Math.round(L.rec * Math.max(4, norm((te ? 11.5 : 13.5) + (a === "deep" ? 3.2 : 0), 4)));
         L.rctd = pois((te ? 0.4 : 0.66) * f + (a === "red" ? 0.3 : 0));
@@ -188,6 +404,12 @@
       case "CB": L.tkl = pois(3.4 * f + (a === "physical" ? 1 : 0)); L.dint = pois(0.17 * f + (a === "ballhawk" ? 0.12 : 0)); L.pbu = pois(0.9 * f + (a === "lockdown" ? 0.5 : 0)); break;
       default: L.tkl = pois(5.5 * f + (a === "box" ? 1.5 : 0)); L.dint = pois(0.14 * f + (a === "ballhawk" ? 0.12 : 0)); L.pbu = pois(0.6 * f); break;
     }
+    return L;
+  }
+  function statLine(st, big, ctx) {
+    ctx = ctx || {};
+    const me = C.me, R = me.rating + (has("unstop") ? 3 : 0) + (ctx.post && has("clutch") ? 4 : 0);
+    const L = baseLine(me.pos, me.arch, R, st, big);
     // your skills shape the line: a big arm throws for more, great hands catch more
     const fx = SKILL_FX[me.pos], mult = {};
     if (fx && me.skills) fx.forEach((list, i) => list.forEach(([k, per]) => { mult[k] = (mult[k] || 1) + per * (me.skills[i] - me.rating); }));
@@ -245,82 +467,11 @@
     return `${L.tkl} tkl · ${L.sck} sacks · ${L.dint} INT · ${L.pbu} PBU`;
   }
 
-  function playGame(g, oppRating, focus) {
-    const me = C.me, T = teamRating(), O = oppRating != null ? oppRating : 60 + PR(g.o) * 4 + rnd(-3, 3), home = g.neutral ? 0 : g.home ? 1.5 : -1.5;
-    let us = Math.max(0, Math.round(norm(27 + (T - O) * 0.65 + home, 8.5))), them = Math.max(0, Math.round(norm(27 + (O - T) * 0.65 - home, 8.5)));
-    if (us === them) { if (Math.random() < 0.5 + (T - O) * 0.02) us += pick([3, 7]); else them += pick([3, 7]); }
-    const st = starter();
-    const line = statLine(st, us > them, { focus, post: !!g.kind });
-    g.res = [us, them]; g.line = line; g.st = st;
-    add(C.season.sea, line);
-    const won = us > them;
-    if (won) C.season.w++; else C.season.l++;
-    // XP from every game turns into skill points
-    const gotSP = addXP(((st ? 6 : 3.5) + Math.min(2.2, points(line) / BASE[me.pos]) * 5 + (won ? 2 : 0)) * (focus === "weights" ? 1.5 : 1));
-    g.sp = gotSP;
-    me.hype = clamp((me.hype || 0) + (points(line) / BASE[me.pos] - 0.6) * 4 + (won ? 1 : -0.5), 0, 100);
-    return won;
-  }
-
-  function playWeek(focus) {
-    const s = C.season, g = s.games[s.wk];
-    const won = playGame(g, null, focus);
-    s.wk++;
-    C.last = g;
-    buzz(won ? "SUCCESS" : null);
-    if (s.wk >= 12) startPost();
-  }
-
-  // ---------- postseason ----------
-  function startPost() {
-    const s = C.season, me = C.me;
-    s.postStep = null;
-    if (s.w >= 10 && CONF(me.school) !== "Independent") {
-      const foes = SCHOOLS.map((x, i) => i).filter((t) => t !== me.school && CONF(t) === CONF(me.school) && PR(t) >= 3);
-      s.post.push({ o: pick(foes), kind: `${CONF(me.school)} Championship`, neutral: true, opp: 74 + rnd(-2, 4), res: null });
-      s.postStep = "ccg";
-    } else { s.postStep = null; nextPost(); }
-    C.phase = "post";
-  }
-  const ROUNDS = ["Playoff first round", "Playoff quarterfinal", "Playoff semifinal", "National Championship"];
-  const isCCG = (g) => g && /Championship$/.test(g.kind) && g.kind !== "National Championship";
-  function nextPost() {
-    const s = C.season, last = s.post[s.post.length - 1];
-    if (last && last.res && !isCCG(last) && last.res[0] < last.res[1]) { s.postStep = "done"; return; }
-    if (s.postStep === "playoff") {
-      if (last.kind === "National Championship") { s.champ = true; s.postStep = "done"; return; }
-      s.round++; s.post.push(playoffGame(s.round)); return;
-    }
-    // after the regular season (or the title game): playoff, bowl or home
-    const inField = s.w >= 11 || (s.w >= 10 && s.confW) || (s.w >= 9 && PR(C.me.school) >= 5 && Math.random() < 0.5);
-    if (inField) {
-      const bye = s.confW && s.w >= 12;
-      s.round = bye ? 1 : 0;
-      s.post.push(playoffGame(s.round));
-      s.postStep = "playoff";
-      C.flash = bye ? "🎉 You made the playoff with a first-round bye!" : "🎉 You made the 12-team playoff!";
-    } else if (s.w >= 6) {
-      const pool = SCHOOLS.map((x, i) => i).filter((t) => t !== C.me.school);
-      s.post.push({ o: pick(pool), kind: pick(["Citrus Bowl", "Gator Bowl", "Alamo Bowl", "Holiday Bowl", "Music City Bowl", "Las Vegas Bowl", "Pop-Tarts Bowl", "Liberty Bowl", "Sun Bowl"]), neutral: true, opp: 66 + rnd(0, 8), res: null });
-      s.postStep = "bowl";
-    } else s.postStep = "done";
-  }
-  function playoffGame(r) {
-    const good = SCHOOLS.map((x, i) => i).filter((t) => t !== C.me.school && PR(t) >= 4);
-    return { o: pick(good), kind: ROUNDS[r], neutral: r > 0, home: r === 0, opp: 74 + r * 2 + rnd(-2, 3), res: null };
-  }
-  function playPost(focus) {
-    const s = C.season, g = s.post[s.post.length - 1];
-    const won = playGame(g, g.opp, focus);
-    buzz(won ? "SUCCESS" : null);
-    if (isCCG(g)) { s.confW = won; s.postStep = null; nextPost(); return; }
-    if (s.postStep === "bowl" || !won) { s.postStep = "done"; return; }
-    nextPost();
-  }
-
   // ---------- the end of a season ----------
   function closeSeason() {
+    finishPost();
     const s = C.season, me = C.me, L = s.sea, gp = L.g || 1;
+    s.champ = C.lg.post.champ === me.school;
     const ratio = points(L) / gp / BASE[me.pos];
     const st = s.games.filter((g) => g.st).length >= 6;
     const aw = [];
@@ -328,10 +479,12 @@
     if (st && ratio >= 0.85) aw.push(`All-${CONF(me.school) === "Independent" ? "Independent" : CONF(me.school)}`);
     if (st && ratio >= 1.08) aw.push("All-American");
     if (st && ratio >= 1.25 && Math.random() < 0.7) aw.push(AWARD[me.pos]);
-    const hs = ratio * ({ QB: 1.15, RB: 1.05, WR: 1 }[me.pos] || 0.82) + s.w * 0.025;
+    // the Heisman went to the race leader after championship weekend
+    const H = C.lg.heis || [], hi = H.findIndex((x) => x.me);
     let heis = "";
-    if (st && hs >= 1.62 + rnd(-0.1, 0.1) && s.w >= 9) { aw.push("Heisman Trophy"); heis = "won"; count("college-heisman", "College Career: Heisman"); }
-    else if (st && hs >= 1.35 && s.w >= 8) heis = "finalist";
+    if (hi === 0) { if (!aw.includes("All-American")) aw.push("All-American"); aw.push("Heisman Trophy"); heis = "won"; count("college-heisman", "College Career: Heisman"); }
+    else if (hi > 0) heis = "finalist";
+    s.heisWinner = H[0] || null;
     if (s.champ) aw.push("National champion");
     if (s.confW) aw.push(`${CONF(me.school)} champion`);
     for (const a of aw) me.awards.push({ y: s.year, a });
@@ -339,7 +492,14 @@
     const result = s.champ ? "🏆 National champions" : s.post.some((g) => g.kind.indexOf("Playoff") === 0 || g.kind === "National Championship") ? `Lost in the ${s.post[s.post.length - 1].kind.replace("Playoff ", "playoff ")}` : s.post.find((g) => /Bowl/.test(g.kind)) ? `${s.post.find((g) => /Bowl/.test(g.kind)).kind}: ${s.post.find((g) => /Bowl/.test(g.kind)).res[0] > s.post.find((g) => /Bowl/.test(g.kind)).res[1] ? "won" : "lost"}` : "No bowl";
     const nil = Math.round(((me.hype || 0) * 1800 + PR(me.school) * 15000 + aw.length * 25000) * rnd(0.8, 1.2) / 1000) * 1000;
     me.nil = (me.nil || 0) + nil;
-    me.seasons.push({ y: s.year, yr: me.yr, school: me.school, w: s.w, l: s.l, line: L, aw, heis, result, st, nil });
+    me.seasons.push({ y: s.year, yr: me.yr, school: me.school, w: s.w, l: s.l, line: L, aw, heis, result, st, nil, rank: rankOf(me.school), hw: H[0] ? `${H[0].n} (${ABBR(H[0].t)})` : "", nc: C.lg.post.champ });
+    // prestige moves with results, for every school
+    const fin = topTeams(25);
+    SCHOOLS.forEach((x, t) => {
+      const r = C.lg.rec[t], pos = fin.indexOf(t);
+      if (t === C.lg.post.champ || (pos >= 0 && pos < 4 && Math.random() < 0.6) || (pos >= 0 && pos < 12 && C.pr[t] <= 2 && Math.random() < 0.5)) C.pr[t] = Math.min(5, C.pr[t] + 1);
+      else if (r.w <= 4 && C.pr[t] > 1 && Math.random() < 0.45) C.pr[t]--;
+    });
     count("college-season", "College Career: season finished");
     // awards and spring practice: skill points to spend
     const awSP = aw.reduce((n, a) => n + (a === "Heisman Trophy" ? 6 : a === "All-American" || a === AWARD[me.pos] ? 3 : a.includes("champion") ? 3 : 2), 0);
@@ -418,6 +578,7 @@
     if (s.me && !s.me.skills) initSkills(s.me);
     if (s.me && !s.me.look) s.me.look = randLook();
     if (s.me && !s.me.abil) s.me.abil = {};
+    if (s.me && s.me.school != null && (s.phase === "season" || s.phase === "post") && !s.lg) { const keep = C; C = s; newSeason(); C = keep; }   // saves from before the full league
   }
   const freshUi = (x) => Object.assign({ tab: "home", stv: "log", f: null }, x || {});
 
@@ -582,7 +743,7 @@
   }
 
   function header() {
-    const me = C.me, tabs = [["home", "Home"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
+    const me = C.me, tabs = [["home", "Home"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
         <div class="fh-name"><b>${esc(me.name)}</b><span>${me.pos} · ${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${YR[Math.min(4, me.yr)]}</span></div>
@@ -606,8 +767,8 @@
     if (!g || !g.res) return "";
     const won = g.res[0] > g.res[1];
     return `<div class="cr-card cr-res ${won ? "w" : "l"}">
-      <p class="cr-eye">${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${C.season.games.indexOf(g) + 1}`} · ${g.kind || g.home ? "vs" : "@"} ${esc(NAME(g.o).toUpperCase())}</p>
-      <div class="cr-score">${jersey(48, won ? "happy" : "mad")}<b>${won ? "W" : "L"} ${g.res[0]}-${g.res[1]}</b></div>
+      <p class="cr-eye">${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${C.season.games.indexOf(g) + 1}`} · ${g.kind || g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(NAME(g.o).toUpperCase())}</p>
+      <div class="cr-score">${jersey(48, won ? "happy" : "mad")}<b>${won ? "W" : "L"} ${g.res[0]}-${g.res[1]}</b>${g.gr ? `<span class="cr-grade g${g.gr[0]}">${g.gr}</span>` : ""}</div>
       <p class="cr-line">${esc(lineText(g.line))}${g.st ? "" : " (off the bench)"}</p>
       ${g.sp ? `<p class="cr-up">⭐ +${g.sp} skill point${g.sp > 1 ? "s" : ""}</p>` : ""}
     </div>`;
@@ -617,9 +778,16 @@
     if (!pa && (me.sp || 0) < 3) return "";
     return `<button class="cr-upb" data-tab="player">${pa ? `🔓 New ability unlocked at ${pa[0]}! Pick it →` : `⭐ You have ${me.sp} skill points. Upgrade your player →`}</button>`;
   }
-  function focusButtons(act) {
-    const F = [["film", "🎬 Film study", "+2 rating this game"], ["weights", "🏋️ Weight room", "Most XP"], ["reps", "🎯 Extra reps", "More touches this game"]];
-    return `<div class="cr-focus">${F.map(([k, l, d]) => `<button class="cr-fb" data-focus="${act}:${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`;
+  // under the next game: your season so far, where you rank, the Heisman race and your conference
+  function snapshot() {
+    const me = C.me, st = C.season.sea, k = KEY[me.pos], L = leaders(k[0]), i = L.findIndex((r) => r.me) + 1;
+    const H = heismanRace(), hi = H.findIndex((r) => r.me) + 1;
+    const c = CONF(me.school) === "Independent" ? null : CONF(me.school), R = C.lg.rec;
+    return `<h2 class="fr-h2">${C.season.year} season</h2>
+      <div class="cr-tiles">${k.slice(0, 4).map((x) => `<div><b>${fmt(st[x] || 0)}</b><span>${STAT[x]}</span></div>`).join("")}</div>
+      ${st.g ? `<p class="cr-rankline">You're <b>#${i}</b> in the nation in ${esc(STAT[k[0]].toLowerCase())}</p>` : ""}
+      ${st.g ? `<button class="cc-heisline" data-tab="league" data-lv="heisman">🏆 Heisman race: ${hi && hi <= 10 ? `you're <b>#${hi}</b>` : "you're not in the top 10"} · leader ${esc(H[0].me ? "YOU" : H[0].n)} →</button>` : ""}
+      ${c ? `<h2 class="fr-h2">${esc(c)}</h2><ol class="cr-div">${confTable(c).slice(0, 8).map((t) => `<li class="${t === me.school ? "me" : ""}"><b>${esc(rk(t))}${esc(NAME(t))}</b><em>${R[t].cw}-${R[t].cl} · ${R[t].w}-${R[t].l}</em></li>`).join("")}</ol>` : ""}`;
   }
   function homeTab() {
     const me = C.me, s = C.season;
@@ -627,19 +795,67 @@
     if (C.phase === "season") {
       const g = s.games[s.wk];
       h += resultCard(C.last) + upBanner();
-      h += `<div class="fh-next"><span>WEEK ${s.wk + 1} · ${s.w}-${s.l}${g.conf ? ` · ${esc(CONF(me.school) === "Independent" ? "ACC" : CONF(me.school))} GAME` : ""}</span>
-        <b>${g.home ? "vs" : "@"} ${esc(NAME(g.o))} <small class="cc-prs">${PR(g.o)}★</small></b>
-        <p class="cr-nextsub">${starter() ? `You're the starter.` : `You're a backup. Get to ${Math.ceil(startLine(me.school))} overall to win the job.`} Pick this week's practice to play:</p>
-        ${focusButtons("play")}
-        <button class="cr-sim" data-act="sim">Sim the rest of the regular season</button></div>`;
+      h += `<div class="fh-next"><span>WEEK ${s.wk + 1} · ${s.w}-${s.l}${g.conf ? ` · ${esc(CONF(me.school))} GAME` : ""}</span>
+        <b>${g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(NAME(g.o))} <small class="cc-prs">${C.lg.rec[g.o].w}-${C.lg.rec[g.o].l}</small></b>
+        <p class="cr-nextsub">${starter() ? `You're the starter.` : `You're a backup. Get to ${Math.ceil(startLine(me.school))} overall to win the job.`}</p>
+        <button class="fh-go" data-act="play">Play week ${s.wk + 1}</button>
+        <button class="cr-sim" data-act="simall">Sim to the end of the season</button></div>`;
+      h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (C.phase === "post") {
-      const g = s.post[s.post.length - 1];
+      const g = myPostGame(), P = C.lg.post;
       h += resultCard(C.last) + upBanner();
-      if (s.postStep !== "done" && g && !g.res) h += `<div class="fh-next"><span>POSTSEASON · ${s.w}-${s.l}</span><b>${esc(g.kind)} vs ${esc(NAME(g.o))}</b><p class="cr-nextsub">Pick this week's practice to play:</p>${focusButtons("post")}</div>`;
-      else h += `${s.champ ? `<div class="pr-champ">🏆 <b>NATIONAL CHAMPIONS</b><span>${esc(NAME(me.school))} · ${s.year}</span></div>` : ""}<div class="fh-next"><span>${s.year} · ${s.w}-${s.l}</span><b>The season's over</b><button class="fh-go" data-act="close">See your awards →</button></div>`;
+      if (g) {
+        const seed = P.seeds ? P.seeds.indexOf(me.school) : -1;
+        h += `<div class="fh-next"><span>${seed >= 0 ? `PLAYOFF · #${seed + 1} SEED` : "POSTSEASON"} · ${s.w}-${s.l}</span><b>${esc(g.kind)}: ${esc(rk(g.o))}${esc(NAME(g.o))}</b>
+          <button class="fh-go" data-act="play">Play the ${esc(g.kind)}</button><button class="cr-sim" data-act="simall">Sim to the end of the season</button></div>`;
+      } else {
+        h += `${s.champ ? `<div class="pr-champ">🏆 <b>NATIONAL CHAMPIONS</b><span>${esc(NAME(me.school))} · ${s.year}</span></div>` : ""}
+          <div class="fh-next"><span>${s.year} · ${s.w}-${s.l}</span><b>${P.step === "ccg" ? "Championship weekend: you're not in a title game" : "Your season's over"}</b>
+          <p class="cr-nextsub">${P.step === "ccg" ? "Watch the title games. Then the Heisman is handed out and the playoff field comes out. You could still get in." : "Finish the season to see the champion and your awards."}</p>
+          ${P.step === "ccg" ? `<button class="fh-go" data-act="advance">Watch championship weekend</button>` : `<button class="fh-go" data-act="close">See your awards →</button>`}</div>`;
+      }
+      h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (C.phase === "off") h += offseason();
     else if (C.phase === "portal") h += offersView(true);
     else if (C.phase === "done") h += doneCard();
+    return h;
+  }
+  // the League tab: leaders, standings, scores, the Top 25 and the Heisman race
+  function leagueTab() {
+    const v = ui.lv || "heisman", me = C.me, lg = C.lg;
+    let h = `<div class="fr-seg fh-seg">${[["heisman", "Heisman"], ["leaders", "Leaders"], ["top", "Top 25"], ["standings", "Standings"], ["scores", "Scores"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-lv="${k}">${l}</button>`).join("")}</div>`;
+    if (!lg) return h + `<div class="fh-empty">The season hasn't started.</div>`;
+    if (v === "heisman") {
+      const H = lg.heis && C.phase !== "season" ? null : heismanRace();
+      if (lg.heis && C.phase !== "season") {
+        h += `<p class="fh-sub">${C.season.year} Heisman finalists</p><ol class="cc-heis">${lg.heis.map((x, j) => `<li class="${x.me ? "me" : ""}${j === 0 ? " won" : ""}"><span>${j === 0 ? "🏆" : j + 1}</span><b>${esc(x.me ? me.name : x.n)}${x.me ? " (you)" : ""}</b><em>${esc(x.p)} · ${esc(NAME(x.t))}</em></li>`).join("")}</ol>`;
+      } else if (!H.length) h += `<div class="fh-empty">The race starts after week 1.</div>`;
+      else {
+        const lead = H[0].v || 1, i = H.findIndex((r) => r.me);
+        const row = (r, n) => `<li class="${r.me ? "me" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : ""}</b><em>${esc(r.p)} · ${esc(ABBR(r.t))} ${lg.rec[r.t].w}-${lg.rec[r.t].l} · ${esc(heisLine(r.st, r.p))}</em><i class="cc-bar"><u style="width:${Math.round(100 * Math.max(0, r.v) / lead)}%"></u></i></li>`;
+        h += `<p class="fh-sub">Heisman race after week ${C.season.wk}. Big numbers count most, and so does winning. The trophy goes to #1 after championship weekend.</p>
+          <ol class="cc-heis">${H.slice(0, 10).map((r, j) => row(r, j + 1)).join("")}${i >= 10 ? `<li class="gap">…</li>${row(H[i], i + 1)}` : ""}</ol>`;
+      }
+    } else if (v === "leaders") {
+      const mine = KEY[me.pos], all = ["py", "ptd", "ry", "rtd", "rec", "rcy", "rctd", "tkl", "sck", "dint", "pbu"];
+      const keys = [...mine, ...all.filter((x) => !mine.includes(x))], k = keys.includes(ui.lk) ? ui.lk : keys[0];
+      const L = leaders(k), i = L.findIndex((r) => r.me);
+      const row = (r, n) => `<li class="${r.me ? "me" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : ""}</b><em>${esc(ABBR(r.t))} · ${r.p}</em><strong>${fmt(r.v)}</strong></li>`;
+      h += `<div class="fr-chips">${keys.map((x) => `<button class="fr-chip${x === k ? " on" : ""}" data-lk2="${x}">${esc(STAT[x])}</button>`).join("")}</div>
+        <p class="fh-sub">${C.season.year} college football leaders</p>
+        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${i >= 15 ? `<li class="gap">…</li>${row(L[i], i + 1)}` : ""}</ol>`;
+    } else if (v === "top") {
+      h += `<ol class="pr-top">${topTeams(25).map((t, i) => `<li class="${t === me.school ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${lg.rec[t].w}-${lg.rec[t].l}</small></li>`).join("")}</ol>`;
+    } else if (v === "standings") {
+      h += `<div class="cr-stand">${CONFS.map((c) => `<div><p class="fh-sub">${esc(c)}</p><ol class="cr-div">${confTable(c).map((t) => `<li class="${t === me.school ? "me" : ""}"><b>${esc(ABBR(t))}</b><em>${lg.rec[t].cw}-${lg.rec[t].cl} · ${lg.rec[t].w}-${lg.rec[t].l}</em></li>`).join("")}</ol></div>`).join("")}</div>`;
+    } else {
+      const wk = clamp(ui.sw || Math.max(1, C.season.wk), 1, 12);
+      h += `<div class="cr-wkpick"><button data-sw="${wk - 1}" ${wk <= 1 ? "disabled" : ""}>‹</button><b>Week ${wk}</b><button data-sw="${wk + 1}" ${wk >= 12 ? "disabled" : ""}>›</button></div>
+        <ol class="cr-scores">${lg.sched[wk - 1].map((g) => {
+          const done = g[2] != null, mine = g[0] === me.school || g[1] === me.school;
+          return `<li class="${mine ? "me" : ""}"><span class="${done && g[2] > g[3] ? "w" : ""}">${esc(ABBR(g[0]))} <b>${done ? g[2] : ""}</b></span><i>@</i><span class="${done && g[3] > g[2] ? "w" : ""}">${esc(ABBR(g[1]))} <b>${done ? g[3] : ""}</b></span></li>`;
+        }).join("")}</ol>`;
+    }
     return h;
   }
   function offseason() {
@@ -724,7 +940,7 @@
     else if (!C || ui.create) app.innerHTML = `<div class="cr-body">${msg()}${createView()}</div>`;
     else if (C.phase === "offers") app.innerHTML = `<div class="cr-body">${msg()}${offersView(false)}</div>`;
     else {
-      const body = { home: homeTab, stats: statsTab, team: teamTab, player: playerTab }[ui.tab]();
+      const body = { home: homeTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab }[ui.tab]();
       app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside><div class="cr-main">${header()}<div class="fh-body">${msg()}${body}</div></div></div>`;
     }
     if (toTop) top(); else window.scrollTo(0, y);
@@ -742,11 +958,13 @@
     if (d.pos) { keep(); ui.f.pos = d.pos; ui.f.arch = POS[d.pos].arch[0][0]; return draw(); }
     if (d.arch) { keep(); ui.f.arch = d.arch; return draw(); }
     if (d.stars) { keep(); ui.f.stars = +d.stars; return draw(); }
-    if (d.tab) { ui.tab = d.tab; ui.edit = false; return draw(true); }
+    if (d.tab) { ui.tab = d.tab; ui.edit = false; if (d.lv) ui.lv = d.lv; return draw(true); }
+    if (d.lv) { ui.lv = d.lv; return draw(); }
+    if (d.lk2) { ui.lk = d.lk2; return draw(); }
+    if (d.sw) { ui.sw = +d.sw; return draw(); }
     if (d.stv) { ui.stv = d.stv; return draw(); }
     if (d.up != null) { upgrade(+d.up); saveAll(); return draw(); }
     if (d.ab) { const [t, id] = d.ab.split(":"); C.me.abil[t] = id; C.flash = `New ability: ${abInfo(id)[1]}!`; buzz("SUCCESS"); saveAll(); return draw(); }
-    if (d.focus) { const [kind, f] = d.focus.split(":"); if (kind === "play") playWeek(f); else playPost(f); saveAll(); return draw(true); }
     if (d.load) return loadCareer(d.load);
     if (d.del) { if (ui.del === d.del) deleteCareer(d.del); else { ui.del = d.del; draw(); } return; }
     if (d.offer != null) {
@@ -771,7 +989,9 @@
       C.offers = makeOffers(f.stars);
       ui = freshUi(); saveAll(); count("college-start", "College Career: new player"); return draw(true);
     }
-    if (act === "sim") { while (C.phase === "season") playWeek(); saveAll(); return draw(true); }
+    if (act === "play") { if (C.phase === "season") playWeek(); else if (myPostGame()) advancePost(); saveAll(); return draw(true); }
+    if (act === "simall") { while (C.phase === "season") playWeek(); while (C.phase === "post" && (myPostGame() || C.lg.post.step === "ccg")) advancePost(); saveAll(); return draw(true); }
+    if (act === "advance") { advancePost(); saveAll(); return draw(true); }
     if (act === "close") { closeSeason(); saveAll(); return draw(true); }
     if (act === "return") { C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }
     if (act === "portal") {
