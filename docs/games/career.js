@@ -138,7 +138,7 @@
 
   let D = null;      // franchise-data.json
   let S = null;      // the save
-  // open on "College or pro?" (career.html?pro skips it; college.html sends players here with ?from=college)
+  // open on "College or Pro?" (career.html?pro skips it; college.html sends players here with ?from=college)
   let ui = { tab: "home", stv: "log", menu: true, choose: !/[?&](pro|from=college)\b/.test(location.search) };
 
   // ---------- save ----------
@@ -206,7 +206,7 @@
     let col = null;
     try { col = JSON.parse(localStorage.getItem("bhg-college-save") || "null"); } catch (e) { col = null; }
     const live = col && col.me && col.phase !== "pro";
-    return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or pro?</h2>
+    return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or Pro?</h2>
       <a class="cr-pick cr-pick-col" href="college.html"><img class="cr-pick-img" src="college-cover-sm.webp?v=1" alt="" width="480" height="320"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
       <button class="cr-pick cr-pick-pro" id="cr-pro"><img class="cr-pick-img" src="pro-cover-sm.webp?v=1" alt="" width="640" height="359"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
   }
@@ -218,7 +218,7 @@
       <button class="${S && S.me ? "cr-menub alt" : "fh-go cr-menub"}" id="cr-newc">➕ Start a new career</button>
       <button class="cr-menub alt" id="cr-loadopen" ${l.length ? "" : "disabled"}>📂 Load a career${l.length ? ` (${l.length})` : ""}</button>
       <p class="in-note">Up to ${MAX_CAREERS} careers saved on this device, one for every position.</p>
-      <button class="cr-link" id="cr-choose">← College or pro?</button></div>`;
+      <button class="cr-link" id="cr-choose">← College or Pro?</button></div>`;
   }
   function careerButtons() {
     return `<div class="cr-savebar"><button class="cr-link" id="cr-newc">➕ Start a new career</button><button class="cr-link" id="cr-loadopen">📂 Load a career</button></div>`;
