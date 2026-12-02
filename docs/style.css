@@ -4279,3 +4279,8 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .ft-sug .gd-ovr { display: inline-grid; margin: 0 2px 0 7px; height: 19px; min-width: 24px; font-size: 11px; vertical-align: 1px; }
 .gd-simple .gd-call.REC { min-width: 0; padding: 4px 7px; }
 .gd-simple .gd-call.REC small { font-size: 7px; letter-spacing: 0.02em; }
+/* My Team: projected points on the right instead of a start/sit call */
+.gd-proj { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; min-width: 48px; }
+.gd-proj b { font-size: 19px; font-weight: 900; color: var(--accent); }
+.gd-proj small { font-size: 9px; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+.gd-proj-none { color: var(--muted); font-weight: 800; align-items: center; }

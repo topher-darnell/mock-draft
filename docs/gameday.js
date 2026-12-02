@@ -65,13 +65,14 @@
       : NONE(p) ? `${esc(t)} · no projection this week`
       : call === "OUT" ? `${esc(t)} · not expected to play`
       : !opp ? `${esc(t)} · bye this week`
-      : `${esc(t)} vs ${esc(opp)} · <b>${pts(p).toFixed(1)}</b> pts${slot === "FLEX" ? " · Flex" : slot === "SF" ? " · Superflex" : ""}`;
-    const flag = note || (/^(Questionable|Doubtful|Out)/.test(why || "") ? why : "");
+      : `${esc(t)} vs ${esc(opp)}`;
+    const flag = /^(Questionable|Doubtful|Out)/.test(why || "") ? why : "";
+    // just the numbers: you make the call
     const pill = act ? `<span class="gd-call DONE"><small>FINAL</small>${act[fi()].toFixed(1)}</span>`
       : out ? `<span class="gd-call ${call}">${call}</span>`
-      : NONE(p) ? `<span class="gd-call BENCH">—</span>`
-      : slot ? `<span class="gd-call REC START"><small>RECOMMENDED</small>START</span>` : `<span class="gd-call REC BENCH"><small>RECOMMENDED</small>SIT</span>`;
-    return `<li class="gd-p gd-simple${slot ? "" : " gd-bench"}${act ? " gd-played" : ""}"><span class="gd-pos ${pos}">${posLabel(pos)}</span>` +
+      : NONE(p) ? `<span class="gd-proj gd-proj-none">—</span>`
+      : `<span class="gd-proj"><b>${pts(p).toFixed(1)}</b><small>PROJ</small></span>`;
+    return `<li class="gd-p gd-simple${act ? " gd-played" : ""}"><span class="gd-pos ${pos}">${posLabel(pos)}</span>` +
       `<span class="gd-pmain"><span class="gd-nm">${nameHtml}${ovr(p)}</span><span class="gd-meta">${info}</span>` +
       (flag ? `<span class="gd-why">${esc(flag)}</span>` : "") + `</span>${pill}</li>`;
   }
@@ -85,34 +86,14 @@
       $("gd-list").innerHTML = ps.slice().sort((a, b) => pts(b) - pts(a)).map((p) => row(p, null)).join("");
       return;
     }
-    const { starters } = lineup(ps);
-    // your players by position, each with our call
-    const slotOf = new Map(starters.filter((s) => s.p).map((s) => [s.p, s.slot]));
+    // your players by position, best projection first. No calls: the numbers speak for themselves.
     const ORDER = ["QB", "RB", "WR", "TE", "K", "DEF"];
-    const close = (b) => {                       // a player we'd sit who's within a point of someone we'd start
-      if (!plays(b) || slotOf.has(b)) return "";
-      const rival = starters.filter((s) => s.p && s.can.includes(b[2])).sort((x, y) => pts(x.p) - pts(y.p))[0];
-      return rival && pts(rival.p) - pts(b) <= 1 ? `Close call with ${lastName(rival.p)} (${pts(rival.p).toFixed(1)} pts)` : "";
-    };
-    const sorted = ps.slice().sort((a, b) => ORDER.indexOf(a[2]) - ORDER.indexOf(b[2]) || slotOf.has(b) - slotOf.has(a) || pts(b) - pts(a));
+    const sorted = ps.slice().sort((a, b) => ORDER.indexOf(a[2]) - ORDER.indexOf(b[2]) || plays(b) - plays(a) || pts(b) - pts(a));
     const html = [];
     let last = "";
     for (const p of sorted) {
       if (p[2] !== last) { html.push(`<li class="gd-sep">${posLabel(p[2]) === "D/ST" ? "Defense" : posLabel(p[2])}</li>`); last = p[2]; }
-      html.push(row(p, slotOf.get(p) || null, close(p)));
-    }
-    const empty = starters.filter((s) => !s.p);
-    if (empty.length) {
-      const need = [...new Set(empty.map((s) => s.slot === "SF" ? "Superflex" : s.slot === "FLEX" ? "Flex" : posLabel(s.slot)))];
-      html.unshift(`<li class="gd-note">Your league starts more players than you've added. Add a ${need.join(", ")} to get a full recommendation.</li>`);
-    }
-    const st = starters.filter((x) => x.p);
-    const played = st.filter((x) => x.p[11]);
-    if (played.length) {
-      const got = played.reduce((t, x) => t + x.p[11][fi()], 0);
-      const rest = st.filter((x) => !x.p[11]).reduce((t, x) => t + (plays(x.p) ? pts(x.p) : 0), 0);
-      html.unshift(`<li class="gd-total"><span><b>${got.toFixed(1)}</b> pts so far from ${played.length} starter${played.length > 1 ? "s" : ""}</span>` +
-        `<span>${played.length < st.length ? `On pace for <b>${(got + rest).toFixed(1)}</b>` : "Final"}</span></li>`);
+      html.push(row(p, null));
     }
     $("gd-list").innerHTML = html.join("");
   }
