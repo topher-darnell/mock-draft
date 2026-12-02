@@ -138,7 +138,8 @@
 
   let D = null;      // franchise-data.json
   let S = null;      // the save
-  let ui = { tab: "home", stv: "log", menu: true };     // open on the career menu
+  // open on "College or pro?" (career.html?pro skips it; college.html sends players here with ?from=college)
+  let ui = { tab: "home", stv: "log", menu: true, choose: !/[?&](pro|from=college)\b/.test(location.search) };
 
   // ---------- save ----------
   // ---------- saves: the career you're playing lives in SAVE, the others sit on the shelf (one key each) ----------
@@ -201,6 +202,14 @@
       <p class="in-note">Careers are saved on this device. Starting a new one keeps your others here.</p></div>`;
   }
   // the first screen of Career mode
+  function chooseView() {
+    let col = null;
+    try { col = JSON.parse(localStorage.getItem("bhg-college-save") || "null"); } catch (e) { col = null; }
+    const live = col && col.me && col.phase !== "pro";
+    return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or pro?</h2>
+      <a class="cr-pick cr-pick-col" href="college.html"><span class="cr-pick-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
+      <button class="cr-pick" id="cr-pro"><span class="cr-pick-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
+  }
   function menuView() {
     const l = idx();
     return `<div class="cr-menu"><img src="../icons/mascot-full.webp" alt="" width="120" height="120" class="cr-menuimg">
@@ -208,7 +217,8 @@
       ${S && S.me ? `<button class="fh-go cr-menub" id="cr-cont">▶ Continue: ${esc(S.me.name)}<small>${esc(S.me.pos)}${S.me.team ? ` · ${esc(short(S.me.team))}` : ""}${S.year ? ` · ${S.year}` : ""}</small></button>` : ""}
       <button class="${S && S.me ? "cr-menub alt" : "fh-go cr-menub"}" id="cr-newc">➕ Start a new career</button>
       <button class="cr-menub alt" id="cr-loadopen" ${l.length ? "" : "disabled"}>📂 Load a career${l.length ? ` (${l.length})` : ""}</button>
-      <p class="in-note">Up to ${MAX_CAREERS} careers saved on this device, one for every position.</p></div>`;
+      <p class="in-note">Up to ${MAX_CAREERS} careers saved on this device, one for every position.</p>
+      <button class="cr-link" id="cr-choose">← College or pro?</button></div>`;
   }
   function careerButtons() {
     return `<div class="cr-savebar"><button class="cr-link" id="cr-newc">➕ Start a new career</button><button class="cr-link" id="cr-loadopen">📂 Load a career</button></div>`;
@@ -948,6 +958,10 @@
     S.me.look = Object.assign({}, f.look || DEFAULT_LOOK);
     S.rival = makeRival(); S.rival.look = randLook();
     S.diff = DIFF[f.diff] ? f.diff : "pro";
+    if (f.rating) S.me.rating = f.rating;                       // came up through College Career
+    if (f.stock) S.stock = f.stock;
+    if (f.colAwards) S.me.colAwards = f.colAwards;
+    if (f.colLine) S.me.colLine = f.colLine;
     if (f.story === false) { S.noStory = true; S.phase = "combine"; S.storyQ = []; }    // no story: straight to the combine
     else S.storyQ = ["senior", "bowl", "rival"];
     save(); render(true);
@@ -1986,6 +2000,7 @@
   function combineView() {
     const m = S.me;
     return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · ${m.pos}</span><h2 class="fr-big">${esc(m.name)}</h2>
+      ${m.colLine ? `<p class="in-note cr-colres">🎓 ${esc(m.colLine)}${m.colAwards && m.colAwards.length ? `<br>${m.colAwards.slice(-6).map(esc).join(" · ")}` : ""}</p>` : ""}
       <p class="in-note">Rating ${m.rating} · Potential ${m.pot}. ${(S.stock || 0) >= 3 ? "Scouts are buzzing about you." : (S.stock || 0) <= -1 ? "Scouts have some doubts." : "Scouts aren't sure yet where you'll go."}</p></div>
       <h2 class="fr-h2">The combine. How do you prepare?</h2>
       <div class="cr-focus">${[["speed", "⏱ Train for the forty", "Big risk, big reward"], ["interviews", "🧠 Ace the interviews", "Safe bump, coaches trust you"], ["proday", "🏟 Skip it, do a pro day", "Anything can happen"]].map(([k, l, d]) => `<button class="cr-fb" data-comb="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`;
@@ -2015,6 +2030,7 @@
   }
   function render(toTop) {
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
+    if (ui.choose) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${chooseView()}</div>`; bind(); top(toTop); return; }
     if (ui.menu) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${menuView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (ui.load) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${careersView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
@@ -2115,6 +2131,8 @@
     if (by("cr-stay")) by("cr-stay").addEventListener("click", () => { S.off.step = "review"; render(); });
     if (by("cr-retire")) by("cr-retire").addEventListener("click", () => { if (S.off && S.off.confirm) retire(); else { S.off.confirm = true; ui.msg = "Tap Retire again to hang up your cleats for good."; render(); } });
     on("#cr-newc", () => newCareer());
+    on("#cr-pro", () => { ui.choose = false; render(true); });
+    on("#cr-choose", () => { ui.choose = true; render(true); });
     on("#cr-cont", () => { ui.menu = false; render(true); });
     on("#cr-menu", () => { ui.menu = true; render(true); });
     on("#cr-loadopen", () => { ui.menu = false; ui.load = true; ui.del = null; render(true); });
@@ -2139,6 +2157,19 @@
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
     fixLeg();
     if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS };
+    // a player coming up from College Career: shelve whatever you were playing and start his pro career at the combine
+    let hand = null;
+    if (/[?&]from=college\b/.test(location.search)) { try { hand = JSON.parse(localStorage.getItem("bhg-college-to-pro") || "null"); } catch (e) { hand = null; } }
+    if (hand) {
+      ui.menu = false; ui.choose = false;
+      (S ? shelve() : Promise.resolve(true)).then((ok) => {
+        if (!ok || idx().length >= MAX_CAREERS) { S = null; ui.load = true; ui.msg = `You have ${MAX_CAREERS} careers saved. Delete one, then reload this page to take your college player pro.`; render(true); return; }
+        try { localStorage.removeItem("bhg-college-to-pro"); } catch (e) { /* ignore */ }
+        hand.look = randLook(); create(hand);
+      });
+      loadArt();
+      return;
+    }
     render();
     loadArt();
   }).catch(() => { app.innerHTML = `<p class="in-note">Couldn't load the league. Check your connection and refresh.</p>`; });

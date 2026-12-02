@@ -34,7 +34,7 @@ DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
 CSS_V, GM_V, SITE_JS_V = "163", "6", "2"
-CAREER_V = "56"
+CAREER_V = "57"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -1246,7 +1246,7 @@ def games_pages():
       <a class="gh-card" href="career.html">
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Detroit Lions", "happy", 60, "gh-gm")}{gm_tag("Dallas Cowboys", "shocked", 60, "gh-gm")}{gm_tag("Green Bay Packers", "focused", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Career</b>
-          <span>Create a player, get drafted and play a whole NFL career week by week. Chase real NFL records and the Hall of Fame.</span>
+          <span>Start as a college recruit or go straight to the NFL. Chase the Heisman, get drafted and play a whole career week by week, all the way to the Hall of Fame.</span>
           <span class="pg-go">Play →</span></span>
       </a>
       <a class="gh-card" href="franchise.html">
@@ -1407,9 +1407,20 @@ def games_pages():
       <div id="pr-app"><p class="in-note">Loading 68 programs…</p></div>
       <script type="application/json" id="pr-data">{json.dumps(pdata, separators=(",", ":")).replace("</", "<\\/")}</script>
     </div>"""
+    college = f"""
+    <div class="gm-shell fr-shell pr-shell">
+      <div class="gm-top">
+        <div><p class="eyebrow">CAREER MODE</p><h1 class="gm-title">College Career</h1></div>
+        <a class="gm-exit" href="career.html">Career</a>
+      </div>
+      <div id="cc-app"><p class="in-note">Loading…</p></div>
+    </div>"""
+    write("games/college.html", page("games/college.html", "College Career: Recruit to Heisman to NFL Draft · Big Head GM",
+          "College Career is a free football game: create a high school recruit, pick your school, win the starting job, chase the Heisman and the national title, then declare for the NFL Draft and go pro.",
+          college, nav="games/career.html", scripts=(f"games/schools.js?v={PROCESS_V}", f"games/college.js?v={COLLEGE_V}"), body_class="info-page game-page", og_title="College Career: recruit to Heisman to the NFL"))
     write("games/process.html", page("games/process.html", "The Process: College Football Dynasty Game · Big Head GM",
           "The Process is a free college football dynasty game: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.",
-          process, nav="games/", scripts=(f"games/process.js?v={PROCESS_V}",), body_class="info-page game-page", og_title="The Process: college football dynasty"))
+          process, nav="games/", scripts=(f"games/schools.js?v={PROCESS_V}", f"games/process.js?v={PROCESS_V}"), body_class="info-page game-page", og_title="The Process: college football dynasty"))
 
 
 # ---------- GOATle (the daily guess-the-legend game) ----------
@@ -3255,10 +3266,19 @@ def home_feature():
             <span class="fx-fr-text">
               <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
               <span class="fx-name">Career</span>
-              <span class="fx-line">Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.</span>
+              <span class="fx-line">Start in college or go straight to the pros. Chase the Heisman, get drafted and play a whole NFL career.</span>
               <span class="fx-go">Start your career →</span>
             </span>
             <span class="fx-fr-gms" aria-hidden="true"><img class="fx-fr-gm" src="gms/dal-happy.webp" alt="" width="100" height="120" loading="lazy"><img class="fx-fr-gm big" src="gms/det-happy.webp" alt="" width="125" height="150" loading="lazy"><img class="fx-fr-gm" src="gms/gb-shocked.webp" alt="" width="100" height="120" loading="lazy"></span>
+          </a>
+          <a class="fx-card fx-fr fx-pr" href="games/process.html">
+            <span class="fx-fr-text">
+              <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
+              <span class="fx-name">The Process</span>
+              <span class="fx-line">College football dynasty: take over a program, win the 12-team playoff, recruit and work the transfer portal. Don't get fired.</span>
+              <span class="fx-go">Build your dynasty →</span>
+            </span>
+            <span class="fx-pr-art" aria-hidden="true"><img src="games/process-cover-sm.webp?v=1" alt="" width="480" height="320" loading="lazy"></span>
           </a>
           <div class="fx-card fx-gm">
             <span class="fx-eye">Daily games <b class="fx-num"></b></span>
@@ -3400,7 +3420,12 @@ def home_blocks():
           </a>
           <a class="hd-card" href="games/career.html">
             <b>Career</b>
-            <span>Create a player and play a whole NFL career.</span>
+            <span>Start in college or the pros and play a whole career.</span>
+            <span class="pg-go">Play →</span>
+          </a>
+          <a class="hd-card" href="games/process.html">
+            <b>The Process <em class="fx-new">NEW</em></b>
+            <span>A college football dynasty. Don't get fired.</span>
             <span class="pg-go">Play →</span>
           </a>
           <a class="hd-card" href="games/juke.html">
@@ -3631,8 +3656,9 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "2"
-PROCESS_V = "2"
+XP_V = "3"
+PROCESS_V = "3"
+COLLEGE_V = "2"
 
 
 def my_gm_page():
@@ -3788,7 +3814,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))

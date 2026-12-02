@@ -4581,3 +4581,42 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .pr-cover { display: block; width: calc(100% + 36px); height: auto; margin: -18px -18px 14px; aspect-ratio: 3 / 2; object-fit: cover; }
 .gh-art.gh-pr { display: block; padding: 0; overflow: hidden; }
 .gh-art.gh-pr img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Career: college or pro? + College Career (games/college.html) + The Process on the home page ---------- */
+.cr-choose { display: grid; gap: 10px; }
+.cr-pick { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; font: inherit; color: var(--text); text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; cursor: pointer; }
+.cr-pick:active { transform: scale(.98); }
+.cr-pick-ico { grid-row: 1 / 3; font-size: 36px; }
+.cr-pick b { font: italic 900 24px/1 Inter, sans-serif; text-transform: uppercase; }
+.cr-pick > span:last-child { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.cr-pick em { display: block; margin-top: 6px; font-style: normal; font-weight: 800; color: var(--accent); }
+.cr-pick-col { border-color: rgba(242,169,59,.5); background: linear-gradient(135deg, #2A2112, var(--card)); }
+.cr-colres { color: var(--accent) !important; }
+.cc-hero { background: radial-gradient(120% 90% at 100% 0%, rgba(47,111,209,.35), transparent 60%), var(--card); }
+.cc-link { text-align: center; text-decoration: none; box-sizing: border-box; }
+.cc-lab { display: grid; gap: 6px; margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.cc-lab input { font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.cc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-arch { display: grid; gap: 6px; }
+.cc-msg { color: #F2876B; font-size: 13px; min-height: 1em; }
+.cc-num { font-style: normal; color: var(--accent); }
+.cc-flash { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: #2A2112; border: 1px solid var(--accent); font-weight: 800; }
+.cc-line { display: block; margin-top: 4px; font-size: 13px; color: #C9D1DB; }
+.cc-role { margin: 0 0 8px; text-align: center; }
+.cc-sea, .cc-proj { display: grid; gap: 2px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+.cc-sea span, .cc-proj span { color: var(--muted); } .cc-proj span { color: var(--accent); font-weight: 800; }
+.cc-awards { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.cc-awards li { padding: 8px 10px; border-radius: 10px; background: #2A2112; font-weight: 700; font-size: 14px; }
+.cc-done h2 { text-transform: none; }
+.fx-pr { --c: #E8546B; }
+.fx-pr-art { flex: 0 0 auto; align-self: flex-end; width: 46%; max-width: 260px; margin: 0 -14px 0 0; }
+.fx-pr-art img { display: block; width: 100%; height: auto; border-radius: 12px 0 0 0; }
+@media (max-width: 520px) { .fx-pr { flex-direction: column; align-items: stretch; } .fx-pr-art { width: auto; max-width: none; margin: 4px -14px 0; } .fx-pr-art img { border-radius: 0; aspect-ratio: 16 / 8; object-fit: cover; } }
+.cr-pick, .cr-pick span, .cr-pick b { white-space: normal; overflow: visible; text-overflow: clip; text-align: left; }
+.cr-pick b { grid-column: 2; } .cr-pick > span:last-child { grid-column: 2; }
+@media (min-width: 1000px) {
+  .fx-pr { grid-column: 1 / -1; align-items: stretch; padding-bottom: 0; }
+  .fx-pr .fx-fr-text { align-self: center; padding-bottom: 18px; max-width: 520px; }
+  .fx-pr-art { width: 46%; max-width: 520px; margin: -18px -18px 0 0; }
+  .fx-pr-art img { height: 100%; min-height: 220px; object-fit: cover; border-radius: 0; }
+}
