@@ -4433,3 +4433,13 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
   .header-row { gap: 10px; }
   .xp-chip, .xp-chip svg { width: 34px; height: 38px; }
 }
+.ct-hit.hot { background: #3A1A12; color: #F2876B; }
+.ct-table td small { margin-left: 4px; font-size: 11px; font-weight: 900; }
+.ct-ones { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ct-ones li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 14px; }
+.ct-ones li span { color: var(--accent); font-weight: 900; }
+.ct-ones li i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: #0E1319; overflow: hidden; }
+.ct-ones li u { display: block; height: 100%; background: var(--accent); }
+.ct-field { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ct-field li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--card); border-radius: 10px; font-size: 14px; }
+.ct-field li span:last-child { margin-left: auto; color: var(--muted); font-size: 12px; }

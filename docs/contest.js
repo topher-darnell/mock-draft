@@ -41,11 +41,9 @@
     const each = picks.map((n, i) => { const p = pts(i + 1, at.get(n)); s += p; if (p === 5) exact++; return p; });
     return { s, exact, each };
   }
-  function grade(s) {                            // how close an update is to the experts' consensus
-    const G = [[96, "A+"], [84, "A"], [76, "A-"], [70, "B+"], [62, "B"], [56, "B-"], [50, "C+"], [44, "C"], [38, "C-"], [30, "D"]];
-    for (const [min, g] of G) if (s >= min) return g;
-    return "F";
-  }
+  // before the draft nobody is ranked (you could just copy the experts); you see how many fans agree with each pick
+  const crowd = () => (board && Array.isArray(board.crowd) && board.crowd.length === 32 && board.count > 0 ? board.crowd : null);
+  function agree(i, n) { const c = crowd(); if (!c) return null; const hit = (c[i] || []).find((x) => x.n === n); return hit ? hit.p : 0; }
 
   // ---------- Firebase: anonymous sign-in and Firestore over REST ----------
   const enc = (v) => typeof v === "string" ? { stringValue: v }
@@ -147,7 +145,9 @@
     $("ct-clock").textContent = left <= 0 ? "Locked" : left > 2 * 864e5 ? `${Math.ceil(left / 864e5)} days` : `${Math.ceil(left / 36e5)} hrs`;
     $("ct-count").textContent = board && board.count != null ? Number(board.count).toLocaleString() : "—";
     const m = me();
-    $("ct-rank").innerHTML = m ? `#${m.r}${moveTag(m)}` : entry ? "soon" : "—";
+    const pre = mode() === "pre";
+    $("ct-rank").innerHTML = pre ? "Apr 29" : m ? `#${m.r}${moveTag(m)}` : "—";
+    $("ct-rank").nextElementSibling.textContent = pre ? "rankings start" : "your rank";
   }
   function moveTag(m) {
     if (!m.w || m.w === m.r) return "";
@@ -165,7 +165,6 @@
   function editorHTML() {
     const filled = work.picks.filter(Boolean).length;
     const isNew = !entry;
-    const now = score(work.picks, target());
     return `
       ${isNew ? `<div class="ct-start"><span>Start from:</span>
         <button class="filter" data-start="ours">Our mock</button>
@@ -177,7 +176,6 @@
           <span class="ct-mv"><button data-up="${i}" aria-label="Move up" ${i ? "" : "disabled"}>▲</button><button data-down="${i}" aria-label="Move down" ${i < 31 ? "" : "disabled"}>▼</button></span></li>`).join("")}
       </ol>
       <div class="ct-save">
-        <p class="ct-live-grade">Matches the experts' consensus: <b>${now.s}</b>/160 <span class="ct-g">${grade(now.s)}</span></p>
         ${isNew ? `<label class="ct-name"><span>Leaderboard name</span><input id="ct-name" maxlength="20" placeholder="e.g. DraftGuru23" value="${esc(work.name || "")}"></label>` : ""}
         <button class="ct-lock" id="ct-lock" ${filled < 32 ? "disabled" : ""}>${filled < 32 ? `${32 - filled} picks to go` : isNew ? "🔒 Lock it in" : "💾 Save this week's update"}</button>
         ${!isNew ? `<button class="ct-cancel" id="ct-cancel">Cancel</button>` : ""}
@@ -187,10 +185,9 @@
 
   function gradeCard(g) {
     if (!g) return "";
-    const diff = g.after - g.before;
     return `<div class="ct-graded">
-      <div class="ct-graded-top"><span class="ct-big-g">${esc(g.grade)}</span><div><b>${g.first ? "Locked in!" : `Update #${g.edits} graded`}</b>
-        <span>${g.first ? "You're on the board. Come back next week to update it." : `${g.moved} pick${g.moved === 1 ? "" : "s"} changed · consensus match ${g.before} → ${g.after} (${diff >= 0 ? "+" : ""}${diff})`}</span></div></div>
+      <div class="ct-graded-top"><span class="ct-big-g">${g.first ? "🔒" : "#" + g.edits}</span><div><b>${g.first ? "Locked in!" : `Update #${g.edits} saved`}</b>
+        <span>${g.first ? "You're in. Come back next week to update it." : `${g.moved} pick${g.moved === 1 ? "" : "s"} changed this week`}</span></div></div>
       ${g.notes.length ? `<ul>${g.notes.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
       <button class="ct-share" id="ct-share">Share my mock</button></div>`;
   }
@@ -199,13 +196,17 @@
     const m = me();
     const md = mode();
     const real = board && board.actual ? board.actual : [];
-    const sc = md === "pre" ? score(entry.picks, target()) : score(entry.picks, real);
+    const sc = score(entry.picks, real);
     const madeAt = new Map(real.map((n, i) => [n, i + 1]));
     let head;
     if (md === "pre") {
       head = `<p class="ct-note"><b>${esc(entry.name)}</b> · locked ${day(Date.parse(entry.created))}${entry.edits ? ` · ${entry.edits} update${entry.edits === 1 ? "" : "s"}` : ""}</p>
-        <div class="ct-me">${m ? `<div><b>#${m.r}</b><span>of ${Number(board.count).toLocaleString()}${m.w && m.w !== m.r ? ` · ${m.w > m.r ? "up" : "down"} ${Math.abs(m.w - m.r)} spot${Math.abs(m.w - m.r) === 1 ? "" : "s"} since last week` : ""}</span></div>` : `<div><b>—</b><span>your rank shows up within a few hours</span></div>`}
-          <div><b>${sc.s}</b><span>consensus match (${grade(sc.s)})</span></div></div>
+        ${(() => {
+          const ag = entry.picks.map((n, i) => agree(i, n));
+          if (ag[0] == null || board.count < 2) return `<div class="ct-me"><div><b>${board ? Number(board.count || 0).toLocaleString() : "—"}</b><span>mocks locked so far</span></div><div><b>Apr 29</b><span>rankings start on draft night</span></div></div>`;
+          const avg = Math.round(ag.reduce((a, b) => a + b, 0) / 32), hot = ag.filter((x) => x < 10).length;
+          return `<div class="ct-me"><div><b>${avg}%</b><span>of fans agree with your picks, on average</span></div><div><b>🌶️ ${hot}</b><span>hot take${hot === 1 ? "" : "s"}: picks under 10% of fans made</span></div></div>`;
+        })()}
         ${locked() ? "" : canUpdate() ? `<button class="ct-lock" id="ct-edit">✏️ Make this week's update</button>` : `<p class="ct-wait">Your next update opens <b>${day(nextOpen())}</b>.</p>`}`;
     } else {
       head = `<p class="ct-note"><b>${esc(entry.name)}</b> · ${md === "final" ? "final score" : `LIVE · ${real.filter(Boolean).length} of 32 picks in`}</p>
@@ -213,14 +214,17 @@
     }
     const rows = entry.picks.map((n, i) => {
       let tag = "";
-      if (md !== "pre") {
+      if (md === "pre") {
+        const a = agree(i, n);
+        if (a != null && board.count >= 2) tag = a < 10 ? `<em class="ct-hit hot">🌶️ hot take</em>` : `<em class="ct-hit">${a}% agree</em>`;
+      } else {
         const at = madeAt.get(n), p = sc.each[i], realHere = real[i];
         tag = at ? `<em class="ct-hit p${p}">+${p}${at === i + 1 ? " ✓" : ` (went #${at})`}</em>` : "";
         if (realHere && realHere !== n) tag += `<small class="ct-real">Real: ${esc(realHere)}</small>`;
       }
       return `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span><span class="ct-slot ro">${playerBit(n)}</span>${tag}</li>`;
     }).join("");
-    const log = (entry.log || []).slice().reverse().map((l) => `<li><b>${esc(l.grade || "")}</b> ${day(Date.parse(l.at))}: ${l.first ? "locked in" : `${l.moved} change${l.moved === 1 ? "" : "s"}`} · consensus match ${l.score}</li>`).join("");
+    const log = (entry.log || []).slice().reverse().map((l) => `<li><b>${day(Date.parse(l.at))}</b>: ${l.first ? "locked in" : `${l.moved} change${l.moved === 1 ? "" : "s"}`}${l.note ? ` · ${esc(l.note)}` : ""}</li>`).join("");
     return `${gradeCard(graded)}${head}<ol class="ct-list">${rows}</ol>${log ? `<h3 class="ct-h3">Your change log</h3><ul class="ct-log">${log}</ul>` : ""}`;
   }
 
@@ -245,19 +249,36 @@
       return;
     }
     const md = mode();
+    if (md === "pre") { box.innerHTML = fieldHTML(); return; }
     const mine = me();
     const list = board.entries.slice(0, 100);
     if (mine && mine.r > 100) list.push(mine);
     const crown = board.entries[0];
     const title = md === "final" ? `🏆 Best Mocker in America: <b>${esc(crown.n)}</b> (${crown.s} points)`
       : md === "live" ? `LIVE · ${(board.actual || []).filter(Boolean).length} of 32 picks in. Scored against the real draft.`
-      : "If the draft were today: everyone scored against the experts' consensus mock. Resets on draft night.";
+      : "";
     box.innerHTML = `<p class="ct-note">${title}</p>
-      <table class="ct-table"><thead><tr><th>#</th><th>Name</th><th>${md === "pre" ? "Match" : "Points"}</th><th>${md === "pre" ? "Week" : "Exact"}</th></tr></thead><tbody>
-      ${list.map((x) => `<tr class="${mine && x.id === mine.id ? "you" : ""}"><td>${x.r === 1 ? "👑" : x.r}</td><td>${x.a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(x.a), 26)}</span>` : ""}${esc(x.n)}${mine && x.id === mine.id ? ' <em class="vt-tag">YOU</em>' : ""}</td><td>${x.s}</td>
-        <td>${md === "pre" ? (x.w && x.w !== x.r ? `<span class="${x.w > x.r ? "up" : "down"}">${x.w > x.r ? "▲" : "▼"}${Math.abs(x.w - x.r)}</span>` : "–") : x.x}</td></tr>`).join("")}
+      <table class="ct-table"><thead><tr><th>#</th><th>Name</th><th>Points</th><th>Exact</th></tr></thead><tbody>
+      ${list.map((x) => `<tr class="${mine && x.id === mine.id ? "you" : ""}"><td>${x.r === 1 ? "👑" : x.r}${x.w && x.w !== x.r ? `<small class="${x.w > x.r ? "up" : "down"}">${x.w > x.r ? "▲" : "▼"}${Math.abs(x.w - x.r)}</small>` : ""}</td><td>${x.a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(x.a), 26)}</span>` : ""}${esc(x.n)}${mine && x.id === mine.id ? ' <em class="vt-tag">YOU</em>' : ""}</td><td>${x.s}</td>
+        <td>${x.x}</td></tr>`).join("")}
       </tbody></table>
       <p class="ct-foot">${Number(board.count).toLocaleString()} entries · updated ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;
+  }
+
+  // before the draft: the field and what the fans think (no rankings)
+  function fieldHTML() {
+    const av = (a) => a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(a), 26)}</span>` : "";
+    const c = crowd();
+    const ones = (board.ones || []).map((o) => `<li><b>${esc(o.n)}</b><span>${o.p}%</span><i><u style="width:${o.p}%"></u></i></li>`).join("");
+    const fans = c ? c.map((top, i) => top[0] ? `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span>
+      <span class="ct-slot ro"><b>${esc(top[0].n)}</b><span>${top[0].p}% of fans${top[1] ? ` · next: ${esc(top[1].n)} ${top[1].p}%` : ""}</span></span></li>` : "").join("") : "";
+    const list = (board.entries || []).slice(0, 60).map((x) => `<li>${av(x.a)}<b>${esc(x.n)}</b>${entry && x.id === entry.uid ? ' <em class="vt-tag">YOU</em>' : ""}<span>${x.u ? `${x.u} update${x.u === 1 ? "" : "s"}` : "locked in"}</span></li>`).join("");
+    return `<div class="ct-wait"><b>Rankings start on draft night.</b> Until then nobody is scored, so there's no copying your way to the top. Every real pick on April 29 scores every mock live.</div>
+      ${ones ? `<h3 class="ct-h3">Fans' #1 pick</h3><ul class="ct-ones">${ones}</ul>` : ""}
+      ${fans ? `<h3 class="ct-h3">The fans' mock</h3><p class="ct-note">The most popular player at every pick, from ${Number(board.count).toLocaleString()} locked mocks.</p><ol class="ct-list">${fans}</ol>` : ""}
+      <h3 class="ct-h3">The field · ${Number(board.count).toLocaleString()} mocks locked</h3>
+      <ul class="ct-field">${list || "<li>Nobody yet. Be the first!</li>"}</ul>
+      <p class="ct-foot">Updated ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;
   }
 
   // ---------- the player picker ----------
@@ -305,17 +326,15 @@
     if (offline) { msg.textContent = "Locking opens soon. Your mock is saved on this device for now."; return; }
     btn.disabled = true; btn.textContent = "Saving…";
     const before = isNew ? null : entry.picks.slice();
-    const t = target();
-    const after = score(work.picks, t).s;
-    const prev = before ? score(before, t).s : after;
     const moved = before ? work.picks.filter((n, i) => n !== before[i]).length : 32;
-    const g = grade(after);
-    const logLine = { at: new Date().toISOString(), moved, score: after, grade: g };
+    const nts = notes(before, work.picks);
+    const logLine = { at: new Date().toISOString(), moved };
+    if (!isNew && before[0] !== work.picks[0]) logLine.note = `new #1: ${work.picks[0]}`;
     if (isNew) logLine.first = 1;
     const log = ((entry && entry.log) || []).concat([logLine]).slice(-40);
     try {
       entry = await saveEntry(name, work.picks.slice(), log, isNew);
-      graded = { first: isNew, edits: entry.edits, grade: g, before: prev, after, moved, notes: notes(before, work.picks, t) };
+      graded = { first: isNew, edits: entry.edits, moved, notes: nts };
       editing = false; work = null;
       try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
       count(isNew ? "contest-entry" : "contest-update", isNew ? "Locked a contest mock" : "Updated a contest mock");
@@ -330,12 +349,13 @@
       if (e.message === "signin") { offline = true; }
     }
   }
-  function notes(before, after, t) {
+  function notes(before, after) {
     const out = [];
-    const tAt = new Map(t.map((n, i) => [n, i + 1]));
     const one = after[0], p1 = P.get(one);
+    const fan1 = board && board.count >= 2 ? (board.ones || []).find((o) => o.n === one) : null;
     if (!before) {
-      out.push(`Your #1 pick: <b>${esc(one)}</b>${p1 ? ` (${esc(p1.pos)})` : ""}${tAt.get(one) === 1 ? ", same as the experts." : tAt.get(one) ? `. The experts have him at #${tAt.get(one)}.` : ". The experts don't have him in round 1. Bold."}`);
+      out.push(`Your #1 pick: <b>${esc(one)}</b>${p1 ? ` (${esc(p1.pos)})` : ""}` +
+        (board && board.count >= 2 ? (fan1 ? `. ${fan1.p}% of fans agree.` : ". Almost nobody else has him at #1. Bold.") : "."));
     } else {
       const added = after.filter((n) => !before.includes(n)), gone = before.filter((n) => !after.includes(n));
       if (added.length) out.push(`New to your first round: ${added.map((n) => `<b>${esc(n)}</b>`).join(", ")}`);
@@ -345,8 +365,10 @@
       if (best) out.push(`Biggest riser: <b>${esc(best[0])}</b>, up ${best[1]} to #${best[2] + 1}`);
       if (before[0] !== after[0]) out.push(`New #1 pick: <b>${esc(after[0])}</b>`);
     }
-    const bold = after.filter((n) => !tAt.has(n)).length;
-    if (bold) out.push(`${bold} bold call${bold === 1 ? "" : "s"}: player${bold === 1 ? "" : "s"} the experts don't have in round 1`);
+    if (board && board.count >= 2) {
+      const hot = after.filter((n, i) => (agree(i, n) || 0) < 10).length;
+      if (hot) out.push(`🌶️ ${hot} hot take${hot === 1 ? "" : "s"}: picks fewer than 10% of fans made`);
+    }
     return out;
   }
 
@@ -354,7 +376,7 @@
   async function share() {
     const top = entry.picks.slice(0, 5).map((n, i) => `${i + 1}. ${nick(D.order[i])}: ${n}`).join("\n");
     const m = me();
-    const text = `My 2027 mock is locked 🔒${m ? ` (I'm #${m.r} on the board)` : ""}\n${top}\nThink you can out-mock me? https://bigheadgm.com/contest.html`;
+    const text = `My 2027 mock is locked 🔒${m && mode() !== "pre" ? ` (I'm #${m.r} on the board)` : ""}\n${top}\nThink you can out-mock me? https://bigheadgm.com/contest.html`;
     try {
       if (navigator.share) { await navigator.share({ text }); count("contest-share", "Shared a contest mock"); return; }
     } catch (e) { return; }

@@ -6,7 +6,7 @@ with the FIREBASE_SERVICE_ACCOUNT secret. Never run it with the key pasted anywh
     python3 contest_admin.py board   reads every entry, scores it, and writes the public leaderboard to board/all
 
 Scoring, per pick: 5 = right player at the exact pick, 3 = off by 1-2 picks, 2 = off by 3-5, 1 = still went in round 1.
-Before the draft, everyone is scored against the experts' consensus (contest_target.json, written by build_pages.py).
+Before the draft nobody is ranked (you could just copy the experts); the board shows the field and the fans' consensus.
 On draft night, put the real picks in draft_results_2027.csv (pick,team,player) as they happen; each push re-scores.
 """
 import csv
@@ -168,10 +168,10 @@ def score(picks, against):
 
 
 def board():
+    """Before the draft there are no rankings (anyone could copy a mock to top them): the board shows the field
+    and the fans' consensus. On draft night everyone is scored, and "w" is your rank before the latest pick."""
     s, pid = session()
     base = f"https://firestore.googleapis.com/v1/projects/{pid}/databases/(default)/documents"
-    with open(os.path.join(HERE, "contest_target.json"), encoding="utf-8") as fh:
-        target = json.load(fh)["picks"]
     actual = [""] * 32
     path = os.path.join(HERE, "draft_results_2027.csv")
     if os.path.exists(path):
@@ -181,52 +181,68 @@ def board():
                     actual[int(r["pick"]) - 1] = r["player"].strip()
     made = sum(1 for n in actual if n)
     mode = "pre" if not made else "final" if made == 32 else "live"
-    against = target if mode == "pre" else actual
 
-    entries, token = [], None
+    raw, token = [], None
     while True:
         r = s.get(f"{base}/contest", params={"pageSize": 300, **({"pageToken": token} if token else {})})
         r.raise_for_status()
         j = r.json()
         for d in j.get("documents", []):
             f = {k: dec(v) for k, v in d["fields"].items()}
-            if len(f.get("picks", [])) != 32:
-                continue
-            sc, ex = score(f["picks"], against)
-            entries.append({"id": d["name"].rsplit("/", 1)[1], "n": f["name"], "s": sc, "x": ex, "a": str(f.get("look") or "")[:40], "c": f.get("created", "")})
+            if len(f.get("picks", [])) == 32:
+                raw.append((d["name"].rsplit("/", 1)[1], f))
         token = j.get("nextPageToken")
         if not token:
             break
-    entries.sort(key=lambda e: (-e["s"], -e["x"], e["c"]))
-    rank = 0
-    for i, e in enumerate(entries):
-        if i == 0 or (e["s"], e["x"]) != (entries[i - 1]["s"], entries[i - 1]["x"]):
-            rank = i + 1
-        e["r"] = rank
 
-    # last week's ranks, for "up 3 spots since last week": a snapshot taken the first run of each week
-    week = datetime.date.today().strftime("%G-W%V")
-    snap = s.get(f"{base}/board/snap")
-    snap = {k: dec(v) for k, v in snap.json().get("fields", {}).items()} if snap.ok else {}
-    if snap.get("week") != week:
-        prev = s.get(f"{base}/board/all")
-        last = {e["id"]: e["r"] for e in ({k: dec(v) for k, v in prev.json().get("fields", {}).items()}.get("entries") or [])} if prev.ok else {}
-        if mode != "pre":
-            last = {}
-        snap = {"week": week, "ranks": last}
-        s.patch(f"{base}/board/snap", json={"fields": {k: enc(v) for k, v in snap.items()}}).raise_for_status()
-    ranks = snap.get("ranks") or {}
-    for e in entries:
-        e["w"] = int(ranks.get(e["id"], 0))
-        e.pop("c")
+    # the fans' consensus: the most popular players at every pick
+    crowd = []
+    for i in range(32):
+        c = {}
+        for _, f in raw:
+            c[f["picks"][i]] = c.get(f["picks"][i], 0) + 1
+        top = sorted(c.items(), key=lambda kv: -kv[1])[:3]
+        crowd.append([{"n": n, "p": round(100 * k / len(raw))} for n, k in top])
+    ones = {}
+    for _, f in raw:
+        ones[f["picks"][0]] = ones.get(f["picks"][0], 0) + 1
+
+    prev = s.get(f"{base}/board/all")
+    prev = {k: dec(v) for k, v in prev.json().get("fields", {}).items()} if prev.ok else {}
+    if mode == "pre":
+        entries = [{"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "u": f.get("edits", 0), "t": f.get("updated", "")} for i, f in raw]
+        entries.sort(key=lambda e: e["t"], reverse=True)
+    else:
+        entries = []
+        for i, f in raw:
+            sc, ex = score(f["picks"], actual)
+            entries.append({"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "s": sc, "x": ex, "c": f.get("created", "")})
+        entries.sort(key=lambda e: (-e["s"], -e["x"], e["c"]))
+        rank = 0
+        for k, e in enumerate(entries):
+            if k == 0 or (e["s"], e["x"]) != (entries[k - 1]["s"], entries[k - 1]["x"]):
+                rank = k + 1
+            e["r"] = rank
+        # "w": your rank before the newest pick (kept while the same pick count is re-run)
+        if prev.get("mode") in ("live", "final") and prev.get("made") == made:
+            before = prev.get("before") or {}
+        elif prev.get("mode") in ("live", "final"):
+            before = {e["id"]: e["r"] for e in prev.get("entries") or []}
+        else:
+            before = {}
+        for e in entries:
+            e["w"] = int(before.get(e["id"], 0))
+            e.pop("c")
 
     doc = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-           "mode": mode, "count": len(entries), "target": target, "actual": actual, "entries": entries[:8000]}
+           "mode": mode, "made": made, "count": len(entries), "actual": actual, "crowd": crowd,
+           "ones": [{"n": n, "p": round(100 * k / max(1, len(raw)))} for n, k in sorted(ones.items(), key=lambda kv: -kv[1])[:5]],
+           "entries": entries[:6000]}
+    if mode != "pre":
+        doc["before"] = before
     w = s.patch(f"{base}/board/all", json={"fields": {k: enc(v) for k, v in doc.items()}})
     w.raise_for_status()
     print(f"Board: {len(entries)} entries, mode {mode}, {made} real picks in.")
-    for e in entries[:10]:
-        print(f"  #{e['r']} {e['n']}: {e['s']} ({e['x']} exact)")
 
 
 if __name__ == "__main__":
