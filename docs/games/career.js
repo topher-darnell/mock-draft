@@ -848,6 +848,7 @@
     for (const a of aw) m.awards.push({ y: S.year, a });
     const AW_SP = { "First-team All-Pro": 5, "Pro Bowl": 3, MVP: 8, "Offensive Player of the Year": 5, "Defensive Player of the Year": 5, "Offensive Rookie of the Year": 4, "Defensive Rookie of the Year": 4 };
     const earned = aw.reduce((n, a) => n + (AW_SP[a] || 0), 0) + (S.po.out === "Won the Super Bowl" ? 5 : 0);
+    try { window.BHG && BHG.countEvent(S.po.out === "Won the Super Bowl" ? "career-season-sb" : "career-season", "Career season finished"); } catch (e) { /* ignore */ }
     S.awSP = addSP(earned);
     const r = S.rec[m.team];
     m.seasons.push({ y: S.year, t: m.team, age: m.age, r: m.rating, st: Object.assign({}, m.sea), rec: `${r[0]}-${r[1]}`, res: S.po.out || (S.po.champ === m.team ? "Won the Super Bowl" : ""), aw });
@@ -929,6 +930,7 @@
   }
   function retire() {
     S.phase = "retired";
+    try { window.BHG && BHG.countEvent("career-retire", "Career retired"); } catch (e) { /* ignore */ }
     const h = hofScore();
     S.hof = h >= 110 ? "First-ballot Hall of Famer" : h >= 75 ? "Hall of Famer" : h >= 50 ? "Hall of Very Good" : "Solid career";
     S.hofScore = h;

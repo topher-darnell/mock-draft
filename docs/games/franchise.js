@@ -955,6 +955,7 @@
     const r = rec[me];
     const div = ranked(DIVS[DIV_OF[me]], rec);
     let result, mood, short_;
+    try { window.BHG && BHG.countEvent(po.champ === me ? "franchise-season-sb" : "franchise-season", "Franchise season finished"); } catch (e) { /* ignore */ }
     if (po.champ === me) { result = "Super Bowl champions"; mood = "happy"; short_ = "won the Super Bowl"; }
     else if (!seed) { result = "Missed the playoffs"; mood = r.w <= 5 ? "angry" : "disappointed"; short_ = "missed the playoffs"; }
     else {

@@ -59,7 +59,7 @@
     counts[id] = counts[id] || { a: 0, b: 0 };
     counts[id][side]++;                                  // show it right away
     render();
-    try { window.BHG && BHG.countEvent("vote", "Voted on a matchup"); } catch (err) { /* ignore */ }
+    try { if (window.BHG) BHG.countEvent("vote", "Voted on a matchup"); else if (window.BHGXP) BHGXP.earn("vote"); } catch (err) { /* ignore */ }
     try { const P = window.Capacitor && Capacitor.Plugins; P && P.Haptics && P.Haptics.impact({ style: "LIGHT" }); } catch (err) { /* ignore */ }
     if (!(await cast(id, side))) return;
     counts[id] = await load(id);

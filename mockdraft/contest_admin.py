@@ -29,7 +29,8 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
         let d = request.resource.data;
         return request.auth != null && request.auth.uid == uid
           && request.time < timestamp.date(2027, 4, 30)
-          && d.keys().hasOnly(['name', 'picks', 'edits', 'log', 'created', 'updated'])
+          && d.keys().hasOnly(['name', 'picks', 'edits', 'log', 'look', 'created', 'updated'])
+          && (!('look' in d) || (d.look is string && d.look.size() <= 40))
           && d.name is string && d.name.size() >= 2 && d.name.size() <= 20
           && d.picks is list && d.picks.size() == 32
           && d.edits is int && d.log is list && d.log.size() <= 40
@@ -192,7 +193,7 @@ def board():
             if len(f.get("picks", [])) != 32:
                 continue
             sc, ex = score(f["picks"], against)
-            entries.append({"id": d["name"].rsplit("/", 1)[1], "n": f["name"], "s": sc, "x": ex, "c": f.get("created", "")})
+            entries.append({"id": d["name"].rsplit("/", 1)[1], "n": f["name"], "s": sc, "x": ex, "a": str(f.get("look") or "")[:40], "c": f.get("created", "")})
         token = j.get("nextPageToken")
         if not token:
             break

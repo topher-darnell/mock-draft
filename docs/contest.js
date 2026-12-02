@@ -97,10 +97,11 @@
   async function saveEntry(name, picks, log, isNew) {
     const a = await auth(true);
     const edits = isNew ? 0 : (entry.edits || 0) + 1;
-    const fields = enc({ name, picks, edits, log }).mapValue.fields;
+    const look = window.BHGXP ? BHGXP.code() : "";
+    const fields = enc({ name, picks, edits, log, look }).mapValue.fields;
     const write = {
       update: { name: DOC("contest/" + a.uid), fields },
-      updateMask: { fieldPaths: ["name", "picks", "edits", "log"] },
+      updateMask: { fieldPaths: ["name", "picks", "edits", "log", "look"] },
       updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }],
       currentDocument: { exists: !isNew },
     };
@@ -253,7 +254,7 @@
       : "If the draft were today: everyone scored against the experts' consensus mock. Resets on draft night.";
     box.innerHTML = `<p class="ct-note">${title}</p>
       <table class="ct-table"><thead><tr><th>#</th><th>Name</th><th>${md === "pre" ? "Match" : "Points"}</th><th>${md === "pre" ? "Week" : "Exact"}</th></tr></thead><tbody>
-      ${list.map((x) => `<tr class="${mine && x.id === mine.id ? "you" : ""}"><td>${x.r === 1 ? "👑" : x.r}</td><td>${esc(x.n)}${mine && x.id === mine.id ? ' <em class="vt-tag">YOU</em>' : ""}</td><td>${x.s}</td>
+      ${list.map((x) => `<tr class="${mine && x.id === mine.id ? "you" : ""}"><td>${x.r === 1 ? "👑" : x.r}</td><td>${x.a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(x.a), 26)}</span>` : ""}${esc(x.n)}${mine && x.id === mine.id ? ' <em class="vt-tag">YOU</em>' : ""}</td><td>${x.s}</td>
         <td>${md === "pre" ? (x.w && x.w !== x.r ? `<span class="${x.w > x.r ? "up" : "down"}">${x.w > x.r ? "▲" : "▼"}${Math.abs(x.w - x.r)}</span>` : "–") : x.x}</td></tr>`).join("")}
       </tbody></table>
       <p class="ct-foot">${Number(board.count).toLocaleString()} entries · updated ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;

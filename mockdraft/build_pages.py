@@ -37,7 +37,7 @@ CSS_V, GM_V, SITE_JS_V = "160", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "53"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
 
@@ -58,7 +58,7 @@ NAV_GROUPS = [
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
                  ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
     ("my-team.html", "My Team"),
-    ("Games", [("games/", "All games"), ("games/franchise.html", "Franchise"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
+    ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
                ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
     ("Scores & News", [("scores.html", "Scores"), ("news.html", "News"), ("awards.html", "Award odds")]),
@@ -2730,7 +2730,7 @@ def my_team_page():
                 crumbs=[("Fantasy", "fantasy.html"), ("My Team", "my-team.html")], nav="my-team.html")
 
 
-TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft"}
+TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft", "my-gm.html": "games"}
 
 
 def gd_tabs(root="", current="home"):
@@ -3130,7 +3130,7 @@ def vote_section():
       <ol class="vt-list"></ol>
       <a class="vt-more" href="fantasy-start-sit.html">Compare any players →</a>
       <script type="application/json" id="vote-data">{blob}</script>
-      <script src="vote.js?v=2" defer></script>
+      <script src="vote.js?v=3" defer></script>
     </section>
     <!-- home-vote:end -->"""
 
@@ -3557,6 +3557,62 @@ def sitemap(paths):
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 
 
+# ---------- My GM (xp.js on every page) ----------
+XP_V = "1"
+
+
+def my_gm_page():
+    """docs/my-gm.html: build your own big-headed GM; it levels up with XP from everything you do on the site (my-gm.js, xp.js)"""
+    body = """
+    <section class="mg-hero">
+      <div class="mg-av" id="mg-av"></div>
+      <div class="mg-info">
+        <p class="eyebrow">YOUR BIG HEAD GM</p>
+        <h1 id="mg-lv">Level 1</h1>
+        <div class="mg-track"><u id="mg-bar"></u></div>
+        <p class="mg-xp" id="mg-xp"></p>
+        <p class="mg-streak" id="mg-streak"></p>
+        <p class="mg-next" id="mg-next"></p>
+        <button class="mg-random" id="mg-random">🎲 Random look</button>
+      </div>
+    </section>
+    <h2 class="mg-h2">Make your GM</h2>
+    <div class="in-chips mg-tabs" id="mg-tabs"></div>
+    <div class="mg-opts" id="mg-opts"></div>
+    <div class="mg-cols">
+      <section><h2 class="mg-h2">How to earn XP</h2><ul class="mg-how" id="mg-how"></ul></section>
+      <section><h2 class="mg-h2">Recent XP</h2><ul class="mg-log" id="mg-log"></ul>
+        <p class="mg-note">Your GM and XP are saved on this device. Level up to unlock new gear. Keep your streak alive for the rarest backgrounds.</p></section>
+    </div>"""
+    return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
+                "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
+                f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
+                scripts=("my-gm.js?v=1",), og_title="My GM: level up your Big Head GM")
+
+
+def add_xp_everywhere():
+    """xp.js goes right before the GoatCounter tag on every page, so every counted event also earns XP"""
+    n = 0
+    for dirpath, _, files in os.walk(DOCS):
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            path = os.path.join(dirpath, f)
+            with open(path, encoding="utf-8") as fh:
+                old = fh.read()
+            if "data-goatcounter=" not in old:
+                continue
+            depth = os.path.relpath(path, DOCS).count(os.sep)
+            tag = f'<script src="{"../" * depth}xp.js?v={XP_V}"></script>'
+            new = re.sub(r'<script src="[^"]*xp\.js[^"]*"></script>\s*', "", old)
+            new = new.replace("<script data-goatcounter=", tag + "\n  <script data-goatcounter=", 1)
+            if new != old:
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(new)
+                n += 1
+    return n
+
+
 # ---------- Lock-your-mock contest ----------
 CONTEST_LOCK = "2027-04-30T00:00:00Z"      # round 1 starts Thu Apr 29, 2027, 8pm ET (Washington, D.C.)
 
@@ -3648,11 +3704,11 @@ def contest_page():
     return page("contest.html", "Lock Your Mock: 2027 NFL Mock Draft Contest | Big Head GM",
                 "Lock in your 2027 first-round mock draft, update it weekly, and get scored live on draft night. Free, no sign-up. Can you be the Best Mocker in America?",
                 f'<main class="wrap ct">{body}</main>', crumbs=[("Mock contest", "contest.html")], nav="contest.html",
-                scripts=("contest.js?v=1",), og_title="Lock your mock: the 2027 mock draft contest")
+                scripts=("contest.js?v=2",), og_title="Lock your mock: the 2027 mock draft contest")
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "contest.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -3665,6 +3721,7 @@ def main():
     write("awards.html", awards_page())
     write("experts.html", experts_page())
     write("contest.html", contest_page())
+    write("my-gm.html", my_gm_page())
     write("fantasy.html", fantasy_page())
     write("fantasy-draft.html", fantasy_draft_page())
     write("fantasy-trade.html", fantasy_trade_page())
@@ -3691,6 +3748,7 @@ def main():
     paths += nfl_profiles()
     sitemap(paths)
     refresh_navs()
+    add_xp_everywhere()
     print(f"Built {len(players)} player pages, {len(team_names)} team pages, the odds page, the games pages and sitemap.xml ({len(paths)} pages)")
 
 
