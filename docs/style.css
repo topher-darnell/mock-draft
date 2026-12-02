@@ -4443,3 +4443,20 @@ html.intro-pending body > :not(#bhg-intro) { visibility: hidden; }
 .ct-field { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .ct-field li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--card); border-radius: 10px; font-size: 14px; }
 .ct-field li span:last-child { margin-left: auto; color: var(--muted); font-size: 12px; }
+.ct-sort { display: flex; gap: 6px; margin: 4px 0 10px; }
+.ct-mocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ct-mock { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.ct-mock-top { display: flex; align-items: center; gap: 10px; }
+.ct-mock-who { flex: 1; min-width: 0; display: grid; }
+.ct-mock-who b { font-size: 16px; }
+.ct-mock-who span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-like { flex: none; font: inherit; font-weight: 900; font-size: 15px; min-width: 64px; min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+.ct-like.on { border-color: #F2876B; background: #3A1A12; }
+.ct-like.own { display: grid; place-items: center; color: var(--muted); }
+.ct-more { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 8px 0 0; cursor: pointer; }
+.ct-mini { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 2px; }
+@media (min-width: 640px) { .ct-mini { grid-template-columns: 1fr 1fr; column-gap: 16px; } }
+.ct-mini li { display: grid; grid-template-columns: 24px 70px 1fr; gap: 6px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ct-mini span { color: var(--accent); font-weight: 900; }
+.ct-mini em { font-style: normal; color: var(--muted); font-size: 12px; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-showmore { width: 100%; margin-top: 6px; }

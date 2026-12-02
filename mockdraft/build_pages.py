@@ -3663,7 +3663,7 @@ def contest_page():
       <h1>Lock your <span>mock</span> 🔒</h1>
       <p class="ct-sub">Make your first-round mock. Lock it in. Update it once a week until the draft.
         On draft night we score every entry live, pick by pick. Top of the board is the <b>Best Mocker in America</b>.</p>
-      <div class="ct-stats"><div><b id="ct-count">—</b><span>entries</span></div><div><b id="ct-clock">—</b><span>until mocks lock</span></div><div><b id="ct-rank">—</b><span>rankings start</span></div></div>
+      <div class="ct-stats"><div><b id="ct-count">—</b><span>entries</span></div><div><b id="ct-clock">—</b><span>until mocks lock</span></div><div><b id="ct-rank">—</b><span>leaderboard opens</span></div></div>
     </section>
     <div class="ct-tabs" role="tablist">
       <button class="filter active" data-tab="mine" role="tab" aria-selected="true">My mock</button>
@@ -3678,6 +3678,7 @@ def contest_page():
         <li><b>Make your mock.</b> Pick a player for all 32 first-round picks. Start from our mock, the experts' consensus, or a blank sheet.</li>
         <li><b>Lock it in.</b> Pick a name for the leaderboard (no email, no sign-up).</li>
         <li><b>Update once a week.</b> Every update gets a change log, and you see how many fans agree with each pick. Mocks lock for good when round 1 starts: Thursday, April 29, 2027, 8pm ET.</li>
+        <li><b>Like other mocks.</b> Browse everyone's mocks and like the best ones.</li>
         <li><b>Draft night.</b> Every real pick is scored live against every entry.</li>
       </ol>
       <h3>Points for each of your 32 picks</h3>
@@ -3688,7 +3689,7 @@ def contest_page():
         <tr><td><b>1</b></td><td>Your player still went in round 1</td></tr>
       </tbody></table>
       <p>Most points wins (160 is perfect). Ties go to more exact picks, then to whoever locked in first.</p>
-      <p><b>No rankings before the draft.</b> Nobody gets scored until real picks happen, so you can't copy the experts (or anyone) to the top. Until then the Leaderboard tab shows the field and the fans' mock: the most popular player at every pick, so you can see which of your picks are hot takes.</p>
+      <p><b>The leaderboard opens on draft night.</b> Until then, check out everyone's mocks in the All mocks tab and like your favorites. The most-liked mocks rise to the top.</p>
       <p>Picks are scored by pick number. The team next to each pick follows the current standings, so it will move around until the season ends.</p>
       <p>Your entry is saved to this browser (or the app). If you clear your browsing data, you lose access to it.</p>
     </section>
@@ -3704,7 +3705,7 @@ def contest_page():
     return page("contest.html", "Lock Your Mock: 2027 NFL Mock Draft Contest | Big Head GM",
                 "Lock in your 2027 first-round mock draft, update it weekly, and get scored live on draft night. Free, no sign-up. Can you be the Best Mocker in America?",
                 f'<main class="wrap ct">{body}</main>', crumbs=[("Mock contest", "contest.html")], nav="contest.html",
-                scripts=("contest.js?v=3",), og_title="Lock your mock: the 2027 mock draft contest")
+                scripts=("contest.js?v=4",), og_title="Lock your mock: the 2027 mock draft contest")
 
 
 def main():

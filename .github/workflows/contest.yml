@@ -1,6 +1,6 @@
 # Lock-your-mock contest (contest.html).
 # setup: adds the contest's Firestore security rules (keeping the existing ones) and turns on anonymous sign-in.
-# board: scores every entry and writes the public leaderboard. Every 3 hours, and right away when
+# board: scores every entry and writes the public leaderboard. Every hour, and right away when
 #        draft_results_2027.csv changes on draft night.
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT (the same one the phone alerts use).
 name: Mock contest
@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths: [mockdraft/draft_results_2027.csv, mockdraft/contest_target.json, mockdraft/contest_admin.py, .github/workflows/contest.yml]
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 concurrency:

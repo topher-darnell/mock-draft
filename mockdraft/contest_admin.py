@@ -45,6 +45,24 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
     match /board/{doc} {
       allow read: if true;
     }
+    // likes on contest mocks: likes/<entry id> = {n}, and likes/<entry id>/by/<fan id> marks who liked it (one each)
+    match /likes/{id} {
+      function by() { return /databases/$(database)/documents/likes/$(id)/by/$(request.auth.uid); }
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1
+        && !exists(by()) && existsAfter(by());
+      allow update: if request.auth != null && request.resource.data.keys().hasOnly(['n']) && (
+        (request.resource.data.n == resource.data.n + 1 && !exists(by()) && existsAfter(by())) ||
+        (request.resource.data.n == resource.data.n - 1 && exists(by()) && !existsAfter(by())));
+      match /by/{uid} {
+        function cnt() { return /databases/$(database)/documents/likes/$(id); }
+        allow get: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.size() == 0
+          && getAfter(cnt()).data.n == (exists(cnt()) ? get(cnt()).data.n : 0) + 1;
+        allow delete: if request.auth != null && request.auth.uid == uid
+          && getAfter(cnt()).data.n == get(cnt()).data.n - 1;
+      }
+    }
     // contest:end
 """
 
@@ -207,11 +225,27 @@ def board():
     for _, f in raw:
         ones[f["picks"][0]] = ones.get(f["picks"][0], 0) + 1
 
+    likes, token = {}, None
+    while True:
+        r = s.get(f"{base}/likes", params={"pageSize": 300, **({"pageToken": token} if token else {})})
+        if not r.ok:
+            break
+        j = r.json()
+        for d in j.get("documents", []):
+            likes[d["name"].rsplit("/", 1)[1]] = int(dec(d.get("fields", {}).get("n", {"integerValue": "0"})) or 0)
+        token = j.get("nextPageToken")
+        if not token:
+            break
+
     prev = s.get(f"{base}/board/all")
     prev = {k: dec(v) for k, v in prev.json().get("fields", {}).items()} if prev.ok else {}
     if mode == "pre":
-        entries = [{"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "u": f.get("edits", 0), "t": f.get("updated", "")} for i, f in raw]
+        entries = [{"id": i, "n": f["name"], "a": str(f.get("look") or "")[:40], "u": f.get("edits", 0), "t": f.get("updated", ""),
+                    "l": max(0, likes.get(i, 0)), "p": f["picks"]} for i, f in raw]
         entries.sort(key=lambda e: e["t"], reverse=True)
+        entries.sort(key=lambda e: -e["l"])                 # most liked first, newest first within a tie
+        for e in entries[700:]:                              # keep the board under Firestore's 1 MB limit
+            e.pop("p")
     else:
         entries = []
         for i, f in raw:

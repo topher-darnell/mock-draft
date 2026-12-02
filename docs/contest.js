@@ -111,6 +111,19 @@
     return loadEntry();
   }
 
+  // likes: likes/<entry id> counts them; likes/<entry id>/by/<you> makes sure it's one like each
+  const LIKE_KEY = "bhg-contest-likes";
+  const myLikes = () => new Set(store.get(LIKE_KEY) || []);
+  const likeDelta = {};
+  async function sendLike(id, on) {
+    const a = await auth(true);
+    const by = DOC(`likes/${id}/by/${a.uid}`);
+    const writes = [{ transform: { document: DOC(`likes/${id}`), fieldTransforms: [{ fieldPath: "n", increment: { integerValue: on ? "1" : "-1" } }] } },
+      on ? { update: { name: by, fields: {} }, currentDocument: { exists: false } } : { delete: by, currentDocument: { exists: true } }];
+    const r = await fetch(`${BASE}:commit`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.token }, body: JSON.stringify({ writes }) });
+    return r.ok;
+  }
+
   async function loadBoard() {
     if (!ON) return null;
     try {
@@ -147,7 +160,9 @@
     const m = me();
     const pre = mode() === "pre";
     $("ct-rank").innerHTML = pre ? "Apr 29" : m ? `#${m.r}${moveTag(m)}` : "—";
-    $("ct-rank").nextElementSibling.textContent = pre ? "rankings start" : "your rank";
+    $("ct-rank").nextElementSibling.textContent = pre ? "leaderboard opens" : "your rank";
+    const tb = document.querySelector('.ct-tabs [data-tab="board"]');
+    if (tb) tb.textContent = pre ? "All mocks" : "Leaderboard";
   }
   function moveTag(m) {
     if (!m.w || m.w === m.r) return "";
@@ -203,9 +218,11 @@
       head = `<p class="ct-note"><b>${esc(entry.name)}</b> · locked ${day(Date.parse(entry.created))}${entry.edits ? ` · ${entry.edits} update${entry.edits === 1 ? "" : "s"}` : ""}</p>
         ${(() => {
           const ag = entry.picks.map((n, i) => agree(i, n));
-          if (ag[0] == null || board.count < 2) return `<div class="ct-me"><div><b>${board ? Number(board.count || 0).toLocaleString() : "—"}</b><span>mocks locked so far</span></div><div><b>Apr 29</b><span>rankings start on draft night</span></div></div>`;
+          const mine = (board && board.entries || []).find((x) => x.id === entry.uid);
+          const likesLine = mine ? `<p class="ct-note">❤️ <b>${mine.l || 0}</b> like${mine.l === 1 ? "" : "s"} on your mock</p>` : "";
+          if (ag[0] == null || board.count < 2) return likesLine + `<div class="ct-me"><div><b>${board ? Number(board.count || 0).toLocaleString() : "—"}</b><span>mocks locked so far</span></div><div><b>Apr 29</b><span>rankings start on draft night</span></div></div>`;
           const avg = Math.round(ag.reduce((a, b) => a + b, 0) / 32), hot = ag.filter((x) => x < 10).length;
-          return `<div class="ct-me"><div><b>${avg}%</b><span>of fans agree with your picks, on average</span></div><div><b>🌶️ ${hot}</b><span>hot take${hot === 1 ? "" : "s"}: picks under 10% of fans made</span></div></div>`;
+          return likesLine + `<div class="ct-me"><div><b>${avg}%</b><span>of fans agree with your picks, on average</span></div><div><b>🌶️ ${hot}</b><span>hot take${hot === 1 ? "" : "s"}: picks under 10% of fans made</span></div></div>`;
         })()}
         ${locked() ? "" : canUpdate() ? `<button class="ct-lock" id="ct-edit">✏️ Make this week's update</button>` : `<p class="ct-wait">Your next update opens <b>${day(nextOpen())}</b>.</p>`}`;
     } else {
@@ -266,19 +283,33 @@
   }
 
   // before the draft: the field and what the fans think (no rankings)
+  let mocksSort = "liked", mocksShown = 20;
+  const openMocks = new Set();
   function fieldHTML() {
-    const av = (a) => a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(a), 26)}</span>` : "";
-    const c = crowd();
+    const av = (a) => a && window.BHGXP ? `<span class="ct-av">${BHGXP.svg(BHGXP.decode(a), 30)}</span>` : "";
+    const c = crowd(), liked = myLikes();
+    const likesOf = (x) => Math.max(0, (x.l || 0) + (likeDelta[x.id] || 0));
+    let list = (board.entries || []).filter((x) => Array.isArray(x.p));
+    list = mocksSort === "liked" ? list.slice().sort((x, y) => likesOf(y) - likesOf(x)) : list.slice().sort((x, y) => String(y.t).localeCompare(String(x.t)));
+    const mocks = list.slice(0, mocksShown).map((x) => {
+      const mine = entry && x.id === entry.uid, on = liked.has(x.id), open = openMocks.has(x.id);
+      return `<li class="ct-mock">
+        <div class="ct-mock-top">${av(x.a)}<div class="ct-mock-who"><div><b>${esc(x.n)}</b>${mine ? ' <em class="vt-tag">YOU</em>' : ""}</div><span>#1: ${esc(x.p[0])}${x.u ? ` · ${x.u} update${x.u === 1 ? "" : "s"}` : ""}</span></div>
+          ${mine ? `<span class="ct-like own">❤️ ${likesOf(x)}</span>` : `<button class="ct-like${on ? " on" : ""}" data-like="${esc(x.id)}" aria-pressed="${on}">${on ? "❤️" : "🤍"} ${likesOf(x)}</button>`}</div>
+        <button class="ct-more" data-open="${esc(x.id)}">${open ? "Hide picks" : "See all 32 picks"}</button>
+        ${open ? `<ol class="ct-mini">${x.p.map((n, i) => `<li><span>${i + 1}</span><em>${esc(nick(D.order[i] || ""))}</em><b>${esc(n)}</b></li>`).join("")}</ol>` : ""}
+      </li>`;
+    }).join("");
     const ones = (board.ones || []).map((o) => `<li><b>${esc(o.n)}</b><span>${o.p}%</span><i><u style="width:${o.p}%"></u></i></li>`).join("");
     const fans = c ? c.map((top, i) => top[0] ? `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span>
       <span class="ct-slot ro"><b>${esc(top[0].n)}</b><span>${top[0].p}% of fans${top[1] ? ` · next: ${esc(top[1].n)} ${top[1].p}%` : ""}</span></span></li>` : "").join("") : "";
-    const list = (board.entries || []).slice(0, 60).map((x) => `<li>${av(x.a)}<b>${esc(x.n)}</b>${entry && x.id === entry.uid ? ' <em class="vt-tag">YOU</em>' : ""}<span>${x.u ? `${x.u} update${x.u === 1 ? "" : "s"}` : "locked in"}</span></li>`).join("");
-    return `<div class="ct-wait"><b>Rankings start on draft night.</b> Until then nobody is scored, so there's no copying your way to the top. Every real pick on April 29 scores every mock live.</div>
-      ${ones ? `<h3 class="ct-h3">Fans' #1 pick</h3><ul class="ct-ones">${ones}</ul>` : ""}
-      ${fans ? `<h3 class="ct-h3">The fans' mock</h3><p class="ct-note">The most popular player at every pick, from ${Number(board.count).toLocaleString()} locked mocks.</p><ol class="ct-list">${fans}</ol>` : ""}
-      <h3 class="ct-h3">The field · ${Number(board.count).toLocaleString()} mocks locked</h3>
-      <ul class="ct-field">${list || "<li>Nobody yet. Be the first!</li>"}</ul>
-      <p class="ct-foot">Updated ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;
+    return `<div class="ct-wait"><b>The leaderboard opens on draft night.</b></div>
+      <div class="ct-sort"><button class="filter${mocksSort === "liked" ? " active" : ""}" data-sort="liked">❤️ Most liked</button><button class="filter${mocksSort === "new" ? " active" : ""}" data-sort="new">🆕 Newest</button></div>
+      <ul class="ct-mocks">${mocks || "<li class='ct-note'>No mocks yet. Be the first!</li>"}</ul>
+      ${list.length > mocksShown ? `<button class="ct-cancel ct-showmore" data-more="1">Show more mocks</button>` : ""}
+      ${ones && board.count >= 2 ? `<h3 class="ct-h3">Fans' #1 pick</h3><ul class="ct-ones">${ones}</ul>` : ""}
+      ${fans && board.count >= 2 ? `<h3 class="ct-h3">The fans' mock</h3><p class="ct-note">The most popular player at every pick, from ${Number(board.count).toLocaleString()} mocks.</p><ol class="ct-list">${fans}</ol>` : ""}
+      <p class="ct-foot">${Number(board.count).toLocaleString()} mocks · likes update every hour · ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;
   }
 
   // ---------- the player picker ----------
@@ -391,6 +422,24 @@
       document.querySelectorAll(".ct-tabs .filter").forEach((b) => { const on = b === t; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
       ["mine", "board", "how"].forEach((k) => { $("ct-" + k).hidden = k !== t.dataset.tab; });
       if (t.dataset.tab === "board") renderBoard();
+      return;
+    }
+    if (t.dataset.sort) { mocksSort = t.dataset.sort; mocksShown = 20; renderBoard(); return; }
+    if (t.dataset.more) { mocksShown += 20; renderBoard(); return; }
+    if (t.dataset.open) { const id = t.dataset.open; openMocks.has(id) ? openMocks.delete(id) : openMocks.add(id); renderBoard(); return; }
+    if (t.dataset.like) {
+      const id = t.dataset.like, set = myLikes(), on = !set.has(id);
+      if (!ON || locked()) return;
+      on ? set.add(id) : set.delete(id);
+      store.set(LIKE_KEY, [...set]);
+      likeDelta[id] = (likeDelta[id] || 0) + (on ? 1 : -1);
+      renderBoard();
+      if (on) { count("contest-like", "Liked a contest mock"); try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && C.Haptics.impact({ style: "LIGHT" }); } catch (e) { /* ignore */ } }
+      sendLike(id, on).then((ok) => {
+        if (ok) return;
+        const s2 = myLikes(); on ? s2.delete(id) : s2.add(id); store.set(LIKE_KEY, [...s2]);
+        likeDelta[id] -= on ? 1 : -1; renderBoard();
+      }).catch(() => { /* offline: keep it local */ });
       return;
     }
     if (t.dataset.start) {
