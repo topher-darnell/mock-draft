@@ -4626,3 +4626,7 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cr-pick-col b, .cr-pick-col > span:last-child { grid-column: 2; }
 .pr-cover { max-width: none; }
 .pr-shell .pr-hero { max-width: 100%; }
+.cr-pick-pro { overflow: hidden; }
+.cr-pick-pro .cr-pick-ico { grid-row: 2 / 4; }
+.cr-pick-pro b, .cr-pick-pro > span:last-child { grid-column: 2; }
+.cr-procover { display: block; width: 100%; height: auto; border-radius: 16px; margin-bottom: 12px; aspect-ratio: 16 / 9; object-fit: cover; }
