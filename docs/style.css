@@ -4648,3 +4648,4 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
   .cr-choose .cr-pick-img { aspect-ratio: 16 / 9; }
   .cr-choose .cr-pick > span:last-child { font-size: 15px; }
 }
+.cr-pick b { color: var(--text); }
