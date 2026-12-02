@@ -58,7 +58,7 @@ NAV_GROUPS = [
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
                  ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
     ("my-team.html", "My Team"),
-    ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
+    ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
                ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
     ("Scores & News", [("scores.html", "Scores"), ("news.html", "News"), ("awards.html", "Award odds")]),
@@ -1237,6 +1237,12 @@ def games_pages():
     </div>
     <h2 class="home-h2 gh-h2">More games</h2>
     <div class="gh-grid">
+      <a class="gh-card" href="process.html">
+        <span class="gh-art gh-pr" aria-hidden="true"><b style="background:#9E1B32">ALA</b><b style="background:#BB0000">OSU</b><b style="background:#BF5700">TEX</b><b style="background:#0C2340">ND</b></span>
+        <span class="gh-text"><b>The Process <em class="fx-new">NEW</em></b>
+          <span>College football dynasty: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.</span>
+          <span class="pg-go">Play →</span></span>
+      </a>
       <a class="gh-card" href="career.html">
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Detroit Lions", "happy", 60, "gh-gm")}{gm_tag("Dallas Cowboys", "shocked", 60, "gh-gm")}{gm_tag("Green Bay Packers", "focused", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Career</b>
@@ -1387,6 +1393,23 @@ def games_pages():
     write("games/career.html", page("games/career.html", "Career: Create a Player and Play a Whole NFL Career · Big Head GM",
           "Career is a free NFL game: create a player, get drafted, play week by week, win awards, sign contracts, chase real NFL records and retire into the Hall of Fame.",
           career, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/career.js?v={CAREER_V}"), body_class="info-page game-page"))
+
+    # The Process: a college football dynasty (games/process.js). Year one uses the real 2027 prospects on their schools.
+    pdata = {"players": [[p["name"], p["position"], p["college"], p["rank"], p.get("year", ""),
+                          round((p.get("expert") or {}).get("avg") or (p.get("adp") or {}).get("avg") or p["rank"], 1)] for p in players],
+             "order": [s_["team"] for s_ in json.load(open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8"))[:32]]}
+    process = f"""
+    <div class="gm-shell fr-shell pr-shell">
+      <div class="gm-top">
+        <div><p class="eyebrow">BIG HEAD GM GAMES</p><h1 class="gm-title">The Process</h1></div>
+        <a class="gm-exit" href="./">All games</a>
+      </div>
+      <div id="pr-app"><p class="in-note">Loading 68 programs…</p></div>
+      <script type="application/json" id="pr-data">{json.dumps(pdata, separators=(",", ":")).replace("</", "<\\/")}</script>
+    </div>"""
+    write("games/process.html", page("games/process.html", "The Process: College Football Dynasty Game · Big Head GM",
+          "The Process is a free college football dynasty game: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.",
+          process, nav="games/", scripts=(f"games/process.js?v={PROCESS_V}",), body_class="info-page game-page", og_title="The Process: college football dynasty"))
 
 
 # ---------- GOATle (the daily guess-the-legend game) ----------
@@ -3608,7 +3631,8 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "1"
+XP_V = "2"
+PROCESS_V = "1"
 
 
 def my_gm_page():
@@ -3764,7 +3788,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))

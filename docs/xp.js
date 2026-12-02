@@ -31,6 +31,8 @@
     [/^career-season-sb$/, 60, 3, "Career: won the Super Bowl"],
     [/^career-season$/, 30, 5, "Career: finished a season"],
     [/^career-retire$/, 50, 2, "Career: retired"],
+    [/^process-title$/, 80, 3, "The Process: national title"],
+    [/^process-season$/, 30, 5, "The Process: finished a season"],
     [/^franchise-season-sb$/, 60, 3, "Franchise: won the Super Bowl"],
     [/^franchise-season$/, 25, 5, "Franchise: finished a season"],
   ];
