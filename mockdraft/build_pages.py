@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-CSS_V, GM_V, SITE_JS_V = "154", "6", "2"
+CSS_V, GM_V, SITE_JS_V = "155", "6", "2"
 CAREER_V = "56"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
@@ -3271,9 +3271,10 @@ def home_blocks():
       <div class="wrap">
         <div class="gd-home">{lineup_card()}{gd_tools()}
         </div>
-        {home_news()}
-        {home_scores()}
+        <div class="hd-blk hd-news">{home_news()}
+        {home_scores()}</div>
 
+        <div class="hd-blk hd-games">
         <div class="home-h2-row">
           <h2 class="home-h2">More free games</h2>
           <a class="section-note nw-all" href="games/">All games →</a>
@@ -3306,9 +3307,11 @@ def home_blocks():
             <span class="pg-go">Play →</span>
           </a>
         </div>
+        </div>
 
-        {home_startem()}
+        <div class="hd-blk hd-startem">{home_startem()}</div>
 
+        <div class="hd-blk hd-mock">
         <div class="home-h2-row hf-head">
           <h2 class="home-h2">2027 mock draft</h2>
           <span class="section-note">All 7 rounds · from {SIMS} simulations</span>
@@ -3320,6 +3323,7 @@ def home_blocks():
           <ol class="hf-list hf-scroll hm-list" id="hm-list">{home_mock()}</ol>
           <p class="hf-foot">At each pick: the player that team takes most often in our simulations who's still on the board.</p>
           <a class="pg-go" href="?start=1">Think you can do better? Run your own mock →</a>
+        </div>
         </div>
         <script>
           (function () {{
@@ -3348,6 +3352,7 @@ def home_blocks():
           }})();
         </script>
 
+        <div class="hd-blk hd-leaders">
         <div class="home-h2-row hf-head">
           <h2 class="home-h2">Fantasy leaders</h2>
           <span class="section-note">PPR · {esc(fantasy.STATS_AS_OF.replace(" of the 2026 season", ""))}</span>
@@ -3357,6 +3362,7 @@ def home_blocks():
           <ol class="hf-list hf-scroll" id="hf-list">{rows}</ol>
           <p class="hf-foot">Ranked by PPR points per game (PPG), {MIN_GP}+ games played. Scroll for more.</p>
           <a class="pg-go" href="fantasy.html">All {len(lead)} players, every scoring format →</a>
+        </div>
         </div>
         <dialog class="pop" id="pop" aria-label="Player">
           <button class="pop-close" id="pop-close" aria-label="Close">✕</button>
