@@ -2611,6 +2611,20 @@ def gameday_data():
         if x[2] in ("QB", "RB", "WR", "TE") and norm(x[0]) not in have:
             have.add(norm(x[0]))
             out.append([x[0], x[1], x[2], slug(x[0]), [0, 0, 0], "", "", "NONE", 0, "", None, None])
+    # players we add by hand (fantasy_manual.csv): practice squad signings and others not on the weekly roster yet.
+    # His first possible week counts as a coin flip (questionable); after that he projects his full number.
+    mpath = os.path.join(HERE, "fantasy_manual.csv")
+    if os.path.exists(mpath):
+        with open(mpath, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                out = [x for x in out if norm(x[0]) != norm(r["name"])]
+                opp = next((x[5] for x in out if x[1] == r["team"] and x[5]), "")
+                mm = next((x[6] for x in out if x[1] == r["team"] and x[5]), "")
+                k = 0 if wk < int(r["first_week"] or wk) or not opp else 0.5 if wk == int(r["first_week"] or wk) else 1
+                proj = [round(float(r[f]) * k, 1) for f in ("std", "half", "ppr")]
+                out.append([r["name"], r["team"], r["pos"], slug(r["name"]), proj, opp, mm, "START" if k else "SIT", -1,
+                            ("Questionable: " if k == 0.5 else "") + r["note"], None, None])
+                ovr[norm(r["name"])] = int(r["ovr"])
     out.sort(key=lambda x: -x[4][2])
     # the next few weeks (this week counts most), PPR, so My Team can compare its players with waiver pickups
     soon = list(range(wk, min(ros["to"], wk + fantasy.WAIVER_WEEKS - 1) + 1))
@@ -2664,7 +2678,7 @@ def lineup_card(ups=2, title="Your team this week"):
             <input type="checkbox" role="switch" aria-label="Game-day alerts"><i aria-hidden="true"></i></label>
           <p class="gd-fine" id="gd-fine">Saved on this phone. No account needed. PPR.</p>
           <script type="application/json" id="gd-data">{data}</script>
-          <script src="gameday.js?v=21" defer></script>
+          <script src="gameday.js?v=22" defer></script>
         </section>"""
 
 

@@ -55,7 +55,7 @@
   function row(p, slot, note) {
     const [n, t, pos, slug, , opp, , call, , why] = p;
     const out = call === "OUT" || call === "BYE";
-    const nameHtml = KD(pos) || NONE(p) ? `<b class="gd-name">${esc(n)}</b>` : `<a class="gd-name" href="fantasy/${slug}.html">${esc(n)}</a>`;
+    const nameHtml = KD(pos) || NONE(p) || p[8] === -1 ? `<b class="gd-name">${esc(n)}</b>` : `<a class="gd-name" href="fantasy/${slug}.html">${esc(n)}</a>`;
     if (editing) {
       return `<li class="gd-p gd-edit-row"><span class="gd-pos ${pos}">${posLabel(pos)}</span><span class="gd-pmain"><span class="gd-nm">${nameHtml}${ovr(p)}</span>` +
         `<span class="gd-meta">${esc(t)}</span></span><button class="gd-x" data-del="${slug}" aria-label="Remove ${esc(n)}">✕</button></li>`;
