@@ -53,7 +53,7 @@ YEAR_NAME = {"RS Senior": "redshirt senior", "RS Junior": "redshirt junior", "RS
 # the site menu: a few groups that open into dropdowns. (href, label) or (group label, [(href, label)])
 NAV_GROUPS = [
     ("", "Home"),
-    ("Draft", [("?start=1", "Mock draft simulator"), ("players/", "Big board"), ("teams/", "Team mocks"), ("experts.html", "Expert mocks"),
+    ("Draft", [("?start=1", "Mock draft simulator"), ("contest.html", "Lock-your-mock contest 🔒"), ("players/", "Big board"), ("teams/", "Team mocks"), ("experts.html", "Expert mocks"),
                ("odds.html", "#1 pick odds"), ("insights.html", "1,000 drafts")]),
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
                  ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
@@ -2730,7 +2730,7 @@ def my_team_page():
                 crumbs=[("Fantasy", "fantasy.html"), ("My Team", "my-team.html")], nav="my-team.html")
 
 
-TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft"}
+TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft"}
 
 
 def gd_tabs(root="", current="home"):
@@ -3351,6 +3351,11 @@ def home_blocks():
             <span class="hd-cta-text"><b>Think you can do better?</b><span>Run your own mock against 31 big-headed GMs. Trade up or down, then get your grade.</span></span>
             <span class="hd-cta-go">Start mock draft</span>
           </a>
+          <a class="hd-cta hd-cta-ct" href="contest.html">
+            <span class="hd-cta-lock" aria-hidden="true">🔒</span>
+            <span class="hd-cta-text"><b>Lock your mock</b><span>Free contest: lock in your first round, update it weekly, get scored live on draft night.</span></span>
+            <span class="hd-cta-go">Enter</span>
+          </a>
           <div class="in-chips hf-chips" id="hm-rounds" aria-label="Round">{"".join(f'<button class="filter{" active" if r_ == 1 else ""}" data-round="{r_}" aria-pressed="{"true" if r_ == 1 else "false"}" aria-label="Round {r_}">R{r_}</button>' for r_ in range(1, 8))}</div>
           <label class="hm-team-pick"><span class="hm-team-label">Or pick a team to see its full 7-round mock</span>
             <select id="hm-team"><option value="">🏈 Choose a team</option>{"".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in team_names)}</select></label>
@@ -3552,8 +3557,102 @@ def sitemap(paths):
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 
 
+# ---------- Lock-your-mock contest ----------
+CONTEST_LOCK = "2027-04-30T00:00:00Z"      # round 1 starts Thu Apr 29, 2027, 8pm ET (Washington, D.C.)
+
+
+def contest_target():
+    """the experts' consensus first round: everyone's average pick across the latest expert mocks
+    (a mock that leaves a player out counts as pick 40). Pre-draft standings are scored against this."""
+    rows = read_csv("expert_mocks.csv")
+    mocks = {}
+    for r in rows:
+        if int(r["pick"]) <= 32:
+            mocks.setdefault((r["analyst"], r["date"]), {})[r["player"]] = int(r["pick"])
+    latest = {}
+    for (a, d), picks in mocks.items():
+        if a not in latest or d > latest[a][0]:
+            latest[a] = (d, picks)
+    sets = [p for _, p in latest.values()]
+    names = {n for p in sets for n in p}
+    avg = {n: sum(p.get(n, 40) for p in sets) / len(sets) for n in names}
+    return [n for n in sorted(names, key=lambda n: (avg[n], n))][:32]
+
+
+def contest_page():
+    """docs/contest.html: lock in your 2027 first-round mock, update it weekly, get scored live on draft night (contest.js)"""
+    cfg_path = os.path.join(HERE, "firebase_web.json")
+    cfg = {}
+    if os.path.exists(cfg_path):
+        with open(cfg_path, encoding="utf-8") as fh:
+            c = json.load(fh)
+        cfg = {"projectId": c["projectId"], "apiKey": c["apiKey"]}
+    target = contest_target()
+    with open(os.path.join(HERE, "contest_target.json"), "w", encoding="utf-8") as fh:   # the board workflow reads this
+        json.dump({"updated": datetime.date.today().isoformat(), "picks": target}, fh, indent=1)
+        fh.write("\n")
+    r1 = [(s_, p) for s_, p in MOCK_LIST if s_["round"] == 1]
+    pool = sorted(players, key=lambda p: p["rank"])[:160]
+    data = {
+        "firebase": cfg, "lock": CONTEST_LOCK,
+        "order": [s_["team"] for s_ in json.load(open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8"))[:32]],
+        "ours": [p["name"] for _, p in r1],
+        "target": target,
+        "players": [[p["name"], p["position"], p["college"], p["rank"], p["slug"]] for p in pool],
+    }
+    blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    body = f"""
+    <section class="ct-hero">
+      <p class="eyebrow">2027 NFL DRAFT · FREE CONTEST</p>
+      <h1>Lock your <span>mock</span> 🔒</h1>
+      <p class="ct-sub">Make your first-round mock. Lock it in. Update it once a week until the draft.
+        On draft night we score every entry live, pick by pick. Top of the board is the <b>Best Mocker in America</b>.</p>
+      <div class="ct-stats"><div><b id="ct-count">—</b><span>entries</span></div><div><b id="ct-clock">—</b><span>until mocks lock</span></div><div><b id="ct-rank">—</b><span>your rank</span></div></div>
+    </section>
+    <div class="ct-tabs" role="tablist">
+      <button class="filter active" data-tab="mine" role="tab" aria-selected="true">My mock</button>
+      <button class="filter" data-tab="board" role="tab" aria-selected="false">Leaderboard</button>
+      <button class="filter" data-tab="how" role="tab" aria-selected="false">How it works</button>
+    </div>
+    <section class="ct-pane" id="ct-mine"><p class="ct-note">Loading…</p></section>
+    <section class="ct-pane" id="ct-board" hidden><p class="ct-note">Loading…</p></section>
+    <section class="ct-pane ct-how" id="ct-how" hidden>
+      <h2>How it works</h2>
+      <ol>
+        <li><b>Make your mock.</b> Pick a player for all 32 first-round picks. Start from our mock, the experts' consensus, or a blank sheet.</li>
+        <li><b>Lock it in.</b> Pick a name for the leaderboard (no email, no sign-up).</li>
+        <li><b>Update once a week.</b> Every update gets graded, and you see how far you moved on the board. Mocks lock for good when round 1 starts: Thursday, April 29, 2027, 8pm ET.</li>
+        <li><b>Draft night.</b> Every real pick is scored live against every entry.</li>
+      </ol>
+      <h3>Points for each of your 32 picks</h3>
+      <table class="ct-pts"><tbody>
+        <tr><td><b>5</b></td><td>Right player at the exact pick</td></tr>
+        <tr><td><b>3</b></td><td>Right player, off by 1 or 2 picks</td></tr>
+        <tr><td><b>2</b></td><td>Right player, off by 3 to 5 picks</td></tr>
+        <tr><td><b>1</b></td><td>Your player still went in round 1</td></tr>
+      </tbody></table>
+      <p>Most points wins (160 is perfect). Ties go to more exact picks, then to whoever locked in first.</p>
+      <p><b>Before the draft</b>, the leaderboard scores everyone against the experts' consensus mock, so you can see where you stand. That board resets to zero on draft night, when only the real picks count.</p>
+      <p>Picks are scored by pick number. The team next to each pick follows the current standings, so it will move around until the season ends.</p>
+      <p>Your entry is saved to this browser (or the app). If you clear your browsing data, you lose access to it.</p>
+    </section>
+    <div class="ct-sheet" id="ct-sheet" hidden>
+      <div class="ct-sheet-card" role="dialog" aria-modal="true" aria-labelledby="ct-sheet-h">
+        <div class="ct-sheet-top"><h3 id="ct-sheet-h">Pick</h3><button class="ct-x" id="ct-sheet-x" aria-label="Close">✕</button></div>
+        <input id="ct-search" type="search" placeholder="Search players" autocomplete="off">
+        <div class="in-chips" id="ct-pos"></div>
+        <ul class="ct-plist" id="ct-plist"></ul>
+      </div>
+    </div>
+    <script type="application/json" id="contest-data">{blob}</script>"""
+    return page("contest.html", "Lock Your Mock: 2027 NFL Mock Draft Contest | Big Head GM",
+                "Lock in your 2027 first-round mock draft, update it weekly, and get scored live on draft night. Free, no sign-up. Can you be the Best Mocker in America?",
+                f'<main class="wrap ct">{body}</main>', crumbs=[("Mock contest", "contest.html")], nav="contest.html",
+                scripts=("contest.js?v=1",), og_title="Lock your mock: the 2027 mock draft contest")
+
+
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "contest.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -3565,6 +3664,7 @@ def main():
     write("odds.html", odds_page())
     write("awards.html", awards_page())
     write("experts.html", experts_page())
+    write("contest.html", contest_page())
     write("fantasy.html", fantasy_page())
     write("fantasy-draft.html", fantasy_draft_page())
     write("fantasy-trade.html", fantasy_trade_page())

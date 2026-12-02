@@ -1,0 +1,416 @@
+// Lock your mock: the 2027 first-round mock draft contest.
+// Your entry lives in Firestore at contest/<your id>, written with an anonymous Firebase sign-in (no email, no account).
+// The security rules let you write only your own entry, once a week, until round 1 starts.
+// The public leaderboard (board/all) is built every few hours by .github/workflows/contest.yml (mockdraft/contest_admin.py),
+// and on draft night after every real pick.
+(function () {
+  "use strict";
+  const dataEl = document.getElementById("contest-data");
+  if (!dataEl) return;
+  const D = JSON.parse(dataEl.textContent);
+  const CFG = D.firebase || {};
+  const ON = !!(CFG.projectId && CFG.apiKey);
+  const BASE = `https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents`;
+  const DOC = (p) => `projects/${CFG.projectId}/databases/(default)/documents/${p}`;
+  const AUTH_KEY = "bhg-contest-auth", DRAFT_KEY = "bhg-contest-draft";
+  const LOCK = Date.parse(D.lock);
+  const WEEK = 6 * 864e5;                       // "once a week": 6 days, so the same day each week always works
+  const P = new Map(D.players.map((r) => [r[0], { name: r[0], pos: r[1], college: r[2], rank: r[3], slug: r[4] }]));
+  const POS = ["All", "QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "LB", "CB", "S"];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nick = (t) => t.split(" ").pop();
+  const plain = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, "");
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const count = (key, label) => { try { window.BHG && BHG.countEvent(key, label); } catch (e) { /* ignore */ } };
+  const buzz = () => { try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && C.Haptics.impact({ style: "MEDIUM" }); } catch (e) { /* ignore */ } };
+
+  // ---------- scoring (the same rules the leaderboard uses) ----------
+  function pts(mine, real) {
+    if (!real) return 0;
+    const d = Math.abs(mine - real);
+    return d === 0 ? 5 : d <= 2 ? 3 : d <= 5 ? 2 : 1;
+  }
+  function score(picks, against) {
+    const at = new Map();
+    against.forEach((n, i) => { if (n) at.set(n, i + 1); });
+    let s = 0, exact = 0;
+    const each = picks.map((n, i) => { const p = pts(i + 1, at.get(n)); s += p; if (p === 5) exact++; return p; });
+    return { s, exact, each };
+  }
+  function grade(s) {                            // how close an update is to the experts' consensus
+    const G = [[96, "A+"], [84, "A"], [76, "A-"], [70, "B+"], [62, "B"], [56, "B-"], [50, "C+"], [44, "C"], [38, "C-"], [30, "D"]];
+    for (const [min, g] of G) if (s >= min) return g;
+    return "F";
+  }
+
+  // ---------- Firebase: anonymous sign-in and Firestore over REST ----------
+  const enc = (v) => typeof v === "string" ? { stringValue: v }
+    : Number.isInteger(v) ? { integerValue: String(v) }
+    : typeof v === "number" ? { doubleValue: v }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+    : v && typeof v === "object" ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } }
+    : { nullValue: null };
+  const dec = (f) => !f ? null : "stringValue" in f ? f.stringValue : "integerValue" in f ? +f.integerValue
+    : "doubleValue" in f ? f.doubleValue : "timestampValue" in f ? f.timestampValue : "booleanValue" in f ? f.booleanValue
+    : "arrayValue" in f ? (f.arrayValue.values || []).map(dec)
+    : "mapValue" in f ? Object.fromEntries(Object.entries(f.mapValue.fields || {}).map(([k, x]) => [k, dec(x)])) : null;
+  const decDoc = (j) => Object.fromEntries(Object.entries(j.fields || {}).map(([k, x]) => [k, dec(x)]));
+
+  async function auth(create) {
+    let a = store.get(AUTH_KEY);
+    if (a && a.exp > Date.now() + 60000) return a;
+    let r;
+    if (a && a.refresh) {
+      r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${CFG.apiKey}`, {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(a.refresh) });
+      if (!r.ok) throw new Error("signin");
+      const j = await r.json();
+      a = { uid: j.user_id, refresh: j.refresh_token, token: j.id_token, exp: Date.now() + 1000 * (+j.expires_in || 3600) };
+    } else {
+      if (!create) return null;
+      r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${CFG.apiKey}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
+      if (!r.ok) throw new Error("signin");
+      const j = await r.json();
+      a = { uid: j.localId, refresh: j.refreshToken, token: j.idToken, exp: Date.now() + 1000 * (+j.expiresIn || 3600) };
+    }
+    store.set(AUTH_KEY, a);
+    return a;
+  }
+
+  async function loadEntry() {
+    const a = await auth(false);
+    if (!a) return null;
+    const r = await fetch(`${BASE}/contest/${a.uid}`, { headers: { Authorization: "Bearer " + a.token } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("load");
+    const e = decDoc(await r.json());
+    e.uid = a.uid;
+    return e;
+  }
+
+  async function saveEntry(name, picks, log, isNew) {
+    const a = await auth(true);
+    const edits = isNew ? 0 : (entry.edits || 0) + 1;
+    const fields = enc({ name, picks, edits, log }).mapValue.fields;
+    const write = {
+      update: { name: DOC("contest/" + a.uid), fields },
+      updateMask: { fieldPaths: ["name", "picks", "edits", "log"] },
+      updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }],
+      currentDocument: { exists: !isNew },
+    };
+    if (isNew) write.updateTransforms.push({ fieldPath: "created", setToServerValue: "REQUEST_TIME" });
+    const r = await fetch(`${BASE}:commit`, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.token },
+      body: JSON.stringify({ writes: [write] }) });
+    if (!r.ok) throw new Error(r.status === 403 ? "denied" : "save");
+    return loadEntry();
+  }
+
+  async function loadBoard() {
+    if (!ON) return null;
+    try {
+      const r = await fetch(`${BASE}/board/all?key=${CFG.apiKey}`);
+      if (!r.ok) return null;
+      return decDoc(await r.json());
+    } catch (e) { return null; }
+  }
+
+  // ---------- state ----------
+  let entry = null;          // your locked entry from Firestore
+  let board = null;          // the public leaderboard
+  let work = null;           // the mock you're editing: { name, picks[32] }
+  let editing = false;
+  let graded = null;         // the change log card for the update you just saved
+  let sheetSlot = -1, sheetPos = "All";
+  let offline = !ON;         // Firebase isn't reachable (or not set up yet): you can still build, just not lock
+
+  const target = () => (board && board.target && board.target.length === 32 ? board.target : D.target);
+  const mode = () => (board && board.mode) || "pre";
+  const locked = () => Date.now() >= LOCK || mode() !== "pre";
+  const nextOpen = () => entry ? Date.parse(entry.updated) + WEEK : 0;
+  const canUpdate = () => entry && !locked() && Date.now() >= nextOpen();
+  const me = () => (board && entry && (board.entries || []).find((x) => x.id === entry.uid)) || null;
+  const blank = () => Array(32).fill("");
+  function keepWork() { if (work) store.set(DRAFT_KEY, work); }
+  function day(ms) { return new Date(ms).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
+
+  // ---------- the hero numbers ----------
+  function stats() {
+    const left = LOCK - Date.now();
+    $("ct-clock").textContent = left <= 0 ? "Locked" : left > 2 * 864e5 ? `${Math.ceil(left / 864e5)} days` : `${Math.ceil(left / 36e5)} hrs`;
+    $("ct-count").textContent = board && board.count != null ? Number(board.count).toLocaleString() : "—";
+    const m = me();
+    $("ct-rank").innerHTML = m ? `#${m.r}${moveTag(m)}` : entry ? "soon" : "—";
+  }
+  function moveTag(m) {
+    if (!m.w || m.w === m.r) return "";
+    const d = m.w - m.r;
+    return ` <small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</small>`;
+  }
+
+  // ---------- My mock ----------
+  function playerBit(n) {
+    const p = P.get(n);
+    if (!n) return `<span class="ct-empty">+ Pick a player</span>`;
+    return `<b>${esc(n)}</b><span>${esc(p ? `${p.pos} · ${p.college}` : "")}</span>`;
+  }
+
+  function editorHTML() {
+    const filled = work.picks.filter(Boolean).length;
+    const isNew = !entry;
+    const now = score(work.picks, target());
+    return `
+      ${isNew ? `<div class="ct-start"><span>Start from:</span>
+        <button class="filter" data-start="ours">Our mock</button>
+        <button class="filter" data-start="target">Experts' consensus</button>
+        <button class="filter" data-start="blank">Blank</button></div>` : `<p class="ct-note">Week update: change anything you want, then save. You get one save a week.</p>`}
+      <ol class="ct-list ct-edit">${work.picks.map((n, i) => `
+        <li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span>
+          <button class="ct-slot" data-slot="${i}">${playerBit(n)}</button>
+          <span class="ct-mv"><button data-up="${i}" aria-label="Move up" ${i ? "" : "disabled"}>▲</button><button data-down="${i}" aria-label="Move down" ${i < 31 ? "" : "disabled"}>▼</button></span></li>`).join("")}
+      </ol>
+      <div class="ct-save">
+        <p class="ct-live-grade">Matches the experts' consensus: <b>${now.s}</b>/160 <span class="ct-g">${grade(now.s)}</span></p>
+        ${isNew ? `<label class="ct-name"><span>Leaderboard name</span><input id="ct-name" maxlength="20" placeholder="e.g. DraftGuru23" value="${esc(work.name || "")}"></label>` : ""}
+        <button class="ct-lock" id="ct-lock" ${filled < 32 ? "disabled" : ""}>${filled < 32 ? `${32 - filled} picks to go` : isNew ? "🔒 Lock it in" : "💾 Save this week's update"}</button>
+        ${!isNew ? `<button class="ct-cancel" id="ct-cancel">Cancel</button>` : ""}
+        <p class="ct-msg" id="ct-msg">${offline ? "Locking opens soon. Your mock is saved on this device for now." : isNew ? "After you lock in, you can update once a week until the draft." : ""}</p>
+      </div>`;
+  }
+
+  function gradeCard(g) {
+    if (!g) return "";
+    const diff = g.after - g.before;
+    return `<div class="ct-graded">
+      <div class="ct-graded-top"><span class="ct-big-g">${esc(g.grade)}</span><div><b>${g.first ? "Locked in!" : `Update #${g.edits} graded`}</b>
+        <span>${g.first ? "You're on the board. Come back next week to update it." : `${g.moved} pick${g.moved === 1 ? "" : "s"} changed · consensus match ${g.before} → ${g.after} (${diff >= 0 ? "+" : ""}${diff})`}</span></div></div>
+      ${g.notes.length ? `<ul>${g.notes.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+      <button class="ct-share" id="ct-share">Share my mock</button></div>`;
+  }
+
+  function viewHTML() {
+    const m = me();
+    const md = mode();
+    const real = board && board.actual ? board.actual : [];
+    const sc = md === "pre" ? score(entry.picks, target()) : score(entry.picks, real);
+    const madeAt = new Map(real.map((n, i) => [n, i + 1]));
+    let head;
+    if (md === "pre") {
+      head = `<p class="ct-note"><b>${esc(entry.name)}</b> · locked ${day(Date.parse(entry.created))}${entry.edits ? ` · ${entry.edits} update${entry.edits === 1 ? "" : "s"}` : ""}</p>
+        <div class="ct-me">${m ? `<div><b>#${m.r}</b><span>of ${Number(board.count).toLocaleString()}${m.w && m.w !== m.r ? ` · ${m.w > m.r ? "up" : "down"} ${Math.abs(m.w - m.r)} spot${Math.abs(m.w - m.r) === 1 ? "" : "s"} since last week` : ""}</span></div>` : `<div><b>—</b><span>your rank shows up within a few hours</span></div>`}
+          <div><b>${sc.s}</b><span>consensus match (${grade(sc.s)})</span></div></div>
+        ${locked() ? "" : canUpdate() ? `<button class="ct-lock" id="ct-edit">✏️ Make this week's update</button>` : `<p class="ct-wait">Your next update opens <b>${day(nextOpen())}</b>.</p>`}`;
+    } else {
+      head = `<p class="ct-note"><b>${esc(entry.name)}</b> · ${md === "final" ? "final score" : `LIVE · ${real.filter(Boolean).length} of 32 picks in`}</p>
+        <div class="ct-me"><div><b>${m ? "#" + m.r : "—"}</b><span>of ${board ? Number(board.count).toLocaleString() : "—"}</span></div><div><b>${sc.s}</b><span>points · ${sc.exact} exact</span></div></div>`;
+    }
+    const rows = entry.picks.map((n, i) => {
+      let tag = "";
+      if (md !== "pre") {
+        const at = madeAt.get(n), p = sc.each[i], realHere = real[i];
+        tag = at ? `<em class="ct-hit p${p}">+${p}${at === i + 1 ? " ✓" : ` (went #${at})`}</em>` : "";
+        if (realHere && realHere !== n) tag += `<small class="ct-real">Real: ${esc(realHere)}</small>`;
+      }
+      return `<li class="ct-row"><span class="ct-n">${i + 1}</span><span class="ct-team">${esc(nick(D.order[i] || ""))}</span><span class="ct-slot ro">${playerBit(n)}</span>${tag}</li>`;
+    }).join("");
+    const log = (entry.log || []).slice().reverse().map((l) => `<li><b>${esc(l.grade || "")}</b> ${day(Date.parse(l.at))}: ${l.first ? "locked in" : `${l.moved} change${l.moved === 1 ? "" : "s"}`} · consensus match ${l.score}</li>`).join("");
+    return `${gradeCard(graded)}${head}<ol class="ct-list">${rows}</ol>${log ? `<h3 class="ct-h3">Your change log</h3><ul class="ct-log">${log}</ul>` : ""}`;
+  }
+
+  function renderMine() {
+    const box = $("ct-mine");
+    if (editing || !entry) {
+      if (!work) work = store.get(DRAFT_KEY) || { name: "", picks: blank() };
+      if (!Array.isArray(work.picks) || work.picks.length !== 32) work.picks = blank();
+      if (locked() && !entry) { box.innerHTML = `<p class="ct-note">Mocks are locked for 2027. Check the leaderboard!</p>`; return; }
+      box.innerHTML = editorHTML();
+    } else {
+      box.innerHTML = viewHTML();
+    }
+    stats();
+  }
+
+  // ---------- Leaderboard ----------
+  function renderBoard() {
+    const box = $("ct-board");
+    if (!board || !board.entries) {
+      box.innerHTML = `<p class="ct-note">${offline ? "The leaderboard opens soon." : "The leaderboard updates every few hours. Lock in your mock and check back."}</p>`;
+      return;
+    }
+    const md = mode();
+    const mine = me();
+    const list = board.entries.slice(0, 100);
+    if (mine && mine.r > 100) list.push(mine);
+    const crown = board.entries[0];
+    const title = md === "final" ? `🏆 Best Mocker in America: <b>${esc(crown.n)}</b> (${crown.s} points)`
+      : md === "live" ? `LIVE · ${(board.actual || []).filter(Boolean).length} of 32 picks in. Scored against the real draft.`
+      : "If the draft were today: everyone scored against the experts' consensus mock. Resets on draft night.";
+    box.innerHTML = `<p class="ct-note">${title}</p>
+      <table class="ct-table"><thead><tr><th>#</th><th>Name</th><th>${md === "pre" ? "Match" : "Points"}</th><th>${md === "pre" ? "Week" : "Exact"}</th></tr></thead><tbody>
+      ${list.map((x) => `<tr class="${mine && x.id === mine.id ? "you" : ""}"><td>${x.r === 1 ? "👑" : x.r}</td><td>${esc(x.n)}${mine && x.id === mine.id ? ' <em class="vt-tag">YOU</em>' : ""}</td><td>${x.s}</td>
+        <td>${md === "pre" ? (x.w && x.w !== x.r ? `<span class="${x.w > x.r ? "up" : "down"}">${x.w > x.r ? "▲" : "▼"}${Math.abs(x.w - x.r)}</span>` : "–") : x.x}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="ct-foot">${Number(board.count).toLocaleString()} entries · updated ${new Date(board.updated).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>`;
+  }
+
+  // ---------- the player picker ----------
+  function openSheet(i) {
+    sheetSlot = i;
+    $("ct-sheet-h").textContent = `Pick #${i + 1} · ${D.order[i] || ""}`;
+    $("ct-search").value = "";
+    $("ct-sheet").hidden = false;
+    fillSheet();
+    setTimeout(() => $("ct-search").focus(), 50);
+  }
+  function closeSheet() { $("ct-sheet").hidden = true; sheetSlot = -1; }
+  function fillSheet() {
+    $("ct-pos").innerHTML = POS.map((p) => `<button class="filter${p === sheetPos ? " active" : ""}" data-pos="${p}">${p}</button>`).join("");
+    const q = plain($("ct-search").value.trim());
+    const where = new Map(work.picks.map((n, i) => [n, i]));
+    const cur = work.picks[sheetSlot];
+    const rows = D.players.filter((r) => (sheetPos === "All" || r[1] === sheetPos) && (!q || plain(r[0] + " " + r[2]).includes(q))).slice(0, 80);
+    $("ct-plist").innerHTML = (cur ? `<li><button class="ct-clear" data-clear="1">Clear this pick</button></li>` : "") + rows.map((r) => {
+      const at = where.get(r[0]);
+      return `<li><button class="ct-p${at === sheetSlot ? " cur" : ""}" data-name="${esc(r[0])}"><span class="ct-rk">${r[3]}</span><b>${esc(r[0])}</b><span>${esc(r[1])} · ${esc(r[2])}</span>${at != null && at !== sheetSlot ? `<em>at #${at + 1}</em>` : ""}</button></li>`;
+    }).join("") || `<li class="ct-note">No one by that name in our top 160.</li>`;
+  }
+  function choose(name) {
+    const from = work.picks.indexOf(name);
+    if (from >= 0) work.picks[from] = work.picks[sheetSlot];   // he was already in your mock: swap them
+    work.picks[sheetSlot] = name;
+    keepWork();
+    closeSheet();
+    renderMine();
+  }
+
+  // ---------- saving ----------
+  const BAD = /(fuck|shit|bitch|cunt|nigg|fag|retard|whore|slut|dick|cock|pussy|nazi|hitler|rape)/i;
+  async function lock() {
+    const msg = $("ct-msg"), btn = $("ct-lock");
+    const isNew = !entry;
+    const name = isNew ? $("ct-name").value.trim().replace(/\s+/g, " ") : entry.name;
+    if (isNew) {
+      work.name = name; keepWork();
+      if (name.length < 2) { msg.textContent = "Pick a leaderboard name (at least 2 characters)."; $("ct-name").focus(); return; }
+      if (!/^[\w .'\-]+$/.test(name)) { msg.textContent = "Use letters, numbers, spaces, dots, dashes or underscores."; return; }
+      if (BAD.test(name.replace(/[^a-z]/gi, ""))) { msg.textContent = "Pick a different name."; return; }
+    }
+    if (offline) { msg.textContent = "Locking opens soon. Your mock is saved on this device for now."; return; }
+    btn.disabled = true; btn.textContent = "Saving…";
+    const before = isNew ? null : entry.picks.slice();
+    const t = target();
+    const after = score(work.picks, t).s;
+    const prev = before ? score(before, t).s : after;
+    const moved = before ? work.picks.filter((n, i) => n !== before[i]).length : 32;
+    const g = grade(after);
+    const logLine = { at: new Date().toISOString(), moved, score: after, grade: g };
+    if (isNew) logLine.first = 1;
+    const log = ((entry && entry.log) || []).concat([logLine]).slice(-40);
+    try {
+      entry = await saveEntry(name, work.picks.slice(), log, isNew);
+      graded = { first: isNew, edits: entry.edits, grade: g, before: prev, after, moved, notes: notes(before, work.picks, t) };
+      editing = false; work = null;
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+      count(isNew ? "contest-entry" : "contest-update", isNew ? "Locked a contest mock" : "Updated a contest mock");
+      buzz();
+      renderMine();
+      window.scrollTo({ top: $("ct-mine").offsetTop - 80, behavior: "smooth" });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = isNew ? "🔒 Lock it in" : "💾 Save this week's update";
+      msg.textContent = e.message === "signin" ? "Couldn't connect right now. Your mock is saved on this device; try again in a bit."
+        : e.message === "denied" ? (isNew ? "Couldn't lock it in right now. Try again in a bit." : `You already updated this week. Next update opens ${day(nextOpen())}.`)
+        : "Couldn't save. Check your connection and try again.";
+      if (e.message === "signin") { offline = true; }
+    }
+  }
+  function notes(before, after, t) {
+    const out = [];
+    const tAt = new Map(t.map((n, i) => [n, i + 1]));
+    const one = after[0], p1 = P.get(one);
+    if (!before) {
+      out.push(`Your #1 pick: <b>${esc(one)}</b>${p1 ? ` (${esc(p1.pos)})` : ""}${tAt.get(one) === 1 ? ", same as the experts." : tAt.get(one) ? `. The experts have him at #${tAt.get(one)}.` : ". The experts don't have him in round 1. Bold."}`);
+    } else {
+      const added = after.filter((n) => !before.includes(n)), gone = before.filter((n) => !after.includes(n));
+      if (added.length) out.push(`New to your first round: ${added.map((n) => `<b>${esc(n)}</b>`).join(", ")}`);
+      if (gone.length) out.push(`Dropped out: ${gone.map(esc).join(", ")}`);
+      let best = null;
+      after.forEach((n, i) => { const j = before.indexOf(n); if (j > i && (!best || j - i > best[1])) best = [n, j - i, i]; });
+      if (best) out.push(`Biggest riser: <b>${esc(best[0])}</b>, up ${best[1]} to #${best[2] + 1}`);
+      if (before[0] !== after[0]) out.push(`New #1 pick: <b>${esc(after[0])}</b>`);
+    }
+    const bold = after.filter((n) => !tAt.has(n)).length;
+    if (bold) out.push(`${bold} bold call${bold === 1 ? "" : "s"}: player${bold === 1 ? "" : "s"} the experts don't have in round 1`);
+    return out;
+  }
+
+  // ---------- sharing ----------
+  async function share() {
+    const top = entry.picks.slice(0, 5).map((n, i) => `${i + 1}. ${nick(D.order[i])}: ${n}`).join("\n");
+    const m = me();
+    const text = `My 2027 mock is locked 🔒${m ? ` (I'm #${m.r} on the board)` : ""}\n${top}\nThink you can out-mock me? https://bigheadgm.com/contest.html`;
+    try {
+      if (navigator.share) { await navigator.share({ text }); count("contest-share", "Shared a contest mock"); return; }
+    } catch (e) { return; }
+    try { await navigator.clipboard.writeText(text); $("ct-share").textContent = "Copied! Paste it anywhere"; } catch (e) { /* ignore */ }
+  }
+
+  // ---------- events ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.tab) {
+      document.querySelectorAll(".ct-tabs .filter").forEach((b) => { const on = b === t; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+      ["mine", "board", "how"].forEach((k) => { $("ct-" + k).hidden = k !== t.dataset.tab; });
+      if (t.dataset.tab === "board") renderBoard();
+      return;
+    }
+    if (t.dataset.start) {
+      const s = t.dataset.start;
+      work.picks = s === "ours" ? D.ours.slice(0, 32) : s === "target" ? target().slice() : blank();
+      while (work.picks.length < 32) work.picks.push("");
+      keepWork(); renderMine(); return;
+    }
+    if (t.dataset.slot != null && !t.classList.contains("ro")) { openSheet(+t.dataset.slot); return; }
+    if (t.dataset.up != null || t.dataset.down != null) {
+      const i = +(t.dataset.up != null ? t.dataset.up : t.dataset.down), j = t.dataset.up != null ? i - 1 : i + 1;
+      [work.picks[i], work.picks[j]] = [work.picks[j], work.picks[i]];
+      keepWork(); renderMine(); return;
+    }
+    if (t.dataset.pos) { sheetPos = t.dataset.pos; fillSheet(); return; }
+    if (t.dataset.name) { choose(t.dataset.name); return; }
+    if (t.dataset.clear) { work.picks[sheetSlot] = ""; keepWork(); closeSheet(); renderMine(); return; }
+    if (t.id === "ct-sheet-x") { closeSheet(); return; }
+    if (t.id === "ct-lock") { lock(); return; }
+    if (t.id === "ct-edit") { editing = true; graded = null; work = { name: entry.name, picks: entry.picks.slice() }; renderMine(); return; }
+    if (t.id === "ct-cancel") { editing = false; work = null; renderMine(); return; }
+    if (t.id === "ct-share") { share(); return; }
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "ct-search") fillSheet();
+    if (e.target.id === "ct-name" && work) { work.name = e.target.value; keepWork(); }
+  });
+  $("ct-sheet").addEventListener("click", (e) => { if (e.target.id === "ct-sheet") closeSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("ct-sheet").hidden) closeSheet(); });
+
+  // ---------- start ----------
+  async function start() {
+    stats();
+    const [b] = await Promise.all([loadBoard(), (async () => {
+      if (!ON) return;
+      try { entry = await loadEntry(); } catch (e) { /* not reachable: build locally for now */ }
+    })()]);
+    board = b;
+    renderMine();
+    renderBoard();
+    if (board && board.mode === "live") setInterval(async () => { const nb = await loadBoard(); if (nb) { board = nb; renderMine(); renderBoard(); } }, 30000);
+  }
+  // ?crtest: a look at every screen without Firebase (for testing)
+  if (/[?&]cttest\b/.test(location.search)) window.__ct = { get entry() { return entry; }, set entry(v) { entry = v; }, set board(v) { board = v; }, renderMine, renderBoard, score };
+  start();
+})();
