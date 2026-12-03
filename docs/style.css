@@ -4747,3 +4747,10 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cc-roster .cr-div li em { font-weight: 800; color: var(--text); font-size: 14px; }
 .cc-roster .cr-div li.me em { color: #F2A93B; }
 @media (min-width: 900px) { .cc-roster { grid-template-columns: 1fr 1fr; } }
+
+.cc-rsb { display: block; width: 100%; margin-top: 8px; text-align: left; }
+.cc-rsb small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.cc-rs { border-color: #6aa9ff; }
+.pr-school.cc-start { box-shadow: inset 0 0 0 1.5px #4caf72; }
+.pr-school span.pr-badge { flex: none; display: inline-grid; }
+.cc-rs p { margin: 0 0 6px; }
