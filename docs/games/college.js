@@ -1105,11 +1105,49 @@
     }
     return h;
   }
+  // ---------- your team's roster: the league's starters, then real backups (year one), then made-up depth. Built once a season ----------
+  const RDEPTH = { QB: 3, RB: 3, WR: 5, TE: 2, OT: 4, IOL: 5, EDGE: 3, IDL: 3, LB: 3, CB: 4, S: 3 };
+  function teamRoster() {
+    const s = C.season, t = C.me.school;
+    if (s.roster) return s.roster;
+    const out = [], seen = new Set(), realPool = {};
+    if (C.year === 2026 && RAW.players) for (const [n, p, school, rank, , , cr] of RAW.players.concat((RAW.roster || []).map(([n, p, sc, r]) => [n, p, sc, 0, "", 0, r])))
+      if (school === NAME(t) && RDEPTH[p]) (realPool[p] = realPool[p] || []).push({ n, r: cr || Math.round(91 - 19 * Math.min(rank - 1, 367) / 367) });
+    for (const pos of Object.keys(RDEPTH)) {
+      const list = C.lg.pl.filter((x) => x.t === t && x.p === pos).map((x) => ({ n: x.n, r: x.r }));
+      list.forEach((x) => seen.add(x.n));
+      for (const x of (realPool[pos] || []).sort((a, b) => b.r - a.r)) if (list.length < RDEPTH[pos] && !seen.has(x.n)) { list.push(x); seen.add(x.n); }
+      while (list.length < RDEPTH[pos]) {
+        const top = list.length ? Math.min(...list.map((x) => x.r)) : 80;
+        const cap = pos === C.me.pos ? Math.min(top - 1, C.me.rating - 3) : top - 1;      // made-up backups at your spot sit behind you
+        list.push({ n: `${pick(FIRST)} ${pick(LAST)}`, r: Math.round(clamp(norm(54 + PR(t) * 4, 4), 48, Math.max(50, cap))) });
+      }
+      list.sort((a, b) => b.r - a.r);
+      for (const x of list) out.push({ p: pos, n: x.n, r: x.r });
+    }
+    s.roster = out;
+    return out;
+  }
   function teamTab() {
-    const me = C.me, s = C.season, t = me.school;
-    return `<div class="cr-card cc-school"><div class="cc-school-top">${badge(t, true)}<div><b>${esc(NAME(t))}</b><span>${esc(CONF(t))} · ${stars(PR(t))}</span></div></div>
-        <p class="in-note">${s ? `${s.year}: ${s.w}-${s.l}` : ""} · You're ${starter() ? "the starter" : `a backup (starters here are ${Math.ceil(startLine(t))}+ overall)`}.</p></div>
-      ${s ? `<h2 class="fr-h2">Schedule</h2>${scheduleHTML()}` : ""}`;
+    const me = C.me, s = C.season, t = me.school, dc = s && s.dc;
+    let h = `<div class="cr-card cc-school"><div class="cc-school-top">${badge(t, true)}<div><b>${esc(NAME(t))}</b><span>${esc(CONF(t))} · ${stars(PR(t))}</span></div></div>
+        <p class="in-note">${s ? `${s.year}: ${s.w}-${s.l}` : ""} · You're ${starter() ? "the starter" : dc ? `the backup behind ${esc(dc.n)} (${dc.r})` : `a backup (starters here are ${Math.ceil(startLine(t))}+ overall)`}.</p></div>`;
+    if (s && C.lg) {
+      const R = teamRoster(), you = { p: me.pos, n: me.name, r: me.rating, me: true };
+      const slot = (list) => starter() ? 0 : Math.min(list.length, 1 + list.slice(1).filter((x) => x.r > me.rating).length);
+      const mine = R.filter((x) => x.p === me.pos).slice(0, 3);
+      mine.splice(slot(mine), 0, you);
+      h += `<h2 class="fr-h2">${me.pos} depth chart</h2>
+        <ol class="cr-depth">${mine.map((p, i) => `<li class="${p.me ? "me" : ""}${i === 0 ? " st" : ""}"><span>${me.pos}${i + 1}</span><b>${esc(p.n)}${p.me ? " (you)" : ""}</b><em>${i === 0 ? "Starter" : "Backup"}</em><strong>${p.r}</strong></li>`).join("")}</ol>
+        <p class="in-note">${starter() ? "The job is yours. Keep playing well to keep it." : "Win the job with big games off the bench (the battle meter on Home) or by passing his overall."}</p>
+        <h2 class="fr-h2">Roster</h2>
+        <div class="cc-roster">${Object.keys(RDEPTH).map((pos) => {
+          const list = R.filter((x) => x.p === pos).map((x) => Object.assign({}, x));
+          if (pos === me.pos) list.splice(slot(list), 0, you);
+          return `<div><h3 class="cc-rh">${pos}</h3><ol class="cr-div">${list.map((x) => `<li class="${x.me ? "me" : ""}"><b>${esc(x.n)}${x.me ? " (you)" : ""}</b><em>${x.r}</em></li>`).join("")}</ol></div>`;
+        }).join("")}</div>`;
+    }
+    return h + (s ? `<h2 class="fr-h2">Schedule</h2>${scheduleHTML()}` : "");
   }
   function playerTab() {
     const me = C.me;

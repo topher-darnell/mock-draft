@@ -4741,3 +4741,9 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 #cc-toast.on { opacity: 1; transform: translate(-50%, 0); }
 #cc-toast .fh-msg { margin: 0; background: #2a2114; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 @media (min-width: 900px) { #cc-toast { bottom: 28px; } }
+
+.cc-roster { display: grid; gap: 4px 14px; }
+.cc-rh { margin: 10px 0 2px; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+.cc-roster .cr-div li em { font-weight: 800; color: var(--text); font-size: 14px; }
+.cc-roster .cr-div li.me em { color: #F2A93B; }
+@media (min-width: 900px) { .cc-roster { grid-template-columns: 1fr 1fr; } }
