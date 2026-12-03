@@ -1398,7 +1398,8 @@ def games_pages():
 
     # The Process: a college football dynasty (games/process.js). Year one uses the real 2027 prospects on their schools.
     pdata = {"players": [[p["name"], p["position"], p["college"], p["rank"], p.get("year", ""),
-                          round((p.get("expert") or {}).get("avg") or (p.get("adp") or {}).get("avg") or p["rank"], 1)] for p in players],
+                          round((p.get("expert") or {}).get("avg") or (p.get("adp") or {}).get("avg") or p["rank"], 1)] for p in players
+                         if not (p["name"] == "Ryan Williams" and p["college"] == "Alabama")],   # same player as Ryan Coleman-Williams
              "order": [s_["team"] for s_ in json.load(open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8"))[:32]]}
     # college ratings for year one (mockdraft/college_ratings.csv): a prospect on the list gets his rating as a 7th field,
     # everyone else on the list joins his school's roster as "roster": [name, pos, school, rating]
