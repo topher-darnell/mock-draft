@@ -4714,3 +4714,24 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cr-main .fh-seg, .cr-body .fh-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .cr-main .fh-seg::-webkit-scrollbar { display: none; }
 @media (max-width: 480px) { .fh-seg .fr-segb { padding-left: 10px; padding-right: 10px; font-size: 13px; } }
+/* College Career: depth chart, Gameday, Heisman ceremony, recruiting, NIL shop */
+.cc-dc { margin: 8px 0; font-size: 13px; color: #1B1206; }
+.fh-next .cc-dc p { margin: 0 0 4px; } .fh-next .cc-dc small { display: block; margin-top: 4px; font-size: 12px; opacity: .85; }
+.fh-next .cc-dc .cc-bar { background: rgba(0,0,0,.2); } .fh-next .cc-dc .cc-bar u { background: #1B1206; }
+.cc-dc.on { font-weight: 700; }
+.cc-gameday { display: grid; gap: 2px; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #0E1319; color: var(--text); border: 1px solid #E8546B; }
+.cc-gameday b { color: #FF6B81; letter-spacing: .04em; } .cc-gameday span { font-weight: 800; } .cc-gameday small { color: var(--muted); font-size: 12px; }
+.cc-hmove { margin: 6px 0 0; font-size: 13px; color: var(--muted); } .cc-hmove b { color: var(--accent); }
+.cc-cer { margin: 0 0 12px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #2A2112, #14181F); border: 1px solid var(--accent); text-align: center; display: grid; gap: 8px; }
+.cc-cer > b { font-size: 20px; } .cc-cer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cc-cer li { padding: 8px; border-radius: 10px; background: rgba(0,0,0,.25); font-weight: 800; } .cc-cer li em { display: block; font-style: normal; font-weight: 600; font-size: 12px; color: var(--muted); }
+.cc-cer-n { font: italic 900 30px/1.1 Inter, sans-serif; color: var(--accent); }
+.cc-cer.won { box-shadow: 0 0 40px rgba(242,169,59,.35); }
+.cc-recruit b { display: block; font-size: 18px; margin-bottom: 6px; } .cc-recruit small { color: var(--muted); font-size: 12px; }
+.cc-feed { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.cc-feed li { padding: 6px 8px; border-radius: 8px; background: rgba(48,209,88,.1); }
+.cc-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.cc-item { display: grid; gap: 3px; text-align: left; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; }
+.cc-item:hover:not(:disabled) { border-color: var(--accent); }
+.cc-item b { font-size: 15px; } .cc-item span { color: var(--muted); font-size: 13px; } .cc-item em { font-style: normal; font-weight: 900; color: #30D158; }
+.cc-item:disabled { opacity: .5; cursor: default; }

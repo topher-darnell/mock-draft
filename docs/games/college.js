@@ -113,7 +113,9 @@
     if ((me.sp || 0) < c || me.skills[i] >= skillPlan(me).cap[i]) return;
     const was = starter(), before = me.rating;
     me.sp -= c; me.skills[i]++; me.rating = ovrOf(me.skills, me);
-    if (me.rating > before) C.flash = `Rating up to ${me.rating}!${pendingAb() ? " New ability unlocked: pick it below." : ""}${!was && starter() && C.phase === "season" ? ` You're the starter now!` : ""}`;
+    const dc = C.season && C.season.dc;
+    if (dc && !dc.won && me.rating > dc.r && C.phase === "season") { dc.won = true; dc.meter = 100; }
+    if (me.rating > before) C.flash = `Rating up to ${me.rating}!${pendingAb() ? " New ability unlocked: pick it below." : ""}${!was && starter() && C.phase === "season" ? ` You passed ${dc ? dc.n : "the starter"} on the depth chart. You're the starter now!` : ""}`;
   }
 
   let C = null, ui = { f: null, menu: true, tab: "home", stv: "log" };
@@ -131,7 +133,8 @@
 
   // ---------- the depth chart: who starts ----------
   const startLine = (t) => 58 + PR(t) * 4.5;                   // rating you need to start there
-  const starter = () => C.me.rating >= startLine(C.me.school);
+  const starter = () => (C && C.season && C.season.dc ? C.season.dc.won : C.me.rating >= startLine(C.me.school));
+  const dcGap = () => (C.season && C.season.dc ? C.season.dc.r - C.me.rating : 0);
 
   // ---------- offers ----------
   function makeOffers(st, transfer) {
@@ -199,12 +202,16 @@
     C.pr = C.pr || SCHOOLS.map((s) => s[3]);
     C.lg = { tr: SCHOOLS.map((s, i) => 60 + PR(i) * 4 + norm(0, 2.5)), sched: makeSchedule(), rec: SCHOOLS.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), pl: makePlayers(), post: null, heis: null };
     const games = C.lg.sched.map((wk, w) => { const g = wk.find(([a, h]) => a === t || h === t); return { wk: w, o: g[0] === t ? g[1] : g[0], home: g[1] === t, conf: w >= 3 && CONF(t) !== "Independent" && CONF(g[0] === t ? g[1] : g[0]) !== "Independent", res: null, line: null }; });
-    C.season = { year: C.year, games, wk: 0, w: 0, l: 0, sea: blank(), post: [], postStep: null, confW: false, champ: false };
+    C.season = { year: C.year, games, wk: 0, w: 0, l: 0, sea: blank(), post: [], postStep: null, confW: false, champ: false, buff: {}, hb: 0, hr: 0 };
+    // the depth chart: the guy you have to beat out at your position
+    const ahead = C.lg.pl.filter((p) => p.t === t && p.p === me.pos).sort((a, b) => b.r - a.r)[0];
+    if (ahead) C.season.dc = { n: ahead.n, r: ahead.r, won: me.rating >= ahead.r, meter: 0 };
     C.phase = "season"; C.last = null;
   }
   function teamRating() {
     const me = C.me, t = me.school, base = C.lg ? C.lg.tr[t] : 60 + PR(t) * 4;
-    return base + (starter() ? (me.rating - startLine(t)) * (me.pos === "QB" ? 0.45 : 0.18) + (me.pos === "QB" ? 1.5 : 0.5) + (has("team") ? 1.6 : 0) : 0);
+    const vs = C.season && C.season.dc ? C.season.dc.r : startLine(t);
+    return base + (starter() ? (me.rating - vs) * (me.pos === "QB" ? 0.45 : 0.18) + (me.pos === "QB" ? 1.5 : 0.5) + (has("team") ? 1.6 : 0) : 0);
   }
   const teamR = (t) => (t === C.me.school ? teamRating() : C.lg.tr[t]);
   function simScore(a, h, neutral) {
@@ -226,7 +233,7 @@
     let skipped = false; const seenWR = {};
     for (const p of C.lg.pl) {
       if (p.t !== t) continue;
-      if (mineSits && p.p === me.pos && !skipped) { skipped = true; continue; }
+      if (mineSits && p.p === me.pos && !skipped && (!C.season.dc || p.n === C.season.dc.n)) { skipped = true; continue; }
       if (Math.random() < 0.06) continue;
       const L = baseLine(p.p, p.a, p.r, true, won);
       if (p.p === "WR" && seenWR[t]) { L.rec = Math.round(L.rec * 0.7); L.rcy = Math.round(L.rcy * 0.7); L.rctd = Math.round(L.rctd * 0.7); }
@@ -240,14 +247,26 @@
     let us, them;
     if (g.home) { const r = simScore(g.o, me.school, !!g.neutral); us = r[1]; them = r[0]; }
     else { const r = simScore(me.school, g.o, !!g.neutral); us = r[0]; them = r[1]; }
-    const st = starter(), won = us > them;
-    const line = statLine(st, won, { post: isPost });
+    const s = C.season, st = starter(), won = us > them, B = s.buff || (s.buff = {});
+    const line = statLine(st, won, { post: isPost, fresh: B.fresh > 0 });
+    if (B.fresh > 0) B.fresh--;
     g.res = [us, them]; g.line = line; g.st = st;
     const gr = gradeOf(line); g.gr = st ? gr.g : null;
-    add(C.season.sea, line);
-    if (won) C.season.w++; else C.season.l++;
-    g.sp = addXP(((st ? 7 : 4) + Math.min(2.2, gr.x) * 6 + (won ? 2 : 0)) * 1.15);
-    me.hype = clamp((me.hype || 0) + (gr.x - 0.6) * 4 + (won ? 1 : -0.5), 0, 100);
+    add(s.sea, line);
+    if (won) s.w++; else s.l++;
+    g.sp = addXP(((st ? 7 : 4) + Math.min(2.2, gr.x) * 6 + (won ? 2 : 0)) * 1.15 * (B.xp ? 1.3 : 1));
+    me.hype = clamp((me.hype || 0) + (gr.x - 0.6) * 4 + (won ? 1 : -0.5) + (g.gameday ? (won ? 4 : -2) : 0), 0, 100);
+    // Gameday: the whole country is watching
+    if (g.gameday) {
+      s.hb = (s.hb || 0) + points(line, me.pos) * HW[me.pos] * 0.45;
+      if (won) { me.sp = (me.sp || 0) + 2; g.sp += 2; me.cash = (me.cash || 0) + 10000; g.gdWin = 1; }
+    }
+    // the depth chart battle: every week you push the guy ahead of you
+    const dc = s.dc;
+    if (dc && !dc.won && !isPost) {
+      dc.meter = clamp(dc.meter + clamp(10 + (me.rating - dc.r) * 3 + (gr.x - 0.5) * 14, 3, 35), 0, 100);
+      if (dc.meter >= 100 || me.rating > dc.r) { dc.won = true; C.flash = `🔥 You beat out ${dc.n} for the starting job! You start next week.`; }
+    }
     buzz(won ? "SUCCESS" : null);
     return won;
   }
@@ -260,6 +279,7 @@
     for (const g of lg.sched[wk]) {
       const conf = wk >= 3 && CONF(g[0]) !== "Independent" && CONF(g[1]) !== "Independent";
       if (g[0] === me || g[1] === me) {
+        mine.gameday = isGameday(mine);
         playGame(mine, false);
         const [us, them] = mine.res; g[2] = g[0] === me ? us : them; g[3] = g[0] === me ? them : us;
       } else { const r = simScore(g[0], g[1]); g[2] = r[0]; g[3] = r[1]; }
@@ -268,6 +288,9 @@
     }
     s.wk++;
     C.last = mine;
+    // Heisman campaign: where you moved this week
+    const H = heismanRace(), hi = H.findIndex((r) => r.me) + 1;
+    s.hrPrev = s.hr || 0; s.hr = hi;
     if (s.wk >= 12) startPost();
   }
 
@@ -285,11 +308,21 @@
     return SCHOOLS.map((s, i) => i).filter((t) => CONF(t) === c).sort((a, b) => (R[b].cw - R[b].cl) - (R[a].cw - R[a].cl) || (R[b].w - R[b].l) - (R[a].w - R[a].l) || power(b) - power(a));
   }
   const HW = { QB: 1.15, RB: 1.05, WR: 0.92, TE: 1, EDGE: 1.5, IDL: 1.8, LB: 1.3, CB: 1.5, S: 1.3 };
+  // Gameday: both teams in the top 12 (or a top-5 team visiting), from week 3 on
+  function isGameday(g) {
+    if (!g || g.kind) return false;
+    const a = rankOf(C.me.school), b = rankOf(g.o);
+    return C.season.wk >= 2 && a && b && ((a <= 12 && b <= 12) || (Math.min(a, b) <= 5 && Math.max(a, b) <= 18));
+  }
+  function spread(g) {
+    const d = (teamRating() - C.lg.tr[g.o]) * 0.9 + (g.neutral ? 0 : g.home ? 2.5 : -2.5), x = Math.round(Math.abs(d) * 2) / 2;
+    return x < 1 ? "Pick'em" : d > 0 ? `${ABBR(C.me.school)} -${x}` : `${ABBR(g.o)} -${x}`;
+  }
   function heismanRace() {
     const R = C.lg.rec, me = C.me;
     const score = (st, p, t) => points(st, p) * HW[p] + R[t].w * 13;
     const rows = C.lg.pl.filter((p) => p.st.g).map((p) => ({ n: p.n, t: p.t, p: p.p, v: score(p.st, p.p, p.t), st: p.st }));
-    if (C.season.sea.g) rows.push({ n: me.name, t: me.school, p: me.pos, v: score(C.season.sea, me.pos, me.school), st: C.season.sea, me: true });
+    if (C.season.sea.g) rows.push({ n: me.name, t: me.school, p: me.pos, v: (score(C.season.sea, me.pos, me.school) + (C.season.hb || 0)) * (C.season.buff && C.season.buff.hype ? 1.12 : 1), st: C.season.sea, me: true });
     return rows.sort((a, b) => b.v - a.v);
   }
   const KEY = { QB: ["py", "ptd", "int", "ry"], RB: ["ry", "rtd", "rec", "rcy"], WR: ["rcy", "rec", "rctd"], TE: ["rcy", "rec", "rctd"], EDGE: ["sck", "tkl", "ff"], IDL: ["sck", "tkl", "ff"], LB: ["tkl", "sck", "dint", "pbu"], CB: ["dint", "pbu", "tkl"], S: ["tkl", "dint", "pbu"] };
@@ -329,6 +362,7 @@
       }
       // the Heisman goes to the race leader after championship weekend
       const race = heismanRace(); C.lg.heis = race.slice(0, 4).map((r) => ({ n: r.n, t: r.t, p: r.p, me: !!r.me }));
+      if (C.lg.heis.some((x) => x.me)) C.ceremony = "invite";
       // the field: 4 conference champions + 8 at-large, seeded by the ranking
       const order = topTeams(), field = new Set(P.champs);
       for (const t of order) { if (field.size >= 12) break; field.add(t); }
@@ -408,7 +442,7 @@
   }
   function statLine(st, big, ctx) {
     ctx = ctx || {};
-    const me = C.me, R = me.rating + (has("unstop") ? 3 : 0) + (ctx.post && has("clutch") ? 4 : 0);
+    const me = C.me, R = me.rating + (has("unstop") ? 3 : 0) + (ctx.post && has("clutch") ? 4 : 0) + (ctx.fresh ? 2 : 0);
     const L = baseLine(me.pos, me.arch, R, st, big);
     // your skills shape the line: a big arm throws for more, great hands catch more
     const fx = SKILL_FX[me.pos], mult = {};
@@ -475,6 +509,7 @@
   // ---------- the end of a season ----------
   function closeSeason() {
     finishPost();
+    C.ceremony = null;
     const s = C.season, me = C.me, L = s.sea, gp = L.g || 1;
     s.champ = C.lg.post.champ === me.school;
     const ratio = points(L) / gp / BASE[me.pos];
@@ -496,7 +531,7 @@
     add(me.car, L);
     const result = s.champ ? "🏆 National champions" : s.post.some((g) => g.kind.indexOf("Playoff") === 0 || g.kind === "National Championship") ? `Lost in the ${s.post[s.post.length - 1].kind.replace("Playoff ", "playoff ")}` : s.post.find((g) => /Bowl/.test(g.kind)) ? `${s.post.find((g) => /Bowl/.test(g.kind)).kind}: ${s.post.find((g) => /Bowl/.test(g.kind)).res[0] > s.post.find((g) => /Bowl/.test(g.kind)).res[1] ? "won" : "lost"}` : "No bowl";
     const nil = Math.round(((me.hype || 0) * 1800 + PR(me.school) * 15000 + aw.length * 25000) * rnd(0.8, 1.2) / 1000) * 1000;
-    me.nil = (me.nil || 0) + nil;
+    me.nil = (me.nil || 0) + nil; me.cash = (me.cash || 0) + nil;
     me.seasons.push({ y: s.year, yr: me.yr, school: me.school, w: s.w, l: s.l, line: L, aw, heis, result, st, nil, rank: rankOf(me.school), hw: H[0] ? `${H[0].n} (${ABBR(H[0].t)})` : "", nc: C.lg.post.champ });
     // prestige moves with results, for every school
     const fin = topTeams(25);
@@ -534,10 +569,116 @@
       stock: clamp(Math.round(stockBonus() / 2), 0, 6),
       colAwards: me.awards.map((x) => `${x.y} ${x.a}`),
       colLine: seasonText(me.car), colRec: me.seasons.reduce((a, x) => [a[0] + x.w, a[1] + x.l], [0, 0]),
+      legend: me.awards.some((x) => x.a === "Heisman Trophy") ? "Heisman winner" : me.awards.some((x) => x.a === "National champion") ? "National champion" : "",
     };
     try { localStorage.setItem(HANDOFF, JSON.stringify(f)); } catch (e) { /* ignore */ }
     C.phase = "pro"; saveAll();
     location.href = "career.html?from=college";
+  }
+
+  // =================== high school: your senior year decides your star rating and your offers ===================
+  const TOWNS = ["Riverside", "Oak Hill", "Lincoln", "Central", "Westview", "Eastside", "Pine Ridge", "Valley", "Lakeview", "Northgate", "Southside", "Hillcrest", "Fairview", "Kingston", "Brookfield", "Clearwater", "Mesa Verde", "Red Rock", "Cedar Park", "Summit", "Harbor", "Ironwood", "Bayou", "Canyon"];
+  const MASCOTS = ["Eagles", "Tigers", "Wildcats", "Bulldogs", "Panthers", "Knights", "Spartans", "Mustangs", "Rams", "Falcons", "Hornets", "Titans"];
+  const STATES = ["Texas", "Florida", "Georgia", "California", "Ohio", "Alabama", "Louisiana", "Pennsylvania", "North Carolina", "Michigan"];
+  const starsOf = (score) => clamp(Math.round(score / 20), 2, 5);
+  function makeHS() {
+    const town = pick(TOWNS), opp = shuffle(TOWNS.filter((x) => x !== town)).slice(0, 10);
+    return { name: `${town} ${pick(MASCOTS)}`, state: pick(STATES), tr: 63 + rnd(-3, 4), wk: 0, w: 0, l: 0, sea: blank(),
+      games: opp.map((o, i) => ({ o: `${o} ${pick(MASCOTS)}`, r: 54 + rnd(0, 18), home: i % 2 === 0, res: null })),
+      po: [], score: C.me.stars * 20, start: C.me.stars, offers: [], feed: [], done: false };
+  }
+  function hsGame(g) {
+    const me = C.me, H = C.hs, T = H.tr + (me.rating - 62) * 0.45;
+    let us = Math.max(0, Math.round(norm(28 + (T - g.r) * 0.8 + (g.home ? 2 : -2), 10))), them = Math.max(0, Math.round(norm(24 + (g.r - T) * 0.8, 10)));
+    if (us === them) us += 7;
+    const won = us > them;
+    const line = baseLine(me.pos, me.arch, me.rating + 13, true, won);
+    for (const k of ["py", "ry", "rcy", "tkl"]) line[k] = Math.round((line[k] || 0) * 1.1);
+    const gr = gradeOf(line);
+    g.res = [us, them]; g.line = line; g.st = true; g.gr = gr.g;
+    add(H.sea, line);
+    if (won) H.w++; else H.l++;
+    g.sp = addXP(((7 + Math.min(2.2, gr.x) * 6 + (won ? 2 : 0)) * 1.1));
+    const before = starsOf(H.score);
+    H.score = clamp(H.score + (gr.x - 0.85) * 6 + (won ? 1 : -0.6) + (g.kind ? 1.5 : 0), 25, 110);
+    const now = starsOf(H.score);
+    if (now !== before) C.flash = now > before ? `⭐ Your recruiting stock is up: you're a ${now}★ recruit now!` : `📉 Scouts cooled off: you're a ${now}★ recruit now.`;
+    // offers come in as you play well
+    const want = now + (gr.x >= 1.6 ? 1 : 0);
+    if (Math.random() < 0.25 + Math.max(0, gr.x - 0.8) * 0.35) {
+      const pool = SCHOOLS.map((x, i) => i).filter((t) => !H.offers.includes(t) && Math.abs(PR(t) - want) <= 1);
+      const t = pool.length ? pick(pool) : null;
+      if (t != null) { H.offers.push(t); H.feed.unshift(`🎉 ${NAME(t)} offered you a scholarship!`); }
+    }
+    C.last = g;
+    buzz(won ? "SUCCESS" : null);
+    return won;
+  }
+  function hsNext() { const H = C.hs; return H.wk < 10 ? H.games[H.wk] : H.po.find((g) => !g.res) || null; }
+  function hsPlay() {
+    const H = C.hs, g = hsNext();
+    if (!g) return;
+    const won = hsGame(g);
+    if (H.wk < 10) {
+      H.wk++;
+      if (H.wk === 10) {
+        if (H.w >= 7) { H.po.push({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 64 + rnd(0, 6), home: true, kind: "State playoffs: 1st round", res: null }); C.flash = `🏈 ${H.w}-${H.l}: you're in the ${H.state} state playoffs!`; }
+        else hsFinish();
+      }
+      return;
+    }
+    const rounds = ["State playoffs: 1st round", "State semifinal", "State championship"], i = rounds.indexOf(g.kind);
+    if (!won) return hsFinish();
+    if (i === 2) { H.title = true; H.score += 6; return hsFinish(); }
+    H.po.push({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null });
+  }
+  function hsFinish() {
+    const H = C.hs, me = C.me, gp = H.sea.g || 1, x = points(H.sea) / gp / (BASE[me.pos] * 0.8);
+    const aw = [];
+    if (H.title) aw.push(`${H.state} state champion`);
+    if (x >= 1.05) aw.push("All-State");
+    if (x >= 1.45 && H.w >= 8) { aw.push(`${H.state} Mr. Football`); H.score += 4; }
+    for (const a of aw) me.awards.push({ y: C.year - 1, a: `${a} (HS)` });
+    H.aw = aw; H.done = true;
+    me.stars = starsOf(H.score);
+    me.sp = (me.sp || 0) + 6;
+    C.phase = "hsdone";
+  }
+  function hsOffers() {
+    const H = C.hs, me = C.me, base = makeOffers(me.stars);
+    const mine = H.offers.filter((t) => PR(t) <= me.stars + 1).slice(-4).map((t) => ({ t, nil: Math.round((PR(t) * 18 + me.stars * 12) * rnd(0.7, 1.3)) * 1000 }));
+    const all = [...mine, ...base.filter((x) => !mine.some((y) => y.t === x.t))].slice(0, 6);
+    return all.sort((a, b) => PR(b.t) - PR(a.t));
+  }
+
+  // =================== NIL: money you actually spend ===================
+  const SHOP = [
+    ["trainer", "🏋️ Private trainer", "+3 skill points right now", () => Math.round(25000 * Math.pow(1.3, (C.me.bought || {}).trainer || 0) / 1000) * 1000, false],
+    ["coach", "🎓 Personal position coach", "+30% XP for the rest of this season", () => 45000, true],
+    ["fresh", "🧊 Recovery suite", "+2 rating in your next 3 games", () => 20000, true],
+    ["hype", "🎥 Highlight producer", "+12% Heisman points this season", () => 35000, true],
+  ];
+  const money = (n) => `$${n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : Math.round(n / 1000) + "K"}`;
+  function shopHTML() {
+    const me = C.me, inSeason = C.phase === "season" || C.phase === "post", B = (C.season && C.season.buff) || {};
+    return `<h2 class="fr-h2">💰 NIL money: ${money(me.cash || 0)}</h2>
+      <p class="in-note">You earn NIL money from your deals every season, more with hype, wins, awards and Gameday wins. Spend it here.</p>
+      <div class="cc-shop">${SHOP.map(([k, n, d, price, season]) => {
+        const c = price(), on = (k === "coach" && B.xp) || (k === "hype" && B.hype), need = season && !inSeason;
+        const dis = on || need || (me.cash || 0) < c;
+        return `<button class="cc-item" data-buy="${k}" ${dis ? "disabled" : ""}><b>${n}</b><span>${d}</span><em>${on ? "Active this season" : need ? "During the season" : k === "fresh" && B.fresh ? `${B.fresh} games left · ${money(c)}` : money(c)}</em></button>`;
+      }).join("")}</div>`;
+  }
+  function buy(k) {
+    const me = C.me, it = SHOP.find((x) => x[0] === k), c = it[3]();
+    if ((me.cash || 0) < c) return;
+    const B = C.season ? (C.season.buff = C.season.buff || {}) : {};
+    me.cash -= c; me.bought = me.bought || {}; me.bought[k] = (me.bought[k] || 0) + 1;
+    if (k === "trainer") me.sp = (me.sp || 0) + 3;
+    if (k === "coach") B.xp = 1;
+    if (k === "fresh") B.fresh = (B.fresh || 0) + 3;
+    if (k === "hype") B.hype = 1;
+    C.flash = `${it[1]}: done! ${it[2]}.`;
   }
 
   // =================== saves: up to 9 college careers, like the pro Career ===================
@@ -693,7 +834,7 @@
   // =================== screens (built like the pro Career) ===================
   function top() { const t = app.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > t) window.scrollTo(0, Math.max(0, t)); }
   const msg = () => { const m = ui.msg || (C && C.flash); ui.msg = ""; if (C) C.flash = ""; return m ? `<p class="fh-msg">${esc(m)}</p>` : ""; };
-  const status = () => C.phase === "season" ? `${C.year} · Week ${C.season.wk + 1}` : C.phase === "post" ? `${C.year} postseason` : C.phase === "off" || C.phase === "portal" ? `${C.year} offseason` : C.phase === "done" ? "Declared for the draft" : "";
+  const status = () => C.phase === "hs" ? `${C.year - 1} · High school senior year` : C.phase === "hsdone" ? "Signing day" : C.phase === "season" ? `${C.year} · Week ${C.season.wk + 1}` : C.phase === "post" ? `${C.year} postseason` : C.phase === "off" || C.phase === "portal" ? `${C.year} offseason` : C.phase === "done" ? "Declared for the draft" : "";
   const role = () => (starter() ? "Starter" : "Backup");
 
   function menuView() {
@@ -734,11 +875,11 @@
       <div class="cr-arch">${[[5, "5★ blue-chipper", "Easy: every big program wants you"], [4, "4★ recruit", "Normal: good offers, earn the job"], [3, "3★ sleeper", "Hard: prove everyone wrong"], [2, "2★ walk-on", "Very hard: the long road"]]
         .map(([k, l, d]) => `<button class="cr-fb${f.stars === k ? " on" : ""}" data-stars="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
       <p class="fh-msg cc-err" id="cc-msg" hidden></p>
-      <button class="fh-go cr-start" data-act="offers">See your scholarship offers →</button></div></div>`;
+      <button class="fh-go cr-start" data-act="offers">Start your senior year of high school →</button></div></div>`;
   }
   function offersView(transfer) {
     const me = C.me;
-    return `${transfer ? "" : `<div class="cr-card"><p class="cr-eye">${me.stars}★ ${esc(POS[me.pos].name.toUpperCase())}</p><b>Your scholarship offers</b><p class="in-note">A better program wins more and gets you seen, but you'll have to beat out better players to start.</p></div>`}
+    return `${transfer ? "" : `<div class="cr-card"><p class="cr-eye">SIGNING DAY · ${me.stars}★ ${esc(POS[me.pos].name.toUpperCase())}</p><b>Your scholarship offers</b><p class="in-note">A better program wins more and gets you seen, but you'll have to beat out better players to start.</p></div>`}
       ${transfer ? `<div class="cr-card"><p class="cr-eye">TRANSFER PORTAL</p><b>These schools want you</b><p class="in-note">Pick one, or stay where you are.</p></div>` : ""}
       <ul class="pr-schools">${C.offers.map((x, i) => {
         const line = startLine(x.t), st = me.rating >= line, yrs = Math.max(1, Math.ceil((line - me.rating) / 5));
@@ -748,10 +889,11 @@
   }
 
   function header() {
-    const me = C.me, tabs = [["home", "Home"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
+    const me = C.me, hs = (C.phase === "hs" || C.phase === "hsdone"), tabs = hs ? [["home", "Home"], ["stats", "Stats"], ["player", "Player"]] : [["home", "Home"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
+    if (hs && !tabs.some((x) => x[0] === ui.tab)) ui.tab = "home";
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
-        <div class="fh-name"><b>${esc(me.name)}</b><span>${me.pos} · ${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${YR[Math.min(4, me.yr)]}</span></div>
+        <div class="fh-name"><b>${esc(me.name)}</b><span>${me.pos} · ${hs ? `${esc(C.hs.name)} · ${starsOf(C.hs.score)}★ recruit` : `${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${YR[Math.min(4, me.yr)]}`}</span></div>
         <div class="cr-ovr"><b>${me.rating}</b><span>${me.sp ? `⭐ ${me.sp} pts` : "OVR"}</span></div>
       </div>
       <p class="cr-status">${status()}</p>
@@ -763,19 +905,25 @@
     return `<div class="cr-sidecard">
         <div class="cr-sideav">${jersey(230, C.last && C.last.res && C.last.res[0] < C.last.res[1] ? "mad" : "neutral", true)}</div>
         <b class="cr-sidename">${esc(me.name)}</b>
-        <span class="cr-sidesub">${me.pos}${me.school != null ? ` · ${esc(NAME(me.school))}` : ""} · ${YR[Math.min(4, me.yr)]}</span>
-        <div class="cr-sidenums"><div><b>${me.rating}</b><span>Overall</span></div><div><b>${me.sp || 0}</b><span>Skill pts</span></div><div><b>${s ? `${s.w}-${s.l}` : "-"}</b><span>Record</span></div></div>
+        <span class="cr-sidesub">${me.pos}${me.school != null ? ` · ${esc(NAME(me.school))} · ${YR[Math.min(4, me.yr)]}` : C.hs ? ` · ${esc(C.hs.name)} · HS senior` : ""}</span>
+        <div class="cr-sidenums"><div><b>${me.rating}</b><span>Overall</span></div><div><b>${me.sp || 0}</b><span>Skill pts</span></div><div><b>${s ? `${s.w}-${s.l}` : C.hs ? `${C.hs.w}-${C.hs.l}` : "-"}</b><span>Record</span></div></div>
+        <p class="cr-status">💰 ${money(me.cash || 0)} NIL${C.hs && (C.phase === "hs" || C.phase === "hsdone") ? ` · ${starsOf(C.hs.score)}★ recruit` : ""}</p>
         <p class="cr-status">${status()}</p>
       </div>`;
   }
   function resultCard(g) {
     if (!g || !g.res) return "";
     const won = g.res[0] > g.res[1];
+    const hsG = typeof g.o === "string", s = C.season;
+    const eye = hsG ? `${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${C.hs.games.indexOf(g) + 1}`} · ${g.home ? "vs" : "@"} ${esc(g.o.toUpperCase())}`
+      : `${g.gameday ? "🎙 GAMEDAY · " : ""}${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${s.games.indexOf(g) + 1}`} · ${g.kind || g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(NAME(g.o).toUpperCase())}`;
+    const hmove = !hsG && s && s.hr && !g.kind && s.hr <= 15 ? `<p class="cc-hmove">${s.hrPrev && s.hr < s.hrPrev ? "📈" : s.hrPrev && s.hr > s.hrPrev ? "📉" : "➡️"} Heisman watch: <b>#${s.hr}</b>${s.hrPrev && s.hr !== s.hrPrev ? ` (${s.hr < s.hrPrev ? "▲" : "▼"}${Math.abs(s.hrPrev - s.hr)})` : ""}</p>` : "";
     return `<div class="cr-card cr-res ${won ? "w" : "l"}">
-      <p class="cr-eye">${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${C.season.games.indexOf(g) + 1}`} · ${g.kind || g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(NAME(g.o).toUpperCase())}</p>
+      <p class="cr-eye">${eye}</p>
       <div class="cr-score">${jersey(48, won ? "happy" : "mad")}<b>${won ? "W" : "L"} ${g.res[0]}-${g.res[1]}</b>${g.gr ? `<span class="cr-grade g${g.gr[0]}">${g.gr}</span>` : ""}</div>
       <p class="cr-line">${esc(lineText(g.line))}${g.st ? "" : " (off the bench)"}</p>
-      ${g.sp ? `<p class="cr-up">⭐ +${g.sp} skill point${g.sp > 1 ? "s" : ""}</p>` : ""}
+      ${g.sp ? `<p class="cr-up">⭐ +${g.sp} skill point${g.sp > 1 ? "s" : ""}${g.gdWin ? " · 🎙 Gameday win: +$10K NIL and a Heisman boost" : ""}</p>` : ""}
+      ${hmove}
     </div>`;
   }
   function upBanner() {
@@ -791,18 +939,65 @@
     return `<h2 class="fr-h2">${C.season.year} season</h2>
       <div class="cr-tiles">${k.slice(0, 4).map((x) => `<div><b>${fmt(st[x] || 0)}</b><span>${STAT[x]}</span></div>`).join("")}</div>
       ${st.g ? `<p class="cr-rankline">You're <b>#${i}</b> in the nation in ${esc(STAT[k[0]].toLowerCase())}</p>` : ""}
-      ${st.g ? `<button class="cc-heisline" data-tab="league" data-lv="heisman">🏆 Heisman race: ${hi && hi <= 10 ? `you're <b>#${hi}</b>` : "you're not in the top 10"} · leader ${esc(H[0].me ? "YOU" : H[0].n)} →</button>` : ""}
+      ${st.g ? `<button class="cc-heisline" data-tab="league" data-lv="heisman">🏆 Heisman watch: ${hi && hi <= 10 ? `you're <b>#${hi}</b>${C.season.hrPrev && C.season.hrPrev !== hi ? ` (${hi < C.season.hrPrev ? "▲" : "▼"}${Math.abs(C.season.hrPrev - hi)})` : ""}` : "you're not in the top 10"} · leader ${esc(H[0].me ? "YOU" : H[0].n)} →</button>` : ""}
       ${c ? `<h2 class="fr-h2">${esc(c)}</h2><ol class="cr-div">${confTable(c).slice(0, 8).map((t) => `<li class="${t === me.school ? "me" : ""}"><b>${esc(rk(t))}${esc(NAME(t))}</b><em>${R[t].cw}-${R[t].cl} · ${R[t].w}-${R[t].l}</em></li>`).join("")}</ol>` : ""}`;
+  }
+  function depthHTML() {
+    const dc = C.season && C.season.dc, me = C.me;
+    if (!dc) return "";
+    if (dc.won) return `<p class="cc-dc on">📋 Depth chart: <b>1. You (${me.rating})</b> · 2. ${esc(dc.n)} (${dc.r})</p>`;
+    return `<div class="cc-dc"><p>📋 Depth chart: <b>1. ${esc(dc.n)} (${dc.r})</b> · 2. You (${me.rating})</p>
+      <i class="cc-bar"><u style="width:${dc.meter}%"></u></i><small>Position battle: ${Math.round(dc.meter)}%. Win it with big games off the bench, or pass his ${dc.r} overall with skill points.</small></div>`;
+  }
+  function gamedayHTML(g) {
+    if (!isGameday(g)) return "";
+    return `<div class="cc-gameday"><b>🎙 GAMEDAY IS IN TOWN</b><span>${esc(rk(C.me.school))}${esc(ABBR(C.me.school))} ${g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(ABBR(g.o))} · Line: ${esc(spread(g))}</span><small>The whole country is watching. Win for +2 skill points, +$10K NIL and a big Heisman boost.</small></div>`;
+  }
+  function ceremonyHTML() {
+    const H = C.lg.heis || [], me = C.me;
+    if (C.ceremony === "invite") return `<div class="cc-cer"><p class="cr-eye">🎟 NEW YORK CITY · THE HEISMAN CEREMONY</p><b>You're a Heisman finalist!</b>
+        <ul>${shuffle(H.slice()).map((x) => `<li>${esc(x.me ? me.name : x.n)} <em>${esc(x.p)} · ${esc(NAME(x.t))}</em></li>`).join("")}</ul>
+        <button class="fh-go" data-act="envelope">✉️ Open the envelope</button></div>`;
+    if (C.ceremony === "reveal") { const w = H[0] || {}; return `<div class="cc-cer ${w.me ? "won" : ""}"><p class="cr-eye">AND THE ${C.season.year} HEISMAN TROPHY GOES TO…</p><b class="cc-cer-n">${esc(w.me ? me.name : w.n)}</b>
+        <p class="in-note">${w.me ? "🏆 You won the Heisman! +6 skill points, a lot more NIL money, and your draft stock just jumped." : `${esc(w.p)} · ${esc(NAME(w.t))}. You finished #${H.findIndex((x) => x.me) + 1}. Next year.`}</p>
+        <button class="cr-menub alt" data-act="cerdone">Back to the season</button></div>`; }
+    return "";
+  }
+  function hsHome() {
+    const me = C.me, H = C.hs;
+    let h = "";
+    if (C.phase === "hsdone") {
+      const gp = H.sea.g || 1;
+      h += `<div class="cr-card"><p class="cr-eye">${C.year - 1} SENIOR SEASON · ${esc(H.name.toUpperCase())}</p><b>${H.w}-${H.l}${H.title ? " · 🏆 State champions" : ""}</b>
+        <p class="cr-line">${esc(seasonText(H.sea))} · ${gp} games</p>
+        ${H.aw.length ? `<ul class="cc-awards">${H.aw.map((a) => `<li>🏅 ${esc(a)}</li>`).join("")}</ul>` : ""}
+        <p class="cr-up">You started as a ${H.start}★ and finished as a <b>${me.stars}★ recruit</b>.</p></div>
+        <button class="cr-menub" data-act="signing">✍️ Signing day: see your offers →</button>`;
+      return h;
+    }
+    const g = hsNext(), stNow = starsOf(H.score);
+    h += resultCard(C.last) + upBanner();
+    if (g) h += `<div class="fh-next"><span>${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${H.wk + 1} OF 10`} · ${H.w}-${H.l}</span><b>${g.home ? "vs" : "@"} ${esc(g.o)}</b>
+        <p class="cr-nextsub">Senior year at ${esc(H.name)} (${esc(H.state)}). Every big game moves your star rating and brings in offers.</p>
+        <button class="fh-go" data-act="hsplay">Play ${g.kind ? "the game" : `week ${H.wk + 1}`}</button>
+        <button class="cr-sim" data-act="hssim">Sim the rest of the season</button></div>`;
+    h += `<div class="cr-card cc-recruit"><p class="cr-eye">RECRUITING</p><b>${stars(stNow)} ${stNow}★ recruit</b>
+        <i class="cc-bar"><u style="width:${clamp(Math.round(((H.score % 20) / 20) * 100), 3, 100)}%"></u></i><small>${stNow < 5 ? `Toward ${stNow + 1}★` : "Top of the class"}</small>
+        <p class="in-note">${H.offers.length} offer${H.offers.length === 1 ? "" : "s"} so far</p>
+        ${H.feed.length ? `<ul class="cc-feed">${H.feed.slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+    return h;
   }
   function homeTab() {
     const me = C.me, s = C.season;
     let h = "";
+    if (C.phase === "hs" || C.phase === "hsdone") return hsHome();
+    if (C.ceremony) h += ceremonyHTML();
     if (C.phase === "season") {
       const g = s.games[s.wk];
       h += resultCard(C.last) + upBanner();
       h += `<div class="fh-next"><span>WEEK ${s.wk + 1} · ${s.w}-${s.l}${g.conf ? ` · ${esc(CONF(me.school))} GAME` : ""}</span>
         <b>${g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(NAME(g.o))} <small class="cc-prs">${C.lg.rec[g.o].w}-${C.lg.rec[g.o].l}</small></b>
-        <p class="cr-nextsub">${starter() ? `You're the starter.` : `You're a backup. Get to ${Math.ceil(startLine(me.school))} overall to win the job.`}</p>
+        ${gamedayHTML(g)}${depthHTML()}
         <button class="fh-go" data-act="play">Play week ${s.wk + 1}</button>
         <button class="cr-sim" data-act="simall">Sim to the end of the season</button></div>`;
       h += `<div class="cr-snapwrap">${snapshot()}</div>`;
@@ -813,6 +1008,10 @@
         const seed = P.seeds ? P.seeds.indexOf(me.school) : -1;
         h += `<div class="fh-next"><span>${seed >= 0 ? `PLAYOFF · #${seed + 1} SEED` : "POSTSEASON"} · ${s.w}-${s.l}</span><b>${esc(g.kind)}: ${esc(rk(g.o))}${esc(NAME(g.o))}</b>
           <button class="fh-go" data-act="play">Play the ${esc(g.kind)}</button><button class="cr-sim" data-act="simall">Sim to the end of the season</button></div>`;
+      } else if (P.step === "playoff" && P.seeds && P.seeds.includes(me.school) && !P.rounds.some((r) => r.some((x) => (x[0] === me.school && x[2] < x[3]) || (x[1] === me.school && x[3] < x[2])))) {
+        h += `<div class="fh-next"><span>PLAYOFF · #${P.seeds.indexOf(me.school) + 1} SEED · ${s.w}-${s.l}</span><b>🎉 First-round bye</b>
+          <p class="cr-nextsub">You skip the first round. Watch who you'll play in the quarterfinal.</p>
+          <button class="fh-go" data-act="advance">Watch the first round</button></div>`;
       } else {
         h += `${s.champ ? `<div class="pr-champ">🏆 <b>NATIONAL CHAMPIONS</b><span>${esc(NAME(me.school))} · ${s.year}</span></div>` : ""}
           <div class="fh-next"><span>${s.year} · ${s.w}-${s.l}</span><b>${P.step === "ccg" ? "Championship weekend: you're not in a title game" : "Your season's over"}</b>
@@ -873,6 +1072,7 @@
         <p class="cr-up">⭐ +${C.grow || 0} skill points from awards and spring practice · 💰 $${fmt(last.nil / 1000)}K NIL</p></div>
       ${upBanner()}
       <div class="cr-card"><p class="cr-eye">NFL DRAFT PROJECTION</p><b>${projText(n)}</b><p class="in-note">Raise it with a higher overall and more awards.</p></div>
+      <button class="cr-upb" data-tab="player">💰 You have ${money(me.cash || 0)} in NIL money. Spend it in the Player tab →</button>
       <div class="cc-offbtns">
       ${canDeclare ? `<button class="cr-menub" data-act="declare">🎓 Declare for the ${last.y + 1} NFL Draft</button>` : ""}
       ${mustDeclare ? "" : `<button class="${canDeclare ? "cr-menub alt" : "cr-menub"}" data-act="return">${canDeclare ? "Come back for another year" : `Start your ${YR[me.yr + 1].toLowerCase()} season →`}</button>`}
@@ -891,6 +1091,10 @@
     const me = C.me, v = ui.stv;
     let h = `<div class="fr-seg fh-seg">${[["log", "Game log"], ["seasons", "Seasons"]].map(([k, l]) => `<button class="fr-segb${v === k ? " on" : ""}" data-stv="${k}">${l}</button>`).join("")}</div>`;
     if (v === "log") {
+      if (C.hs && (C.phase === "hs" || C.phase === "hsdone")) {
+        const hg = C.hs.games.concat(C.hs.po).filter((x) => x.res);
+        return h + (hg.length ? `<ol class="cr-log">${hg.slice().reverse().map((x) => { const won = x.res[0] > x.res[1]; return `<li class="${won ? "w" : "l"}"><span>${x.kind ? "🏆" : `W${C.hs.games.indexOf(x) + 1}`}</span><b>${x.home ? "vs" : "@"} ${esc(x.o)} <em>${won ? "W" : "L"} ${x.res[0]}-${x.res[1]}</em></b><i>${esc(lineText(x.line))}</i></li>`; }).join("")}</ol>` : `<div class="fh-empty">No games yet.</div>`);
+      }
       const s = C.season, g = s ? s.games.concat(s.post).filter((x) => x.res) : [];
       h += g.length ? `<ol class="cr-log">${g.slice().reverse().map((x) => { const won = x.res[0] > x.res[1]; return `<li class="${won ? "w" : "l"}"><span>${x.kind ? "🏆" : `W${s.games.indexOf(x) + 1}`}</span><b>${x.kind ? esc(x.kind) + " vs" : x.home ? "vs" : "@"} ${esc(ABBR(x.o))} <em>${won ? "W" : "L"} ${x.res[0]}-${x.res[1]}</em></b><i>${esc(lineText(x.line))}</i></li>`; }).join("")}</ol>`
         : `<div class="fh-empty">No games yet this season.</div>`;
@@ -926,6 +1130,7 @@
         <p class="in-note">Earn points from every game, awards and spring practice. Your ${esc(style.toLowerCase())} style sets each skill's max.</p></div></div>
       <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk}</div>
       <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${ab}</div>
+      ${(C.phase === "hs" || C.phase === "hsdone") ? "" : shopHTML()}
       <button class="cr-link" data-act="look">✏️ Change your look</button>${aw}`;
   }
   function scheduleHTML() {
@@ -937,7 +1142,7 @@
   }
 
   function draw(toTop) {
-    const wide = C && !ui.menu && !ui.load && !ui.create && C.phase !== "offers" && C.me.school != null;
+    const wide = C && !ui.menu && !ui.load && !ui.create && C.phase !== "offers" && (C.me.school != null || C.hs);
     document.body.classList.toggle("cr-wide", !!wide);
     const y = window.scrollY;
     if (ui.menu || (!C && !ui.create && !ui.load)) app.innerHTML = `<div class="cr-body">${msg()}${menuView()}</div>`;
@@ -976,7 +1181,7 @@
       const x = C.offers[+d.offer], me = C.me;
       if (C.phase === "portal") { C.flash = `🔁 You transferred to ${NAME(x.t)}.`; me.yr++; C.year++; }
       else C.flash = `✍️ You signed with ${NAME(x.t)}!`;
-      me.school = x.t; me.nil = (me.nil || 0) + x.nil;
+      me.school = x.t; me.nil = (me.nil || 0) + x.nil; me.cash = (me.cash || 0) + x.nil;
       delete C.offers; newSeason(); ui = freshUi(); saveAll(); return draw(true);
     }
     if (act === "menu") { ui = freshUi({ menu: true }); return draw(true); }
@@ -985,17 +1190,27 @@
     if (act === "loadopen") { ui = freshUi({ load: true }); return draw(true); }
     if (act === "look") { ui.edit = true; return draw(); }
     if (act === "lookdone") { ui.edit = false; saveAll(); return draw(); }
+    if (d.buy) { buy(d.buy); saveAll(); return draw(); }
+    if (act === "envelope") { C.ceremony = "reveal"; if ((C.lg.heis[0] || {}).me) buzz("SUCCESS"); saveAll(); return draw(true); }
+    if (act === "cerdone") { C.ceremony = null; saveAll(); return draw(true); }
+    if (act === "hsplay") { hsPlay(); saveAll(); return draw(true); }
+    if (act === "hssim") { while (C.phase === "hs") hsPlay(); saveAll(); return draw(true); }
+    if (act === "signing") { C.offers = hsOffers(); C.phase = "offers"; saveAll(); return draw(true); }
     if (act === "offers") {
       keep();
       const f = ui.f;
       if (f.name.trim().length < 2) { const m = document.getElementById("cc-msg"); m.hidden = false; m.textContent = "Give your player a name."; return; }
       C = { v: 1, year: 2026, phase: "offers", me: { name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, stars: f.stars, look: f.look, rating: START[f.stars] + ri(-1, 1), yr: 1, hype: f.stars * 5, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
       initSkills(C.me);
-      C.offers = makeOffers(f.stars);
+      C.me.cash = 0;
+      C.hs = makeHS(); C.phase = "hs";
       ui = freshUi(); saveAll(); count("college-start", "College Career: new player"); return draw(true);
     }
     if (act === "play") { if (C.phase === "season") playWeek(); else if (myPostGame()) advancePost(); saveAll(); return draw(true); }
-    if (act === "simall") { while (C.phase === "season") playWeek(); while (C.phase === "post" && (myPostGame() || C.lg.post.step === "ccg")) advancePost(); saveAll(); return draw(true); }
+    if (act === "simall") {
+      const alive = () => { const P = C.lg.post, m = C.me.school; return P.step === "ccg" || myPostGame() || (P.step === "playoff" && P.seeds.includes(m) && !P.rounds.some((r) => r.some((x) => (x[0] === m && x[2] < x[3]) || (x[1] === m && x[3] < x[2])))); };
+      while (C.phase === "season") playWeek(); while (C.phase === "post" && C.lg.post.step !== "done" && alive()) advancePost(); saveAll(); return draw(true);
+    }
     if (act === "advance") { advancePost(); saveAll(); return draw(true); }
     if (act === "close") { closeSeason(); saveAll(); return draw(true); }
     if (act === "return") { C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }

@@ -295,6 +295,7 @@
       if (hasAb("unstoppable")) r += 3;
       if (hasAb("clutch") && Math.abs(pts - oppPts) <= 7) r += 4;
       if (hasAb("stage") && (S.phase === "playoffs" || (S.rival && S.curOpp === S.rival.team))) r += 5;
+      if (m.legend && S.phase === "playoffs") r += 3;
     }
     const ar = m.arch, rl = role();
     const play = startNow || Math.random() < (m.pos === "QB" ? 0.02 : 0.9);
@@ -967,6 +968,7 @@
     if (f.stock) S.stock = f.stock;
     if (f.colAwards) S.me.colAwards = f.colAwards;
     if (f.colLine) S.me.colLine = f.colLine;
+    if (f.legend) S.me.legend = f.legend;                     // College Legend: +3 in the playoffs
     if (f.story === false) { S.noStory = true; S.phase = "combine"; S.storyQ = []; }    // no story: straight to the combine
     else S.storyQ = ["senior", "bowl", "rival"];
     save(); render(true);
@@ -2005,6 +2007,7 @@
   function combineView() {
     const m = S.me;
     return `<div class="fr-result cr-sum">${jersey(100, "neutral", true)}<span class="fr-eyebrow">${esc(m.college.toUpperCase())} · ${m.pos}</span><h2 class="fr-big">${esc(m.name)}</h2>
+      ${m.legend ? `<p class="in-note cr-colres">🏅 College Legend (${esc(m.legend)}): +3 rating in every playoff game of your NFL career.</p>` : ""}
       ${m.colLine ? `<p class="in-note cr-colres">🎓 ${esc(m.colLine)}${m.colAwards && m.colAwards.length ? `<br>${m.colAwards.slice(-6).map(esc).join(" · ")}` : ""}</p>` : ""}
       <p class="in-note">Rating ${m.rating} · Potential ${m.pot}. ${(S.stock || 0) >= 3 ? "Scouts are buzzing about you." : (S.stock || 0) <= -1 ? "Scouts have some doubts." : "Scouts aren't sure yet where you'll go."}</p></div>
       <h2 class="fr-h2">The combine. How do you prepare?</h2>
