@@ -2036,6 +2036,14 @@
       </div>
       ${S.rec && S.phase !== "retired" ? snapshot() : ""}`;
   }
+  // notices float over the page instead of pushing it down, so a tap never lands on the wrong button
+  let toastT = 0;
+  function toast(html) {
+    let el = document.getElementById("cc-toast");
+    if (!el) { el = document.createElement("div"); el.id = "cc-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = html; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3800);
+  }
   function render(toTop) {
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
     if (ui.choose) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${chooseView()}</div>`; bind(); top(toTop); return; }
@@ -2049,7 +2057,8 @@
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
     app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside>
-      <div class="cr-main">${header()}<div class="fh-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${body}</div></div></div>`;
+      <div class="cr-main">${header()}<div class="fh-body">${body}</div></div></div>`;
+    if (ui.msg) toast(`<p class="fh-msg">${esc(ui.msg)}</p>`);
     ui.msg = "";
     bind();
     if (toTop) top(true); else window.scrollTo(0, y);
