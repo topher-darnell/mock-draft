@@ -1434,7 +1434,7 @@ def games_pages():
           college, nav="games/career.html", scripts=(f"games/schools.js?v={PROCESS_V}", f"games/college.js?v={COLLEGE_V}"), body_class="info-page game-page", og_title="College Career: recruit to Heisman to the NFL"))
     write("games/process.html", page("games/process.html", "The Process: College Football Dynasty Game · Big Head GM",
           "The Process is a free college football dynasty game: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.",
-          process, nav="games/", scripts=(f"games/schools.js?v={PROCESS_V}", f"games/process.js?v={PROCESS_V}"), body_class="info-page game-page", og_title="The Process: college football dynasty"))
+          process, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/schools.js?v={PROCESS_V}", f"games/process.js?v={PROCESS_V}"), body_class="info-page game-page fr-page", og_title="The Process: college football dynasty"))
 
 
 # ---------- GOATle (the daily guess-the-legend game) ----------
@@ -3685,7 +3685,7 @@ def sitemap(paths):
 
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
-PROCESS_V = "6"
+PROCESS_V = "7"
 COLLEGE_V = "18"
 
 

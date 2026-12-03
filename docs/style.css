@@ -4766,3 +4766,44 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .fh-next .cc-rsb small { color: rgba(18,21,28,.75); }
 .fh-next .cc-dc.cc-rs { color: #12151C; }
 .fh-next .cc-dc b { display: inline; font-size: inherit; margin: 0; }
+/* ===== The Process: the hub (laid out like Franchise, college details) ===== */
+.pr-fh .fh-top { gap: 8px; }
+.pr-fh .pr-coach { flex: none; line-height: 0; }
+.pr-hot { color: #e5605a; font-weight: 800; }
+.fh-cap .pr-stars { color: #F2A93B; font-size: 13px; letter-spacing: 1px; }
+.fh-tile .pr-stars { font-size: 17px; color: #F2A93B; }
+.pr-menub small { display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }
+.fr-divmini li > span.pr-badge, .fr-games li > span.pr-badge { flex: none; }
+.fr-divmini .pr-n { font-style: normal; width: 18px; color: var(--muted); font-size: 12px; font-weight: 800; text-align: right; }
+.fr-divmini small { font-weight: 600; color: var(--muted); }
+.fr-games li.next { background: rgba(242,169,59,.1); border-radius: 8px; padding-left: 6px; }
+.fr-games .pr-up { color: var(--muted); font-weight: 700; font-size: 12.5px; }
+.pr-depth { display: grid; gap: 0 18px; }
+.pr-depth .pr-h3 small { font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: 0; text-transform: none; margin-left: 4px; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pr-table th { text-align: left; font-size: 11px; color: var(--muted); letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.pr-table td { padding: 8px; border-bottom: 1px solid var(--line); }
+.pr-table .num { text-align: right; }
+.pr-table tr.st td:first-child { box-shadow: inset 3px 0 0 #F2A93B; }
+.pr-table .pr-stars { font-size: 11px; white-space: nowrap; }
+.pr-calls { margin: 12px 0; padding: 14px; border-radius: 14px; border: 1px solid #F2A93B; background: rgba(242,169,59,.08); }
+.pr-calls > b { font-size: 16px; }
+.pr-hist li { align-items: flex-start; }
+.pr-hist li > div { display: grid; gap: 2px; min-width: 0; }
+.pr-hist li b { width: auto; }
+.pr-hist small { color: var(--muted); font-size: 12.5px; }
+.pr-divs .fh-div li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-divs .fh-div li b { font-weight: 700; white-space: nowrap; }
+.fr-result .pr-badge.big { margin-bottom: 4px; }
+@media (min-width: 1000px) {
+  html:not(.in-app) body.fr-wide .pr-shell { max-width: 1180px; }
+  html:not(.in-app) .pr-depth { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) { .pr-depth { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pr-seat + .fh-tiles, .pr-seat + .pr-cols { margin-top: 12px; }
+.pr-cols .fr-divmini li { padding: 6px 10px; gap: 8px; }
+@media (min-width: 1000px) {
+  html:not(.in-app) .pr-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+}
+.fh-next .pr-rk { color: #7a1f12; }
+.cr-savelist li > span.pr-badge { display: inline-grid; place-items: center; flex: none; color: #fff; opacity: 1; font-size: 13px; margin: 0; }

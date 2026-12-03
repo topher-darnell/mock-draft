@@ -7,7 +7,7 @@
   Data: <script id="pr-data"> built by mockdraft/build_pages.py
     players: [name, position, school, big-board rank, year, projected NFL pick]
     order:   the 2027 first-round order (NFL team names)
-  Saved on this device (localStorage "bhg-process-save").
+  Saved on this device: the league you are playing in localStorage "bhg-process-save", up to 9 more on a shelf (games/saves.js).
 */
 (function () {
   "use strict";
@@ -57,7 +57,6 @@
 
   // ---------- state ----------
   let S = null;            // the whole dynasty
-  let view = "home";       // the season screen's tab
 
   function newPlayer(pos, o, y, pot, extra) { return Object.assign({ id: S.nid++, n: fakeName(), p: pos, o: Math.round(clamp(o, 40, 99)), y, pot: clamp(pot, 1, 5) }, extra || {}); }
 
@@ -162,7 +161,6 @@
     dirty();
     S.season = { wk: 0, weeks: makeSchedule(), res: [], rec: Array.from({ length: N }, () => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), post: null, last: null };
     S.phase = "season";
-    view = "home";
   }
 
   // ---------- games ----------
@@ -296,7 +294,7 @@
     S.cw += R.w; S.cl += R.l;
     if (P.champ === me) { S.titles++; count("process-title", "The Process: national title"); }
     count("process-season", "The Process: season finished");
-    const recap = { year: S.year, w: R.w, l: R.l, rank, result, expect, heis: h ? [h.p.n, h.p.p, h.t] : null, champ: P.champ };
+    const recap = { year: S.year, school: me, w: R.w, l: R.l, rank, result, expect, heis: h ? [h.p.n, h.p.p, h.t] : null, champ: P.champ };
     S.hist.push(recap);
     // prestige moves with results, for everyone
     for (let t = 0; t < N; t++) {
@@ -307,6 +305,9 @@
     try { const b = JSON.parse(localStorage.getItem(BEST_KEY) || "{}"); b.titles = Math.max(b.titles || 0, S.titles); b.wins = Math.max(b.wins || 0, S.cw); localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* ignore */ }
     S.recap = recap;
     S.phase = S.heat >= 2 ? "fired" : "recap";
+    // the coaching carousel
+    if (S.phase === "fired") S.offers = jobOffers(false);
+    else if (R.w >= 10 && S.teams[me].pr <= 4 && Math.random() < 0.8) S.calls = jobOffers(true);
   }
 
   function nflDraft() {
@@ -415,23 +416,86 @@
     }
     const walk = fillRoster(S.me, false);
     S.signed = { out, walk: walk.length };
+    S.lastClass = { year: S.year + 1, list: out.filter((o) => o.ok).map(({ x }) => ({ n: x.n, p: x.p, st: x.st || 0 })) };
     dirty();
   }
 
-  // ---------- saving ----------
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage full: keep playing */ } }
-  function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 && s.teams ? s : null; } catch (e) { return null; } }
-
-  // ---------- screens ----------
-  function render(html) { app.innerHTML = html; const t = app.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > t) window.scrollTo(0, Math.max(0, t)); }
-  function head() {
-    const R = S.season.rec[S.me];
-    return `<div class="pr-head">${coachAv(46)}${badge(S.me, true)}<div><b>${esc(NAME(S.me))}</b>
-      <span>${S.year} · ${R.w}-${R.l}${rankOf(S.me) ? ` · #${rankOf(S.me)}` : ""} · ${stars(S.teams[S.me].pr)}</span></div></div>`;
+  // ---------- the coaching carousel: other schools call (after a big year), or take you after you're fired ----------
+  function jobOffers(up) {
+    const pr = S.teams[S.me].pr;
+    const pool = [...Array(N).keys()].filter((t) => t !== S.me && (up ? S.teams[t].pr > pr && S.teams[t].pr <= pr + 2 : S.teams[t].pr <= Math.max(1, pr - 1)));
+    return shuffle(pool).slice(0, up ? 2 : 3).sort((a, b) => S.teams[b].pr - S.teams[a].pr);
+  }
+  function takeJob(t) {
+    const from = S.me;
+    S.jobs = (S.jobs || []).concat({ year: S.year, from, to: t });
+    S.me = t; S.heat = 0; delete S.calls; delete S.offers;
+    dirty();
+    return from;
   }
 
+  // ---------- saving: the league you're playing stays in localStorage; the others sit on a shelf (IndexedDB) ----------
+  const IDX = "bhg-process-index", SLOT = (id) => "bhg-process-slot-" + id, MAX = 9;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const idx = () => { try { return JSON.parse(localStorage.getItem(IDX) || "[]") || []; } catch (e) { return []; } };
+  const setIdx = (l) => { try { localStorage.setItem(IDX, JSON.stringify(l)); } catch (e) { /* */ } };
+  const rowOf = (s) => ({ id: s.id, me: s.me, year: s.year, titles: s.titles || 0, w: s.cw || 0, l: s.cl || 0, seasons: (s.hist || []).length, phase: s.phase, t: Date.now() });
+  function putIdx(s) { const l = idx().filter((x) => x.id !== s.id); l.unshift(rowOf(s)); setIdx(l); }
+  function save() {
+    if (!S) return;
+    S.id = S.id || newId();
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage full: keep playing */ }
+    putIdx(S);
+  }
+  function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 && s.teams ? s : null; } catch (e) { return null; } }
+  async function shelveActive() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    let s = null; try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s || !s.id || !window.BHGSaves) return;
+    await window.BHGSaves.set(SLOT(s.id), raw);
+  }
+  async function newLeague() {
+    if (idx().length >= MAX) return showLoad(`You have ${MAX} leagues saved. Delete one to start another.`);
+    try { await shelveActive(); } catch (e) { return showLoad("Your device is out of space. Delete an old league first."); }
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* */ }
+    S = null; showPick();
+  }
+  async function loadLeague(id) {
+    const act = load();
+    if (act && act.id === id) { S = act; ui = freshUi(); return hub(true); }
+    try { await shelveActive(); } catch (e) { return showLoad("Your device is out of space. Delete an old league first."); }
+    const raw = window.BHGSaves ? await window.BHGSaves.get(SLOT(id)) : null;
+    let s = null; try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; }
+    if (!s) { setIdx(idx().filter((x) => x.id !== id)); return showLoad("That league couldn't be found."); }
+    S = s; ui = freshUi(); ui.msg = `Welcome back, Coach. ${S.year} at ${NAME(S.me)}.`; save(); hub(true);
+  }
+  async function deleteLeague(id) {
+    const act = load();
+    if (act && act.id === id) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* */ } S = null; }
+    if (window.BHGSaves) await window.BHGSaves.del(SLOT(id));
+    setIdx(idx().filter((x) => x.id !== id));
+    showLoad("League deleted.");
+  }
+  // saves from before leagues had ids join the list
+  (function migrate() { const s = load(); if (s && !s.id) { S = s; save(); S = null; } else if (s && !idx().some((x) => x.id === s.id)) putIdx(s); })();
+
+  // ---------- screens ----------
+  const freshUi = () => ({ tab: "home", team: "depth", lg: "top", wk: null, rtab: "hs", msg: "" });
+  let ui = freshUi();
+  const wide = (on) => document.body.classList.toggle("fr-wide", on);
+  function render(html) { wide(false); app.innerHTML = html; const t = app.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > t) window.scrollTo(0, Math.max(0, t)); }
+  let toastT = 0;
+  function toast(text) {
+    let el = document.getElementById("cc-toast");
+    if (!el) { el = document.createElement("div"); el.id = "cc-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = `<p class="fh-msg">${esc(text)}</p>`; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3800);
+  }
+  const subOf = (x) => `${x.year} · ${x.w}-${x.l} career${x.titles ? ` · ${x.titles} title${x.titles > 1 ? "s" : ""} 🏆` : ""}${x.phase === "fired" ? " · fired" : ""}`;
+
   function showMenu() {
-    const sv = load();
+    const sv = load(), n = idx().length;
     let best = {};
     try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "{}"); } catch (e) { /* ignore */ }
     render(`<div class="pr-hero">
@@ -441,9 +505,22 @@
         <p>Take over a program. Win the conference, make the 12-team playoff and chase national titles. Send your stars to the NFL Draft, then reload through recruiting and the transfer portal. Lose too much and you're fired.</p>
         <p class="pr-note">Year one uses real college players on their real schools. Every recruit after that is made up.</p>
       </div>
-      ${sv ? `<button class="pr-btn" data-act="resume">▶ Continue: ${esc(NAME(sv.me))} · ${sv.year}</button>` : ""}
-      <button class="pr-btn ${sv ? "ghost" : ""}" data-act="new">${sv ? "Start a new dynasty" : "Start your dynasty"}</button>
-      ${best.titles || best.wins ? `<p class="pr-best">Your best: ${best.titles || 0} national title${best.titles === 1 ? "" : "s"} · ${best.wins || 0} career wins</p>` : ""}`);
+      ${sv ? `<button class="pr-btn pr-menub" data-act="resume">▶ Continue: ${esc(NAME(sv.me))}<small>${esc(subOf(rowOf(sv)))}</small></button>` : ""}
+      <button class="pr-btn ${sv ? "ghost" : ""}" data-act="new">➕ Start a new league</button>
+      <button class="pr-btn ghost" data-act="loadl" ${n ? "" : "disabled"}>📂 Load a league${n ? ` (${n})` : ""}</button>
+      <p class="pr-best">Up to ${MAX} leagues saved on this device.${best.titles || best.wins ? ` Your best: ${best.titles || 0} national title${best.titles === 1 ? "" : "s"} · ${best.wins || 0} career wins.` : ""}</p>`);
+  }
+  let delArmed = null;
+  function showLoad(msg) {
+    const l = idx(), act = load();
+    render(`${msg ? `<p class="fh-msg">${esc(msg)}</p>` : ""}
+      <h2 class="pr-h2">Your leagues <em class="cr-cnt">${l.length}/${MAX}</em></h2>
+      ${l.length ? `<ol class="cr-savelist">${l.map((x) => { const on = act && act.id === x.id; return `<li class="${on ? "on" : ""}">
+        ${badge(x.me, true)}<div style="flex:1;min-width:0"><b>${esc(NAME(x.me))}</b><span>${esc(subOf(x))}</span></div>
+        <div class="cr-savebtns"><button class="fh-go" data-loadl="${esc(x.id)}">${on ? "Continue" : "Load"}</button>
+        <button class="cr-link" data-dell="${esc(x.id)}">${delArmed === x.id ? "Tap again to delete" : "Delete"}</button></div></li>`; }).join("")}</ol>` : `<div class="fh-empty">No saved leagues yet.</div>`}
+      <button class="pr-btn" data-act="new">➕ Start a new league</button>
+      <button class="pr-btn ghost" data-act="menu">← The Process menu</button>`);
   }
 
   let pickConf = "SEC";
@@ -459,139 +536,204 @@
       <button class="pr-btn ghost" data-act="menu">Back</button>`);
   }
 
-  function showSeason() {
-    const s = S.season, wk = s.wk;
-    if (wk >= 12 && S.phase === "season") { startPost(); save(); return showPost(); }
-    const g = s.weeks[wk].find(([a, h]) => a === S.me || h === S.me);
-    const opp = g[0] === S.me ? g[1] : g[0], home = g[1] === S.me;
-    const last = s.last;
-    const lastHTML = last ? (() => {
-      const [a, h, sa, sh] = last, mine = a === S.me ? sa : sh, theirs = a === S.me ? sh : sa, o = a === S.me ? h : a;
-      return `<div class="pr-last ${mine > theirs ? "w" : "l"}"><b>${mine > theirs ? "W" : "L"} ${mine}-${theirs}</b> ${a === S.me ? "at" : "vs"} ${rk(o)}${esc(NAME(o))}</div>`;
-    })() : "";
-    const tabs = [["home", "This week"], ["sched", "Schedule"], ["roster", "Roster"], ["top", "Top 25"], ["conf", "Conference"]]
-      .map(([k, l]) => `<button class="filter${view === k ? " active" : ""}" data-view="${k}">${l}</button>`).join("");
-    const me = rate(S.me), them = rate(opp);
-    let body = "";
-    if (view === "home") {
-      body = `${lastHTML}
-        <div class="pr-game">
-          <p class="pr-wk">Week ${wk + 1} of 12${wk >= 3 && CONF(opp) === CONF(S.me) ? ` · ${CONF(S.me)} game` : ""}</p>
-          <div class="pr-vs">
-            <div>${badge(S.me, true)}<b>${rk(S.me)}${esc(ABBR(S.me))}</b><span>${recStr(S.me)}</span><small>OFF ${Math.round(me.off)} · DEF ${Math.round(me.def)}</small></div>
-            <i>${home ? "vs" : "at"}</i>
-            <div>${badge(opp, true)}<b>${rk(opp)}${esc(ABBR(opp))}</b><span>${recStr(opp)}</span><small>OFF ${Math.round(them.off)} · DEF ${Math.round(them.def)}</small></div>
-          </div>
-          <button class="pr-btn" data-act="play">🏈 Play ${esc(NAME(opp))}</button>
-          <button class="pr-btn ghost" data-act="simreg">Sim the rest of the regular season</button>
-        </div>
-        ${hotSeat()}`;
-    } else body = tabBody();
-    render(`${head()}<div class="in-chips pr-tabs">${tabs}</div>${body}`);
+  // ---------- the hub: one header, tabs, like Franchise (but college) ----------
+  const TABS = [["home", "Home"], ["team", "Team"], ["recruit", "Recruiting"], ["league", "League"]];
+  const OFF_STEPS = [["recap", "Season recap"], ["draft", "NFL Draft"], ["recruit", "Recruiting"], ["signed", "Signing day"]];
+  function statusLine() {
+    const R = S.season.rec[S.me], r = rankOf(S.me), rec = `${R.w}-${R.l}${r ? ` · #${r}` : ""}`;
+    if (S.phase === "season") return `${S.year} · Week ${S.season.wk + 1} of 12 · ${rec}`;
+    if (S.phase === "post") return `${S.year} postseason · ${rec}`;
+    if (S.phase === "fired") return `${S.year} · out of a job`;
+    const st = OFF_STEPS.find((x) => x[0] === S.phase);
+    return `${S.year} offseason · ${st ? st[1] : ""}`;
   }
-
+  function hubHeader() {
+    const badges = { recruit: S.phase === "recruit" ? "!" : "" };
+    return `<div class="fh pr-fh">
+      <div class="fh-top">${coachAv(44)}${badge(S.me, true)}
+        <div class="fh-name"><b>${esc(NAME(S.me))}</b><span>${esc(statusLine())}</span></div>
+        <div class="fh-cap">${S.heat ? `<span class="pr-hot">🔥 Hot seat</span>` : "Prestige"}<b class="pr-stars">${stars(S.teams[S.me].pr)}</b></div>
+      </div>
+      <nav class="fh-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" class="fh-tab${ui.tab === k ? " on" : ""}" data-tab="${k}">${l}${badges[k] ? `<i>${badges[k]}</i>` : ""}</button>`).join("")}</nav>
+    </div>`;
+  }
+  function hub(toTop) {
+    wide(true);
+    const y = window.scrollY;
+    const body = { home: homeTab, team: teamTab, recruit: recruitTab, league: leagueTab }[ui.tab]();
+    app.innerHTML = `${hubHeader()}<div class="fh-body">${body}</div>`;
+    if (ui.msg) toast(ui.msg);
+    ui.msg = "";
+    if (toTop) { const t = app.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, Math.max(0, t)); }
+    else window.scrollTo(0, y);
+  }
+  const seg = (list, cur, key) => `<div class="fr-seg fh-seg${list.length >= 4 ? " fh-seg4" : ""}">${list.map(([k, l]) => `<button class="fr-segb${cur === k ? " on" : ""}" data-${key}="${k}">${l}</button>`).join("")}</div>`;
+  const ord = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  const nextCard = (kicker, title, sub, btns) => `<div class="fh-next"><span>${kicker}</span><b>${title}</b>${sub ? `<p class="fr-nextsub">${sub}</p>` : ""}${btns}</div>`;
+  const myGame = (games) => games && games.find((g) => g[0] === S.me || g[1] === S.me);
+  function gameRow(g, label) {
+    const [a, h, sa, sh] = g, home = h === S.me, us = home ? sh : sa, them = home ? sa : sh, o = home ? a : h, won = us > them;
+    return `<li class="${won ? "win" : "loss"}"><span class="fr-wk">${label}</span>${badge(o)}<span class="fr-opp">${home ? "vs" : "@"} ${rk(o)}${esc(NAME(o))}</span><b>${won ? "W" : "L"} ${us}-${them}</b></li>`;
+  }
+  function confMini() {
+    const c = POOL(S.me);
+    return `<h2 class="fr-h2">${esc(c)}${CONF(S.me) === "Independent" ? " (you're independent)" : ""}</h2><ol class="fr-divmini">${confTable(c).map((t, i) => { const r = S.season.rec[t]; return `<li class="${t === S.me ? "me" : ""}"><em class="pr-n">${i + 1}</em>${badge(t)}<span>${rk(t)}${esc(NAME(t))}</span><b>${r.cw}-${r.cl} <small>(${r.w}-${r.l})</small></b></li>`; }).join("")}</ol>`;
+  }
   function hotSeat() {
     const pr = S.teams[S.me].pr, expect = Math.round(3.5 + pr * 1.5);
     return `<div class="pr-seat${S.heat ? " hot" : ""}"><b>${S.heat ? "🔥 Hot seat" : "Job security: solid"}</b><span>The boosters expect about ${expect} wins from a ${pr}★ program. ${S.heat ? "Miss again and you're fired." : "Two straight seasons well under that and you're fired."}</span></div>`;
   }
+  const leagueBtns = () => `<div class="bz-buttons"><button class="secondary" data-act="new">➕ New league</button><button class="secondary" data-act="loadl">📂 Load a league</button></div>`;
 
-  function tabBody() {
-    const s = S.season;
-    if (view === "sched") {
-      return `<ol class="pr-sched">${s.weeks.map((wk, i) => {
-        const [a, h] = wk.find(([x, y]) => x === S.me || y === S.me), o = a === S.me ? h : a;
-        const res = s.res[i] && s.res[i].find(([x, y]) => x === S.me || y === S.me);
-        let r = "";
-        if (res) { const mine = res[0] === S.me ? res[2] : res[3], th = res[0] === S.me ? res[3] : res[2]; r = `<em class="${mine > th ? "w" : "l"}">${mine > th ? "W" : "L"} ${mine}-${th}</em>`; }
-        return `<li><span>Wk ${i + 1}</span>${badge(o)}<b>${a === S.me ? "at " : ""}${rk(o)}${esc(NAME(o))}</b>${r || `<small>${recStr(o)}</small>`}</li>`;
-      }).join("")}</ol>`;
-    }
-    if (view === "roster") {
-      const st = starters(S.me), on = new Set(POS.flatMap((p) => st[p].map((x) => x.id)));
-      return POS.map((pos) => `<h3 class="pr-h3">${pos}</h3><ul class="pr-roster">${S.teams[S.me].roster.filter((p) => p.p === pos).sort((a, b) => b.o - a.o)
-        .map((p) => `<li class="${on.has(p.id) ? "st" : ""}"><b class="pr-ovr">${p.o}</b><span>${esc(p.n)}${p.real || p.cfb ? ' <em class="pr-real">REAL</em>' : ""}${p.tr ? ' <em class="pr-tr">PORTAL</em>' : ""}${p.st ? ` <em class="pr-st">${p.st}★</em>` : ""}</span><small>${YR[Math.min(4, p.y)]}</small></li>`).join("")}</ul>`).join("");
-    }
-    if (view === "top") {
-      return `<ol class="pr-top">${top(25).map((t, i) => `<li class="${t === S.me ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${recStr(t)}</small></li>`).join("")}</ol>`;
-    }
-    const c = CONF(S.me) === "Independent" ? "ACC" : CONF(S.me);
-    return `<h3 class="pr-h3">${c}</h3><ol class="pr-top">${confTable(c).map((t, i) => { const r = s.rec[t]; return `<li class="${t === S.me ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${rk(t)}${esc(NAME(t))}</b><small>${r.cw}-${r.cl} · ${r.w}-${r.l}</small></li>`; }).join("")}</ol>
-      ${CONF(S.me) === "Independent" ? `<p class="pr-note">Notre Dame has no conference: no title game, so the road to the playoff is an at-large bid.</p>` : ""}`;
+  // ----- Home -----
+  function homeTab() {
+    if (S.phase === "season") return seasonHome();
+    if (S.phase === "post") return postHome();
+    if (S.phase === "fired") return firedHome();
+    return offseasonHome();
   }
-
+  function seasonHome() {
+    const s = S.season, wk = s.wk, g = s.weeks[wk].find(([a, h]) => a === S.me || h === S.me);
+    const opp = g[0] === S.me ? g[1] : g[0], home = g[1] === S.me, me = rate(S.me), them = rate(opp), R = s.rec[S.me];
+    let h = "";
+    if (s.last) {
+      const [a, hh, sa, sh] = s.last, us = a === S.me ? sa : sh, th = a === S.me ? sh : sa, o = a === S.me ? hh : a, won = us > th;
+      h += `<div class="fr-wkres ${won ? "w" : "l"}">${coachAv(56)}<div><span class="fr-eyebrow">WEEK ${wk} · ${a === S.me ? "@" : "VS"} ${esc(NAME(o).toUpperCase())}</span><b>${won ? "W" : "L"} ${us}-${th}</b><em>${won ? (us - th >= 21 ? "Statement win." : "Another one.") : (th - us >= 21 ? "The boosters are calling." : "Back to the film room.")}</em></div></div>`;
+    }
+    const conf = wk >= 3 && CONF(opp) === CONF(S.me);
+    h += nextCard(`WEEK ${wk + 1} OF 12 · ${R.w}-${R.l}${conf ? ` · ${esc(CONF(S.me).toUpperCase())} GAME` : ""}`,
+      `${home ? "vs" : "@"} ${rk(opp)}${esc(NAME(opp))}`,
+      `${esc(ABBR(opp))}: ${recStr(opp)} · team ${them.ovr} OVR · you ${me.ovr} · ${stars(S.teams[opp].pr)}`,
+      `<button class="fh-go" data-act="play">Play week ${wk + 1} →</button>
+      <div class="fr-simrow">${wk < 3 ? `<button class="secondary" data-act="simconf">Sim to conference play</button>` : ""}<button class="secondary" data-act="simreg">Sim to championship weekend</button></div>`);
+    h += hotSeat() + `<div class="pr-cols"><div>${confMini()}</div><div>`;
+    h += `<h2 class="fr-h2">Your ${S.year} schedule</h2><ol class="fr-games">${s.weeks.map((wkG, i) => {
+      const res = s.res[i] && myGame(s.res[i]);
+      if (res) return gameRow(res, `W${i + 1}`);
+      const [a, hh] = myGame(wkG), o = a === S.me ? hh : a;
+      return `<li class="${i === wk ? "next" : ""}"><span class="fr-wk">W${i + 1}</span>${badge(o)}<span class="fr-opp">${a === S.me ? "@" : "vs"} ${rk(o)}${esc(NAME(o))}</span><b class="pr-up">${recStr(o)}</b></li>`;
+    }).join("")}</ol></div></div>`;
+    return h + leagueBtns();
+  }
+  function postHome() {
+    const P = S.season.post, R = S.season.rec[S.me];
+    let h = "";
+    if (P.step === "ccg") {
+      const mine = P.ccg.find(([a, b]) => a === S.me || b === S.me);
+      h += nextCard(`CHAMPIONSHIP WEEKEND · ${R.w}-${R.l}`, mine ? `${esc(mine[2])} title game: ${mine[0] === S.me ? "vs" : "vs"} ${rk(mine[0] === S.me ? mine[1] : mine[0])}${esc(NAME(mine[0] === S.me ? mine[1] : mine[0]))}` : "You're not in a title game",
+        mine ? "Win it and you're in the playoff." : "Watch the title games. Then the 12-team field comes out.",
+        `<button class="fh-go" data-act="ccg">${mine ? "Play the title game →" : "Watch championship weekend →"}</button>`);
+      h += `<h2 class="fr-h2">Title games</h2><ul class="pr-games">${P.ccg.map(([a, b, c]) => `<li class="${a === S.me || b === S.me ? "me" : ""}">${badge(a)}<b>${rk(a)}${esc(ABBR(a))}</b><i>${esc(c)}</i><b>${rk(b)}${esc(ABBR(b))}</b>${badge(b)}</li>`).join("")}</ul>`;
+      return h;
+    }
+    const seeds = P.seeds, meIn = seeds.includes(S.me);
+    if (P.step === "done") {
+      h += P.champ === S.me ? `<div class="pr-champ">🏆 <b>NATIONAL CHAMPIONS</b><span>${esc(NAME(S.me))} · ${S.year}</span></div>` : "";
+      h += nextCard(`${S.year} · ${R.w}-${R.l}`, P.champ === S.me ? "You won it all." : `${esc(NAME(P.champ))} won the national title`, "", `<button class="fh-go" data-act="close">Finish the season →</button>`);
+    } else {
+      const alive = stillAlive(S.me), rn = ROUND_NAMES[P.round];
+      const bye = meIn && P.round === 0 && seeds.indexOf(S.me) < 4;
+      let btns = `<button class="fh-go" data-act="round">${alive && !bye ? `Play the ${rn.toLowerCase()} →` : `Watch the ${rn.toLowerCase()} →`}</button>`;
+      if (!meIn && !P.bowl && R.w >= 6) btns = `<button class="fh-go" data-act="bowl">Play your bowl game →</button><div class="fr-simrow"><button class="secondary" data-act="round">Watch the ${rn.toLowerCase()}</button></div>`;
+      const title = meIn ? (bye ? `#${seeds.indexOf(S.me) + 1} seed: first-round bye` : alive ? `${rn}` : "Your playoff run is over") : P.bowl ? "Bowl season's done" : R.w >= 6 ? "You're going bowling" : "No bowl this year";
+      h += nextCard(`${meIn ? `PLAYOFF · #${seeds.indexOf(S.me) + 1} SEED` : "POSTSEASON"} · ${R.w}-${R.l}`, title, meIn ? "" : "Watch the playoff play out.", btns);
+    }
+    if (P.bowl) h += `<h2 class="fr-h2">${esc(P.bowl[4])}</h2><ul class="pr-games">${gameLine(P.bowl)}</ul>`;
+    h += P.rounds.map((r, i) => `<h2 class="fr-h2">${ROUND_NAMES[i]}</h2><ul class="pr-games">${r.map((g) => gameLine(g)).join("")}</ul>`).reverse().join("");
+    h += `<h2 class="fr-h2">Playoff field</h2><ol class="pr-seeds">${seeds.map((t, i) => `<li class="${t === S.me ? "me" : ""}${P.champs.includes(t) ? " ch" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${recStr(t)}${P.champs.includes(t) ? " · champ" : ""}${i < 4 ? " · bye" : ""}</small></li>`).join("")}</ol>`;
+    if (P.ccgRes) h += `<h2 class="fr-h2">Title games</h2><ul class="pr-games">${P.ccgRes.map((g) => gameLine(g, g[4])).join("")}</ul>`;
+    return h;
+  }
   function gameLine(g, extra) {
     const [a, h, sa, sh] = g, aw = sa > sh, mine = a === S.me || h === S.me;
     return `<li class="${mine ? "me" : ""}">${badge(a)}<b class="${aw ? "win" : ""}">${rk(a)}${esc(ABBR(a))} ${sa}</b><i>${extra || "–"}</i><b class="${aw ? "" : "win"}">${sh} ${rk(h)}${esc(ABBR(h))}</b>${badge(h)}</li>`;
   }
-
-  function showPost() {
-    const P = S.season.post;
-    let body = "";
-    if (P.step === "ccg") {
-      const mine = P.ccg.find(([a, b]) => a === S.me || b === S.me);
-      body = `<h2 class="pr-h2">Championship weekend</h2>
-        <p class="pr-note">${mine ? `You're in the ${esc(mine[2])} title game! Win it and you're in the playoff.` : `You're not in a title game. Here's who is. Then the 12-team playoff field comes out.`}</p>
-        <ul class="pr-games">${P.ccg.map(([a, b, c]) => `<li class="${a === S.me || b === S.me ? "me" : ""}">${badge(a)}<b>${rk(a)}${esc(ABBR(a))}</b><i>${esc(c)}</i><b>${rk(b)}${esc(ABBR(b))}</b>${badge(b)}</li>`).join("")}</ul>
-        <button class="pr-btn" data-act="ccg">${mine ? "🏈 Play the title game" : "Play championship weekend"}</button>`;
-    } else {
-      const seeds = P.seeds;
-      const bracket = `<ol class="pr-seeds">${seeds.map((t, i) => `<li class="${t === S.me ? "me" : ""}${P.champs.includes(t) ? " ch" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${recStr(t)}${P.champs.includes(t) ? " · champ" : ""}${i < 4 ? " · bye" : ""}</small></li>`).join("")}</ol>`;
-      const ccg = P.ccgRes ? `<h3 class="pr-h3">Title games</h3><ul class="pr-games">${P.ccgRes.map((g) => gameLine(g, g[4])).join("")}</ul>` : "";
-      const rounds = P.rounds.map((r, i) => `<h3 class="pr-h3">${ROUND_NAMES[i]}</h3><ul class="pr-games">${r.map((g) => gameLine(g)).join("")}</ul>`).reverse().join("");
-      const bowl = P.bowl ? `<h3 class="pr-h3">${esc(P.bowl[4])}</h3><ul class="pr-games">${gameLine(P.bowl)}</ul>` : "";
-      const meIn = seeds.includes(S.me);
-      let btn = "";
-      if (P.step === "done") {
-        btn = `${P.champ === S.me ? `<div class="pr-champ">🏆 <b>NATIONAL CHAMPIONS</b><span>${esc(NAME(S.me))} · ${S.year}</span></div>` : `<p class="pr-note">🏆 ${esc(NAME(P.champ))} won the national title.</p>`}
-          <button class="pr-btn" data-act="close">Finish the season →</button>`;
-      } else {
-        const alive = stillAlive(S.me);
-        btn = `<button class="pr-btn" data-act="round">${alive ? `🏈 Play the ${ROUND_NAMES[P.round].toLowerCase()}` : `Watch the ${ROUND_NAMES[P.round].toLowerCase()}`}</button>`;
-        if (!meIn && !P.bowl && S.season.rec[S.me].w >= 6) btn = `<button class="pr-btn" data-act="bowl">🏈 Play your bowl game</button>` + btn.replace("pr-btn", "pr-btn ghost");
-      }
-      body = `<h2 class="pr-h2">${P.step === "done" ? "Season's over" : "The College Football Playoff"}</h2>
-        ${meIn ? (P.round === 0 && seeds.indexOf(S.me) < 4 ? `<p class="pr-note">You're the #${seeds.indexOf(S.me) + 1} seed with a first-round bye!</p>` : "") : `<p class="pr-note">${S.season.rec[S.me].w >= 6 ? "You missed the playoff, but you're going bowling." : "No playoff and no bowl this year."}</p>`}
-        ${btn}${bowl}${rounds}
-        <h3 class="pr-h3">Playoff field</h3>${bracket}${ccg}`;
+  function stepsHTML() {
+    const i = OFF_STEPS.findIndex((x) => x[0] === S.phase);
+    return `<ol class="fr-steps">${OFF_STEPS.map(([k, l], j) => `<li class="${j === i ? "on" : j < i ? "done" : ""}">${j + 1}. ${l}</li>`).join("")}</ol>`;
+  }
+  function offseasonHome() {
+    let h = stepsHTML();
+    const r = S.recap;
+    if (S.phase === "recap") {
+      const hz = r.heis;
+      h += `<div class="fr-result fh-result">${badge(S.me, true)}
+        <span class="fr-eyebrow">${r.year} SEASON${S.hist.length > 1 ? ` · YEAR ${S.hist.length}` : ""}</span>
+        <h2 class="fr-big">${r.w}-${r.l}</h2>
+        <p class="fr-headline">${esc(r.result)}</p>
+        <p class="in-note">Final rank: ${r.rank ? "#" + r.rank : "unranked"} · the boosters expected about ${r.expect} wins</p>
+        ${hz ? `<p class="in-note">🏆 Heisman: <b>${esc(hz[0])}</b>, ${esc(hz[1])}, ${esc(NAME(hz[2]))}${hz[2] === S.me ? " · YOUR GUY!" : ""}</p>` : ""}</div>`;
+      if (S.calls && S.calls.length) h += `<div class="pr-calls"><b>📞 Bigger programs are calling</b><p class="pr-note">A ${r.w}-win season gets noticed. Take a new job now, or stay and keep building.</p>
+        <ul class="pr-schools">${S.calls.map((t) => `<li><button class="pr-school" data-job="${t}">${badge(t)}<span><b>${esc(NAME(t))}</b><small>${esc(CONF(t))} · ${recStr(t)} this year</small></span><em class="pr-stars">${stars(S.teams[t].pr)}</em></button></li>`).join("")}</ul></div>`;
+      h += nextCard("STEP 1 · SEASON RECAP", `Next: the ${S.year + 1} NFL Draft`, "Your draft-eligible players declare. Seniors graduate, everyone else gets a year better.", `<button class="fh-go" data-act="draft">Go to the NFL Draft →</button>`);
+      h += hotSeat();
+    } else if (S.phase === "draft") {
+      const d = S.draft;
+      h += nextCard("STEP 2 · NFL DRAFT", `${d.mine.length} of your players got drafted`, d.mine.some((x) => x.rd === 1) ? `${d.mine.filter((x) => x.rd === 1).length} in round 1. Recruits love that.` : "Every pick gives you more recruiting points.", `<button class="fh-go" data-act="recruit">Start recruiting →</button>`);
+      if (d.mine.length) h += `<h2 class="fr-h2">Your draft picks</h2><ul class="pr-drafted">${d.mine.map((x) => `<li><span>Rd ${x.rd} · #${x.pick}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${esc(x.nfl)}</small></li>`).join("")}</ul>`;
+      h += `<h2 class="fr-h2">Top 10 picks</h2><ul class="pr-drafted">${d.firsts.map((x) => `<li class="${x.t === S.me ? "me" : ""}"><span>#${x.pick}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${esc(ABBR(x.t))} → ${esc(x.nfl)}</small></li>`).join("")}</ul>`;
+    } else if (S.phase === "recruit") {
+      const R = S.recruit;
+      h += nextCard("STEP 3 · RECRUITING", `${R.pick.length} target${R.pick.length === 1 ? "" : "s"} on your board`, `${R.pts - spentPts()} of ${R.pts} recruiting points left. Pick high schoolers and transfers, then sign them.`,
+        `<button class="fh-go" data-tab="recruit">Go to your board →</button><div class="fr-simrow"><button class="secondary" data-act="sign">Skip to signing day</button></div>`);
+    } else if (S.phase === "signed") {
+      const g = S.signed, ok = g.out.filter((x) => x.ok);
+      h += nextCard("STEP 4 · SIGNING DAY", `${ok.length} of ${g.out.length} signed with you`, g.walk ? `Your staff also signed ${g.walk} more to fill out the roster.` : "", `<button class="fh-go" data-act="next">Start the ${S.year + 1} season →</button>`);
+      h += `<h2 class="fr-h2">Your class</h2><ul class="pr-drafted">${g.out.map(({ x, ok: y }) => `<li class="${y ? "me" : "no"}"><span>${y ? "✅" : "❌"}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${x.st ? `${x.st}★ recruit` : `transfer from ${esc(NAME(x.from))}`}${y ? "" : " · went elsewhere"}</small></li>`).join("") || "<li>You didn't go after anyone.</li>"}</ul>`;
     }
-    render(`${head()}${body}`);
+    h += tiles();
+    h += historyHTML();
+    return h + leagueBtns();
   }
-
-  function showRecap() {
+  function tiles() {
+    const rank = [...Array(N).keys()].map((t) => [t, rate(t).ovr]).sort((a, b) => b[1] - a[1]).findIndex(([t]) => t === S.me) + 1;
+    return `<div class="fh-tiles">
+      <button class="fh-tile" data-tab="team"><span>Team rating</span><b>${rate(S.me).ovr}</b><em>${ord(rank)} of ${N}</em></button>
+      <button class="fh-tile" data-tab="league"><span>Prestige</span><b class="pr-stars">${stars(S.teams[S.me].pr)}</b><em>${S.teams[S.me].pr}★ program</em></button>
+      <button class="fh-tile" data-tab="league"><span>National titles</span><b>${S.titles}</b><em>${S.cw}-${S.cl} career</em></button>
+      <button class="fh-tile" data-tab="league"><span>NFL draft picks</span><b>${S.picks}</b><em>sent to the league</em></button>
+    </div>`;
+  }
+  function historyHTML() {
+    if (!S.hist.length) return "";
+    return `<details class="fh-more"><summary>Program history · ${S.titles} title${S.titles === 1 ? "" : "s"}${S.titles ? " 🏆" : ""}</summary><ol class="fr-hist">${S.hist.slice().reverse().map((x) => `<li class="${x.champ === (x.school != null ? x.school : S.me) ? "champ" : ""}"><span>${x.year}</span><b>${x.w}-${x.l}</b><span>${x.school != null && x.school !== S.me ? `${esc(ABBR(x.school))} · ` : ""}${esc(x.result)}</span></li>`).join("")}</ol></details>`;
+  }
+  function firedHome() {
     const r = S.recap;
-    const h = r.heis;
-    render(`${head()}<h2 class="pr-h2">${r.year} season</h2>
-      <div class="pr-recap"><div><b>${r.w}-${r.l}</b><span>record</span></div><div><b>${r.rank ? "#" + r.rank : "NR"}</b><span>final rank</span></div><div><b>${S.titles}</b><span>titles</span></div></div>
-      <p class="pr-result">${esc(r.result)}</p>
-      ${h ? `<p class="pr-note">🏆 Heisman: <b>${esc(h[0])}</b>, ${esc(h[1])}, ${esc(NAME(h[2]))}${h[2] === S.me ? " · YOUR GUY!" : ""}</p>` : ""}
-      ${hotSeat()}
-      <button class="pr-btn" data-act="draft">Next: the ${S.year + 1} NFL Draft →</button>`);
+    let h = `<div class="pr-fired"><b>🚪 You're fired.</b><span>Two straight seasons well under expectations at ${esc(NAME(S.me))}. Career: ${S.cw}-${S.cl}, ${S.titles} national title${S.titles === 1 ? "" : "s"} in ${S.hist.length} season${S.hist.length === 1 ? "" : "s"}.</span></div>
+      <p class="pr-result">${r.year}: ${r.w}-${r.l} · ${esc(r.result)}</p>`;
+    if (S.offers && S.offers.length) h += `<h2 class="fr-h2">These schools will hire you</h2><p class="pr-note">Take a smaller job, win there, and work your way back up. Your league keeps going.</p>
+      <ul class="pr-schools">${S.offers.map((t) => `<li><button class="pr-school" data-job="${t}">${badge(t)}<span><b>${esc(NAME(t))}</b><small>${esc(CONF(t))} · ${recStr(t)} this year</small></span><em class="pr-stars">${stars(S.teams[t].pr)}</em></button></li>`).join("")}</ul>`;
+    return h + historyHTML() + leagueBtns();
   }
 
-  function showFired() {
-    const r = S.recap;
-    render(`${head()}<div class="pr-fired"><b>🚪 You're fired.</b><span>Two straight seasons well under expectations at ${esc(NAME(S.me))}. Final record: ${S.cw}-${S.cl}, ${S.titles} national title${S.titles === 1 ? "" : "s"} in ${S.hist.length} season${S.hist.length === 1 ? "" : "s"}.</span></div>
-      <p class="pr-result">${r.year}: ${r.w}-${r.l} · ${esc(r.result)}</p>
-      <button class="pr-btn" data-act="new">Take a new job</button>`);
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  // ----- Team -----
+  function teamTab() {
+    const st = starters(S.me), on = new Set(POS.flatMap((p) => st[p].map((x) => x.id))), R = S.teams[S.me].roster, r = rate(S.me);
+    let h = seg([["depth", "Depth chart"], ["list", "List"]], ui.team, "teamv") + `<p class="fh-sub fh-sum">${R.length}/${ROSTER_MAX} players · team rating <b>${r.ovr}</b> · offense ${Math.round(r.off)} · defense ${Math.round(r.def)}</p>`;
+    const tags = (p) => `${p.real || p.cfb ? ' <em class="pr-real">REAL</em>' : ""}${p.tr ? ' <em class="pr-tr">PORTAL</em>' : ""}${p.st ? ` <em class="pr-st">${p.st}★</em>` : ""}`;
+    if (ui.team === "depth") {
+      h += `<div class="pr-depth">${POS.map((pos) => `<div><h3 class="pr-h3">${pos} <small>${SLOTS[pos]} starter${SLOTS[pos] > 1 ? "s" : ""}</small></h3><ul class="pr-roster">${R.filter((p) => p.p === pos).sort((a, b) => b.o - a.o)
+        .map((p) => `<li class="${on.has(p.id) ? "st" : ""}"><b class="pr-ovr">${p.o}</b><span>${esc(p.n)}${tags(p)}</span><small>${YR[Math.min(4, p.y)]}</small></li>`).join("")}</ul></div>`).join("")}</div>`;
+    } else {
+      h += `<div class="fh-tablewrap"><table class="pr-table"><thead><tr><th>Pos</th><th>Player</th><th class="num">Ovr</th><th>Pot</th><th>Yr</th></tr></thead><tbody>${R.slice().sort((a, b) => b.o - a.o).map((p) => `<tr class="${on.has(p.id) ? "st" : ""}"><td>${p.p}</td><td>${esc(p.n)}${tags(p)}</td><td class="num"><b>${p.o}</b></td><td class="pr-stars">${stars(clamp(p.pot, 1, 5))}</td><td>${YR[Math.min(4, p.y)]}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    return h + `<p class="in-note">Highlighted players start. Seniors (SR) leave after the season, and the best juniors may go to the NFL Draft early.</p>`;
   }
 
-  function showDraft() {
-    const d = S.draft;
-    render(`${head()}<h2 class="pr-h2">${d.year} NFL Draft</h2>
-      ${d.mine.length ? `<p class="pr-note">${d.mine.length} of your players got drafted${d.mine.some((x) => x.rd === 1) ? `, ${d.mine.filter((x) => x.rd === 1).length} in round 1` : ""}. Recruits love that.</p>
-        <ul class="pr-drafted">${d.mine.map((x) => `<li><span>Rd ${x.rd} · #${x.pick}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${esc(x.nfl)}</small></li>`).join("")}</ul>`
-        : `<p class="pr-note">None of your players got drafted this year.</p>`}
-      <h3 class="pr-h3">Top 10 picks</h3>
-      <ul class="pr-drafted">${d.firsts.map((x) => `<li class="${x.t === S.me ? "me" : ""}"><span>#${x.pick}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${esc(ABBR(x.t))} → ${esc(x.nfl)}</small></li>`).join("")}</ul>
-      <p class="pr-note">Seniors graduated and your players got a year better.</p>
-      <button class="pr-btn" data-act="recruit">Next: recruiting →</button>`);
-  }
-
-  let rTab = "hs";
-  function showRecruit() {
-    const R = S.recruit, spent = R.pick.reduce((a, id) => a + ((R.board.find((x) => x.id === id) || R.portal.find((x) => x.id === id) || {}).cost || 0), 0);
-    const left = R.pts - spent, size = S.teams[S.me].roster.length;
+  // ----- Recruiting -----
+  const spentPts = () => { const R = S.recruit; return R ? R.pick.reduce((a, id) => a + ((R.board.find((x) => x.id === id) || R.portal.find((x) => x.id === id) || {}).cost || 0), 0) : 0; };
+  function recruitTab() {
+    if (S.phase !== "recruit") {
+      const leaving = POS.map((p) => [p, S.teams[S.me].roster.filter((x) => x.p === p && x.y >= 4).length]).filter((x) => x[1]);
+      const last = S.lastClass;
+      return `<div class="fh-empty">📋 Recruiting opens after the NFL Draft.<br>High schoolers and the transfer portal both open up then.</div>
+        <h2 class="fr-h2">Leaving after this season</h2>
+        ${leaving.length ? `<ul class="fh-chips">${leaving.map(([p, n]) => `<li class="fh-chip down">${p} <b>${n} senior${n > 1 ? "s" : ""}</b></li>`).join("")}</ul>` : `<p class="in-note">No seniors this year.</p>`}
+        <p class="in-note">Juniors rated 84+ might leave early for the NFL Draft too. Recruiting points come from prestige, wins, a national title and NFL draft picks.</p>
+        ${last ? `<h2 class="fr-h2">Your ${last.year} class</h2><ul class="pr-drafted">${last.list.map((x) => `<li class="me"><span>${x.st ? `${x.st}★` : "TR"}</span><b>${esc(x.n)}</b><small>${esc(x.p)}</small></li>`).join("") || "<li>Nobody signed.</li>"}</ul>` : ""}`;
+    }
+    const R = S.recruit, left = R.pts - spentPts(), size = S.teams[S.me].roster.length;
     const needs = POS.filter((p) => needAt(p) > 0).map((p) => `${p} ${needAt(p)}`).join(" · ");
     const row = (x) => {
       const on = R.pick.includes(x.id), pct = Math.round(100 * targetChance(x)), cant = !on && x.cost > left;
@@ -600,69 +742,101 @@
         <span class="pr-rec-m"><b>${esc(x.n)}</b><small>${esc(x.p)}${x.st ? ` · ${x.o} OVR · ${esc(x.hs)}` : ` · ${YR[x.y]} · from ${esc(NAME(x.from))}`}${needAt(x.p) > 0 ? " · need" : ""}</small></span>
         <span class="pr-rec-r"><b>${pct}%</b><small>${x.cost} pts</small></span></button></li>`;
     };
-    const tabs = `<button class="filter${rTab === "hs" ? " active" : ""}" data-rtab="hs">High school</button><button class="filter${rTab === "tp" ? " active" : ""}" data-rtab="tp">Transfer portal</button>`;
-    render(`${head()}<h2 class="pr-h2">Recruiting</h2>
-      <div class="pr-pts"><b>${left}</b><span>recruiting points left of ${R.pts} · roster ${size}/${ROSTER_MAX}</span></div>
-      <p class="pr-note">Pick the players you want. The % is your chance they sign. Points come from prestige, wins, titles and NFL draft picks.${needs ? ` Biggest needs: ${needs}.` : ""}</p>
-      <div class="in-chips pr-tabs">${tabs}</div>
-      <ul class="pr-recs">${(rTab === "hs" ? R.board : R.portal).map(row).join("")}</ul>
-      <button class="pr-btn" data-act="sign">✍️ Signing day (${R.pick.length} target${R.pick.length === 1 ? "" : "s"})</button>`);
+    return `<div class="pr-pts"><b>${left}</b><span>recruiting points left of ${R.pts} · roster ${size}/${ROSTER_MAX}</span></div>
+      <p class="pr-note">Pick the players you want. The % is your chance they sign.${needs ? ` Biggest needs: ${needs}.` : ""}</p>
+      ${seg([["hs", "High school"], ["tp", "Transfer portal"]], ui.rtab, "rtab")}
+      <ul class="pr-recs">${(ui.rtab === "hs" ? R.board : R.portal).map(row).join("")}</ul>
+      <button class="pr-btn" data-act="sign">✍️ Signing day (${R.pick.length} target${R.pick.length === 1 ? "" : "s"})</button>`;
   }
 
-  function showSigned() {
-    const g = S.signed, ok = g.out.filter((x) => x.ok);
-    render(`${head()}<h2 class="pr-h2">Signing day</h2>
-      <p class="pr-note">${ok.length} of ${g.out.length} signed with you.${g.walk ? ` Your staff also signed ${g.walk} more recruit${g.walk === 1 ? "" : "s"} to fill out the roster.` : ""}</p>
-      <ul class="pr-drafted">${g.out.map(({ x, ok: y }) => `<li class="${y ? "me" : "no"}"><span>${y ? "✅" : "❌"}</span><b>${esc(x.n)}</b><small>${esc(x.p)} · ${x.st ? `${x.st}★ recruit` : `transfer from ${esc(NAME(x.from))}`}${y ? "" : " · went elsewhere"}</small></li>`).join("") || "<li>You didn't go after anyone.</li>"}</ul>
-      <button class="pr-btn" data-act="next">Start the ${S.year + 1} season →</button>`);
+  // ----- League -----
+  function heisRace(n) {
+    const out = [];
+    for (let t = 0; t < N; t++) {
+      const st = starters(t), r = S.season.rec[t];
+      for (const pos of ["QB", "RB", "WR"]) for (const p of st[pos]) out.push({ p, t, v: p.o + r.w * 1.6 + (pos === "QB" ? 4 : 0) });
+    }
+    return out.sort((a, b) => b.v - a.v).slice(0, n);
+  }
+  function leagueTab() {
+    const views = [["top", "Top 25"], ["stand", "Standings"], ["scores", "Scores"], ["heis", "Heisman"], ["hist", "History"]];
+    let body = "";
+    const s = S.season;
+    if (ui.lg === "top") body = `<ol class="pr-top">${top(25).map((t, i) => `<li class="${t === S.me ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${recStr(t)} · ${stars(S.teams[t].pr)}</small></li>`).join("")}</ol>`;
+    else if (ui.lg === "stand") body = `<div class="fh-divs pr-divs">${CONFS.map((c) => `<div class="fh-div"><h3>${c}</h3><ol>${confTable(c).map((t) => { const r = s.rec[t]; return `<li class="${t === S.me ? "me" : ""}"><span>${rk(t)}${esc(ABBR(t))}</span><b>${r.cw}-${r.cl} · ${r.w}-${r.l}</b></li>`; }).join("")}</ol></div>`).join("")}</div>
+      <p class="in-note">Conference record first, then overall. Notre Dame is independent and plays an ACC-heavy schedule.</p>`;
+    else if (ui.lg === "scores") {
+      const n = s.res.length;
+      if (!n) body = `<div class="fh-empty">No games yet. Play week 1.</div>`;
+      else {
+        const wk = clamp(ui.wk || n, 1, n);
+        body = `<div class="cr-wkpick"><button data-wk="${wk - 1}" ${wk <= 1 ? "disabled" : ""}>‹</button><b>Week ${wk}</b><button data-wk="${wk + 1}" ${wk >= n ? "disabled" : ""}>›</button></div>
+          <ul class="pr-games">${s.res[wk - 1].slice().sort((a, b) => (myGame([b]) ? 1 : 0) - (myGame([a]) ? 1 : 0)).map((g) => gameLine(g)).join("")}</ul>`;
+      }
+    } else if (ui.lg === "heis") {
+      const L = heisRace(10);
+      body = `<p class="in-note">${s.res.length ? `Through week ${s.res.length}.` : "Preseason watch list."} The best players on the winningest teams lead the race.</p>
+        <ol class="pr-top">${L.map((x, i) => `<li class="${x.t === S.me ? "me" : ""}"><span>${i + 1}</span>${badge(x.t)}<b>${esc(x.p.n)}</b><small>${x.p.p} · ${x.p.o} OVR · ${recStr(x.t)}</small></li>`).join("")}</ol>`;
+    } else {
+      const H = S.hist;
+      body = H.length ? `<ol class="fr-hist pr-hist">${H.slice().reverse().map((x) => `<li><span>${x.year}</span><div><b>🏆 ${x.champ != null ? esc(NAME(x.champ)) : "-"}</b><small>Heisman: ${x.heis ? `${esc(x.heis[0])} (${esc(ABBR(x.heis[2]))})` : "-"} · You: ${x.w}-${x.l}${x.school != null && x.school !== S.me ? ` at ${esc(ABBR(x.school))}` : ""}</small></div></li>`).join("")}</ol>` : `<div class="fh-empty">Champions and Heisman winners show up here after your first season.</div>`;
+      if (S.jobs && S.jobs.length) body += `<h2 class="fr-h2">Your coaching stops</h2><ul class="fh-chips">${S.jobs.map((j) => `<li class="fh-chip">${j.year}: ${esc(ABBR(j.from))} → <b>${esc(ABBR(j.to))}</b></li>`).join("")}</ul>`;
+    }
+    return seg(views, ui.lg, "lg") + body;
   }
 
   function screen() {
     if (!S) return showMenu();
-    if (S.phase === "season") return showSeason();
-    if (S.phase === "post") return showPost();
-    if (S.phase === "recap") return showRecap();
-    if (S.phase === "fired") return showFired();
-    if (S.phase === "draft") return showDraft();
-    if (S.phase === "recruit") return showRecruit();
-    if (S.phase === "signed") return showSigned();
-    return showMenu();
+    return hub(true);
   }
 
   // ---------- taps ----------
   app.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
-    const act = b.dataset.act;
-    if (b.dataset.conf) { pickConf = b.dataset.conf; return showPick(); }
-    if (b.dataset.school) { buildWorld(+b.dataset.school); save(); count("process-start", "The Process: new dynasty"); return showSeason(); }
-    if (b.dataset.view) { view = b.dataset.view; return showSeason(); }
-    if (b.dataset.rtab) { rTab = b.dataset.rtab; return showRecruit(); }
-    if (b.dataset.rec) {
-      const R = S.recruit, id = b.dataset.rec;
+    const act = b.dataset.act, d = b.dataset;
+    if (d.conf) { pickConf = d.conf; return showPick(); }
+    if (d.school) { buildWorld(+d.school); S.id = newId(); ui = freshUi(); save(); count("process-start", "The Process: new dynasty"); return hub(true); }
+    if (d.loadl) return loadLeague(d.loadl);
+    if (d.dell) { if (delArmed === d.dell) { delArmed = null; deleteLeague(d.dell); } else { delArmed = d.dell; showLoad(); } return; }
+    if (d.tab) { ui.tab = d.tab; return hub(true); }
+    if (d.teamv) { ui.team = d.teamv; return hub(); }
+    if (d.lg) { ui.lg = d.lg; ui.wk = null; return hub(); }
+    if (d.wk) { ui.wk = +d.wk; return hub(); }
+    if (d.rtab) { ui.rtab = d.rtab; return hub(); }
+    if (d.rec) {
+      const R = S.recruit, id = d.rec;
       R.pick = R.pick.includes(id) ? R.pick.filter((x) => x !== id) : R.pick.concat(id);
-      save(); const y = window.scrollY; showRecruit(); window.scrollTo(0, y); return;
+      save(); return hub();
     }
-    if (act === "menu") return showMenu();
-    if (act === "new") { S = null; return showPick(); }
-    if (act === "resume") { S = load(); return screen(); }
-    if (act === "play") { const g = playWeek(); save(); buzz(g && ((g[0] === S.me) === (g[2] > g[3])) ? "SUCCESS" : null); view = "home"; return showSeason(); }
-    if (act === "simreg") { while (S.season.wk < 12) playWeek(); save(); return showSeason(); }
-    if (act === "ccg") { playCCG(); save(); return showPost(); }
+    if (d.job != null) {
+      const t = +d.job, from = takeJob(t), wasFired = S.phase === "fired";
+      ui.msg = `🤝 You're the new head coach at ${NAME(t)}.`;
+      if (wasFired) { nflDraft(); develop(); S.phase = "draft"; }
+      save(); ui.tab = "home"; void from; return hub(true);
+    }
+    if (act === "menu") { delArmed = null; return showMenu(); }
+    if (act === "new") return newLeague();
+    if (act === "loadl") return showLoad();
+    if (act === "resume") { S = load(); ui = freshUi(); return screen(); }
+    if (act === "play") { const g = playWeek(); if (S.season.wk >= 12) startPost(); save(); buzz(g && ((g[0] === S.me) === (g[2] > g[3])) ? "SUCCESS" : null); return hub(); }
+    if (act === "simconf") { while (S.season.wk < 3) playWeek(); save(); return hub(true); }
+    if (act === "simreg") { while (S.season.wk < 12) playWeek(); startPost(); save(); return hub(true); }
+    if (act === "ccg") { playCCG(); save(); return hub(true); }
     if (act === "round") {
       if (!S.season.post.bowl && !inPlayoff(S.me)) playBowl();
       playRound(); save();
       if (S.season.post.champ === S.me) buzz("SUCCESS");
-      return showPost();
+      return hub(true);
     }
-    if (act === "bowl") { playBowl(); save(); return showPost(); }
-    if (act === "close") { if (!S.season.post.bowl && !inPlayoff(S.me)) playBowl(); closeSeason(); save(); return screen(); }
-    if (act === "draft") { nflDraft(); develop(); S.phase = "draft"; save(); return showDraft(); }
-    if (act === "recruit") { makeBoard(); S.phase = "recruit"; rTab = "hs"; save(); return showRecruit(); }
-    if (act === "sign") { signingDay(); S.phase = "signed"; save(); return showSigned(); }
-    if (act === "next") { S.year++; delete S.recruit; delete S.signed; delete S.draft; delete S.recap; newSeason(); save(); return showSeason(); }
+    if (act === "bowl") { playBowl(); save(); return hub(true); }
+    if (act === "close") { if (!S.season.post.bowl && !inPlayoff(S.me)) playBowl(); closeSeason(); ui.tab = "home"; save(); return hub(true); }
+    if (act === "draft") { delete S.calls; nflDraft(); develop(); S.phase = "draft"; save(); return hub(true); }
+    if (act === "recruit") { makeBoard(); S.phase = "recruit"; ui.rtab = "hs"; ui.tab = "recruit"; save(); return hub(true); }
+    if (act === "sign") { signingDay(); S.phase = "signed"; ui.tab = "home"; save(); return hub(true); }
+    if (act === "next") { S.year++; delete S.recruit; delete S.signed; delete S.draft; delete S.recap; newSeason(); ui = freshUi(); save(); return hub(true); }
   });
 
-  if (/[?&]prtest\b/.test(location.search)) window.__pr = { get S() { return S; }, set S(v) { S = v; }, screen, playWeek, play, rate, top };
+  if (/[?&]prtest\b/.test(location.search)) window.__pr = { get S() { return S; }, set S(v) { S = v; }, screen, hub, playWeek, play, rate, top, dirty };
   showMenu();
 })();
