@@ -1400,6 +1400,16 @@ def games_pages():
     pdata = {"players": [[p["name"], p["position"], p["college"], p["rank"], p.get("year", ""),
                           round((p.get("expert") or {}).get("avg") or (p.get("adp") or {}).get("avg") or p["rank"], 1)] for p in players],
              "order": [s_["team"] for s_ in json.load(open(os.path.join(HERE, "..", "docs", "data", "draft_order.json"), encoding="utf-8"))[:32]]}
+    # college ratings for year one (mockdraft/college_ratings.csv): a prospect on the list gets his rating as a 7th field,
+    # everyone else on the list joins his school's roster as "roster": [name, pos, school, rating]
+    _nk = lambda n, sc: (re.sub(r"[^a-z ]", "", n.lower().replace(" jr", "").replace(" iii", "").replace(" ii", "")).strip(), sc)
+    _cr = {_nk(r["name"], r["school"]): r for r in read_csv("college_ratings.csv")}
+    _used = set()
+    for row in pdata["players"]:
+        k = _nk(row[0], row[2])
+        row.append(int(_cr[k]["rating"]) if k in _cr else None)
+        if k in _cr: _used.add(k)
+    pdata["roster"] = [[r["name"], r["pos"], r["school"], int(r["rating"])] for k, r in _cr.items() if k not in _used]
     process = f"""
     <div class="gm-shell fr-shell pr-shell">
       <div class="gm-top">
@@ -3674,8 +3684,8 @@ def sitemap(paths):
 
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
-PROCESS_V = "5"
-COLLEGE_V = "13"
+PROCESS_V = "6"
+COLLEGE_V = "14"
 
 
 def my_gm_page():

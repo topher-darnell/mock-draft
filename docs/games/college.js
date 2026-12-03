@@ -179,9 +179,9 @@
   function makePlayers() {
     const out = [], idx = new Map(SCHOOLS.map((s, i) => [s[0], i]));
     const real = {};
-    if (C.year === 2026 && RAW.players) for (const [n, p, school, rank] of RAW.players) {
+    if (C.year === 2026 && RAW.players) for (const [n, p, school, rank, , , cr] of RAW.players.concat((RAW.roster || []).map(([n, p, s, r]) => [n, p, s, 0, "", 0, r]))) {
       const t = idx.get(school); if (t == null || !POS[p]) continue;
-      (real[t + p] = real[t + p] || []).push({ n, r: Math.round(91 - 19 * Math.min(rank - 1, 367) / 367), real: 1 });
+      (real[t + p] = real[t + p] || []).push({ n, r: cr || Math.round(91 - 19 * Math.min(rank - 1, 367) / 367), real: 1 });
     }
     SCHOOLS.forEach((s, t) => {
       const used = {};

@@ -66,11 +66,17 @@
     for (let t = 0; t < N; t++) S.teams.push({ pr: SCHOOLS[t][3], roster: [] });
     // the real 2027 prospects, on their real schools
     const idx = new Map(SCHOOLS.map((s, i) => [s[0], i]));
-    for (const [name, pos, school, rank, year, pick] of RAW.players) {
+    for (const [name, pos, school, rank, year, pick, cr] of RAW.players) {
       const t = idx.get(school);
       if (t == null || !SLOTS[pos]) continue;
-      const o = Math.round(91 - 19 * Math.min(rank - 1, 367) / 367 + rnd(-1.5, 1.5));
+      const o = cr || Math.round(91 - 19 * Math.min(rank - 1, 367) / 367 + rnd(-1.5, 1.5));
       S.teams[t].roster.push({ id: S.nid++, n: name, p: pos, o, y: /Junior|Sophomore/.test(year) && !/RS Junior/.test(year) ? 3 : 4, pot: 3, real: 1, pick: pick || rank });
+    }
+    // the rest of the real college players (not in the 2027 draft class yet), best first, up to each position's depth
+    for (const [name, pos, school, o] of (RAW.roster || []).slice().sort((a, b) => b[3] - a[3])) {
+      const t = idx.get(school);
+      if (t == null || !SLOTS[pos] || S.teams[t].roster.filter((p) => p.p === pos).length >= DEPTH[pos]) continue;
+      S.teams[t].roster.push({ id: S.nid++, n: name, p: pos, o, y: ri(1, 3), pot: o >= 86 ? 4 : 3, cfb: 1 });
     }
     // everyone else is made up, better at better programs
     for (let t = 0; t < N; t++) fillRoster(t, true);
@@ -433,7 +439,7 @@
         <p class="pr-kicker">COLLEGE FOOTBALL DYNASTY</p>
         <h2>Trust <span>the Process.</span></h2>
         <p>Take over a program. Win the conference, make the 12-team playoff and chase national titles. Send your stars to the NFL Draft, then reload through recruiting and the transfer portal. Lose too much and you're fired.</p>
-        <p class="pr-note">Year one uses the real 2027 draft prospects on their real schools. Every recruit after that is made up.</p>
+        <p class="pr-note">Year one uses real college players on their real schools. Every recruit after that is made up.</p>
       </div>
       ${sv ? `<button class="pr-btn" data-act="resume">▶ Continue: ${esc(NAME(sv.me))} · ${sv.year}</button>` : ""}
       <button class="pr-btn ${sv ? "ghost" : ""}" data-act="new">${sv ? "Start a new dynasty" : "Start your dynasty"}</button>
@@ -445,11 +451,11 @@
     const tabs = ["SEC", "Big Ten", "ACC", "Big 12"].map((c) => `<button class="filter${c === pickConf ? " active" : ""}" data-conf="${c}">${c}</button>`).join("");
     const list = SCHOOLS.map((s, t) => [s, t]).filter(([s]) => (pickConf === "ACC" ? s[2] === "ACC" || s[2] === "Independent" : s[2] === pickConf))
       .sort((a, b) => b[0][3] - a[0][3] || a[0][0].localeCompare(b[0][0]));
-    const realCount = (name) => RAW.players.filter((p) => p[2] === name).length;
+    const realCount = (name) => RAW.players.filter((p) => p[2] === name).length + (RAW.roster || []).filter((p) => p[2] === name).length;
     render(`<h2 class="pr-h2">Pick your program</h2>
       <p class="pr-note">★ is prestige: how easy it is to recruit, and how much the boosters expect. Building a 2★ school into a champion is the real Process.</p>
       <div class="in-chips pr-confs">${tabs}</div>
-      <ul class="pr-schools">${list.map(([s, t]) => `<li><button class="pr-school" data-school="${t}">${badge(t)}<span><b>${esc(s[0])}</b><small>${s[2] === "Independent" ? "Independent" : s[2]} · ${realCount(s[0])} real 2027 prospects</small></span><em class="pr-stars">${stars(s[3])}</em></button></li>`).join("")}</ul>
+      <ul class="pr-schools">${list.map(([s, t]) => `<li><button class="pr-school" data-school="${t}">${badge(t)}<span><b>${esc(s[0])}</b><small>${s[2] === "Independent" ? "Independent" : s[2]} · ${realCount(s[0])} real players</small></span><em class="pr-stars">${stars(s[3])}</em></button></li>`).join("")}</ul>
       <button class="pr-btn ghost" data-act="menu">Back</button>`);
   }
 
@@ -503,7 +509,7 @@
     if (view === "roster") {
       const st = starters(S.me), on = new Set(POS.flatMap((p) => st[p].map((x) => x.id)));
       return POS.map((pos) => `<h3 class="pr-h3">${pos}</h3><ul class="pr-roster">${S.teams[S.me].roster.filter((p) => p.p === pos).sort((a, b) => b.o - a.o)
-        .map((p) => `<li class="${on.has(p.id) ? "st" : ""}"><b class="pr-ovr">${p.o}</b><span>${esc(p.n)}${p.real ? ' <em class="pr-real">REAL</em>' : ""}${p.tr ? ' <em class="pr-tr">PORTAL</em>' : ""}${p.st ? ` <em class="pr-st">${p.st}★</em>` : ""}</span><small>${YR[Math.min(4, p.y)]}</small></li>`).join("")}</ul>`).join("");
+        .map((p) => `<li class="${on.has(p.id) ? "st" : ""}"><b class="pr-ovr">${p.o}</b><span>${esc(p.n)}${p.real || p.cfb ? ' <em class="pr-real">REAL</em>' : ""}${p.tr ? ' <em class="pr-tr">PORTAL</em>' : ""}${p.st ? ` <em class="pr-st">${p.st}★</em>` : ""}</span><small>${YR[Math.min(4, p.y)]}</small></li>`).join("")}</ul>`).join("");
     }
     if (view === "top") {
       return `<ol class="pr-top">${top(25).map((t, i) => `<li class="${t === S.me ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${recStr(t)}</small></li>`).join("")}</ol>`;
