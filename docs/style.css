@@ -4760,3 +4760,9 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cc-card .cc-rkline b, .cc-rkline b { display: inline; font-size: inherit; margin: 0; color: var(--text); }
 .cc-rkline .up { color: #4caf72; font-weight: 800; }
 .cc-rkline .dn { color: #e5534b; font-weight: 800; }
+/* buttons on the orange "next game" card: dark text so they're easy to read */
+.fh-next .cr-link { color: #12151C; border: 1.5px solid rgba(18,21,28,.55); background: rgba(255,255,255,.22); padding: 10px 12px; }
+.fh-next .cr-link:hover { background: rgba(255,255,255,.35); }
+.fh-next .cc-rsb small { color: rgba(18,21,28,.75); }
+.fh-next .cc-dc.cc-rs { color: #12151C; }
+.fh-next .cc-dc b { display: inline; font-size: inherit; margin: 0; }
