@@ -350,12 +350,17 @@
       if (st.sk > st.tk) st.tk = st.sk;
     }
     if (hero) { skillShape(st); sideStats(st); abilityBoost(st); }
+    if ((m.pos === "WR" || m.pos === "TE") && st.rec > 0) {
+      const floor = m.pos === "WR" ? 9.5 : 8.5;
+      if (st.rcy / st.rec < floor) st.rec = Math.max(1, Math.round(st.rcy / floor));
+      st.rec = Math.min(st.rec, 17);
+    }
     return { st, played: true };
   }
   function abilityBoost(st) {
     const off = POS[S.me.pos].off, q = S.me.pos === "QB";
     if (hasAb("bigplay")) { if (off) { st.py = Math.round(st.py * 1.12); st.ry = Math.round(st.ry * 1.12); st.rcy = Math.round(st.rcy * 1.12); } else if (Math.random() < 0.13) { st.dint++; st.pd++; } }
-    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.15); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk += Math.random() < 0.55 ? 1 : 0; if (Math.random() < 0.12) st.sk++; } }
+    if (hasAb("volume")) { if (off) { st.rec = Math.round(st.rec * 1.08); st.car = Math.min(30, st.car + ri(1, 3)); st.rcy = Math.round(st.rcy * 1.06); st.ry = Math.round(st.ry * 1.06); st.att = Math.round(st.att * 1.06); st.py = Math.round(st.py * 1.05); } else { st.tk += Math.random() < 0.55 ? 1 : 0; if (Math.random() < 0.12) st.sk++; } }
     if (hasAb("td") && Math.random() < 0.09) { if (q) st.ptd++; else if (S.me.pos === "RB") st.rtd++; else if (off) st.rctd++; else { st.ff++; if (Math.random() < 0.4) st.sk++; } }
     // position abilities
     if (hasAb("passyds")) { st.py = Math.round(st.py * 1.1); st.att = Math.round(st.att * 1.03); }
@@ -367,8 +372,8 @@
     if (hasAb("rushtd") && Math.random() < 0.13) st.rtd++;
     if (hasAb("catchback")) { st.rec = Math.round(st.rec * 1.5 + (Math.random() < 0.5 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.5 + 4); }
     if (hasAb("recyds")) st.rcy = Math.round(st.rcy * 1.12);
-    if (hasAb("catches")) { st.rec = Math.round(st.rec * 1.15 + (Math.random() < 0.3 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.05); }
-    if (hasAb("alpha")) { st.rec = Math.round(st.rec * 1.08); st.rcy = Math.round(st.rcy * 1.08); }
+    if (hasAb("catches")) { st.rec = Math.round(st.rec * 1.08); st.rcy = Math.round(st.rcy * 1.07); }
+    if (hasAb("alpha")) { st.rec = Math.round(st.rec * 1.05); st.rcy = Math.round(st.rcy * 1.06); }
     if (hasAb("rectd") && Math.random() < 0.12) st.rctd++;
     if (hasAb("sack") && Math.random() < 0.15) { st.sk++; st.tk++; }
     if (hasAb("tackle")) st.tk += Math.random() < 0.6 ? 1 : 0;
@@ -388,7 +393,7 @@
     if (hasAb("x_passtd") && Math.random() < 0.3) st.ptd++;
     if (hasAb("x_bell")) { st.car = Math.min(32, st.car + 3); st.ry = Math.round(st.ry * 1.1 + 12); }
     if (hasAb("x_homerun") && Math.random() < 0.12) { st.ry += ri(45, 80); st.rtd++; st.car++; }
-    if (hasAb("x_rec")) { st.rec = Math.round(st.rec * 1.15 + (Math.random() < 0.4 ? 1 : 0)); st.rcy = Math.round(st.rcy * 1.15); }
+    if (hasAb("x_rec")) { st.rec = Math.round(st.rec * 1.08); st.rcy = Math.round(st.rcy * 1.1); }
     if (hasAb("x_rectd") && Math.random() < 0.25) { st.rctd++; st.rec++; st.rcy += ri(5, 25); }
     if (hasAb("x_sack") && Math.random() < 0.28) { st.sk++; st.tk++; }
     if (hasAb("x_wreck")) { st.tk += 1; if (Math.random() < 0.15) { st.sk++; st.tk++; } if (Math.random() < 0.08) st.ff++; if (S.me.pos === "LB" && Math.random() < 0.06) { st.dint++; st.pd++; } }
@@ -2156,7 +2161,7 @@
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
     fixLeg();
-    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS };
+    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS, myLine };
     // a player coming up from College Career: shelve whatever you were playing and start his pro career at the combine
     let hand = null;
     if (/[?&]from=college\b/.test(location.search)) { try { hand = JSON.parse(localStorage.getItem("bhg-college-to-pro") || "null"); } catch (e) { hand = null; } }

@@ -440,6 +440,11 @@
     for (const k in mult) { const x = (L[k] || 0) * clamp(mult[k], 0.5, 1.8); L[k] = Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0); }
     if (L.cmp > L.att) L.cmp = L.att;
     if (qb && mult.att) { L.cmp = Math.min(L.att, Math.round(L.cmp * mult.att)); }
+    if ((me.pos === "WR" || me.pos === "TE") && L.rec > 0) {             // keep catches realistic
+      const floor = me.pos === "WR" ? 10 : 9;
+      if (L.rcy / L.rec < floor) L.rec = Math.max(1, Math.round(L.rcy / floor));
+      L.rec = Math.min(L.rec, 16);
+    }
     return L;
   }
   function points(L, pos) {
