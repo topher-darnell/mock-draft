@@ -133,7 +133,7 @@
 
   // ---------- the depth chart: who starts ----------
   const startLine = (t) => 58 + PR(t) * 4.5;                   // rating you need to start there
-  const starter = () => (C && C.season && C.season.dc ? C.season.dc.won : C.me.rating >= startLine(C.me.school));
+  const starter = () => (C && C.season && C.season.dc ? C.season.dc.won : C.me.school == null ? true : C.me.rating >= startLine(C.me.school));   // in high school you always start
   const dcGap = () => (C.season && C.season.dc ? C.season.dc.r - C.me.rating : 0);
 
   // ---------- offers ----------
@@ -928,7 +928,7 @@
   }
   function upBanner() {
     const me = C.me, pa = pendingAb();
-    if (!pa && (me.sp || 0) < 3) return "";
+    if (!pa && (me.sp || 0) < (C.phase === "hs" ? 1 : 3)) return "";
     return `<button class="cr-upb" data-tab="player">${pa ? `🔓 New ability unlocked at ${pa[0]}! Pick it →` : `⭐ You have ${me.sp} skill points. Upgrade your player →`}</button>`;
   }
   // under the next game: your season so far, where you rank, the Heisman race and your conference
@@ -978,7 +978,7 @@
     const g = hsNext(), stNow = starsOf(H.score);
     h += resultCard(C.last) + upBanner();
     if (g) h += `<div class="fh-next"><span>${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${H.wk + 1} OF 10`} · ${H.w}-${H.l}</span><b>${g.home ? "vs" : "@"} ${esc(g.o)}</b>
-        <p class="cr-nextsub">Senior year at ${esc(H.name)} (${esc(H.state)}). Every big game moves your star rating and brings in offers.</p>
+        <p class="cr-nextsub">Senior year at ${esc(H.name)} (${esc(H.state)}). Every big game moves your star rating and brings in offers. Spend skill points in the Player tab any time.</p>
         <button class="fh-go" data-act="hsplay">Play ${g.kind ? "the game" : `week ${H.wk + 1}`}</button>
         <button class="cr-sim" data-act="hssim">Sim the rest of the season</button></div>`;
     h += `<div class="cr-card cc-recruit"><p class="cr-eye">RECRUITING</p><b>${stars(stNow)} ${stNow}★ recruit</b>
@@ -1141,6 +1141,15 @@
     }).join("")}</ol>`;
   }
 
+  // notices float over the page instead of pushing it down, so a tap never lands on the wrong button
+  let toastT = 0;
+  function toast(html) {
+    if (!html) return;
+    let el = document.getElementById("cc-toast");
+    if (!el) { el = document.createElement("div"); el.id = "cc-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = html; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3800);
+  }
   function draw(toTop) {
     const wide = C && !ui.menu && !ui.load && !ui.create && C.phase !== "offers" && (C.me.school != null || C.hs);
     document.body.classList.toggle("cr-wide", !!wide);
@@ -1151,7 +1160,8 @@
     else if (C.phase === "offers") app.innerHTML = `<div class="cr-body">${msg()}${offersView(false)}</div>`;
     else {
       const body = { home: homeTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab }[ui.tab]();
-      app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside><div class="cr-main">${header()}<div class="fh-body">${msg()}${body}</div></div></div>`;
+      app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside><div class="cr-main">${header()}<div class="fh-body">${body}</div></div></div>`;
+      toast(msg());
     }
     if (toTop) top(); else window.scrollTo(0, y);
   }
@@ -1203,6 +1213,7 @@
       C = { v: 1, year: 2026, phase: "offers", me: { name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, stars: f.stars, look: f.look, rating: START[f.stars] + ri(-1, 1), yr: 1, hype: f.stars * 5, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
       initSkills(C.me);
       C.me.cash = 0;
+      C.me.sp = 4;
       C.hs = makeHS(); C.phase = "hs";
       ui = freshUi(); saveAll(); count("college-start", "College Career: new player"); return draw(true);
     }
