@@ -4754,3 +4754,9 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .pr-school.cc-start { box-shadow: inset 0 0 0 1.5px #4caf72; }
 .pr-school span.pr-badge { flex: none; display: inline-grid; }
 .cc-rs p { margin: 0 0 6px; }
+
+.cc-rk { font-style: normal; font-size: .72em; font-weight: 800; color: #F2A93B; vertical-align: middle; margin-left: 4px; }
+.cc-rkline { margin: 4px 0 6px; font-size: 14px; color: var(--muted); }
+.cc-card .cc-rkline b, .cc-rkline b { display: inline; font-size: inherit; margin: 0; color: var(--text); }
+.cc-rkline .up { color: #4caf72; font-weight: 800; }
+.cc-rkline .dn { color: #e5534b; font-weight: 800; }
