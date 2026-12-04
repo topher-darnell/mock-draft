@@ -1,11 +1,15 @@
 name,pos,team,opp,week,cmp,att,pass_yds,pass_td,int,car,rush_yds,rush_td,tgt,rec,rec_yds,rec_td,tgt_share
-Blake Corum,RB,LAR,KC,13,0,0,0,0,0,5,20,0,0,0,0,0,0.0
-Colby Parkinson,TE,LAR,KC,13,0,0,0,0,0,0,0,0,1,1,15,0,0.5
-Cyrus Allen,WR,KC,LAR,13,0,0,0,0,0,0,0,0,1,0,0,0,0.2
-Emmett Johnson,RB,KC,LAR,13,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Kenneth Walker III,RB,KC,LAR,13,0,0,0,0,0,1,3,0,2,2,33,0,0.4
-Matthew Stafford,QB,LAR,KC,13,2,3,26,0,0,0,0,0,0,0,0,0,0.0
-Patrick Mahomes,QB,KC,LAR,13,3,5,38,0,0,0,0,0,0,0,0,0,0.0
-Travis Kelce,TE,KC,LAR,13,0,0,0,0,0,0,0,0,1,0,0,0,0.2
-Tutu Atwell,WR,LAR,KC,13,0,0,0,0,0,0,0,0,1,1,11,0,0.5
-Xavier Worthy,WR,KC,LAR,13,0,0,0,0,0,0,0,0,1,1,5,0,0.2
+Blake Corum,RB,LAR,KC,13,0,0,0,0,0,6,22,0,0,0,0,0,0.0
+CJ Daniels,WR,LAR,KC,13,0,0,0,0,0,0,0,0,1,0,0,0,0.1667
+Colby Parkinson,TE,LAR,KC,13,0,0,0,0,0,0,0,0,2,2,19,0,0.3333
+Cyrus Allen,WR,KC,LAR,13,0,0,0,0,0,0,0,0,1,0,0,0,0.0909
+Emmett Johnson,RB,KC,LAR,13,0,0,0,0,0,0,0,0,1,1,12,0,0.0909
+Kenneth Walker III,RB,KC,LAR,13,0,0,0,0,0,3,6,0,2,2,33,0,0.1818
+Kyren Williams,RB,LAR,KC,13,0,0,0,0,0,0,0,0,1,1,1,0,0.1667
+Matthew Stafford,QB,LAR,KC,13,4,7,31,0,0,1,7,0,0,0,0,0,0.0
+Patrick Mahomes,QB,KC,LAR,13,7,11,82,0,1,0,0,0,0,0,0,0,0.0
+Rashee Rice,WR,KC,LAR,13,0,0,0,0,0,0,0,0,2,2,29,0,0.1818
+Travis Kelce,TE,KC,LAR,13,0,0,0,0,0,0,0,0,3,1,3,0,0.2727
+Tutu Atwell,WR,LAR,KC,13,0,0,0,0,0,0,0,0,1,1,11,0,0.1667
+Xavier Smith,WR,LAR,KC,13,0,0,0,0,0,0,0,0,1,0,0,0,0.1667
+Xavier Worthy,WR,KC,LAR,13,0,0,0,0,0,0,0,0,2,1,5,0,0.1818
