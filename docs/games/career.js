@@ -178,7 +178,7 @@
     if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
     if (S && !(await shelve())) { render(); return; }
     await window.BHGSaves.del(SLOT(id));
-    S = next; freshUi(); if (S.me) { fixStyle(S.me); fixOvr(S.me); } fixLeg(); save();
+    S = next; freshUi(); if (S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); } fixLeg(); save();
     ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
   }
   function deleteCareer(id) {
@@ -500,16 +500,21 @@
   // skill points go through here so difficulty can scale them (leftover fractions carry over)
   function addSP(n) {
     const m = S.me;
-    m.spF = (m.spF || 0) + n * dif().sp * (heroT(3) ? 0.8 : 1);      // Hometown Legend costs skill points
+    m.spF = (m.spF || 0) + n * 2 * dif().sp * (heroT(3) ? 0.8 : 1);      // x2: there are 8 skills to spend on. Hometown Legend costs skill points
     const w = Math.floor(m.spF + 1e-9);
     m.spF -= w; m.sp = (m.sp || 0) + w;
     return w;
   }
   const SKILLS = {
-    QB: ["Arm strength", "Accuracy", "Vision", "Mobility"], RB: ["Speed", "Power", "Elusiveness", "Hands"],
-    WR: ["Speed", "Hands", "Route running", "Release"], TE: ["Hands", "Route running", "Blocking", "Strength"],
-    EDGE: ["Speed", "Power", "Pass rush moves", "Tackling"], IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness"],
-    LB: ["Tackling", "Coverage", "Blitzing", "Speed"], CB: ["Speed", "Coverage", "Ball skills", "Press"], S: ["Speed", "Coverage", "Ball skills", "Tackling"]
+    QB: ["Arm strength", "Accuracy", "Vision", "Mobility", "Deep ball", "Pocket presence", "Throw on the run", "Toughness"],
+    RB: ["Speed", "Power", "Elusiveness", "Hands", "Vision", "Acceleration", "Ball security", "Pass blocking"],
+    WR: ["Speed", "Hands", "Route running", "Release", "Acceleration", "Catch in traffic", "Jumping", "Run after catch"],
+    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Jumping"],
+    EDGE: ["Speed", "Power", "Pass rush moves", "Tackling", "Acceleration", "Run stopping", "Pursuit", "Strength"],
+    IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness", "Strength", "Block shedding", "Tackling", "Pursuit"],
+    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Pursuit", "Play recognition", "Hit power", "Block shedding"],
+    CB: ["Speed", "Man coverage", "Ball skills", "Press", "Acceleration", "Zone coverage", "Tackling", "Jumping"],
+    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Pursuit"]
   };
   const ABIL = {
     bigplay: [["Home Run Hitter", "+12% yards on every play"], ["Ballhawk", "More interceptions"]],
@@ -562,43 +567,45 @@
   const skillCost = (v) => (v < 80 ? 1 : v < 88 ? 2 : v < 94 ? 3 : 4);
   // your style decides your best skills (best first), and your forty time moves your speed skill
   const STYLE_SKILLS = {
-    QB: { pocket: [1, 2, 0, 3], dual: [3, 1, 2, 0], gun: [0, 2, 1, 3] },
-    RB: { power: [1, 2, 0, 3], speed: [0, 2, 1, 3], receiving: [3, 2, 0, 1] },
-    WR: { deep: [0, 1, 3, 2], route: [2, 1, 3, 0], red: [1, 3, 2, 0] },
-    TE: { receiving: [0, 1, 3, 2], block: [2, 3, 0, 1], hybrid: [0, 2, 1, 3] },
-    EDGE: { speed: [0, 2, 3, 1], power: [1, 2, 3, 0], stand: [0, 2, 3, 1] },
-    IDL: { pass: [1, 3, 0, 2], nose: [2, 0, 1, 3], hybrid: [0, 1, 2, 3] },
-    LB: { tackle: [0, 3, 1, 2], rush: [2, 3, 0, 1], cover: [1, 3, 0, 2] },
-    CB: { ballhawk: [2, 1, 0, 3], lockdown: [1, 3, 0, 2], physical: [3, 1, 0, 2] },
-    S: { ballhawk: [2, 1, 0, 3], box: [3, 0, 1, 2], hybrid: [1, 3, 2, 0] }
+    QB: { pocket: [1, 5, 2, 4, 0, 7, 6, 3], dual: [3, 6, 1, 2, 0, 4, 7, 5], gun: [0, 4, 2, 1, 7, 6, 5, 3] },
+    RB: { power: [1, 6, 4, 2, 0, 7, 5, 3], speed: [0, 5, 2, 4, 1, 3, 6, 7], receiving: [3, 2, 5, 0, 4, 6, 7, 1] },
+    WR: { deep: [0, 4, 1, 6, 3, 2, 7, 5], route: [2, 1, 3, 4, 7, 5, 0, 6], red: [1, 5, 6, 3, 2, 0, 7, 4] },
+    TE: { receiving: [0, 1, 5, 4, 6, 7, 3, 2], block: [2, 3, 0, 5, 1, 7, 6, 4], hybrid: [0, 2, 1, 3, 5, 4, 6, 7] },
+    EDGE: { speed: [0, 4, 2, 6, 3, 1, 5, 7], power: [1, 7, 2, 5, 3, 0, 6, 4], stand: [0, 2, 6, 3, 4, 5, 1, 7] },
+    IDL: { pass: [1, 3, 0, 5, 4, 7, 6, 2], nose: [2, 4, 0, 5, 6, 1, 3, 7], hybrid: [0, 1, 2, 5, 3, 4, 6, 7] },
+    LB: { tackle: [0, 4, 5, 3, 6, 7, 1, 2], rush: [2, 3, 7, 0, 6, 4, 5, 1], cover: [1, 3, 5, 0, 4, 6, 2, 7] },
+    CB: { ballhawk: [2, 1, 5, 0, 7, 4, 6, 3], lockdown: [1, 3, 0, 4, 5, 2, 7, 6], physical: [3, 1, 6, 0, 2, 4, 5, 7] },
+    S: { ballhawk: [2, 1, 4, 0, 6, 7, 3, 5], box: [3, 5, 0, 7, 1, 6, 2, 4], hybrid: [1, 3, 2, 0, 4, 6, 7, 5] }
   };
   // your style also sets each skill's ceiling and how much it counts toward your overall.
   // Best skill first: it can reach 99 and counts most. The last one tops out lower and counts least.
   // A skill at its ceiling counts as a 99, so a pocket passer can be a 99 overall without being a runner.
-  const ARCH_CAP = [99, 99, 94, 82], ARCH_W = [0.34, 0.3, 0.22, 0.14];
-  const ARCH_CAP_X = { QB: { dual: [99, 99, 94, 86] }, TE: { block: [99, 99, 92, 80] } };
+  // 8 skills per build. Skill points count double what they used to, so you climb at the same pace.
+  const ARCH_CAP = [99, 99, 97, 94, 92, 88, 85, 80], ARCH_W = [0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.08, 0.07];
+  const ARCH_CAP_X = { QB: { dual: [99, 99, 97, 94, 92, 88, 86, 84] }, TE: { block: [99, 99, 96, 92, 90, 86, 82, 78] } };
+  const OFF8 = [7, 4, 2, 0, -2, -4, -7, -10];
   function skillPlan(m) {
-    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3], caps = ((ARCH_CAP_X[m.pos] || {})[m.arch]) || ARCH_CAP;
-    const cap = [99, 99, 99, 99], w = [0.25, 0.25, 0.25, 0.25];
+    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3, 4, 5, 6, 7], caps = ((ARCH_CAP_X[m.pos] || {})[m.arch]) || ARCH_CAP;
+    const cap = Array(8).fill(99), w = Array(8).fill(0.125);
     order.forEach((sk, i) => { cap[sk] = caps[i]; w[sk] = ARCH_W[i]; });
     return { cap, w, order };
   }
   const skillCap = (m, i) => skillPlan(m).cap[i];
   function ovrOf(sk, m) {
-    const P = m && m.arch ? skillPlan(m) : { cap: [99, 99, 99, 99], w: [0.25, 0.25, 0.25, 0.25] };
+    const P = m && m.arch ? skillPlan(m) : { cap: Array(8).fill(99), w: Array(8).fill(0.125) };
     return clamp(Math.round(sk.reduce((a, v, i) => a + P.w[i] * Math.min(99, v * 99 / P.cap[i]), 0)), 40, 99);
   }
   // how much each skill moves your stats (per point above or below your overall): [stat, change per point]
   const SKILL_FX = {
-    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]]],
-    RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]]],
-    WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]]],
-    TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]]],
-    EDGE: [[["sk", 0.022]], [["sk", 0.01], ["tk", 0.008]], [["sk", 0.022]], [["tk", 0.016]]],
-    IDL: [[["tk", 0.01], ["sk", 0.01]], [["sk", 0.022]], [["tk", 0.02]], [["sk", 0.016]]],
-    LB: [[["tk", 0.016]], [["dint", 0.03], ["pd", 0.02]], [["sk", 0.03]], [["tk", 0.008]]],
-    CB: [[["pd", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.02], ["pd", 0.008]]],
-    S: [[["tk", 0.006], ["dint", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.016]]]
+    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], []],
+    RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]], [["ry", 0.006]], [["ry", 0.005]], [], []],
+    WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]], [["rcy", 0.006]], [["rctd", 0.012], ["rec", 0.003]], [["rctd", 0.012]], [["rcy", 0.007]]],
+    TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]], [["rcy", 0.006]], [["rec", 0.005], ["rctd", 0.01]], [["rcy", 0.006]], [["rctd", 0.012]]],
+    EDGE: [[["sk", 0.022]], [["sk", 0.01], ["tk", 0.008]], [["sk", 0.022]], [["tk", 0.016]], [["sk", 0.015]], [["tk", 0.012]], [["tk", 0.01]], [["sk", 0.008], ["tk", 0.006]]],
+    IDL: [[["tk", 0.01], ["sk", 0.01]], [["sk", 0.022]], [["tk", 0.02]], [["sk", 0.016]], [["tk", 0.01]], [["tk", 0.01], ["sk", 0.008]], [["tk", 0.012]], [["tk", 0.008]]],
+    LB: [[["tk", 0.016]], [["dint", 0.03], ["pd", 0.02]], [["sk", 0.03]], [["tk", 0.008]], [["tk", 0.012]], [["dint", 0.02], ["pd", 0.012]], [["tk", 0.006]], [["tk", 0.008]]],
+    CB: [[["pd", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.02], ["pd", 0.008]], [["pd", 0.008]], [["dint", 0.02], ["pd", 0.01]], [["tk", 0.015]], [["dint", 0.015]]],
+    S: [[["tk", 0.006], ["dint", 0.01]], [["pd", 0.022]], [["dint", 0.035]], [["tk", 0.016]], [["dint", 0.02], ["pd", 0.01]], [["tk", 0.008]], [["pd", 0.012]], [["tk", 0.01]]]
   };
   function skillShape(st) {
     const m = S.me, fx = SKILL_FX[m.pos];
@@ -614,9 +621,10 @@
   const SPEED_SKILL = { QB: 3, RB: 0, WR: 0, EDGE: 0, IDL: 3, LB: 3, CB: 0, S: 0 };
   const FORTY = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 };
   function initSkills(m) {
-    const { order, cap } = skillPlan(m), off = [7, 3, -3, -9], target = m.rating;
+    const { order, cap } = skillPlan(m), off = OFF8.slice(), target = m.rating;
     if (Math.random() < 0.4) [off[1], off[2]] = [off[2], off[1]];             // a little variety, your best skill stays your best
-    m.skills = [0, 0, 0, 0];
+    if (Math.random() < 0.4) [off[4], off[5]] = [off[5], off[4]];
+    m.skills = Array(8).fill(0);
     order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, cap[sk]); });
     const sp = SPEED_SKILL[m.pos];
     if (m.forty && sp != null) {                       // fast forty: more speed, a bit less elsewhere (your overall stays where the draft put you)
@@ -629,7 +637,19 @@
       if (!d) break;
       m.skills = m.skills.map((v, i) => clamp(v + d, 40, cap[i]));
     }
-    m.sp = m.sp || 0; m.abil = m.abil || {}; m.styleFix = true;
+    m.sp = m.sp || 0; m.abil = m.abil || {}; m.styleFix = true; m.ovr2 = true;
+    m.rating = ovrOf(m.skills, m);
+  }
+  // careers from before 8 skills: add the four new ones around your overall, and keep your overall the same
+  function grow8(m) {
+    if (!m || !m.skills || m.skills.length >= 8) return;
+    const { order, cap } = skillPlan(m), target = m.rating;
+    for (let i = 4; i < 8; i++) m.skills[i] = clamp(target + OFF8[order.indexOf(i)], 40, cap[i]);
+    for (let k = 0; k < 8; k++) {
+      const d = target - ovrOf(m.skills, m);
+      if (!d) break;
+      m.skills = m.skills.map((v, i) => (i < 4 ? v : clamp(v + Math.sign(d) * Math.max(1, Math.abs(d)), 40, cap[i])));
+    }
     m.rating = ovrOf(m.skills, m);
   }
   // older careers: rate them with the style-based overall
@@ -2167,7 +2187,7 @@
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
     if (S && S.me && !S.me.look) S.me.look = randLook();
     if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
-    if (S && S.me) { fixStyle(S.me); fixOvr(S.me); }
+    if (S && S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); }
     if (S && (!S.id || !idx().some((x) => x.id === S.id))) save();
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);

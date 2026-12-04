@@ -49,45 +49,64 @@
 
   // ---------- skills: the same system as the pro Career. Your style sets each skill's max and how much it counts ----------
   const SKILLS = {
-    QB: ["Arm strength", "Accuracy", "Vision", "Mobility"], RB: ["Speed", "Power", "Elusiveness", "Hands"],
-    WR: ["Speed", "Hands", "Route running", "Release"], TE: ["Hands", "Route running", "Blocking", "Strength"],
-    EDGE: ["Speed", "Power", "Pass rush moves", "Tackling"], IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness"],
-    LB: ["Tackling", "Coverage", "Blitzing", "Speed"], CB: ["Speed", "Coverage", "Ball skills", "Press"], S: ["Speed", "Coverage", "Ball skills", "Tackling"],
+    QB: ["Arm strength", "Accuracy", "Vision", "Mobility", "Deep ball", "Pocket presence", "Throw on the run", "Toughness"],
+    RB: ["Speed", "Power", "Elusiveness", "Hands", "Vision", "Acceleration", "Ball security", "Pass blocking"],
+    WR: ["Speed", "Hands", "Route running", "Release", "Acceleration", "Catch in traffic", "Jumping", "Run after catch"],
+    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Jumping"],
+    EDGE: ["Speed", "Power", "Pass rush moves", "Tackling", "Acceleration", "Run stopping", "Pursuit", "Strength"],
+    IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness", "Strength", "Block shedding", "Tackling", "Pursuit"],
+    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Pursuit", "Play recognition", "Hit power", "Block shedding"],
+    CB: ["Speed", "Man coverage", "Ball skills", "Press", "Acceleration", "Zone coverage", "Tackling", "Jumping"],
+    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Pursuit"]
   };
   const STYLE_SKILLS = {
-    QB: { pocket: [1, 2, 0, 3], dual: [3, 1, 2, 0], gun: [0, 2, 1, 3] }, RB: { power: [1, 2, 0, 3], speed: [0, 2, 1, 3], receiving: [3, 2, 0, 1] },
-    WR: { deep: [0, 1, 3, 2], route: [2, 1, 3, 0], red: [1, 3, 2, 0] }, TE: { receiving: [0, 1, 3, 2], block: [2, 3, 0, 1], hybrid: [0, 2, 1, 3] },
-    EDGE: { speed: [0, 2, 3, 1], power: [1, 2, 3, 0], stand: [0, 2, 3, 1] }, IDL: { pass: [1, 3, 0, 2], nose: [2, 0, 1, 3], hybrid: [0, 1, 2, 3] },
-    LB: { tackle: [0, 3, 1, 2], rush: [2, 3, 0, 1], cover: [1, 3, 0, 2] }, CB: { ballhawk: [2, 1, 0, 3], lockdown: [1, 3, 0, 2], physical: [3, 1, 0, 2] },
-    S: { ballhawk: [2, 1, 0, 3], box: [3, 0, 1, 2], hybrid: [1, 3, 2, 0] },
+    QB: { pocket: [1, 5, 2, 4, 0, 7, 6, 3], dual: [3, 6, 1, 2, 0, 4, 7, 5], gun: [0, 4, 2, 1, 7, 6, 5, 3] },
+    RB: { power: [1, 6, 4, 2, 0, 7, 5, 3], speed: [0, 5, 2, 4, 1, 3, 6, 7], receiving: [3, 2, 5, 0, 4, 6, 7, 1] },
+    WR: { deep: [0, 4, 1, 6, 3, 2, 7, 5], route: [2, 1, 3, 4, 7, 5, 0, 6], red: [1, 5, 6, 3, 2, 0, 7, 4] },
+    TE: { receiving: [0, 1, 5, 4, 6, 7, 3, 2], block: [2, 3, 0, 5, 1, 7, 6, 4], hybrid: [0, 2, 1, 3, 5, 4, 6, 7] },
+    EDGE: { speed: [0, 4, 2, 6, 3, 1, 5, 7], power: [1, 7, 2, 5, 3, 0, 6, 4], stand: [0, 2, 6, 3, 4, 5, 1, 7] },
+    IDL: { pass: [1, 3, 0, 5, 4, 7, 6, 2], nose: [2, 4, 0, 5, 6, 1, 3, 7], hybrid: [0, 1, 2, 5, 3, 4, 6, 7] },
+    LB: { tackle: [0, 4, 5, 3, 6, 7, 1, 2], rush: [2, 3, 7, 0, 6, 4, 5, 1], cover: [1, 3, 5, 0, 4, 6, 2, 7] },
+    CB: { ballhawk: [2, 1, 5, 0, 7, 4, 6, 3], lockdown: [1, 3, 0, 4, 5, 2, 7, 6], physical: [3, 1, 6, 0, 2, 4, 5, 7] },
+    S: { ballhawk: [2, 1, 4, 0, 6, 7, 3, 5], box: [3, 5, 0, 7, 1, 6, 2, 4], hybrid: [1, 3, 2, 0, 4, 6, 7, 5] }
   };
-  const ARCH_CAP = [99, 99, 94, 82], ARCH_W = [0.34, 0.3, 0.22, 0.14];
+  // 8 skills per build. Skill points come in twice as fast as before, so you climb at the same pace.
+  const ARCH_CAP = [99, 99, 97, 94, 92, 88, 85, 80], ARCH_W = [0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.08, 0.07];
+  const OFF8 = [7, 4, 2, 0, -2, -4, -7, -10];
   function skillPlan(m) {
-    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3], cap = [99, 99, 99, 99], w = [0.25, 0.25, 0.25, 0.25];
+    const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3, 4, 5, 6, 7], cap = Array(8).fill(99), w = Array(8).fill(0.125);
     order.forEach((sk, i) => { cap[sk] = ARCH_CAP[i]; w[sk] = ARCH_W[i]; });
     return { cap, w, order };
   }
   const ovrOf = (sk, m) => { const P = skillPlan(m); return clamp(Math.round(sk.reduce((a, v, i) => a + P.w[i] * Math.min(99, v * 99 / P.cap[i]), 0)), 40, 99); };
   const skillCost = (v) => (v < 78 ? 1 : v < 86 ? 2 : v < 93 ? 3 : 4);
   function initSkills(m) {
-    const { order, cap } = skillPlan(m), off = [7, 3, -3, -9], target = m.rating;
-    m.skills = [0, 0, 0, 0];
+    const { order, cap } = skillPlan(m), off = OFF8, target = m.rating;
+    m.skills = Array(8).fill(0);
     order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, cap[sk]); });
     for (let k = 0; k < 6; k++) { const d = target - ovrOf(m.skills, m); if (!d) break; m.skills = m.skills.map((v, i) => clamp(v + d, 40, cap[i])); }
     m.sp = m.sp || 0; m.abil = m.abil || {};
     m.rating = ovrOf(m.skills, m);
   }
+  // careers from before 8 skills: add the four new ones and keep your overall the same
+  function grow8(m) {
+    if (!m || !m.skills || m.skills.length >= 8) return;
+    const { order, cap } = skillPlan(m), target = m.rating;
+    for (let i = 4; i < 8; i++) m.skills[i] = clamp(target + OFF8[order.indexOf(i)], 40, cap[i]);
+    for (let k = 0; k < 8; k++) { const d = target - ovrOf(m.skills, m); if (!d) break; m.skills = m.skills.map((v, i) => (i < 4 ? v : clamp(v + d, 40, cap[i]))); }
+    m.rating = ovrOf(m.skills, m);
+  }
   // how each skill moves your stats (per point above or below your overall)
   const SKILL_FX = {
-    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]]],
-    RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]]],
-    WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]]],
-    TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]]],
-    EDGE: [[["sck", 0.022]], [["sck", 0.01], ["tkl", 0.008]], [["sck", 0.022]], [["tkl", 0.016]]],
-    IDL: [[["tkl", 0.01], ["sck", 0.01]], [["sck", 0.022]], [["tkl", 0.02]], [["sck", 0.016]]],
-    LB: [[["tkl", 0.016]], [["dint", 0.03], ["pbu", 0.02]], [["sck", 0.03]], [["tkl", 0.008]]],
-    CB: [[["pbu", 0.01]], [["pbu", 0.022]], [["dint", 0.035]], [["tkl", 0.02], ["pbu", 0.008]]],
-    S: [[["tkl", 0.006], ["dint", 0.01]], [["pbu", 0.022]], [["dint", 0.035]], [["tkl", 0.016]]],
+    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], []],
+    RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]], [["ry", 0.006]], [["ry", 0.005]], [], []],
+    WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]], [["rcy", 0.006]], [["rctd", 0.012], ["rec", 0.003]], [["rctd", 0.012]], [["rcy", 0.007]]],
+    TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]], [["rcy", 0.006]], [["rec", 0.005], ["rctd", 0.01]], [["rcy", 0.006]], [["rctd", 0.012]]],
+    EDGE: [[["sck", 0.022]], [["sck", 0.01], ["tkl", 0.008]], [["sck", 0.022]], [["tkl", 0.016]], [["sck", 0.015]], [["tkl", 0.012]], [["tkl", 0.01]], [["sck", 0.008], ["tkl", 0.006]]],
+    IDL: [[["tkl", 0.01], ["sck", 0.01]], [["sck", 0.022]], [["tkl", 0.02]], [["sck", 0.016]], [["tkl", 0.01]], [["tkl", 0.01], ["sck", 0.008]], [["tkl", 0.012]], [["tkl", 0.008]]],
+    LB: [[["tkl", 0.016]], [["dint", 0.03], ["pbu", 0.02]], [["sck", 0.03]], [["tkl", 0.008]], [["tkl", 0.012]], [["dint", 0.02], ["pbu", 0.012]], [["tkl", 0.006]], [["tkl", 0.008]]],
+    CB: [[["pbu", 0.01]], [["pbu", 0.022]], [["dint", 0.035]], [["tkl", 0.02], ["pbu", 0.008]], [["pbu", 0.008]], [["dint", 0.02], ["pbu", 0.01]], [["tkl", 0.015]], [["dint", 0.015]]],
+    S: [[["tkl", 0.006], ["dint", 0.01]], [["pbu", 0.022]], [["dint", 0.035]], [["tkl", 0.016]], [["dint", 0.02], ["pbu", 0.01]], [["tkl", 0.008]], [["pbu", 0.012]], [["tkl", 0.01]]],
   };
   // abilities: two choices at 75, 82, 88 and 94 overall. [id, name, what it does]
   const AB_GROUP = { QB: "qb", RB: "rb", WR: "rec", TE: "rec", EDGE: "dl", IDL: "dl", LB: "lb", CB: "db", S: "db" };
@@ -109,7 +128,7 @@
   const abInfo = (id) => { for (const [, o] of milestones()) for (const x of o) if (x[0] === id) return x; return [id, id, ""]; };
   const has = (id) => Object.values(C.me.abil || {}).includes(id);
   const pendingAb = () => milestones().find(([t]) => C.me.rating >= t && !C.me.abil[t]);
-  function addXP(n) { const me = C.me; me.xp = (me.xp || 0) + n; let g = 0; while (me.xp >= 10) { me.xp -= 10; me.sp = (me.sp || 0) + 1; g++; } return g; }
+  function addXP(n) { const me = C.me; me.xp = (me.xp || 0) + n; let g = 0; while (me.xp >= 5) { me.xp -= 5; me.sp = (me.sp || 0) + 1; g++; } return g; }
   function upgrade(i) {
     const me = C.me, c = skillCost(me.skills[i]);
     if ((me.sp || 0) < c || me.skills[i] >= skillPlan(me).cap[i]) return;
@@ -271,7 +290,7 @@
     // Gameday: the whole country is watching
     if (g.gameday) {
       s.hb = (s.hb || 0) + points(line, me.pos) * HW[me.pos] * 0.45;
-      if (won) { me.sp = (me.sp || 0) + 2; g.sp += 2; me.cash = (me.cash || 0) + 10000; g.gdWin = 1; }
+      if (won) { me.sp = (me.sp || 0) + 4; g.sp += 4; me.cash = (me.cash || 0) + 10000; g.gdWin = 1; }
     }
     // the depth chart battle: every week you push the guy ahead of you
     const dc = s.dc;
@@ -557,8 +576,8 @@
     // awards and spring practice: skill points to spend
     const awSP = aw.reduce((n, a) => n + (a === "Heisman Trophy" ? 6 : a === "All-American" || a === AWARD[me.pos] ? 3 : a.includes("champion") ? 3 : 2), 0);
     const spring = 12 + (me.stars >= 5 ? 3 : me.stars >= 4 ? 2 : 0) + (me.yr <= 2 ? 3 : 0);
-    me.sp = (me.sp || 0) + awSP + spring;
-    C.grow = awSP + spring;
+    me.sp = (me.sp || 0) + (awSP + spring) * 2;
+    C.grow = (awSP + spring) * 2;
     C.phase = "off";
   }
 
@@ -668,7 +687,7 @@
     for (const a of aw) me.awards.push({ y: C.year - 1, a: `${a} (HS)` });
     H.aw = aw; H.done = true;
     me.stars = starsOf(H.score); me.hsRank = hsRank(H.score);
-    me.sp = (me.sp || 0) + 6;
+    me.sp = (me.sp || 0) + 12;
     C.phase = "hsdone";
   }
   function hsOffers() {
@@ -698,7 +717,7 @@
 
   // =================== NIL: money you actually spend ===================
   const SHOP = [
-    ["trainer", "🏋️ Private trainer", "+3 skill points right now", () => Math.round(25000 * Math.pow(1.3, (C.me.bought || {}).trainer || 0) / 1000) * 1000, false],
+    ["trainer", "🏋️ Private trainer", "+6 skill points right now", () => Math.round(25000 * Math.pow(1.3, (C.me.bought || {}).trainer || 0) / 1000) * 1000, false],
     ["coach", "🎓 Personal position coach", "+30% XP for the rest of this season", () => 45000, true],
     ["fresh", "🧊 Recovery suite", "+2 rating in your next 3 games", () => 20000, true],
     ["hype", "🎥 Highlight producer", "+12% Heisman points this season", () => 35000, true],
@@ -719,7 +738,7 @@
     if ((me.cash || 0) < c) return;
     const B = C.season ? (C.season.buff = C.season.buff || {}) : {};
     me.cash -= c; me.bought = me.bought || {}; me.bought[k] = (me.bought[k] || 0) + 1;
-    if (k === "trainer") me.sp = (me.sp || 0) + 3;
+    if (k === "trainer") me.sp = (me.sp || 0) + 6;
     if (k === "coach") B.xp = 1;
     if (k === "fresh") B.fresh = (B.fresh || 0) + 3;
     if (k === "hype") B.hype = 1;
@@ -767,6 +786,7 @@
   }
   function fixSave(s) {
     if (s.me && !s.me.skills) initSkills(s.me);
+    if (s.me) grow8(s.me);
     if (s.me && !s.me.look) s.me.look = randLook();
     if (s.me && !s.me.abil) s.me.abil = {};
     if (s.me && s.me.school != null && (s.phase === "season" || s.phase === "post") && !s.lg) { const keep = C; C = s; newSeason(); C = keep; }   // saves from before the full league
@@ -1005,7 +1025,7 @@
   }
   function gamedayHTML(g) {
     if (!isGameday(g)) return "";
-    return `<div class="cc-gameday"><b>🎙 GAMEDAY IS IN TOWN</b><span>${esc(rk(C.me.school))}${esc(ABBR(C.me.school))} ${g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(ABBR(g.o))} · Line: ${esc(spread(g))}</span><small>The whole country is watching. Win for +2 skill points, +$10K NIL and a big Heisman boost.</small></div>`;
+    return `<div class="cc-gameday"><b>🎙 GAMEDAY IS IN TOWN</b><span>${esc(rk(C.me.school))}${esc(ABBR(C.me.school))} ${g.home ? "vs" : "@"} ${esc(rk(g.o))}${esc(ABBR(g.o))} · Line: ${esc(spread(g))}</span><small>The whole country is watching. Win for +4 skill points, +$10K NIL and a big Heisman boost.</small></div>`;
   }
   function ceremonyHTML() {
     const H = C.lg.heis || [], me = C.me;
@@ -1013,7 +1033,7 @@
         <ul>${shuffle(H.slice()).map((x) => `<li>${esc(x.me ? me.name : x.n)} <em>${esc(x.p)} · ${esc(NAME(x.t))}</em></li>`).join("")}</ul>
         <button class="fh-go" data-act="envelope">✉️ Open the envelope</button></div>`;
     if (C.ceremony === "reveal") { const w = H[0] || {}; return `<div class="cc-cer ${w.me ? "won" : ""}"><p class="cr-eye">AND THE ${C.season.year} HEISMAN TROPHY GOES TO…</p><b class="cc-cer-n">${esc(w.me ? me.name : w.n)}</b>
-        <p class="in-note">${w.me ? "🏆 You won the Heisman! +6 skill points, a lot more NIL money, and your draft stock just jumped." : `${esc(w.p)} · ${esc(NAME(w.t))}. You finished #${H.findIndex((x) => x.me) + 1}. Next year.`}</p>
+        <p class="in-note">${w.me ? "🏆 You won the Heisman! +12 skill points, a lot more NIL money, and your draft stock just jumped." : `${esc(w.p)} · ${esc(NAME(w.t))}. You finished #${H.findIndex((x) => x.me) + 1}. Next year.`}</p>
         <button class="cr-menub alt" data-act="cerdone">Back to the season</button></div>`; }
     return "";
   }
@@ -1307,7 +1327,7 @@
       C = { v: 1, year: 2026, phase: "offers", me: { name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, stars: f.stars, look: f.look, rating: START[f.stars] + ri(-1, 1), yr: 1, hype: f.stars * 5, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
       initSkills(C.me);
       C.me.cash = 0;
-      C.me.sp = 4;
+      C.me.sp = 8;
       C.hs = makeHS(); C.phase = "hs";
       ui = freshUi(); saveAll(); count("college-start", "College Career: new player"); return draw(true);
     }
