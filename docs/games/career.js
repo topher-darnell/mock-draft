@@ -671,6 +671,19 @@
     if (m.rating > before) ui.msg = `Rating up to ${m.rating}!${pendingAbility() ? " New ability unlocked below." : ""}`;
     save(); render();
   }
+  // auto upgrade: spend every point where it raises your overall the most (cheap skills first, style skills count more)
+  function autoUp() {
+    const m = S.me, P = skillPlan(m), before = m.rating; let spent = 0;
+    for (let k = 0; k < 500; k++) {
+      let best = -1, val = 0;
+      m.skills.forEach((v, i) => { const c = skillCost(v); if (v < P.cap[i] && c <= m.sp) { const g = (P.w[i] * 99 / P.cap[i]) / c; if (g > val) { val = g; best = i; } } });
+      if (best < 0) break;
+      const c = skillCost(m.skills[best]); m.sp -= c; spent += c; m.skills[best]++;
+    }
+    m.rating = ovrOf(m.skills, m);
+    ui.msg = spent ? `Auto upgrade: ${spent} point${spent > 1 ? "s" : ""} spent${m.rating > before ? `, rating up to ${m.rating}!` : "."}${pendingAbility() ? " New ability unlocked below." : ""}` : "No skill points to spend.";
+    save(); render();
+  }
   function levelUp() {
     const m = S.me; let ups = 0;
     if (m.xp < 0) m.xp = 0;
@@ -1978,7 +1991,7 @@
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
     let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
       <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your ${esc(POS[m.pos].arch.find((a) => a[0] === m.arch)?.[1] || "style")} style sets each skill's max. Max out your style to reach 99.</p></div></div>
-      <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk.map((name, i) => {
+      <h2 class="fr-h2">Skills</h2>${m.sp ? `<button class="cr-auto" id="cr-auto">⚡ Auto upgrade <small>spend all ${m.sp} point${m.sp > 1 ? "s" : ""} for the most overall</small></button>` : ""}<div class="cr-skills">${sk.map((name, i) => {
         const v = m.skills[i], c = skillCost(v), P = skillPlan(m), cap = P.cap[i], can = m.sp >= c && v < cap;
         const tag = P.order[0] === i ? "⭐ " : "";
         return `<div class="cr-sk"><span>${tag}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
@@ -2147,6 +2160,7 @@
     on("[data-po]", (el) => playPlayoffRound("none"));
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
     on("[data-up]", (el) => upgrade(Number(el.dataset.up)));
+    on("#cr-auto", () => autoUp());
     on("[data-ab]", (el) => { const [t, id] = el.dataset.ab.split(":"); S.me.abil[t] = id; ui.msg = `Unlocked: ${abilName(id)[0]}!`; save(); render(); });
     on("[data-lk2]", (el) => { ui.lk = el.dataset.lk2; render(); });
     on("[data-sw]", (el) => { ui.sw = Number(el.dataset.sw); render(); });

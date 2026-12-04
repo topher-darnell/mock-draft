@@ -4816,3 +4816,6 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cc-ch.off { border-left-color: #e5534b; opacity: .85; }
 .cc-legacy { border: 1px solid #F2A93B; background: rgba(242,169,59,.08); margin-bottom: 10px; }
 .cc-fam small { color: var(--muted); font-weight: 600; }
+.cr-auto { display: block; width: 100%; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #F2A93B; background: rgba(242,169,59,.12); color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cr-auto small { display: block; font-weight: 600; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.cr-auto:hover { background: rgba(242,169,59,.2); }

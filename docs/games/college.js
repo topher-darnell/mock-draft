@@ -142,6 +142,22 @@
     me.sp -= c; me.skills2[i]++; me.rating2 = ovrOf(me.skills2, side2(me));
     if (me.rating2 > before) C.flash = `${me.pos2} rating up to ${me.rating2}!`;
   }
+  // auto upgrade: spend every point where it raises the overall the most (on the side you're looking at)
+  function autoUp(second) {
+    const me = C.me, sm = second ? side2(me) : me, SK = second ? me.skills2 : me.skills, P = skillPlan(sm);
+    const before = second ? me.rating2 : me.rating, was = starter(); let spent = 0;
+    for (let k = 0; k < 500; k++) {
+      let best = -1, val = 0;
+      SK.forEach((v, i) => { const c = skillCost(v); if (v < P.cap[i] && c <= (me.sp || 0)) { const g = (P.w[i] * 99 / P.cap[i]) / c; if (g > val) { val = g; best = i; } } });
+      if (best < 0) break;
+      const c = skillCost(SK[best]); me.sp -= c; spent += c; SK[best]++;
+    }
+    const now = ovrOf(SK, sm);
+    if (second) me.rating2 = now; else me.rating = now;
+    const dc = C.season && C.season.dc;
+    if (!second && dc && !dc.won && me.rating > dc.r && C.phase === "season") { dc.won = true; dc.meter = 100; }
+    C.flash = spent ? `Auto upgrade: ${spent} point${spent > 1 ? "s" : ""} spent${now > before ? `, ${second ? me.pos2 + " " : ""}rating up to ${now}!` : "."}${!second && pendingAb() ? " New ability unlocked: pick it below." : ""}${!second && !was && starter() && C.phase === "season" ? " You're the starter now!" : ""}` : "No skill points to spend.";
+  }
   function initTwoWay(m) {
     const o = { pos: m.pos2, arch: m.arch2 || POS[m.pos2].arch[0][0], rating: Math.max(40, m.rating - 5) };
     initSkills(o); m.arch2 = o.arch; m.skills2 = o.skills; m.rating2 = ovrOf(o.skills, o);
@@ -1366,7 +1382,7 @@
     const aw = me.awards.length ? `<h2 class="fr-h2">Trophy case</h2><ul class="cc-awards">${me.awards.slice().reverse().map((x) => `<li>${x.a === "Heisman Trophy" ? "🏆" : x.a.includes("champion") ? "💍" : "🏅"} ${x.y} ${esc(x.a)}</li>`).join("")}</ul>` : "";
     return chCard() + `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${me.rating}${me.pos2 ? `<small class="cc-r2"> / ${me.rating2} ${esc(me.pos2)}</small>` : ""}</b><span>overall</span><em>⭐ ${me.sp || 0} skill point${me.sp === 1 ? "" : "s"}</em>
         <p class="in-note">Earn points from every game, awards and spring practice. Your ${esc(style.toLowerCase())} style sets each skill's max.</p></div></div>
-      <h2 class="fr-h2">Skills</h2>${sideSeg}<div class="cr-skills">${sk}</div>
+      <h2 class="fr-h2">Skills</h2>${sideSeg}${me.sp ? `<button class="cr-auto" data-act="auto">⚡ Auto upgrade${me.pos2 ? ` ${esc(sm.pos)}` : ""} <small>spend all ${me.sp} point${me.sp > 1 ? "s" : ""} for the most overall</small></button>` : ""}<div class="cr-skills">${sk}</div>
       <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${ab}</div>
       ${inHS() ? "" : shopHTML()}
       <button class="cr-link" data-act="look">✏️ Change your look</button>${aw}${familyHTML()}`;
@@ -1427,6 +1443,7 @@
     if (d.up != null) { upgrade(+d.up); saveAll(); return draw(); }
     if (d.up2 != null) { upgrade2(+d.up2); saveAll(); return draw(); }
     if (d.side) { ui.side = +d.side; return draw(); }
+    if (act === "auto") { autoUp(!!C.me.pos2 && ui.side === 2); saveAll(); return draw(); }
     if (d.ab) { const [t, id] = d.ab.split(":"); C.me.abil[t] = id; C.flash = `New ability: ${abInfo(id)[1]}!`; buzz("SUCCESS"); saveAll(); return draw(); }
     if (d.load) return loadCareer(d.load);
     if (d.del) { if (ui.del === d.del) deleteCareer(d.del); else { ui.del = d.del; draw(); } return; }
