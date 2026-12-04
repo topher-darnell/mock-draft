@@ -987,6 +987,7 @@
     if (f.rating) S.me.rating = f.rating;                       // came up through College Career
     if (f.stock) S.stock = f.stock;
     if (f.colAwards) S.me.colAwards = f.colAwards;
+    if (f.fam && f.fam.length) S.me.fam = f.fam;
     if (f.colLine) S.me.colLine = f.colLine;
     if (f.legend) S.me.legend = f.legend;                     // College Legend: +3 in the playoffs
     if (f.story === false) { S.noStory = true; S.phase = "combine"; S.storyQ = []; }    // no story: straight to the combine
@@ -1810,8 +1811,19 @@
       ${S.sagaText ? `<div class="cr-card cr-epi cr-end ${S.sagaEnd}"><p class="cr-eye">${S.sagaEnd === "hero" ? "🦸 HOW YOUR STORY ENDED" : S.sagaEnd === "villain" ? "😈 HOW YOUR STORY ENDED" : "⚖️ HOW YOUR STORY ENDED"}</p><p class="cr-q">${esc(S.sagaText)}</p></div>` : ""}
       ${S.epilogue ? `<div class="cr-card cr-epi"><p class="cr-eye">EPILOGUE</p><p class="cr-q">${esc(S.epilogue)}</p></div>` : ""}
       <h2 class="fr-h2">Career</h2><p class="cr-line">${esc(lineText(Object.assign({}, m.car)))}</p>
-      <button class="fh-go cr-again" id="cr-newc">Start a new career</button>
+      ${(m.fam || []).length ? `<h2 class="fr-h2">Family legacy</h2><ol class="cr-div">${m.fam.map((x) => `<li><b>${esc(x.name)} <small>#${esc(x.num)} ${esc(x.pos)}</small></b><em>${esc(x.hi)}</em></li>`).join("")}<li class="me"><b>${esc(m.name)}</b><em>${esc(S.hof)}</em></li></ol>` : ""}
+      <button class="fh-go cr-again" id="cr-son">👶 Start his son's career</button>
+      <p class="in-note">Legacy mode: his son starts high school in College Career with the family name, his number and a head start.</p>
+      <button class="cr-link" id="cr-newc">Start a new career</button>
       <button class="cr-link" id="cr-loadopen">📂 Load a career</button>`;
+  }
+  // legacy: hand the family to College Career, where the son starts high school
+  function startSon() {
+    const m = S.me, cnt = (a) => m.awards.filter((x) => x.a === a).length, last = m.name.trim().split(/\s+/).slice(-1)[0] || m.name.trim();
+    const hi = [S.hof, m.rings ? `${m.rings} ring${m.rings > 1 ? "s" : ""}` : "", cnt("Pro Bowl") ? `${cnt("Pro Bowl")} Pro Bowls` : ""].filter(Boolean).join(" · ");
+    const fam = (m.fam || []).concat({ name: m.name, pos: m.pos, num: m.num, hi, gen: (m.fam || []).length + 1 });
+    try { localStorage.setItem("bhg-legacy-next", JSON.stringify({ last, num: m.num, pos: m.pos, skin: m.look && m.look.skin, fam })); } catch (e) { /* ignore */ }
+    location.href = "college.html?legacy";
   }
 
   // ---------- Legends views ----------
@@ -2168,6 +2180,7 @@
     if (by("cr-stay")) by("cr-stay").addEventListener("click", () => { S.off.step = "review"; render(); });
     if (by("cr-retire")) by("cr-retire").addEventListener("click", () => { if (S.off && S.off.confirm) retire(); else { S.off.confirm = true; ui.msg = "Tap Retire again to hang up your cleats for good."; render(); } });
     on("#cr-newc", () => newCareer());
+    on("#cr-son", () => startSon());
     on("#cr-pro", () => { ui.choose = false; render(true); });
     on("#cr-choose", () => { ui.choose = true; render(true); });
     on("#cr-cont", () => { ui.menu = false; render(true); });

@@ -4807,3 +4807,12 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 }
 .fh-next .pr-rk { color: #7a1f12; }
 .cr-savelist li > span.pr-badge { display: inline-grid; place-items: center; flex: none; color: #fff; opacity: 1; font-size: 13px; margin: 0; }
+/* College Career: two-way, challenges, legacy */
+.cc-two { width: 100%; margin-top: 8px; text-align: left; }
+.cc-r2 { font-size: .55em; color: var(--muted); font-weight: 700; margin-left: 2px; }
+.cc-badgecnt { font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: 0; text-transform: none; }
+.cc-ch { border-left: 3px solid #F2A93B; }
+.cc-ch.on { border-left-color: #4caf72; }
+.cc-ch.off { border-left-color: #e5534b; opacity: .85; }
+.cc-legacy { border: 1px solid #F2A93B; background: rgba(242,169,59,.08); margin-bottom: 10px; }
+.cc-fam small { color: var(--muted); font-weight: 600; }

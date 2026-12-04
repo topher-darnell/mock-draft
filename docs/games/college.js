@@ -43,6 +43,12 @@
     CB: { name: "Cornerback", arch: [["ballhawk", "Ballhawk", "Interceptions"], ["lockdown", "Lockdown", "Pass breakups"], ["physical", "Physical", "Tackles"]] },
     S: { name: "Safety", arch: [["ballhawk", "Ballhawk", "Interceptions"], ["box", "Box safety", "Tackles"], ["hybrid", "Hybrid", "Bit of both"]] },
   };
+  // two-way players: your second position (Travis Hunter style). It plays about half the snaps and has its own 8 skills.
+  const TWO = { WR: "CB", CB: "WR", RB: "LB", LB: "RB", TE: "EDGE", EDGE: "TE", QB: "S", S: "WR" };
+  const SNAP2 = 0.5;
+  const posLabel = (m) => m.pos + (m.pos2 ? "/" + m.pos2 : "");
+  const side2 = (m) => ({ pos: m.pos2, arch: m.arch2 });
+  const baseOf = (m) => BASE[m.pos] + (m.pos2 ? BASE[m.pos2] * SNAP2 : 0);
   const AWARD = { QB: "Davey O'Brien Award", RB: "Doak Walker Award", WR: "Biletnikoff Award", TE: "Mackey Award", LB: "Butkus Award", CB: "Thorpe Award", S: "Thorpe Award", EDGE: "Nagurski Trophy", IDL: "Nagurski Trophy" };
   const BASE = { QB: 24, RB: 19, WR: 17, TE: 11, EDGE: 9, IDL: 6.5, LB: 10.5, CB: 8, S: 9.5 };      // fantasy-style points a game from an All-American
   const START = { 5: 72, 4: 66, 3: 60, 2: 55 };
@@ -129,6 +135,17 @@
   const has = (id) => Object.values(C.me.abil || {}).includes(id);
   const pendingAb = () => milestones().find(([t]) => C.me.rating >= t && !C.me.abil[t]);
   function addXP(n) { const me = C.me; me.xp = (me.xp || 0) + n; let g = 0; while (me.xp >= 5) { me.xp -= 5; me.sp = (me.sp || 0) + 1; g++; } return g; }
+  function upgrade2(i) {
+    const me = C.me, c = skillCost(me.skills2[i]), P = skillPlan(side2(me));
+    if ((me.sp || 0) < c || me.skills2[i] >= P.cap[i]) return;
+    const before = me.rating2;
+    me.sp -= c; me.skills2[i]++; me.rating2 = ovrOf(me.skills2, side2(me));
+    if (me.rating2 > before) C.flash = `${me.pos2} rating up to ${me.rating2}!`;
+  }
+  function initTwoWay(m) {
+    const o = { pos: m.pos2, arch: m.arch2 || POS[m.pos2].arch[0][0], rating: Math.max(40, m.rating - 5) };
+    initSkills(o); m.arch2 = o.arch; m.skills2 = o.skills; m.rating2 = ovrOf(o.skills, o);
+  }
   function upgrade(i) {
     const me = C.me, c = skillCost(me.skills[i]);
     if ((me.sp || 0) < c || me.skills[i] >= skillPlan(me).cap[i]) return;
@@ -289,7 +306,7 @@
     me.hype = clamp((me.hype || 0) + (gr.x - 0.6) * 4 + (won ? 1 : -0.5) + (g.gameday ? (won ? 4 : -2) : 0), 0, 100);
     // Gameday: the whole country is watching
     if (g.gameday) {
-      s.hb = (s.hb || 0) + points(line, me.pos) * HW[me.pos] * 0.45;
+      s.hb = (s.hb || 0) + (points(line, me.pos) * HW[me.pos] + (me.pos2 ? points(line, me.pos2) * HW[me.pos2] : 0)) * 0.45;
       if (won) { me.sp = (me.sp || 0) + 4; g.sp += 4; me.cash = (me.cash || 0) + 10000; g.gdWin = 1; }
     }
     // the depth chart battle: every week you push the guy ahead of you
@@ -302,7 +319,7 @@
     return won;
   }
   function gradeOf(L) {
-    const x = points(L) / (BASE[C.me.pos] * 0.8);
+    const x = ptsMe(L) / (baseOf(C.me) * 0.8);
     return { x, g: x >= 2.1 ? "A+" : x >= 1.6 ? "A" : x >= 1.3 ? "B+" : x >= 1.05 ? "B" : x >= 0.8 ? "C+" : x >= 0.55 ? "C" : x >= 0.3 ? "D" : "F" };
   }
   function playWeek() {
@@ -503,6 +520,7 @@
       if (has("wreck")) { L.tkl += pois(1); L.sck += pois(0.15); if (me.pos === "LB") L.dint += pois(0.04); }
     }
     for (const k in mult) { const x = (L[k] || 0) * clamp(mult[k], 0.5, 1.8); L[k] = Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0); }
+    if (me.pos2) addTwoWay(L, me.rating2 + (ctx.fresh ? 2 : 0) + (has("unstop") ? 3 : 0), big);
     if (L.cmp > L.att) L.cmp = L.att;
     if (qb && mult.att) { L.cmp = Math.min(L.att, Math.round(L.cmp * mult.att)); }
     if ((me.pos === "WR" || me.pos === "TE") && L.rec > 0) {             // keep catches realistic
@@ -512,6 +530,18 @@
     }
     return L;
   }
+  // the other side of the ball: about half the snaps, shaped by your second set of skills
+  function addTwoWay(L, R2, big) {
+    const me = C.me, L2 = baseLine(me.pos2, me.arch2, R2, true, big), fx = SKILL_FX[me.pos2], mult = {};
+    if (fx && me.skills2) fx.forEach((list, i) => list.forEach(([k, per]) => { mult[k] = (mult[k] || 1) + per * (me.skills2[i] - me.rating2); }));
+    for (const k in L2) {
+      if (k === "g") continue;
+      const x = (L2[k] || 0) * SNAP2 * clamp(mult[k] || 1, 0.5, 1.8);
+      L[k] = (L[k] || 0) + (k === "sck" ? Math.round(x * 2) / 2 : Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0));
+    }
+    if (L.cmp > L.att) L.cmp = L.att;
+  }
+  const ptsMe = (L) => points(L, C.me.pos) + (C.me.pos2 ? points(L, C.me.pos2) : 0);
   function points(L, pos) {
     pos = pos || C.me.pos;
     if (pos === "QB") return L.py / 25 + L.ptd * 4 - L.int * 2 + L.ry / 10 + L.rtd * 6;
@@ -521,16 +551,17 @@
     if (pos === "LB") return L.tkl + L.sck * 4 + L.dint * 6 + L.pbu * 2;
     return L.tkl + L.dint * 7.5 + L.pbu * 2.6;
   }
-  function lineText(L) {
-    const p = C.me.pos, out = [];
+  const lineText = (L) => [lineTextP(L, C.me.pos)].concat(C.me.pos2 ? [lineTextP(L, C.me.pos2)] : []).filter((x) => x && !/^0 tkl$|^0 rec, 0 yds$|^0 car, 0 yds$/.test(x)).join(" · ") || lineTextP(L, C.me.pos);
+  const seasonText = (L) => seasonTextP(L, C.me.pos) + (C.me.pos2 ? ` · ${seasonTextP(L, C.me.pos2)}` : "");
+  function lineTextP(L, p) {
+    const out = [];
     if (p === "QB") { out.push(`${L.cmp}/${L.att}, ${fmt(L.py)} yds, ${L.ptd} TD${L.int ? `, ${L.int} INT` : ""}`); if (L.car && (L.ry >= 20 || L.rtd)) out.push(`${L.car} car, ${L.ry} rush yds${L.rtd ? `, ${L.rtd} TD` : ""}`); }
     else if (p === "RB") { out.push(`${L.car} car, ${fmt(L.ry)} yds${L.rtd ? `, ${L.rtd} TD` : ""}`); if (L.rec) out.push(`${L.rec} rec, ${L.rcy} yds${L.rctd ? `, ${L.rctd} TD` : ""}`); }
     else if (p === "WR" || p === "TE") out.push(`${L.rec} rec, ${fmt(L.rcy)} yds${L.rctd ? `, ${L.rctd} TD` : ""}`);
     else { out.push(`${L.tkl} tkl`); if (L.sck) out.push(`${L.sck} sack${L.sck > 1 ? "s" : ""}`); if (L.dint) out.push(`${L.dint} INT`); if (L.pbu) out.push(`${L.pbu} PBU`); if (L.ff) out.push(`${L.ff} FF`); }
     return out.join(" · ");
   }
-  function seasonText(L) {
-    const p = C.me.pos;
+  function seasonTextP(L, p) {
     if (p === "QB") return `${fmt(L.py)} pass yds · ${L.ptd} TD · ${L.int} INT${L.ry > 150 ? ` · ${fmt(L.ry)} rush yds · ${L.rtd} rush TD` : ""}`;
     if (p === "RB") return `${fmt(L.ry)} rush yds · ${L.rtd} TD · ${L.rec} rec · ${fmt(L.rcy)} rec yds`;
     if (p === "WR" || p === "TE") return `${L.rec} rec · ${fmt(L.rcy)} yds · ${L.rctd} TD`;
@@ -543,7 +574,7 @@
     C.ceremony = null;
     const s = C.season, me = C.me, L = s.sea, gp = L.g || 1;
     s.champ = C.lg.post.champ === me.school;
-    const ratio = points(L) / gp / BASE[me.pos];
+    const ratio = ptsMe(L) / gp / baseOf(me);
     const st = s.games.filter((g) => g.st).length >= 6;
     const aw = [];
     if (st && me.yr === 1 && ratio >= 0.75) aw.push("Freshman All-American");
@@ -602,6 +633,7 @@
       colAwards: me.awards.map((x) => `${x.y} ${x.a}`),
       colLine: seasonText(me.car), colRec: me.seasons.reduce((a, x) => [a[0] + x.w, a[1] + x.l], [0, 0]),
       legend: me.awards.some((x) => x.a === "Heisman Trophy") ? "Heisman winner" : me.awards.some((x) => x.a === "National champion") ? "National champion" : "",
+      fam: (C.legacy && C.legacy.fam) || [], colHi: collegeHi(me),
     };
     try { localStorage.setItem(HANDOFF, JSON.stringify(f)); } catch (e) { /* ignore */ }
     C.phase = "pro"; saveAll();
@@ -649,6 +681,7 @@
     if (us === them) us += 7;
     const won = us > them;
     const line = baseLine(me.pos, me.arch, me.rating + 13, true, won);
+    if (me.pos2) addTwoWay(line, me.rating2 + 13, won);
     for (const k of ["py", "ry", "rcy", "tkl"]) line[k] = Math.round((line[k] || 0) * 1.1);
     const gr = gradeOf(line);
     g.res = [us, them]; g.line = line; g.st = true; g.gr = gr.g;
@@ -691,7 +724,7 @@
     H.po.push({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null });
   }
   function hsFinish() {
-    const H = C.hs, me = C.me, gp = H.sea.g || 1, x = points(H.sea) / gp / (BASE[me.pos] * 0.8);
+    const H = C.hs, me = C.me, gp = H.sea.g || 1, x = ptsMe(H.sea) / gp / (baseOf(me) * 0.8);
     const aw = [];
     if (H.title) aw.push(`${H.state} state champion`);
     if (x >= 1.05) aw.push("All-State");
@@ -939,21 +972,80 @@
       <button class="fh-go cr-start" data-act="newc">➕ Start a new career</button>
       <button class="cr-link" data-act="menu">← Career menu</button></div>`;
   }
+  // ---------- challenge careers: a set-up and one goal. Finish it for a badge ----------
+  const CH = {
+    walkon: { n: "🐘 Walk-on at Alabama", d: "A 2★ with one offer: walk on at Alabama. Goal: make All-American.", stars: 2, goal: "All-American" },
+    small: { n: "🏚️ Small-school hero", d: "Only a 1★ program wants you. Goal: win a national title there.", goal: "a national title" },
+    heisman: { n: "🏆 Heisman or bust", d: "A 3★ with one job. Goal: win the Heisman.", stars: 3, goal: "the Heisman" },
+    round1: { n: "📈 2★ to Round 1", d: "Start as a 2★. Goal: declare as a projected first-round pick.", stars: 2, goal: "a Round 1 projection" },
+  };
+  const BADGES = "bhg-cc-badges";
+  const badges = () => { try { return JSON.parse(localStorage.getItem(BADGES) || "{}") || {}; } catch (e) { return {}; } };
+  function chDone() {
+    const c = C.ch; if (!c || c.done || c.failed) return;
+    c.done = C.year; C.flash = `🏅 Challenge complete: ${CH[c.id].n}!`; buzz("SUCCESS"); count("college-challenge", "College Career: challenge complete");
+    const b = badges(); if (!b[c.id]) { b[c.id] = { y: C.year, n: C.me.name }; try { localStorage.setItem(BADGES, JSON.stringify(b)); } catch (e) { /* ignore */ } }
+  }
+  function chCheckSeason() {
+    const c = C.ch, me = C.me; if (!c || c.done || c.failed) return;
+    const yr = me.awards.filter((x) => x.y === C.year).map((x) => x.a);
+    if ((c.id === "walkon" && yr.includes("All-American")) || (c.id === "small" && yr.includes("National champion")) || (c.id === "heisman" && yr.includes("Heisman Trophy"))) chDone();
+  }
+  function chCheckDeclare() {
+    const c = C.ch; if (!c || c.done || c.failed) return;
+    if (c.id === "round1" && projPick() <= 32) return chDone();
+    c.failed = true; C.flash = `Challenge failed: no ${CH[c.id].goal}. Try again with a new career.`;
+  }
+  const chCard = () => { const c = C.ch; if (!c) return ""; return `<div class="cr-card cc-ch${c.done ? " on" : c.failed ? " off" : ""}"><p class="cr-eye">CHALLENGE</p><b>${esc(CH[c.id].n)}</b><p class="in-note">${c.done ? `🏅 Complete! You did it in ${c.done}.` : c.failed ? "❌ Failed this time." : `Goal: ${esc(CH[c.id].goal)}${c.id === "round1" ? " (check it when you declare)" : " before you leave school"}.`}</p></div>`; };
+
+  // ---------- legacy: when a career ends, his son can start high school with the family name ----------
+  const FAMILY = "bhg-family", NEXT = "bhg-legacy-next";
+  const famLoad = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  function collegeHi(me) {
+    const c = (a) => me.awards.filter((x) => x.a === a).length, out = [];
+    if (c("Heisman Trophy")) out.push(`${c("Heisman Trophy") > 1 ? c("Heisman Trophy") + "× " : ""}Heisman`);
+    if (c("National champion")) out.push(`${c("National champion")}× national champ`);
+    if (c("All-American")) out.push(`${c("All-American")}× All-American`);
+    return out.join(", ") || `${me.seasons.length} college seasons`;
+  }
+  function startLegacy() {
+    const me = C.me, fam = (C.legacy && C.legacy.fam) || [];
+    const last = me.name.trim().split(/\s+/).slice(-1)[0] || me.name.trim();
+    const dad = { name: me.name, pos: posLabel(me), num: me.num, hi: collegeHi(me), school: me.school != null ? NAME(me.school) : "", gen: fam.length + 1 };
+    try { localStorage.setItem(NEXT, JSON.stringify({ last, num: me.num, pos: me.pos, skin: me.look && me.look.skin, fam: fam.concat(dad) })); } catch (e) { /* ignore */ }
+    newCareer();
+  }
+  const genName = (n) => ["", "1st", "2nd", "3rd"][n] || `${n}th`;
+  function familyHTML() {
+    const L = C.legacy; if (!L || !L.fam || !L.fam.length) return "";
+    return `<h2 class="fr-h2">Family legacy</h2><ol class="cr-div cc-fam">${L.fam.map((x) => `<li><b>${genName(x.gen)} gen · ${esc(x.name)} <small>#${esc(x.num)} ${esc(x.pos)}</small></b><em>${esc(x.hi)}</em></li>`).join("")}<li class="me"><b>${genName(L.fam.length + 1)} gen · ${esc(C.me.name)} (you)</b><em>Writing it now</em></li></ol>`;
+  }
+
   function createView() {
-    const f = ui.f || (ui.f = { name: "", pos: "QB", arch: "pocket", num: "7", stars: 4, look: randLook() });
+    if (!ui.f) {
+      const nx = famLoad(NEXT);
+      ui.f = { name: "", pos: "QB", arch: "pocket", num: "7", stars: 4, look: randLook(), mode: "", two: false };
+      if (nx) { const f0 = ui.f; f0.name = `${pick(FIRST)} ${nx.last}`; f0.num = nx.num || "7"; f0.pos = nx.pos || "QB"; f0.arch = POS[f0.pos].arch[0][0]; if (nx.skin != null) f0.look.skin = nx.skin; f0.legacy = nx; }
+    }
+    const f = ui.f, chs = f.mode && CH[f.mode], dad = f.legacy && f.legacy.fam[f.legacy.fam.length - 1];
+    const b = badges();
     return `<div class="cr-new">${lookEditor(f.look)}
       <div class="cr-form">
       <button class="cr-link cr-back" data-act="menu">← Career menu</button>
-      <p class="in-note">Create your recruit. Pick a school, win the job and play up to four college seasons, one week at a time.</p>
+      ${dad ? `<div class="cr-card cc-legacy"><p class="cr-eye">👶 LEGACY · ${genName(f.legacy.fam.length + 1).toUpperCase()} GENERATION</p><b>Son of ${esc(dad.name)}</b><p class="in-note">${esc(dad.pos)} · ${esc(dad.hi)}. The family name gets you noticed: +1★ and a head start on your rating.</p><button class="cr-link" data-act="nolegacy">Start a regular career instead</button></div>`
+        : `<p class="in-note">Create your recruit. Pick a school, win the job and play up to four college seasons, one week at a time.</p>`}
       <label class="cr-lab">Name<input id="cc-name" maxlength="24" placeholder="Your player's name" value="${esc(f.name)}"></label>
       <p class="cr-lab">Position</p>
       <div class="fr-chips cr-wrap">${Object.keys(POS).map((p) => `<button class="fr-chip${f.pos === p ? " on" : ""}" data-pos="${p}">${p}</button>`).join("")}</div>
+      ${TWO[f.pos] ? `<button class="cr-fb cc-two${f.two ? " on" : ""}" data-act="two"><b>${f.two ? "✅" : "➕"} Two-way player: also play ${TWO[f.pos]}</b><span>Stats on both sides of the ball and a shot at more awards. Your skill points are split between two sets of skills, so it's harder.</span></button>` : ""}
       <p class="cr-lab">Style</p>
       <div class="cr-arch">${POS[f.pos].arch.map(([k, l, d]) => `<button class="cr-fb${f.arch === k ? " on" : ""}" data-arch="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
       <label class="cr-lab">Jersey number<input id="cc-num" maxlength="2" inputmode="numeric" value="${esc(f.num)}"></label>
-      <p class="cr-lab">Recruit rating (difficulty)</p>
+      <p class="cr-lab">Challenge <small class="cc-badgecnt">🏅 ${Object.keys(b).length}/${Object.keys(CH).length} badges</small></p>
+      <div class="cr-arch cc-chs"><button class="cr-fb${!f.mode ? " on" : ""}" data-mode=""><b>🏈 Normal career</b><span>Pick your star rating and your school</span></button>${Object.entries(CH).map(([k, c]) => `<button class="cr-fb${f.mode === k ? " on" : ""}" data-mode="${k}"><b>${b[k] ? "🏅 " : ""}${c.n}</b><span>${c.d}</span></button>`).join("")}</div>
+      ${chs && chs.stars ? `<p class="in-note">This challenge starts you as a ${chs.stars}★ recruit.</p>` : `<p class="cr-lab">Recruit rating (difficulty)</p>
       <div class="cr-arch">${[[5, "5★ blue-chipper", "Easy: every big program wants you"], [4, "4★ recruit", "Normal: good offers, earn the job"], [3, "3★ sleeper", "Hard: prove everyone wrong"], [2, "2★ walk-on", "Very hard: the long road"]]
-        .map(([k, l, d]) => `<button class="cr-fb${f.stars === k ? " on" : ""}" data-stars="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+        .map(([k, l, d]) => `<button class="cr-fb${f.stars === k ? " on" : ""}" data-stars="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`}
       <p class="fh-msg cc-err" id="cc-msg" hidden></p>
       <button class="fh-go cr-start" data-act="offers">Start your high school career →</button></div></div>`;
   }
@@ -973,7 +1065,7 @@
     if (hs && !tabs.some((x) => x[0] === ui.tab)) ui.tab = "home";
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
-        <div class="fh-name"><b>${esc(me.name)}${rkTag()}</b><span>${me.pos} · ${hs ? `${esc(C.hs.name)} · ${starsOf(C.hs.score)}★ recruit` : `${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${yrName(me)}`}</span></div>
+        <div class="fh-name"><b>${esc(me.name)}${rkTag()}</b><span>${posLabel(me)} · ${hs ? `${esc(C.hs.name)} · ${starsOf(C.hs.score)}★ recruit` : `${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${yrName(me)}`}</span></div>
         <div class="cr-ovr"><b>${me.rating}</b><span>${me.sp ? `⭐ ${me.sp} pts` : "OVR"}</span></div>
       </div>
       <p class="cr-status">${status()}</p>
@@ -985,8 +1077,8 @@
     return `<div class="cr-sidecard">
         <div class="cr-sideav">${jersey(230, C.last && C.last.res && C.last.res[0] < C.last.res[1] ? "mad" : "neutral", true)}</div>
         <b class="cr-sidename">${esc(me.name)}${rkTag()}</b>
-        <span class="cr-sidesub">${me.pos}${me.school != null ? ` · ${esc(NAME(me.school))} · ${yrName(me)}` : C.hs ? ` · ${esc(C.hs.name)} · HS ${HSY[hsYr()]}` : ""}</span>
-        <div class="cr-sidenums"><div><b>${me.rating}</b><span>Overall</span></div><div><b>${me.sp || 0}</b><span>Skill pts</span></div><div><b>${s ? `${s.w}-${s.l}` : C.hs ? `${C.hs.w}-${C.hs.l}` : "-"}</b><span>Record</span></div></div>
+        <span class="cr-sidesub">${posLabel(me)}${me.school != null ? ` · ${esc(NAME(me.school))} · ${yrName(me)}` : C.hs ? ` · ${esc(C.hs.name)} · HS ${HSY[hsYr()]}` : ""}</span>
+        <div class="cr-sidenums"><div><b>${me.rating}${me.pos2 ? `<small class="cc-r2">/${me.rating2}</small>` : ""}</b><span>Overall</span></div><div><b>${me.sp || 0}</b><span>Skill pts</span></div><div><b>${s ? `${s.w}-${s.l}` : C.hs ? `${C.hs.w}-${C.hs.l}` : "-"}</b><span>Record</span></div></div>
         <p class="cr-status">💰 ${money(me.cash || 0)} NIL${C.hs && inHS() ? ` · ${starsOf(C.hs.score)}★ recruit` : ""}</p>
         <p class="cr-status">${status()}</p>
       </div>`;
@@ -1186,8 +1278,11 @@
         <p class="in-note">${esc(me.pos)} · ${schools.map((t) => esc(NAME(t))).join(" → ")} · ${me.seasons.length} season${me.seasons.length === 1 ? "" : "s"} · ${rec[0]}-${rec[1]} · $${fmt((me.nil || 0) / 1000)}K NIL</p>
         <p class="cr-line">${esc(seasonText(me.car))}</p></div>
       <div class="cr-card"><p class="cr-eye">NFL DRAFT PROJECTION</p><b>${projText(projPick())}</b></div>
+      ${chCard()}
       <button class="cr-menub" data-act="pro">🏈 Go pro: start your NFL career</button>
-      <p class="in-note">Your player goes to the combine and the draft in the pro Career with his look, name, position, style, school and college resume.</p>`;
+      <p class="in-note">Your player goes to the combine and the draft in the pro Career with his look, name, ${me.pos2 ? `main position (${esc(me.pos)}), ` : "position, "}style, school and college resume.</p>
+      <button class="cr-menub alt" data-act="legacy">👶 Hang it up and start his son's career</button>
+      <p class="in-note">Legacy mode: his son starts high school with the family name, his number and a head start. Or go pro first, and start the son when the NFL career ends.</p>`;
   }
   function statsTab() {
     const me = C.me, v = ui.stv;
@@ -1254,11 +1349,14 @@
   function playerTab() {
     const me = C.me;
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(me.look)}<button class="fh-go cr-start" data-act="lookdone">Done</button>`;
-    const P = skillPlan(me), style = (POS[me.pos].arch.find((x) => x[0] === me.arch) || [])[1] || "style";
-    const sk = SKILLS[me.pos].map((name, i) => {
-      const v = me.skills[i], c = skillCost(v), cap = P.cap[i], can = (me.sp || 0) >= c && v < cap;
-      return `<div class="cr-sk"><span>${P.order[0] === i ? "⭐ " : ""}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
+    const two = !!me.pos2 && ui.side === 2, sm = two ? side2(me) : me, SK = two ? me.skills2 : me.skills, key = two ? "up2" : "up";
+    const P = skillPlan(sm), style = (POS[sm.pos].arch.find((x) => x[0] === sm.arch) || [])[1] || "style";
+    const sk = SKILLS[sm.pos].map((name, i) => {
+      const v = SK[i], c = skillCost(v), cap = P.cap[i], can = (me.sp || 0) >= c && v < cap;
+      return `<div class="cr-sk"><span>${P.order[0] === i ? "⭐ " : ""}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-${key}="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
     }).join("");
+    const sideSeg = me.pos2 ? `<div class="fr-seg fh-seg">${[[1, `${me.pos} · ${me.rating}`], [2, `${me.pos2} · ${me.rating2}`]].map(([k, l]) => `<button class="fr-segb${(ui.side || 1) === k ? " on" : ""}" data-side="${k}">${l}</button>`).join("")}</div>
+        <p class="in-note">Two-way player: ${esc(me.pos2)} is about half your snaps. Both sides share the same skill points.</p>` : "";
     const ab = milestones().map(([t, opts]) => {
       const got = me.abil[t];
       if (got) { const a = abInfo(got); return `<div class="cr-ab on"><span>${t}</span><div><b>${esc(a[1])}</b><p>${esc(a[2])}</p></div></div>`; }
@@ -1266,12 +1364,12 @@
       return `<div class="cr-ab"><span>${t}</span><div><b>🔒 Reach ${t} overall</b><p>Choose: ${opts.map((o) => esc(o[1])).join(" or ")}</p></div></div>`;
     }).join("");
     const aw = me.awards.length ? `<h2 class="fr-h2">Trophy case</h2><ul class="cc-awards">${me.awards.slice().reverse().map((x) => `<li>${x.a === "Heisman Trophy" ? "🏆" : x.a.includes("champion") ? "💍" : "🏅"} ${x.y} ${esc(x.a)}</li>`).join("")}</ul>` : "";
-    return `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${me.rating}</b><span>overall</span><em>⭐ ${me.sp || 0} skill point${me.sp === 1 ? "" : "s"}</em>
+    return chCard() + `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${me.rating}${me.pos2 ? `<small class="cc-r2"> / ${me.rating2} ${esc(me.pos2)}</small>` : ""}</b><span>overall</span><em>⭐ ${me.sp || 0} skill point${me.sp === 1 ? "" : "s"}</em>
         <p class="in-note">Earn points from every game, awards and spring practice. Your ${esc(style.toLowerCase())} style sets each skill's max.</p></div></div>
-      <h2 class="fr-h2">Skills</h2><div class="cr-skills">${sk}</div>
+      <h2 class="fr-h2">Skills</h2>${sideSeg}<div class="cr-skills">${sk}</div>
       <h2 class="fr-h2">Abilities</h2><div class="cr-abils">${ab}</div>
       ${inHS() ? "" : shopHTML()}
-      <button class="cr-link" data-act="look">✏️ Change your look</button>${aw}`;
+      <button class="cr-link" data-act="look">✏️ Change your look</button>${aw}${familyHTML()}`;
   }
   function scheduleHTML() {
     const s = C.season;
@@ -1315,15 +1413,20 @@
     const L = ui.create || !C ? ui.f && ui.f.look : C && C.me.look;
     if (d.skin != null && L) { keep(); L.skin = +d.skin; if (C && !ui.create) saveAll(); return draw(); }
     if (d.lk && L) { keep(); if (d.lk === "random") Object.assign(L, randLook()); else { const n = LOOK_OPTS.find((o) => o[0] === d.lk)[2]; L[d.lk] = (L[d.lk] + Number(d.d) + n) % n; } if (C && !ui.create) saveAll(); return draw(); }
-    if (d.pos) { keep(); ui.f.pos = d.pos; ui.f.arch = POS[d.pos].arch[0][0]; return draw(); }
+    if (d.pos) { keep(); ui.f.pos = d.pos; ui.f.arch = POS[d.pos].arch[0][0]; if (!TWO[d.pos]) ui.f.two = false; return draw(); }
     if (d.arch) { keep(); ui.f.arch = d.arch; return draw(); }
     if (d.stars) { keep(); ui.f.stars = +d.stars; return draw(); }
+    if (d.mode != null && ui.f) { keep(); ui.f.mode = d.mode; return draw(); }
+    if (act === "two" && ui.f) { keep(); ui.f.two = !ui.f.two; return draw(); }
+    if (act === "nolegacy" && ui.f) { keep(); try { localStorage.removeItem(NEXT); } catch (e) { /* ignore */ } delete ui.f.legacy; ui.f.name = ""; return draw(); }
     if (d.tab) { ui.tab = d.tab; ui.edit = false; if (d.lv) ui.lv = d.lv; return draw(true); }
     if (d.lv) { ui.lv = d.lv; return draw(); }
     if (d.lk2) { ui.lk = d.lk2; return draw(); }
     if (d.sw) { ui.sw = +d.sw; return draw(); }
     if (d.stv) { ui.stv = d.stv; return draw(); }
     if (d.up != null) { upgrade(+d.up); saveAll(); return draw(); }
+    if (d.up2 != null) { upgrade2(+d.up2); saveAll(); return draw(); }
+    if (d.side) { ui.side = +d.side; return draw(); }
     if (d.ab) { const [t, id] = d.ab.split(":"); C.me.abil[t] = id; C.flash = `New ability: ${abInfo(id)[1]}!`; buzz("SUCCESS"); saveAll(); return draw(); }
     if (d.load) return loadCareer(d.load);
     if (d.del) { if (ui.del === d.del) deleteCareer(d.del); else { ui.del = d.del; draw(); } return; }
@@ -1346,13 +1449,29 @@
     if (act === "hsplay") { hsPlay(); saveAll(); return draw(true); }
     if (act === "hssim") { while (C.phase === "hs") hsPlay(); saveAll(); return draw(true); }
     if (act === "hsnext" && C.phase === "hsoff") { nextHSYear(); C.phase = "hs"; ui.tab = "home"; saveAll(); return draw(true); }
-    if (act === "signing") { C.offers = hsOffers(); C.phase = "offers"; saveAll(); return draw(true); }
+    if (act === "signing") {
+      C.offers = hsOffers();
+      const ch = C.ch && C.ch.id, bama = SCHOOLS.findIndex((x) => x[0] === "Alabama");
+      if (ch === "walkon" && bama >= 0) C.offers = [{ t: bama, nil: 0, start: false }];
+      if (ch === "small") { const low = Math.min(...SCHOOLS.map((x, i) => PR(i))), pool = SCHOOLS.map((x, i) => i).filter((i) => PR(i) === low); C.offers = [{ t: pick(pool), nil: 15000, start: true }]; }
+      C.phase = "offers"; saveAll(); return draw(true);
+    }
     if (act === "offers") {
       keep();
       const f = ui.f;
       if (f.name.trim().length < 2) { const m = document.getElementById("cc-msg"); m.hidden = false; m.textContent = "Give your player a name."; return; }
       C = { v: 1, year: 2026, phase: "offers", me: { name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, stars: f.stars, look: f.look, rating: START[f.stars] - 6 + ri(-1, 1), yr: 1, hype: f.stars * 5, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
+      const chs = f.mode && CH[f.mode];
+      if (chs && chs.stars) { C.me.stars = chs.stars; C.me.hype = chs.stars * 5; C.me.rating = START[chs.stars] - 6 + ri(-1, 1); }
+      if (chs) C.ch = { id: f.mode };
+      if (f.legacy) {                                 // the family name: +1★ and a head start
+        C.me.stars = Math.min(5, C.me.stars + 1); C.me.hype = C.me.stars * 5; C.me.rating += 3;
+        C.legacy = { fam: f.legacy.fam };
+        try { localStorage.removeItem(NEXT); } catch (e) { /* ignore */ }
+      }
+      if (f.two && TWO[f.pos]) C.me.pos2 = TWO[f.pos];
       initSkills(C.me);
+      if (C.me.pos2) initTwoWay(C.me);
       C.me.cash = 0;
       C.me.sp = 8;
       C.hs = makeHS(); C.phase = "hs";
@@ -1366,15 +1485,16 @@
     if (act === "rs" && canRS()) { C.season.rs = true; C.flash = "🎽 You're redshirting this year. You keep the year of eligibility."; saveAll(); return draw(); }
     if (act === "unrs" && canRS()) { C.season.rs = false; C.flash = "You're back in uniform."; saveAll(); return draw(); }
     if (act === "advance") { advancePost(); saveAll(); return draw(true); }
-    if (act === "close") { closeSeason(); saveAll(); return draw(true); }
+    if (act === "close") { closeSeason(); chCheckSeason(); saveAll(); return draw(true); }
     if (act === "return") { if (!lastRS()) C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }
     if (act === "portal") {
       const last = C.me.seasons[C.me.seasons.length - 1];
-      C.offers = makeOffers(C.me.stars, clamp(points(last.line) / (last.line.g || 1) / BASE[C.me.pos], 0.3, 1.4));
+      C.offers = makeOffers(C.me.stars, clamp(ptsMe(last.line) / (last.line.g || 1) / baseOf(C.me), 0.3, 1.4));
       C.phase = "portal"; saveAll(); return draw(true);
     }
     if (act === "stay") { delete C.offers; if (!lastRS()) C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }
-    if (act === "declare") { C.phase = "done"; saveAll(); return draw(true); }
+    if (act === "declare") { chCheckDeclare(); C.phase = "done"; saveAll(); return draw(true); }
+    if (act === "legacy") return startLegacy();
     if (act === "pro") return goPro();
   });
   app.addEventListener("input", (e) => { if (e.target.id === "cc-name" || e.target.id === "cc-num") keep(); });
@@ -1384,6 +1504,7 @@
   if (C) { fixSave(C); if (!C.id || !idx().some((x) => x.id === C.id)) saveAll(); }
   ui = freshUi({ menu: true });
   if (/[?&]cctest\b/.test(location.search)) window.__cc = { get C() { return C; }, draw };
-  draw();
+  if (/[?&]legacy\b/.test(location.search) && famLoad(NEXT)) newCareer();      // a son from the pro Career
+  else draw();
   loadArt();
 })();
