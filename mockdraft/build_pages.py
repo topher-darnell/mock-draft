@@ -36,7 +36,7 @@ DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "6", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "69"
+CAREER_V = "70"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -1640,7 +1640,7 @@ def goatle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/goatle.html", page("games/goatle.html", "GOATle: Guess the NFL Legend · Big Head GM",
           "GOATle is a free daily NFL legends guessing game. Guess the mystery all-time great in 6 tries from his position, team, jersey number, all-time rank, rings, era and All-Pros. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", f"games/goatle.js?v={GOATLE_V}"), body_class="info-page game-page", og_title="GOATle: guess today's mystery NFL legend"))
+          body, nav="games/", scripts=("games/mystery.js?v=3", f"games/goatle.js?v={GOATLE_V}"), body_class="info-page game-page", og_title="GOATle: guess today's mystery NFL legend"))
 
 
 # ---------- Prospectle (the daily guess-the-prospect game) ----------
@@ -1747,7 +1747,7 @@ def prospectle_page():
     <script type="application/json" id="pl-colors">{colors}</script>"""
     write("games/prospectle.html", page("games/prospectle.html", "Prospectle: Guess the 2027 NFL Draft Prospect · Big Head GM",
           "Prospectle is a free daily NFL draft guessing game. Guess the mystery 2027 prospect in 8 tries using his school, conference, position, size, class and projected pick. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", "games/prospectle.js?v=9"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
+          body, nav="games/", scripts=("games/mystery.js?v=3", "games/prospectle.js?v=9"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
 
 
 # ---------- NFL fantasy player profiles (docs/fantasy/<player>.html) ----------
@@ -3062,7 +3062,7 @@ def fantasle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/fantasle.html", page("games/fantasle.html", "Fantasle: Guess the NFL Fantasy Player · Big Head GM",
           "Fantasle is a free daily NFL fantasy football guessing game. Guess the mystery player in 8 tries from his team, division, position, PPR points per game, touchdowns, yards and catches.",
-          body, nav="games/", scripts=("games/mystery.js?v=2", "games/fantasle.js?v=11"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
+          body, nav="games/", scripts=("games/mystery.js?v=3", "games/fantasle.js?v=11"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
 
 
 # ---------- home page: today's games and fantasy leaders ----------
@@ -3686,7 +3686,7 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "7"
-COLLEGE_V = "22"
+COLLEGE_V = "23"
 
 
 def my_gm_page():

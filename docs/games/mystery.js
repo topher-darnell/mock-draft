@@ -125,7 +125,7 @@
     ART.loading = true;
     const im = new Image();
     im.onload = () => { ART.img = im; const w = ART.waiting.splice(0); w.forEach((f) => f()); };
-    im.src = new URL("career-art.webp?v=2", SRC || location.href).href;    // the art sits next to this file
+    im.src = new URL("career-art.webp?v=3", SRC || location.href).href;    // the art sits next to this file
   }
   window.BHGMystery = { html, ready, lookFor };
 })();

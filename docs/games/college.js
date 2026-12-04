@@ -870,7 +870,7 @@
     if (mood === "happy") x.mouth = 1; else if (mood === "sad") { x.mouth = 5; x.brows = 4; } else if (mood === "mad") { x.mouth = 4; x.brows = 1; }
     return x;
   }
-  function loadArt() { const im = new Image(); im.onload = () => { ART.img = im; draw(); }; im.src = "career-art.webp?v=2"; }
+  function loadArt() { const im = new Image(); im.onload = () => { ART.img = im; draw(); }; im.src = "career-art.webp?v=3"; }
   const INK = "#161616";
   const shade = (hex, f) => "#" + hex.slice(1).match(/\w\w/g).map((h) => Math.round(parseInt(h, 16) * f).toString(16).padStart(2, "0")).join("");
   function drawFace(x, L) {

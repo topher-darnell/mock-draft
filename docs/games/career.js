@@ -1059,7 +1059,7 @@
   function loadArt() {
     const im = new Image();
     im.onload = () => { ART.img = im; if (S || ui.f) render(); };
-    im.src = `career-art.webp?v=${app.dataset.art || 2}`;
+    im.src = `career-art.webp?v=${app.dataset.art || 3}`;
   }
   // ---- the face, drawn in code so it stays sharp (head 100,112 r66 on a 200x290 frame) ----
   const INK = "#161616";
