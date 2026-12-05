@@ -178,7 +178,7 @@
     if (!next) { setIdx(idx().filter((x) => x.id !== id)); ui.msg = "That career couldn't be found."; render(); return; }
     if (S && !(await shelve())) { render(); return; }
     await window.BHGSaves.del(SLOT(id));
-    S = next; freshUi(); if (S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); } fixLeg(); save();
+    S = next; freshUi(); if (S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); fixSpd(S.me); } fixLeg(); save();
     ui.msg = `Welcome back, ${S.me ? S.me.name : "rookie"}.`; render(true);
   }
   function deleteCareer(id) {
@@ -246,6 +246,7 @@
   // the guys at my spot on a team, best first (not counting me)
   const atSlot = (t) => S.R[t].filter((p) => p.s === S.me.pos).sort((a, b) => b.r - a.r);
 
+  const STAR = { QB: 0.05, RB: 0.09, WR: 0.09, TE: 0.08, EDGE: 0.11, IDL: 0.1, LB: 0.1, CB: 0.1, S: 0.1 };
   function teamStrength(t) {
     const OFF_W = { QB: 0.30, RB: 0.07, WR: 0.07, TE: 0.06, OT: 0.08, IOL: 0.0667 };
     const DEF_W = { EDGE: 0.12, IDL: 0.08, LB: 0.07, CB: 0.09, S: 0.095 };
@@ -258,6 +259,10 @@
       for (const p of top) { if (OFF_W[s]) off += OFF_W[s] * p.r; if (DEF_W[s]) def += DEF_W[s] * p.r; }
     }
     off += cap; def += cap;
+    if (t === S.me.team && S.me.inj === 0 && role().start) {                 // a star lifts his whole side of the ball, and the locker room a little
+      const b = Math.max(0, S.me.rating - 75) * (STAR[S.me.pos] || 0.1);
+      if (POS[S.me.pos].off) { off += b; def += b * 0.25; } else { def += b; off += b * 0.25; }
+    }
     if (t === S.me.team) {                                                   // difficulty, team chemistry and hero/villain abilities
       const x = dif().team + (S.chem || 0) + (heroT(2) ? 1.5 : 0) - (villT(2) ? 1.5 : 0);
       off += x; def += x;
@@ -506,16 +511,25 @@
     return w;
   }
   const SKILLS = {
-    QB: ["Arm strength", "Accuracy", "Vision", "Mobility", "Deep ball", "Pocket presence", "Throw on the run", "Toughness"],
+    QB: ["Arm strength", "Accuracy", "Vision", "Speed", "Deep ball", "Pocket presence", "Throw on the run", "Acceleration"],
     RB: ["Speed", "Power", "Elusiveness", "Hands", "Vision", "Acceleration", "Ball security", "Pass blocking"],
     WR: ["Speed", "Hands", "Route running", "Release", "Acceleration", "Catch in traffic", "Jumping", "Run after catch"],
-    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Jumping"],
+    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Acceleration"],
     EDGE: ["Speed", "Power", "Pass rush moves", "Tackling", "Acceleration", "Run stopping", "Pursuit", "Strength"],
-    IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness", "Strength", "Block shedding", "Tackling", "Pursuit"],
-    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Pursuit", "Play recognition", "Hit power", "Block shedding"],
+    IDL: ["Power", "Pass rush moves", "Run stopping", "Acceleration", "Strength", "Block shedding", "Tackling", "Speed"],
+    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Acceleration", "Play recognition", "Hit power", "Block shedding"],
     CB: ["Speed", "Man coverage", "Ball skills", "Press", "Acceleration", "Zone coverage", "Tackling", "Jumping"],
-    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Pursuit"]
+    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Acceleration"]
   };
+
+  // Speed and Acceleration show first, then the rest by how much they matter at your position
+  const SK_ORDER = { QB: [3, 7, 1, 0, 2, 5, 4, 6], RB: [0, 5, 2, 4, 1, 6, 3, 7], WR: [0, 4, 2, 1, 3, 5, 7, 6], TE: [4, 7, 0, 1, 2, 5, 3, 6],
+    EDGE: [0, 4, 2, 1, 5, 3, 6, 7], IDL: [7, 3, 0, 1, 2, 5, 4, 6], LB: [3, 4, 0, 5, 1, 7, 2, 6], CB: [0, 4, 1, 5, 2, 3, 6, 7], S: [0, 7, 4, 6, 2, 3, 1, 5] };
+  // [speed slot, acceleration slot, speed max, acceleration max, speed and acceleration vs your overall at the start]
+  // corners and receivers are the fastest; backs and pass rushers are quicker than they are fast; big men top out lower
+  const SPD = { QB: [3, 7, 88, 90, -5, -3], RB: [0, 5, 97, 99, 2, 5], WR: [0, 4, 99, 97, 5, 2], TE: [4, 7, 90, 88, -2, -3], EDGE: [0, 4, 92, 95, 0, 3],
+    IDL: [7, 3, 80, 90, -8, 1], LB: [3, 4, 91, 93, 0, 1], CB: [0, 4, 99, 98, 5, 3], S: [0, 7, 96, 94, 2, 0] };
+  function spdCaps(pos, cap) { const z = SPD[pos]; if (z) { cap[z[0]] = z[2]; cap[z[1]] = z[3]; } return cap; }
   const ABIL = {
     bigplay: [["Home Run Hitter", "+12% yards on every play"], ["Ballhawk", "More interceptions"]],
     volume: [["Go-To Guy", "More touches every game"], ["Relentless", "More tackles and sacks"]],
@@ -588,6 +602,7 @@
     const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3, 4, 5, 6, 7], caps = ((ARCH_CAP_X[m.pos] || {})[m.arch]) || ARCH_CAP;
     const cap = Array(8).fill(99), w = Array(8).fill(0.125);
     order.forEach((sk, i) => { cap[sk] = caps[i]; w[sk] = ARCH_W[i]; });
+    spdCaps(m.pos, cap);
     return { cap, w, order };
   }
   const skillCap = (m, i) => skillPlan(m).cap[i];
@@ -597,7 +612,7 @@
   }
   // how much each skill moves your stats (per point above or below your overall): [stat, change per point]
   const SKILL_FX = {
-    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], []],
+    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], [["ry", 0.006]]],
     RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]], [["ry", 0.006]], [["ry", 0.005]], [], []],
     WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]], [["rcy", 0.006]], [["rctd", 0.012], ["rec", 0.003]], [["rctd", 0.012]], [["rcy", 0.007]]],
     TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]], [["rcy", 0.006]], [["rec", 0.005], ["rctd", 0.01]], [["rcy", 0.006]], [["rctd", 0.012]]],
@@ -618,7 +633,7 @@
     }
     if (st.cmp > st.att) st.cmp = st.att;
   }
-  const SPEED_SKILL = { QB: 3, RB: 0, WR: 0, EDGE: 0, IDL: 3, LB: 3, CB: 0, S: 0 };
+  const SPEED_SKILL = { QB: 3, RB: 0, WR: 0, TE: 4, EDGE: 0, IDL: 7, LB: 3, CB: 0, S: 0 };
   const FORTY = { QB: 4.75, RB: 4.48, WR: 4.45, TE: 4.65, EDGE: 4.62, IDL: 4.95, LB: 4.6, CB: 4.42, S: 4.5 };
   function initSkills(m) {
     const { order, cap } = skillPlan(m), off = OFF8.slice(), target = m.rating;
@@ -626,6 +641,7 @@
     if (Math.random() < 0.4) [off[4], off[5]] = [off[5], off[4]];
     m.skills = Array(8).fill(0);
     order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, cap[sk]); });
+    const z = SPD[m.pos]; if (z) { m.skills[z[0]] = clamp(m.skills[z[0]] + z[4], 40, cap[z[0]]); m.skills[z[1]] = clamp(m.skills[z[1]] + z[5], 40, cap[z[1]]); }
     const sp = SPEED_SKILL[m.pos];
     if (m.forty && sp != null) {                       // fast forty: more speed, a bit less elsewhere (your overall stays where the draft put you)
       const adj = Math.round((FORTY[m.pos] - m.forty) * 40), give = adj / 3;
@@ -654,6 +670,8 @@
   }
   // older careers: rate them with the style-based overall
   function fixOvr(m) { if (m && m.skills && m.arch && !m.ovr2) { m.ovr2 = true; m.rating = ovrOf(m.skills, m); } }
+  // speed and acceleration now top out by position
+  function fixSpd(m) { if (!m || !m.skills || m.spd1 || !m.arch) return; m.spd1 = true; const P = skillPlan(m); m.skills = m.skills.map((v, i) => Math.min(v, P.cap[i])); m.rating = ovrOf(m.skills, m); }
   // old saves: make sure the skill your style is built on is your best one (same overall)
   function fixStyle(m) {
     if (!m.skills || m.styleFix) return;
@@ -663,11 +681,24 @@
     const hi = m.skills.indexOf(Math.max(...m.skills));
     if (hi !== top) [m.skills[hi], m.skills[top]] = [m.skills[top], m.skills[hi]];
   }
+
+  // how good your body lets you be at your age. The ceiling starts dropping at 32 (36 for QBs), and careers end at 40 (44 for QBs)
+  const AGE_DROP = [2, 4, 6, 9, 12, 15, 19, 23, 27, 31, 35];
+  const peakAge = (m) => (m.pos === "QB" ? 35 : 31);
+  const maxAge = (m) => (m.pos === "QB" ? 44 : 40);
+  function ageCap(m) { const a = m.age - peakAge(m); return a <= 0 ? 99 : 99 - AGE_DROP[Math.min(a - 1, AGE_DROP.length - 1)]; }
+  function capAge(m) {
+    const c = ageCap(m);
+    for (let k = 0; k < 400 && ovrOf(m.skills, m) > c; k++) { const hi = m.skills.indexOf(Math.max(...m.skills)); m.skills[hi]--; }
+    m.rating = ovrOf(m.skills, m);
+  }
   const pendingAbility = () => milestones().find(([t]) => S.me.rating >= t && !S.me.abil[t]);
   function upgrade(i) {
     const m = S.me, c = skillCost(m.skills[i]);
     if (m.sp < c || m.skills[i] >= skillCap(m, i)) return;
-    m.sp -= c; m.skills[i]++; const before = m.rating; m.rating = ovrOf(m.skills, m);
+    m.skills[i]++;
+    if (ovrOf(m.skills, m) > ageCap(m)) { m.skills[i]--; ui.msg = `At ${m.age}, your body tops out at ${ageCap(m)} overall.`; save(); render(); return; }
+    m.sp -= c; const before = m.rating; m.rating = ovrOf(m.skills, m);
     if (m.rating > before) ui.msg = `Rating up to ${m.rating}!${pendingAbility() ? " New ability unlocked below." : ""}`;
     save(); render();
   }
@@ -678,7 +709,9 @@
       let best = -1, val = 0;
       m.skills.forEach((v, i) => { const c = skillCost(v); if (v < P.cap[i] && c <= m.sp) { const g = (P.w[i] * 99 / P.cap[i]) / c; if (g > val) { val = g; best = i; } } });
       if (best < 0) break;
-      const c = skillCost(m.skills[best]); m.sp -= c; spent += c; m.skills[best]++;
+      const c = skillCost(m.skills[best]); m.skills[best]++;
+      if (ovrOf(m.skills, m) > ageCap(m)) { m.skills[best]--; break; }
+      m.sp -= c; spent += c;
     }
     m.rating = ovrOf(m.skills, m);
     ui.msg = spent ? `Auto upgrade: ${spent} point${spent > 1 ? "s" : ""} spent${m.rating > before ? `, rating up to ${m.rating}!` : "."}${pendingAbility() ? " New ability unlocked below." : ""}` : "No skill points to spend.";
@@ -929,20 +962,38 @@
       for (let i = 0; i < 15 && avg(all) < base - 0.3; i++) for (const p of all) if (p.a <= 28 && p.r < 99) p.r++;
     }
   }
+  // a star on a team that isn't a contender: the front office goes all in and upgrades the two weakest starters
+  function winNow(m) {
+    if (!m.team || m.rating < 88) return;
+    const rank = TEAMS.map((t) => [t, teamStrength(t).ovr]).sort((a, b) => b[1] - a[1]).findIndex((x) => x[0] === m.team);
+    if (rank < 6) return;
+    const st = [];
+    for (const s in D.slots) st.push(...S.R[m.team].filter((p) => p.s === s).sort((a, b) => b.r - a.r).slice(0, D.slots[s]));
+    const weak = st.sort((a, b) => a.r - b.r).slice(0, rank >= 16 ? 3 : 2);
+    for (const p of weak) p.r = Math.min(92, p.r + ri(5, 10));
+    if (weak.length) ui.msg = `Your front office went all in around you: upgrades at ${[...new Set(weak.map((p) => p.s))].join(", ")}.`;
+  }
   function nextSeason() {
     const m = S.me;
+    if (m.age >= maxAge(m)) { retire(); ui.msg = `At ${m.age}, your body says it's time. That's a career.`; render(true); return; }
     m.age++; m.yearsPro++;
     m.inj = 0; m.injWhy = "";                         // a new season: you're healthy again
     S.chem = Math.round((S.chem || 0) * 0.5 * 10) / 10;  // team chemistry fades over an offseason
     if (villT(1)) bump("trust", -2, -20, 40);
     // the body: young players grow, older ones slow down
     addSP(m.age <= 25 ? 3 : m.age <= 29 ? 1 : 0);
-    // aging starts at 32 and is gentle: about 1 point a year at 32-35, a bit more after that
-    if (m.age >= 32) m.skills = m.skills.map((v, i) => clamp(v - (m.age <= 33 ? (Math.random() < 0.5 ? 1 : 0) : m.age <= 35 ? ri(0, 2) : ri(1, 2))
-      - (m.age >= 34 && i === 0 && /Speed|Quickness|Mobility/.test(SKILLS[m.pos][0]) && Math.random() < 0.5 ? 1 : 0), 40, 99));
+    // aging: speed and acceleration go first (around 30), everything else follows from 32. QBs last about four years longer.
+    const a = m.age - (m.pos === "QB" ? 4 : 0), z = SPD[m.pos] || [];
+    if (a >= 30) m.skills = m.skills.map((v, i) => {
+      const fast = i === z[0] || i === z[1];
+      const d = a <= 31 ? (fast ? ri(0, 1) : 0) : a <= 33 ? (fast ? ri(1, 2) : ri(0, 1)) : a <= 35 ? (fast ? ri(2, 3) : ri(1, 2)) : a <= 37 ? (fast ? ri(3, 4) : ri(2, 3)) : (fast ? ri(3, 5) : ri(2, 4));
+      return clamp(v - d, 40, 99);
+    });
+    capAge(m);
     m.rating = ovrOf(m.skills, m);
     m.yrs--;
     ageLeague();
+    winNow(m);
     rivalOffseason();
     S.year++;
     m.morale = clamp(m.morale * 0.5 + 25, 30, 80);
@@ -953,9 +1004,13 @@
     const m = S.me, mk = marketPay(m.rating, m.pos, m.age) * payMul(), yrs = m.age < 27 ? 4 : m.age < 30 ? 3 : m.age < 33 ? 2 : 1;
     const need = TEAMS.filter((t) => t !== m.team).map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r, teamStrength(t).ovr])
       .sort((a, b) => a[1] - b[1]).slice(0, 10).sort(() => Math.random() - 0.5).slice(0, 3);
+    // a contender always calls too: less money, better shot at a ring
+    const top = TEAMS.filter((t) => t !== m.team && !need.some((x) => x[0] === t)).map((t) => [t, teamStrength(t).ovr]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const ct = pick(top);
     return [
       { t: m.team, sal: Math.round(mk * rnd(0.9, 1.02) * 10) / 10, yrs, ovr: teamStrength(m.team).ovr, home: true },
-      ...need.map(([t, , ovr]) => ({ t, sal: Math.round(mk * rnd(0.92, 1.2) * 10) / 10, yrs: Math.max(1, yrs - (Math.random() < 0.3 ? 1 : 0)), ovr }))
+      ...need.map(([t, , ovr]) => ({ t, sal: Math.round(mk * rnd(0.92, 1.2) * 10) / 10, yrs: Math.max(1, yrs - (Math.random() < 0.3 ? 1 : 0)), ovr })),
+      ...(ct ? [{ t: ct[0], sal: Math.round(mk * rnd(0.75, 0.88) * 10) / 10, yrs: Math.max(1, yrs - 1), ovr: ct[1], contender: true }] : [])
     ];
   }
   function sign(o) {
@@ -1795,10 +1850,12 @@
     h += legendClimb(o.leg) || goatLine();
     if (o.aw.length) h += `<h2 class="fr-h2">Awards</h2><div class="cr-awards">${o.aw.map((a) => `<span class="cr-aw">🏅 ${esc(a)}</span>`).join("")}</div>`;
     if (o.step === "review") {
-      if (m.yrs <= 1) {
+      if (m.yrs <= 1 && m.age < maxAge(m)) {
         o.offers = o.offers || offers();
         h += `<h2 class="fr-h2">Your contract is up</h2><p class="in-note">Pick where you'll play next. Team rating shows how good each team is.</p>
-          <div class="cr-offers">${o.offers.map((x, i) => `<button class="cr-offer" data-offer="${i}">${gmImg(x.t, "happy", 40)}<span><b>${esc(short(x.t))}${x.home ? " (stay)" : ""}</b><em>${x.yrs} yr · ${money(x.sal)}/yr · team ${x.ovr} OVR</em></span></button>`).join("")}</div>`;
+          <div class="cr-offers">${o.offers.map((x, i) => `<button class="cr-offer" data-offer="${i}">${gmImg(x.t, "happy", 40)}<span><b>${esc(short(x.t))}${x.home ? " (stay)" : ""}${x.contender ? " 💍 Contender" : ""}</b><em>${x.yrs} yr · ${money(x.sal)}/yr · team ${x.ovr} OVR</em></span></button>`).join("")}</div>`;
+      } else if (m.age >= maxAge(m)) {
+        h += `<div class="fh-next"><span>OFFSEASON</span><b>Your body says it's time.</b><p class="cr-nextsub">Nobody plays ${m.pos} at ${m.age + 1}. That's a career.</p><button class="fh-go" id="cr-retire2">Walk off into the sunset</button></div>`;
       } else {
         h += `<div class="fh-next"><span>OFFSEASON</span><b>Ready for ${S.year + 1}?</b><p class="cr-nextsub">You'll be ${m.age + 1}. ${m.yrs - 1} year${m.yrs - 1 === 1 ? "" : "s"} left on your deal.</p>
           <button class="fh-go" id="cr-next">Start the ${S.year + 1} season</button></div>
@@ -1991,7 +2048,7 @@
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(S.me.look)}<button class="fh-go cr-start" id="cr-lookdone">Done</button>`;
     let h = `<div class="cr-plr">${jersey(150, "happy", true)}<div><b>${m.rating}</b><span>overall</span><em>⭐ ${m.sp || 0} skill point${m.sp === 1 ? "" : "s"}</em>
       <p class="in-note">Earn points with big games, wins, playoff wins, awards and records. Your ${esc(POS[m.pos].arch.find((a) => a[0] === m.arch)?.[1] || "style")} style sets each skill's max. Max out your style to reach 99.</p></div></div>
-      <h2 class="fr-h2">Skills</h2>${m.sp ? `<button class="cr-auto" id="cr-auto">⚡ Auto upgrade <small>spend all ${m.sp} point${m.sp > 1 ? "s" : ""} for the most overall</small></button>` : ""}<div class="cr-skills">${sk.map((name, i) => {
+      <h2 class="fr-h2">Skills</h2>${m.sp ? `<button class="cr-auto" id="cr-auto">⚡ Auto upgrade <small>spend all ${m.sp} point${m.sp > 1 ? "s" : ""} for the most overall</small></button>` : ""}<div class="cr-skills">${(SK_ORDER[m.pos] || [0, 1, 2, 3, 4, 5, 6, 7]).map((i) => { const name = sk[i];
         const v = m.skills[i], c = skillCost(v), P = skillPlan(m), cap = P.cap[i], can = m.sp >= c && v < cap;
         const tag = P.order[0] === i ? "⭐ " : "";
         return `<div class="cr-sk"><span>${tag}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-up="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
@@ -2184,7 +2241,7 @@
     on("[data-offer]", (el) => sign(S.off.offers[Number(el.dataset.offer)]));
     if (by("cr-next")) by("cr-next").addEventListener("click", nextSeason);
     if (by("cr-trade")) by("cr-trade").addEventListener("click", () => {
-      S.off.trade = TEAMS.filter((t) => t !== S.me.team).sort(() => Math.random() - 0.5).slice(0, 3); S.off.step = "trade"; save(); render();
+      const ct = TEAMS.filter((t) => t !== S.me.team).sort((a, b) => teamStrength(b).ovr - teamStrength(a).ovr).slice(0, 4); S.off.trade = [pick(ct), ...TEAMS.filter((t) => t !== S.me.team && !ct.includes(t)).sort(() => Math.random() - 0.5).slice(0, 2)]; S.off.step = "trade"; save(); render();
     });
     on("[data-tr]", (el) => {
       const t = S.off.trade[Number(el.dataset.tr)];
@@ -2214,13 +2271,13 @@
     if (S && S.phase !== "retired" && S.phase !== "combine" && S.phase !== "draft" && !S.R) S = null;
     if (S && S.me && !S.me.look) S.me.look = randLook();
     if (S && S.me && S.me.team && !S.me.skills) initSkills(S.me);
-    if (S && S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); }
+    if (S && S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); fixSpd(S.me); }
     if (S && (!S.id || !idx().some((x) => x.id === S.id))) save();
     if (S && S.rival && !S.rival.look) S.rival.look = randLook();
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
     fixLeg();
-    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS, myLine };
+    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS, myLine, playWeek, playPlayoffRound, nextSeason, curStory, ovrOf, skillPlan, upgrade, autoUp, offers, render: () => render(true) };
     // a player coming up from College Career: shelve whatever you were playing and start his pro career at the combine
     let hand = null;
     if (/[?&]from=college\b/.test(location.search)) { try { hand = JSON.parse(localStorage.getItem("bhg-college-to-pro") || "null"); } catch (e) { hand = null; } }

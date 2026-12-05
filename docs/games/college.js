@@ -55,15 +55,15 @@
 
   // ---------- skills: the same system as the pro Career. Your style sets each skill's max and how much it counts ----------
   const SKILLS = {
-    QB: ["Arm strength", "Accuracy", "Vision", "Mobility", "Deep ball", "Pocket presence", "Throw on the run", "Toughness"],
+    QB: ["Arm strength", "Accuracy", "Vision", "Speed", "Deep ball", "Pocket presence", "Throw on the run", "Acceleration"],
     RB: ["Speed", "Power", "Elusiveness", "Hands", "Vision", "Acceleration", "Ball security", "Pass blocking"],
     WR: ["Speed", "Hands", "Route running", "Release", "Acceleration", "Catch in traffic", "Jumping", "Run after catch"],
-    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Jumping"],
+    TE: ["Hands", "Route running", "Blocking", "Strength", "Speed", "Catch in traffic", "Run after catch", "Acceleration"],
     EDGE: ["Speed", "Power", "Pass rush moves", "Tackling", "Acceleration", "Run stopping", "Pursuit", "Strength"],
-    IDL: ["Power", "Pass rush moves", "Run stopping", "Quickness", "Strength", "Block shedding", "Tackling", "Pursuit"],
-    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Pursuit", "Play recognition", "Hit power", "Block shedding"],
+    IDL: ["Power", "Pass rush moves", "Run stopping", "Acceleration", "Strength", "Block shedding", "Tackling", "Speed"],
+    LB: ["Tackling", "Coverage", "Blitzing", "Speed", "Acceleration", "Play recognition", "Hit power", "Block shedding"],
     CB: ["Speed", "Man coverage", "Ball skills", "Press", "Acceleration", "Zone coverage", "Tackling", "Jumping"],
-    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Pursuit"]
+    S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Acceleration"]
   };
   const STYLE_SKILLS = {
     QB: { pocket: [1, 5, 2, 4, 0, 7, 6, 3], dual: [3, 6, 1, 2, 0, 4, 7, 5], gun: [0, 4, 2, 1, 7, 6, 5, 3] },
@@ -76,12 +76,22 @@
     CB: { ballhawk: [2, 1, 5, 0, 7, 4, 6, 3], lockdown: [1, 3, 0, 4, 5, 2, 7, 6], physical: [3, 1, 6, 0, 2, 4, 5, 7] },
     S: { ballhawk: [2, 1, 4, 0, 6, 7, 3, 5], box: [3, 5, 0, 7, 1, 6, 2, 4], hybrid: [1, 3, 2, 0, 4, 6, 7, 5] }
   };
+
+  // Speed and Acceleration show first, then the rest by how much they matter at your position
+  const SK_ORDER = { QB: [3, 7, 1, 0, 2, 5, 4, 6], RB: [0, 5, 2, 4, 1, 6, 3, 7], WR: [0, 4, 2, 1, 3, 5, 7, 6], TE: [4, 7, 0, 1, 2, 5, 3, 6],
+    EDGE: [0, 4, 2, 1, 5, 3, 6, 7], IDL: [7, 3, 0, 1, 2, 5, 4, 6], LB: [3, 4, 0, 5, 1, 7, 2, 6], CB: [0, 4, 1, 5, 2, 3, 6, 7], S: [0, 7, 4, 6, 2, 3, 1, 5] };
+  // [speed slot, acceleration slot, speed max, acceleration max, speed and acceleration vs your overall at the start]
+  // corners and receivers are the fastest; backs and pass rushers are quicker than they are fast; big men top out lower
+  const SPD = { QB: [3, 7, 88, 90, -5, -3], RB: [0, 5, 97, 99, 2, 5], WR: [0, 4, 99, 97, 5, 2], TE: [4, 7, 90, 88, -2, -3], EDGE: [0, 4, 92, 95, 0, 3],
+    IDL: [7, 3, 80, 90, -8, 1], LB: [3, 4, 91, 93, 0, 1], CB: [0, 4, 99, 98, 5, 3], S: [0, 7, 96, 94, 2, 0] };
+  function spdCaps(pos, cap) { const z = SPD[pos]; if (z) { cap[z[0]] = z[2]; cap[z[1]] = z[3]; } return cap; }
   // 8 skills per build. Skill points come in twice as fast as before, so you climb at the same pace.
   const ARCH_CAP = [99, 99, 97, 94, 92, 88, 85, 80], ARCH_W = [0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.08, 0.07];
   const OFF8 = [7, 4, 2, 0, -2, -4, -7, -10];
   function skillPlan(m) {
     const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3, 4, 5, 6, 7], cap = Array(8).fill(99), w = Array(8).fill(0.125);
     order.forEach((sk, i) => { cap[sk] = ARCH_CAP[i]; w[sk] = ARCH_W[i]; });
+    spdCaps(m.pos, cap);
     return { cap, w, order };
   }
   const ovrOf = (sk, m) => { const P = skillPlan(m); return clamp(Math.round(sk.reduce((a, v, i) => a + P.w[i] * Math.min(99, v * 99 / P.cap[i]), 0)), 40, 99); };
@@ -90,6 +100,7 @@
     const { order, cap } = skillPlan(m), off = OFF8, target = m.rating;
     m.skills = Array(8).fill(0);
     order.forEach((sk, i) => { m.skills[sk] = clamp(m.rating + off[i], 40, cap[sk]); });
+    const z = SPD[m.pos]; if (z) { m.skills[z[0]] = clamp(m.skills[z[0]] + z[4], 40, cap[z[0]]); m.skills[z[1]] = clamp(m.skills[z[1]] + z[5], 40, cap[z[1]]); }
     for (let k = 0; k < 6; k++) { const d = target - ovrOf(m.skills, m); if (!d) break; m.skills = m.skills.map((v, i) => clamp(v + d, 40, cap[i])); }
     m.sp = m.sp || 0; m.abil = m.abil || {};
     m.rating = ovrOf(m.skills, m);
@@ -104,7 +115,7 @@
   }
   // how each skill moves your stats (per point above or below your overall)
   const SKILL_FX = {
-    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], []],
+    QB: [[["py", 0.006], ["ptd", 0.006]], [["cmp", 0.005], ["int", -0.025]], [["int", -0.018], ["ptd", 0.012]], [["ry", 0.012]], [["py", 0.006]], [["int", -0.015], ["cmp", 0.003]], [["ry", 0.006], ["py", 0.002]], [["ry", 0.006]]],
     RB: [[["ry", 0.008]], [["rtd", 0.025]], [["ry", 0.006]], [["rec", 0.035], ["rcy", 0.035]], [["ry", 0.006]], [["ry", 0.005]], [], []],
     WR: [[["rcy", 0.009]], [["rec", 0.012]], [["rec", 0.009], ["rcy", 0.006]], [["rcy", 0.005], ["rctd", 0.018]], [["rcy", 0.006]], [["rctd", 0.012], ["rec", 0.003]], [["rctd", 0.012]], [["rcy", 0.007]]],
     TE: [[["rec", 0.012]], [["rcy", 0.009]], [], [["rctd", 0.022]], [["rcy", 0.006]], [["rec", 0.005], ["rctd", 0.01]], [["rcy", 0.006]], [["rctd", 0.012]]],
@@ -851,6 +862,11 @@
   function fixSave(s) {
     if (s.me && !s.me.skills) initSkills(s.me);
     if (s.me) grow8(s.me);
+    if (s.me && s.me.skills && !s.me.spd1) {           // speed and acceleration now top out by position
+      const me = s.me; me.spd1 = true;
+      const P = skillPlan(me); me.skills = me.skills.map((v, i) => Math.min(v, P.cap[i])); me.rating = ovrOf(me.skills, me);
+      if (me.skills2 && me.pos2) { const P2 = skillPlan(side2(me)); me.skills2 = me.skills2.map((v, i) => Math.min(v, P2.cap[i])); me.rating2 = ovrOf(me.skills2, side2(me)); }
+    }
     if (s.me && !s.me.look) s.me.look = randLook();
     if (s.me && !s.me.abil) s.me.abil = {};
     if (s.me && s.me.school != null && (s.phase === "season" || s.phase === "post") && !s.lg) { const keep = C; C = s; newSeason(); C = keep; }   // saves from before the full league
@@ -1367,7 +1383,7 @@
     if (ui.edit) return `<h2 class="fr-h2">Your look</h2>${lookEditor(me.look)}<button class="fh-go cr-start" data-act="lookdone">Done</button>`;
     const two = !!me.pos2 && ui.side === 2, sm = two ? side2(me) : me, SK = two ? me.skills2 : me.skills, key = two ? "up2" : "up";
     const P = skillPlan(sm), style = (POS[sm.pos].arch.find((x) => x[0] === sm.arch) || [])[1] || "style";
-    const sk = SKILLS[sm.pos].map((name, i) => {
+    const sk = (SK_ORDER[sm.pos] || [0, 1, 2, 3, 4, 5, 6, 7]).map((i) => { const name = SKILLS[sm.pos][i];
       const v = SK[i], c = skillCost(v), cap = P.cap[i], can = (me.sp || 0) >= c && v < cap;
       return `<div class="cr-sk"><span>${P.order[0] === i ? "⭐ " : ""}${esc(name)}<small class="cr-skcap">max ${cap}</small></span><i><b style="width:${v}%"></b><u style="left:${cap}%"></u></i><strong>${v}</strong><button data-${key}="${i}" ${can ? "" : "disabled"} aria-label="Upgrade ${esc(name)}">+<small>${v >= cap ? "max" : `${c} pt${c > 1 ? "s" : ""}`}</small></button></div>`;
     }).join("");
