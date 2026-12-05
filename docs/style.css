@@ -4819,3 +4819,66 @@ html.tabs-open .app-banner, html.tabs-open .app-remind, html.tabs-open .push-ban
 .cr-auto { display: block; width: 100%; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #F2A93B; background: rgba(242,169,59,.12); color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
 .cr-auto small { display: block; font-weight: 600; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .cr-auto:hover { background: rgba(242,169,59,.2); }
+
+/* ---------- Career: Play bar pinned to the bottom, season goals, full-screen game result ---------- */
+.cr-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 30; width: min(560px, calc(100vw - 20px)); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 18px; background: rgba(23, 29, 38, .97); border: 1px solid rgba(242, 169, 59, .55); box-shadow: 0 12px 32px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cr-dock > span { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.cr-dock small { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+.cr-dock b { font-size: 17px; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-dock .fh-go { width: auto; margin: 0; min-width: 104px; padding: 12px 20px; font-size: 17px; }
+.cr-dock .cr-dsim { padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: #C9D1DB; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.cr-dock.po { border-color: var(--accent); background: linear-gradient(135deg, #3A2A10, rgba(23,29,38,.97) 60%); }
+body.cr-docked .fh-body { padding-bottom: 96px; }
+body.cr-docked #cc-toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.cr-docked .xp-toast { bottom: 100px; }
+@media (max-width: 899px) {
+  .cr-dock { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body.cr-docked #cc-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.cr-docked .xp-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.cr-docked .fh-body { padding-bottom: 150px; }
+}
+.cr-goals { margin: 14px 0 6px; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 10px; }
+.cr-goalh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cr-goalh b { font-size: 16px; font-weight: 900; }
+.cr-goalh span { font-size: 12px; color: var(--muted); font-weight: 700; }
+.cr-goal { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: center; }
+.cr-goal span { font-size: 14px; font-weight: 700; color: var(--text); }
+.cr-goal em { font-style: normal; font-size: 13px; font-weight: 800; color: #C9D1DB; }
+.cr-goal i { grid-column: 1 / -1; display: block; height: 7px; border-radius: 4px; background: #0E1319; overflow: hidden; }
+.cr-goal i b { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s; }
+.cr-goal.done span { color: #7BD88F; }
+.cr-goal.done em { color: #7BD88F; }
+.cr-goal.done i b { background: #3FBF63; }
+.cr-reveal { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 20px; background: rgba(6, 9, 13, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: crRvIn .25s ease-out; }
+.cr-rvbox { width: min(420px, 100%); text-align: center; padding: 22px 20px 20px; border-radius: 24px; background: linear-gradient(180deg, #1F2732, #141A22); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: crRvPop .4s cubic-bezier(.2,1.4,.4,1); }
+.cr-reveal.w .cr-rvbox { border-color: rgba(63, 191, 99, .6); }
+.cr-reveal.l .cr-rvbox { border-color: rgba(229, 83, 75, .5); }
+.cr-reveal.sb .cr-rvbox { border-color: var(--accent); background: linear-gradient(180deg, #4A3410, #141A22 70%); }
+.cr-rvbox .cr-eye { margin: 0; font-size: 12px; }
+.cr-rvhead { margin: 6px 0 2px; font-size: 30px; font-weight: 900; letter-spacing: .02em; }
+.cr-reveal.w .cr-rvhead { color: #5FD47F; }
+.cr-reveal.l .cr-rvhead { color: #F07A70; }
+.cr-reveal.sb .cr-rvhead { color: var(--accent); font-size: 26px; }
+.cr-rvscore { display: flex; justify-content: center; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }
+.cr-rvscore b { font-size: 64px; font-weight: 900; line-height: 1; color: var(--text); min-width: 1.4em; }
+.cr-rvscore i { font-style: normal; font-size: 36px; color: var(--muted); }
+.cr-rvme { position: relative; display: inline-block; margin: 10px 0 4px; }
+.cr-rvgr { position: absolute; right: -34px; top: 8px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 24px; font-weight: 900; color: #10151C; background: #C9D1DB; box-shadow: 0 6px 16px rgba(0,0,0,.4); animation: crRvPop .5s .35s both cubic-bezier(.2,1.6,.4,1); }
+.cr-rvgr.gA { background: #5FD47F; } .cr-rvgr.gB { background: var(--accent); } .cr-rvgr.gC { background: #E8C35A; } .cr-rvgr.gD, .cr-rvgr.gF { background: #F07A70; }
+.cr-rvline { margin: 6px 0 10px; font-size: 16px; font-weight: 700; color: var(--text); }
+.cr-rvchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 16px; }
+.cr-rvchips:empty { display: none; }
+.cr-rvchips span { padding: 6px 10px; border-radius: 999px; background: #0E1319; border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: #C9D1DB; }
+.cr-rvchips span.gl { border-color: #3FBF63; color: #7BD88F; }
+.cr-rvbox .fh-go { width: 100%; margin: 0; }
+body.cr-rvopen { overflow: hidden; }
+@keyframes crRvIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes crRvPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cr-reveal, .cr-rvbox, .cr-rvgr { animation: none; } }
+@media (max-width: 899px) {
+  html.has-app-banner .cr-dock { bottom: calc(142px + env(safe-area-inset-bottom)); }
+  html.has-app-banner body.cr-docked #cc-toast, html.has-app-banner body.cr-docked .xp-toast { bottom: calc(222px + env(safe-area-inset-bottom)); }
+  html.has-app-banner body.cr-docked .fh-body { padding-bottom: 220px; }
+}
+.cr-dock .fh-go, .cr-rvbox .fh-go { background: var(--accent); color: #1B1206; border: 0; }
+.cr-dock .fh-go:hover, .cr-rvbox .fh-go:hover { filter: brightness(1.06); }

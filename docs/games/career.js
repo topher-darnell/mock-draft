@@ -754,6 +754,7 @@
     S.week = 1; S.log = []; S.me.sea = blank(); S.po = null; S.fillIn = 0; S.extOffered = false; S.last = null; S.ev = null;
     S.phase = "season"; S.lg = {};
     if (S.rival && !S.rival.retired) S.rival.sea = blank();
+    makeGoals();
     storySeasonStart();
   }
   const myGame = (wk) => S.sched.find((g) => g[0] === wk && (g[1] === S.me.team || g[2] === S.me.team));
@@ -822,6 +823,7 @@
     if (res[0] > res[1]) { A[0]++; H[1]++; } else { H[0]++; A[1]++; }
   }
   function afterWeek() {
+    checkGoals(false);
     if (S.flags && S.flags.rushed > 0 && S.last && !S.last.bye) S.flags.rushed--;
     if (S.week > 18) { startPlayoffs(); return; }
     storyAfterWeek();
@@ -841,6 +843,7 @@
     S.po = { afc, nfc, alive: { AFC: afc.slice(), NFC: nfc.slice() }, round: 0, games: [], champ: null, out: null };
     const conf = DIV_OF[S.me.team].slice(0, 3), list = conf === "AFC" ? afc : nfc;
     S.po.seed = list.indexOf(S.me.team) + 1;
+    if (S.po.seed) checkGoals(false);
     if (!S.po.seed) { S.po.out = "Missed the playoffs"; endSeason(); return; }
     S.phase = "playoffs";
     queueStory("playoffs");
@@ -936,6 +939,7 @@
     m.seasons.push({ y: S.year, t: m.team, age: m.age, r: m.rating, st: Object.assign({}, m.sea), rec: `${r[0]}-${r[1]}`, res: S.po.out || (S.po.champ === m.team ? "Won the Super Bowl" : ""), aw });
     S.phase = "offseason";
     S.off = { aw, step: "review", before: m.rating };
+    checkGoals(true); if (S.goals) S.off.goals = S.goals.list.filter((g) => g.done).length;
     const lp = Math.max(S.legP || 0, legPassed(hofScore()));
     S.off.leg = { from: S.legP || 0, to: lp }; S.legP = lp; S.legN = LEG_N;
     rivalSeasonEnd();
@@ -1709,18 +1713,70 @@
       h += `<div class="fh-next"><span>WEEK ${S.week} · ${r[0]}-${r[1]}</span>
         <b>${g ? `${g[2] === m.team ? "vs" : "@"} ${esc(full(opp))}` : "Bye week"}</b>
         <p class="cr-nextsub">${m.inj > 0 ? `You're out (${m.inj} more wk).` : rl.start ? `You're starting at ${rl.label}.` : `You're ${rl.label} on the depth chart. Play well to win the job.`}</p>
-        <button class="fh-go" data-play="go">${g ? `Play week ${S.week}` : "Skip the bye week"}</button>
-        <button class="cr-sim" id="cr-simall">Sim to the next chapter</button></div>`;
+        </div>`;
+      h += goalsCard();
       h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (S.phase === "playoffs") {
       const po = S.po;
       h += resultCard(S.last);
       if (curStory()) return h + storyCard();
-      h += `<div class="fh-next"><span>PLAYOFFS · ${DIV_OF[m.team].slice(0, 3)} #${po.seed} SEED</span><b>${ROUNDS[po.round]}</b><button class="fh-go" data-po="go">Play the ${ROUNDS[po.round]}</button></div>`;
+      h += `<div class="fh-next"><span>PLAYOFFS · ${DIV_OF[m.team].slice(0, 3)} #${po.seed} SEED</span><b>${ROUNDS[po.round]}</b></div>`;
+      h += goalsCard();
       h += `<div class="cr-snapwrap">${snapshot()}</div>`;
     } else if (S.phase === "offseason") h += curStory() ? storyCard() : offseason();
     else if (S.phase === "retired") h += curStory() ? storyCard() : retiredView();
     return h;
+  }
+
+  // ---------- season goals: 3 things to chase every season, each worth skill points ----------
+  const GOAL_BASE = { QB: ["py", 4000], RB: ["ry", 1100], WR: ["rcy", 1100], TE: ["rcy", 800], EDGE: ["sk", 10], IDL: ["sk", 7], LB: ["tk", 110], CB: ["pd", 15], S: ["tk", 90] };
+  const GOAL_SP = 2, GOAL_ALL = 3;                                     // addSP doubles: 4 points a goal, +6 for all three
+  function makeGoals() {
+    const m = S.me, rl = role(), [k, base] = GOAL_BASE[m.pos];
+    const f = rl.start ? clamp((m.rating - 60) / 25, 0.45, 1.15) : 0.35;
+    const raw = base * f, big = base >= 500;
+    const target = big ? Math.max(100, Math.round(raw / 50) * 50) : Math.max(1, Math.round(raw));
+    const rank = TEAMS.map((x) => [x, teamStrength(x).ovr]).sort((a, b) => b[1] - a[1]).findIndex((x) => x[0] === m.team);
+    const team = rank < 12 ? { id: "po", t: "Make the playoffs" } : rank < 22 ? { id: "w", t: "Win 9 games", n: 9 } : { id: "w", t: "Win 7 games", n: 7 };
+    const me = !rl.start ? { id: "start", t: "Win the starting job" } : m.rating >= 82 ? { id: "pb", t: "Make the Pro Bowl" } : { id: "a", t: "Get an A grade in 3 games", n: 3 };
+    S.goals = { y: S.year, list: [{ id: "stat", k, n: target, t: `${fmt(target)} ${statWord(k)}` }, team, me].map((g) => Object.assign(g, { done: false })), all: false };
+  }
+  function goalProg(g) {
+    const m = S.me;
+    if (g.id === "stat") return [m.sea[g.k] || 0, g.n];
+    if (g.id === "w") return [S.rec[m.team][0], g.n];
+    if (g.id === "a") return [(S.log || []).filter((L) => L.gr && L.gr[0] === "A").length, g.n];
+    return null;
+  }
+  // checks goals and pays out; final = the season is over (the Pro Bowl is decided then)
+  function checkGoals(final) {
+    if (!S.goals || S.goals.y !== S.year) return [];
+    const hit = [];
+    for (const g of S.goals.list) {
+      if (g.done) continue;
+      const p = goalProg(g);
+      let ok = p ? p[0] >= p[1] : false;
+      if (g.id === "po") ok = !!(S.po && S.po.seed);
+      if (g.id === "start") ok = role().start;
+      if (g.id === "pb") ok = final && ((S.off && S.off.aw) || []).some((a) => a === "Pro Bowl" || a === "First-team All-Pro" || a === "MVP");
+      if (ok) { g.done = true; hit.push(g); addSP(GOAL_SP); }
+    }
+    if (!S.goals.all && S.goals.list.every((g) => g.done)) { S.goals.all = true; addSP(GOAL_ALL); hit.push({ t: "All three goals", bonus: true }); }
+    if (hit.length) {
+      ui.goalHits = (ui.goalHits || []).concat(hit);
+      ui.msg = hit.map((g) => g.bonus ? `🏅 All three season goals! +${GOAL_ALL * 2} skill points` : `🎯 Goal done: ${g.t}. +${GOAL_SP * 2} skill points`).join(" ");
+    }
+    return hit;
+  }
+  function goalsCard() {
+    if (!S.goals || S.goals.y !== S.year) makeGoals();
+    const G = S.goals, n = G.list.filter((g) => g.done).length, over = S.phase !== "season";
+    return `<div class="cr-goals"><div class="cr-goalh"><b>🎯 ${S.year} goals</b><span>${n}/3 · +${GOAL_SP * 2} pts each${G.all ? " · 🏅 all done" : `, +${GOAL_ALL * 2} for all 3`}</span></div>
+      ${G.list.map((g) => {
+        const p = goalProg(g), pct = g.done ? 100 : p ? Math.min(100, Math.round(p[0] / p[1] * 100)) : 0;
+        const right = g.done ? "✓" : p ? `${fmt(p[0])}/${fmt(p[1])}` : g.id === "pb" ? "end of season" : over ? "✗" : "—";
+        return `<div class="cr-goal${g.done ? " done" : ""}"><span>${esc(g.t)}</span><em>${right}</em><i><b style="width:${pct}%"></b></i></div>`;
+      }).join("")}</div>`;
   }
   function upBanner() {
     const m = S.me, pa = m.skills && pendingAbility();
@@ -1849,6 +1905,7 @@
     h += upBanner();
     h += legendClimb(o.leg) || goatLine();
     if (o.aw.length) h += `<h2 class="fr-h2">Awards</h2><div class="cr-awards">${o.aw.map((a) => `<span class="cr-aw">🏅 ${esc(a)}</span>`).join("")}</div>`;
+    if (S.goals && S.goals.y === S.year) h += goalsCard();
     if (o.step === "review") {
       if (m.yrs <= 1 && m.age < maxAge(m)) {
         o.offers = o.offers || offers();
@@ -2159,12 +2216,60 @@
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
     app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside>
-      <div class="cr-main">${header()}<div class="fh-body">${body}</div></div></div>`;
-    if (ui.msg) toast(`<p class="fh-msg">${esc(ui.msg)}</p>`);
+      <div class="cr-main">${header()}<div class="fh-body">${body}</div></div></div>${dock()}${reveal()}`;
+    document.body.classList.toggle("cr-docked", !!app.querySelector(".cr-dock"));
+    if (ui.msg && app.querySelector(".cr-reveal")) ui.revealMsg = ui.msg;
+    else if (ui.msg) toast(`<p class="fh-msg">${esc(ui.msg)}</p>`);
     ui.msg = "";
     bind();
     if (toTop) top(true); else window.scrollTo(0, y);
     runCounters();
+    runReveal();
+  }
+
+  // the Play button lives in a bar pinned to the bottom of every tab
+  function dock() {
+    if (!S || !S.me || !["season", "playoffs"].includes(S.phase) || ui.edit) return "";
+    if (curStory() || S.ev) return `<div class="cr-dock"><span><small>DECISION</small><b>Something needs your call</b></span><button class="fh-go" data-tab="home">Open →</button></div>`;
+    if (S.phase === "playoffs") return `<div class="cr-dock po"><span><small>PLAYOFFS · #${S.po.seed} SEED</small><b>${ROUNDS[S.po.round]}</b></span><button class="cr-dsim" id="cr-simall" aria-label="Sim the playoffs">⏩ Sim</button><button class="fh-go" data-po="go">Play</button></div>`;
+    const g = myGame(S.week), r = S.rec[S.me.team];
+    const opp = g ? (g[1] === S.me.team ? g[2] : g[1]) : null;
+    return `<div class="cr-dock"><span><small>WEEK ${S.week} · ${r[0]}-${r[1]}</small><b>${g ? `${g[2] === S.me.team ? "vs" : "@"} ${esc(short(opp))}` : "Bye week"}</b></span><button class="cr-dsim" id="cr-simall" aria-label="Sim to the next chapter">⏩ Sim</button><button class="fh-go" data-play="go">${g ? "Play" : "Skip bye"}</button></div>`;
+  }
+  // after you play a game: a full-screen result
+  function reveal() {
+    const L = S.last;
+    if (!ui.reveal || !L || L.bye) return "";
+    const sb = L.po === "Super Bowl";
+    const head = L.won ? (sb ? "SUPER BOWL CHAMPIONS" : L.po ? "ADVANCING" : "VICTORY") : (L.po ? "SEASON OVER" : "DEFEAT");
+    const hits = ui.goalHits || [];
+    return `<div class="cr-reveal ${L.won ? "w" : "l"}${sb && L.won ? " sb" : ""}" role="dialog" aria-label="Game result">
+      <div class="cr-rvbox">
+        <p class="cr-eye">${L.po ? esc(L.po.toUpperCase()) : `WEEK ${L.wk}`} · ${L.home ? "vs" : "@"} ${esc(full(L.opp)).toUpperCase()}</p>
+        <h2 class="cr-rvhead">${head}</h2>
+        <div class="cr-rvscore"><b data-rv="${L.us}">0</b><i>–</i><b data-rv="${L.them}">0</b></div>
+        <div class="cr-rvme">${jersey(110, L.won ? "happy" : L.out ? "sad" : "mad")}${L.gr ? `<span class="cr-rvgr g${L.gr[0]}">${L.gr}</span>` : ""}</div>
+        <p class="cr-rvline">${L.out ? "Out injured" : esc(lineText(L.line)) || "Didn't see the field"}</p>
+        ${(L.recs || []).map((r) => `<p class="cr-rec">${esc(r)}</p>`).join("")}
+        <div class="cr-rvchips">${ui.up ? `<span>⭐ +${ui.up} skill point${ui.up > 1 ? "s" : ""}</span>` : ""}${L.fp ? `<span>${L.fp} fantasy pts</span>` : ""}${hits.map((g) => `<span class="gl">${g.bonus ? "🏅 All 3 goals" : `🎯 ${esc(g.t)}`}</span>`).join("")}</div>
+        <button class="fh-go" id="cr-rvgo">Continue</button>
+      </div></div>`;
+  }
+  function runReveal() {
+    const box = document.querySelector(".cr-reveal");
+    if (!box) { document.body.classList.remove("cr-rvopen"); return; }
+    const els = [...box.querySelectorAll("[data-rv]")], t0 = performance.now(), dur = 900;
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      for (const el of els) el.textContent = Math.round(Number(el.dataset.rv) * e);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const msg = ui.revealMsg; ui.revealMsg = "";
+    const close = () => { ui.reveal = false; ui.goalHits = []; box.remove(); document.body.classList.remove("cr-rvopen"); if (msg) toast(`<p class="fh-msg">${esc(msg)}</p>`); };
+    document.body.classList.add("cr-rvopen");
+    box.querySelector("#cr-rvgo").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
   }
   function top(go) { if (go) { const t = app.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, Math.max(0, t)); } }
 
@@ -2213,8 +2318,8 @@
       };
       requestAnimationFrame(tick);
     });
-    on("[data-play]", (el) => { payWeek(); playWeek(el.dataset.play); save(); render(); });
-    on("[data-po]", (el) => playPlayoffRound("none"));
+    on("[data-play]", (el) => { ui.goalHits = []; payWeek(); playWeek(el.dataset.play); ui.reveal = !!(S.last && !S.last.bye); save(); render(); });
+    on("[data-po]", (el) => { ui.goalHits = []; ui.reveal = true; playPlayoffRound("none"); });
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
     on("[data-up]", (el) => upgrade(Number(el.dataset.up)));
     on("#cr-auto", () => autoUp());
@@ -2236,7 +2341,7 @@
       // sims until the next story chapter, so you never skip the story
       while (S.phase === "season" && !curStory() && !S.ev) { payWeek(); playWeek("none"); }
       while (S.phase === "playoffs" && !curStory()) playPlayoffRound("none");
-      ui.msg = ""; save(); render(true);
+      ui.msg = ""; ui.goalHits = []; save(); render(true);
     });
     on("[data-offer]", (el) => sign(S.off.offers[Number(el.dataset.offer)]));
     if (by("cr-next")) by("cr-next").addEventListener("click", nextSeason);
