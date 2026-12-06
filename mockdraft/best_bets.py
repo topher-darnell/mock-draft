@@ -37,6 +37,8 @@ TRUST = 0.4                 # how much we trust our model vs the betting market 
 STATS = {"passing_yards": "pass_yds", "rushing_yards": "rush_yds", "receiving_yards": "rec_yds", "receiving_receptions": "rec"}
 WORD = {"pass_yds": "passing yards", "rush_yds": "rushing yards", "rec_yds": "receiving yards", "rec": "catches"}
 TD_PRIOR = {"RB": 0.42, "WR": 0.32, "TE": 0.26, "QB": 0.12}
+MIN_LINE = {"pass_yds": 180, "rush_yds": 30, "rec_yds": 30, "rec": 2.5}   # only players with a real role
+NEAR = (0.75, 1.3)          # our projection / the line: further apart than this, the market knows something we don't
 
 
 # ---------- odds math ----------
@@ -273,8 +275,8 @@ def player_bets(proj, props):
         if not me or me["stat"].get(pr["stat"]) is None:
             continue
         k, mean = pr["stat"], me["stat"][pr["stat"]]
-        if mean < 0.3 * pr["line"]:
-            continue                                  # the line is about a different role than we project: skip
+        if pr["line"] < MIN_LINE[k] or not NEAR[0] <= mean / pr["line"] <= NEAR[1]:
+            continue                                  # a backup, or a role change (injury, new starter) the book knows about
         po = phi((mean - pr["line"]) / stat_sd(k, mean))
         for side, p, price in (("over", po, pr["over"]), ("under", 1 - po, pr["under"])):
             if price is None:
@@ -289,7 +291,7 @@ def player_bets(proj, props):
     legs += best.values()
     for td in props["tds"]:
         me = byname.get(F._key(td["name"]))
-        if me:
+        if me and td["yes"] <= 300 and me["td"] >= 0.2 and 0.7 <= me["td"] / implied(td["yes"]) <= 1.45:
             p = TRUST * me["td"] + (1 - TRUST) * implied(td["yes"]) * 0.93      # 0.93: rough vig off a one-sided price
             legs.append({"kind": "td", "n": me["n"], "t": me["t"], "p_": me["p"], "opp": me["opp"], "odds": td["yes"], "p": p,
                          "edge": (p - implied(td["yes"])) * 100, "value": p - implied(td["yes"])})
