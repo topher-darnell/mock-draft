@@ -2491,7 +2491,7 @@ def bets_page():
       </ul>
       <p class="od-fine bt-fine">For fun and info only. These are picks from a computer model, not advice, and no pick is a lock. Big Head GM doesn't take bets or link to sportsbooks. You must be 21+ (18+ in some states) and in a state where sports betting is legal. Only bet what you can afford to lose. Gambling problem? Call or text 1-800-GAMBLER.</p>
     </div>
-    <script src="bets.js?v=1" defer></script>"""
+    <script src="bets.js?v=2" defer></script>"""
     return page("bets.html", "NFL Best Bets and Parlays This Week (2026) · Big Head GM",
                 "This week's NFL best bets from our model: spreads, totals, moneylines, player props, anytime touchdown picks and three parlays.",
                 body, crumbs=[("Best bets", "bets.html")], nav="scores.html")

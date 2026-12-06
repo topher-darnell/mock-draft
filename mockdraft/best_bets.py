@@ -252,9 +252,11 @@ def game_bets(M, odds):
             legs.append(dict(g, kind="total", side="over" if edge > 0 else "under", line=o["total"], odds=-110, p=p, edge=abs(edge), value=p - implied(-110)))
         ml = o.get("ml") or {}
         if ml.get("home") is not None and ml.get("away") is not None:
-            ph = phi(pm / SD_MARGIN)
             ia, ih = implied(ml["away"]), implied(ml["home"])
             fair_h = ih / (ia + ih)
+            # start from the market's own win chance and move it only by how far our blended margin moves off the line
+            mkt = -hl if hl is not None else 0.0
+            ph = min(0.99, max(0.01, fair_h + phi(pm / 13.5) - phi(mkt / 13.5)))
             for team, p, fair, price in ((home, ph, fair_h, ml["home"]), (away, 1 - ph, 1 - fair_h, ml["away"])):
                 legs.append(dict(g, kind="ml", team=team, odds=price, p=p, edge=(p - fair) * 100, value=p - implied(price)))
     return legs
@@ -348,7 +350,7 @@ def build(now):
         l["when"] = kick.get(l.get("g") or game_of(l["t"], keys) or "", ("", ""))
 
     # best bets: spread/total edges of 2.5+ points, moneylines our model says are underpriced, player bets with real value
-    gbest = sorted((l for l in glegs if (l["kind"] != "ml" and l["edge"] >= 1.2) or (l["kind"] == "ml" and l["value"] >= 0.03 and l["odds"] >= -250)),
+    gbest = sorted((l for l in glegs if (l["kind"] != "ml" and l["edge"] >= 1.2) or (l["kind"] == "ml" and l["value"] >= 0.03 and -250 <= l["odds"] <= 300)),
                    key=lambda l: -l["value"])
     seen, gb = set(), []
     for l in gbest:                                   # one best bet per game
@@ -366,7 +368,7 @@ def build(now):
                       key=lambda l: -(l["p"] - implied(l["odds"])))
     safe = sorted((l for l in pool if l["p"] >= 0.58 and l["odds"] >= -400 and (l["p"] - implied(l["odds"])) > -0.02),
                   key=lambda l: -l["p"])
-    longshot = sorted((l for l in pool if l["odds"] >= 100 and (l["p"] - implied(l["odds"])) > 0), key=lambda l: -(l["p"] - implied(l["odds"])))
+    longshot = sorted((l for l in pool if 100 <= l["odds"] <= 300 and (l["p"] - implied(l["odds"])) > 0), key=lambda l: -(l["p"] - implied(l["odds"])))
     parlays, taken = [], set()
     for name, cands, n in (("Best bets parlay", by_value, 3), ("Safer parlay", safe, 3), ("Long shot", longshot, 3)):
         legs = pick_legs(cands, n, keys, taken)

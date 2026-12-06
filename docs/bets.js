@@ -55,7 +55,7 @@
         if (d.tds.length) h += `<h2 class="home-h2">Anytime touchdown</h2><ol class="bt-list">${d.tds.map(card).join("")}</ol>`;
       } else if (d.td_model.length) {
         h += `<h2 class="home-h2">Anytime touchdown: our top chances</h2>
-          <p class="bt-sub">Odds aren't in yet, so here's how likely we think each is to score, and the worst odds worth taking.</p>
+          <p class="bt-sub">Touchdown odds aren't hooked up yet, so here's how likely we think each player is to score, and the worst odds worth taking.</p>
           <ol class="bt-tds">${d.td_model.map((v) => `<li><span class="gd-pos ${v.p_}">${v.p_}</span><b>${esc(v.n)}</b><i>vs ${esc(N(v.opp))}</i><em>${pct(v.p)}</em><small>${odd(v.fair)} or better</small></li>`).join("")}</ol>`;
       }
 
