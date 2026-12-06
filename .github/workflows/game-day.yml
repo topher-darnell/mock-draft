@@ -55,6 +55,12 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then python3 mockdraft/live_alerts.py --dry-run
           else python3 mockdraft/live_alerts.py; fi
 
+      - name: Best bets and parlays
+        continue-on-error: true
+        env:
+          SGO_API_KEY: ${{ secrets.SGO_API_KEY }}
+        run: python3 mockdraft/best_bets.py
+
       - name: Rebuild the site
         if: inputs.dry_run != true && (steps.live.outputs.schedule_changed == 'true' || steps.full.outputs.ran == 'true')
         run: python3 mockdraft/build_pages.py

@@ -63,7 +63,7 @@ NAV_GROUPS = [
     ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
                ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
-    ("Scores & News", [("scores.html", "Scores"), ("news.html", "News"), ("awards.html", "Award odds")]),
+    ("Scores & News", [("scores.html", "Scores"), ("bets.html", "Best bets & parlays"), ("news.html", "News"), ("awards.html", "Award odds")]),
 ]
 NAV_JS = ("<script data-nav>(function(){var n=document.currentScript.previousElementSibling;if(!n||n.dataset.ready)return;n.dataset.ready=1;"
           "function close(x){n.querySelectorAll('.nav-g[aria-expanded=true]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}});}"
@@ -2474,6 +2474,29 @@ def upcoming_html(up, have):
     return out
 
 
+def bets_page():
+    """Best bets and parlays: the shell. docs/bets.js fills it from docs/bets.json (mockdraft/best_bets.py)."""
+    body = """
+    <div class="se bt">
+      <p class="eyebrow">NFL · 2026 SEASON · BEST BETS</p>
+      <h1 class="in-title">NFL best bets and parlays</h1>
+      <p class="in-sub">Where our model disagrees with the betting lines this week: sides and totals, player props and three parlays. Updated through the day.</p>
+      <div id="bt-app"><p class="sc-wait">Loading this week's picks…</p></div>
+      <h2 class="home-h2">How the picks work</h2>
+      <ul class="bt-how">
+        <li><b>Game bets:</b> we rate every team from this season's scores (adjusted for opponents and home field), blend that with the betting market, and pick where we see a real gap from the spread, total or moneyline.</li>
+        <li><b>Player bets:</b> our weekly projections (the same ones behind start/sit: recent form, matchup, injuries, QB changes) compared to real prop lines.</li>
+        <li><b>"Our chance"</b> is how often we think the bet wins. <b>"Worth it at"</b> is the worst odds where it still makes sense. Worse odds than that, skip it.</li>
+        <li><b>Parlays</b> use one leg per game and multiply the chances. They pay big because they usually lose.</li>
+      </ul>
+      <p class="od-fine bt-fine">For fun and info only. These are picks from a computer model, not advice, and no pick is a lock. Big Head GM doesn't take bets or link to sportsbooks. You must be 21+ (18+ in some states) and in a state where sports betting is legal. Only bet what you can afford to lose. Gambling problem? Call or text 1-800-GAMBLER.</p>
+    </div>
+    <script src="bets.js?v=1" defer></script>"""
+    return page("bets.html", "NFL Best Bets and Parlays This Week (2026) · Big Head GM",
+                "This week's NFL best bets from our model: spreads, totals, moneylines, player props, anytime touchdown picks and three parlays.",
+                body, crumbs=[("Best bets", "bets.html")], nav="scores.html")
+
+
 def scores_page():
     cur = fantasy.scores()
     if not cur:
@@ -2493,6 +2516,8 @@ def scores_page():
       {f'<h2 class="home-h2">Week {wk - 1}</h2><ol class="sc-list">{"".join(sc_game(g, have) for g in prev["games"][::-1])}</ol>' if prev else ""}
       <div class="home-h2-row nw-head"><h2 class="home-h2">Quick hits</h2><a class="section-note nw-all" href="news.html">All news →</a></div>
       <ol class="nw-list">{"".join(news_li(r) for r in news_items()[:8])}</ol>
+      <a class="ff-cta se-tool" href="bets.html"><span class="ff-cta-text"><b class="ff-cta-title">Best bets and parlays</b>
+        <span class="ff-cta-sub">Where our model disagrees with the lines this week, plus player props and 3 parlays.</span></span><span class="ff-cta-go">See the picks →</span></a>
       <a class="ff-cta se-tool" href="fantasy-waiver-wire.html"><span class="ff-cta-text"><b class="ff-cta-title">Someone come out of nowhere?</b>
         <span class="ff-cta-sub">See who's worth grabbing on waivers this week.</span></span><span class="ff-cta-go">Waiver wire →</span></a>
       <p class="od-fine sc-oddsnote" hidden>Betting lines from <span class="sc-book">ESPN</span> via ESPN, updated <span class="sc-upd"></span>. For fun and info only: Big Head GM doesn't take bets. 21+. Gambling problem? Call or text 1-800-GAMBLER.</p>
@@ -2781,7 +2806,7 @@ def my_team_page():
                 crumbs=[("Fantasy", "fantasy.html"), ("My Team", "my-team.html")], nav="my-team.html")
 
 
-TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft", "my-gm.html": "games"}
+TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "bets.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft", "my-gm.html": "games"}
 
 
 TAB_ICON = {
@@ -3845,7 +3870,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -3868,6 +3893,7 @@ def main():
     write("fantasy-waiver-wire.html", fantasy_waiver_page())
     if fantasy.scores():
         write("scores.html", scores_page())
+    write("bets.html", bets_page())
     # slug -> team for every fantasy player, so phones can follow alerts for the teams on their My Team
     with open(os.path.join(DOCS, "data", "player-teams.json"), "w", encoding="utf-8") as f:
         json.dump({slug(r["n"]): r["t"] for r in fantasy.leaders()}, f, separators=(",", ":"))
