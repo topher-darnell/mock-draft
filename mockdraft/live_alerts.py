@@ -26,6 +26,8 @@ from send_push import sender, slug  # noqa: E402
 SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
 SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={}"
 STATE = os.path.join(HERE, "live_state.json")
+ODDS = os.path.join(HERE, "..", "docs", "odds.json")      # betting lines for the Scores page (read in the browser)
+ODDS_EVERY = 2 * 3600      # lines move all day: write them at most every 2 hours unless a game is new or kicks off
 SCHEDULE = os.path.join(HERE, "fantasy_schedule.csv")
 BIG = 30.0                 # PPR points that make a big game
 FRESH_HOURS = 8            # don't alert finals from games that ended long ago
@@ -203,12 +205,86 @@ def write_final(away, home, day, sa, sh):
     return changed
 
 
+def _f(x):
+    try:
+        return float(str(x).replace("o", "").replace("u", "").replace("+", "")) if x not in (None, "", "OFF") else None
+    except ValueError:
+        return None
+
+
+def _close(o, side, key):
+    """ESPN's newer odds layout: o[key][side]["close" or "open"]["odds" or "line"]"""
+    d = ((o.get(key) or {}).get(side) or {})
+    for when in ("close", "current", "open"):
+        v = (d.get(when) or {})
+        for k in ("odds", "line"):
+            if v.get(k) not in (None, ""):
+                return v[k]
+    return None
+
+
+def game_line(comp, away, home):
+    """{fav, spread, total, ml:{away, home}, book} from an ESPN scoreboard competition, or None."""
+    o = (comp.get("odds") or [None])[0]
+    if not o:
+        return None
+    ao, ho = o.get("awayTeamOdds") or {}, o.get("homeTeamOdds") or {}
+    spread = _f(o.get("spread"))                                   # home team's spread: negative = home favored
+    if spread is None:
+        spread = _f(_close(o, "home", "pointSpread"))
+    total = _f(o.get("overUnder")) or _f(_close(o, "over", "total"))
+    ml_a = _f(ao.get("moneyLine")) if ao.get("moneyLine") is not None else _f(_close(o, "away", "moneyline"))
+    ml_h = _f(ho.get("moneyLine")) if ho.get("moneyLine") is not None else _f(_close(o, "home", "moneyline"))
+    if spread is None and total is None and ml_a is None:
+        return None
+    fav = None
+    if spread:
+        fav = home if spread < 0 else away
+    elif ao.get("favorite") or ho.get("favorite"):
+        fav = away if ao.get("favorite") else home
+    return {"fav": fav, "spread": abs(spread) if spread is not None else None, "total": total,
+            "ml": {"away": int(ml_a) if ml_a is not None else None, "home": int(ml_h) if ml_h is not None else None},
+            "book": ((o.get("provider") or {}).get("name") or "").strip()}
+
+
+def write_odds(lines, state, now, dry):
+    """Track the newest pre-kickoff line for every game this week (in live_state.json); write docs/odds.json
+    when a game is new, a game kicks off (its line is locked), or it's been 2 hours and lines moved."""
+    games = json.loads(json.dumps(state.get("odds_g") or {}))
+    urgent = False
+    for key, (state_, line) in lines.items():
+        if state_ == "pre":
+            urgent = urgent or key not in games
+            games[key] = dict(line, locked=False)
+        elif key in games and not games[key].get("locked"):
+            games[key]["locked"] = True                              # kicked off: the last line we saw is the closing line
+            urgent = True
+    games = {k: v for k, v in sorted(games.items()) if k in lines}  # only this week's games
+    state["odds_g"] = games
+    if not games:
+        return False
+    try:
+        old = json.load(open(ODDS, encoding="utf-8")).get("games")
+    except (OSError, ValueError):
+        old = None
+    due = (now.timestamp() - state.get("odds_at", 0)) >= ODDS_EVERY
+    if old == games or not (urgent or due or old is None):
+        return False
+    if dry:
+        print(f"Would write odds for {len(games)} game(s)")
+        return False
+    with open(ODDS, "w", encoding="utf-8") as f:
+        json.dump({"updated": now.strftime("%Y-%m-%dT%H:%MZ"), "games": games}, f, separators=(",", ":"))
+    state["odds_at"] = now.timestamp()
+    print(f"  odds written for {len(games)} game(s)")
+    return True
+
 def main():
     dry = "--dry-run" in sys.argv
     state, first = load_state()
     board = get(SCOREBOARD)
     now = datetime.datetime.now(datetime.timezone.utc)
-    msgs, sched_changed, boxes = [], False, []
+    msgs, sched_changed, boxes, lines = [], False, [], {}
     for ev in board.get("events") or []:
         st = ev["status"]["type"]
         state_ = st.get("state")                    # pre / in / post
@@ -219,6 +295,12 @@ def main():
         sa, sh = int(num(teams["away"].get("score", 0))), int(num(teams["home"].get("score", 0)))
         kick = datetime.datetime.fromisoformat(ev["date"].replace("Z", "+00:00"))
         print(f"{ev['id']} {away} {sa} @ {home} {sh} · {state_} · {st.get('shortDetail', '')}")
+        try:
+            ln = game_line(comp, away, home)
+            if ln:
+                lines[f"{away}@{home}"] = (state_, ln)
+        except Exception as e:                       # odds are a bonus: never let them stop scores or alerts
+            print("  odds failed:", e)
         if state_ == "pre":
             continue
         try:
@@ -264,6 +346,10 @@ def main():
     if first:
         print(f"First run: recorded {len(state['finals'])} finals and {len(state['big'])} big games without alerting.")
         msgs = []
+    try:
+        write_odds(lines, state, now, dry)
+    except Exception as e:
+        print("  odds write failed:", e)
     if dry:
         print(f"Would fill box scores for {len(boxes)} game(s) nflverse may not have yet.")
         for m in msgs:

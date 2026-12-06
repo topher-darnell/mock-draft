@@ -4882,3 +4882,15 @@ body.cr-rvopen { overflow: hidden; }
 }
 .cr-dock .fh-go, .cr-rvbox .fh-go { background: var(--accent); color: #1B1206; border: 0; }
 .cr-dock .fh-go:hover, .cr-rvbox .fh-go:hover { filter: brightness(1.06); }
+
+/* ---------- Scores: betting lines ---------- */
+.sc-odds { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sc-oddchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-oddchips span { display: grid; gap: 1px; padding: 6px 10px; border-radius: 10px; background: #0E1319; border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--text); }
+.sc-oddchips small { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sc-oddres { margin: 8px 0 0; font-size: 13px; font-weight: 800; color: var(--accent); }
+.sc-up .sc-oddchips { display: grid; gap: 5px; }
+.sc-up .sc-oddchips span { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0; background: none; border: 0; border-radius: 0; font-size: 13px; }
+.sc-up .sc-oddchips small { flex: none; }
+.sc-up .sc-oddchips span.ml { align-items: flex-start; text-align: right; }
+.sc-up .sc-oddchips span.ml { white-space: nowrap; }

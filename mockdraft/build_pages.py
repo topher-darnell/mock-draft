@@ -2429,7 +2429,7 @@ def sc_game(g, have, full=True):
         if g.get("time"):
             hh, mm = (int(x) for x in g["time"].split(":"))
             t = f"{(hh - 1) % 12 + 1}:{mm:02d} {'PM' if hh >= 12 else 'AM'} ET"
-        return (f'<li class="sc-game sc-up"><p class="sc-when">{t or "Time TBA"}</p>'
+        return (f'<li class="sc-game sc-up" data-g="{a}@{h}" data-an="{name(a)}" data-hn="{name(h)}"><p class="sc-when">{t or "Time TBA"}</p>'
                 f'<div class="sc-row"><span>{name(a)}</span><b>-</b></div>'
                 f'<div class="sc-row"><span>@ {name(h)}</span><b>-</b></div></li>')
     sa, sh = g["score"]
@@ -2455,7 +2455,8 @@ def sc_game(g, have, full=True):
         n_all = len(g["away_all"]) + len(g["home_all"])
         tops += (f'<details class="sc-all"><summary>All {n_all} fantasy scorers</summary><div class="sc-tops">'
                  f'<div><h4>{name(a)}</h4><ol>{alist("away")}</ol></div><div><h4>{name(h)}</h4><ol>{alist("home")}</ol></div></div></details>')
-    return f'<li class="sc-game"><p class="sc-when">{sc_when(g)}</p>{rows}{tops}</li>'
+    return (f'<li class="sc-game" data-g="{a}@{h}" data-an="{name(a)}" data-hn="{name(h)}" data-s="{sa}-{sh}">'
+            f'<p class="sc-when">{sc_when(g)}</p>{rows}{tops}</li>')
 
 
 def upcoming_html(up, have):
@@ -2494,8 +2495,10 @@ def scores_page():
       <ol class="nw-list">{"".join(news_li(r) for r in news_items()[:8])}</ol>
       <a class="ff-cta se-tool" href="fantasy-waiver-wire.html"><span class="ff-cta-text"><b class="ff-cta-title">Someone come out of nowhere?</b>
         <span class="ff-cta-sub">See who's worth grabbing on waivers this week.</span></span><span class="ff-cta-go">Waiver wire →</span></a>
+      <p class="od-fine sc-oddsnote" hidden>Betting lines from <span class="sc-book">ESPN</span> via ESPN, updated <span class="sc-upd"></span>. For fun and info only: Big Head GM doesn't take bets. 21+. Gambling problem? Call or text 1-800-GAMBLER.</p>
       <p class="od-fine">Scores and stats: <a href="https://github.com/nflverse" rel="noopener nofollow">nflverse</a>. PPR: 1 point per catch, 0.1 per rushing or receiving yard, 6 per TD, 0.04 per passing yard, 4 per passing TD, −2 per interception.</p>
-    </div>"""
+    </div>
+    <script src="odds-lines.js?v=1" defer></script>"""
     first = done[0] if done else None
     lead = (f"{FF_TEAM.get(first['away'])} {first['score'][0]}, {FF_TEAM.get(first['home'])} {first['score'][1]}" if first else "")
     desc = f"NFL Week {wk} 2026 scores with fantasy stats for every game{': ' + lead if lead else ''}. Top fantasy scorers, stat lines and PPR points."
