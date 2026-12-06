@@ -1078,7 +1078,15 @@
     n = clamp(n, 1, 262);
     const undrafted = n > 257;
     const need = TEAMS.map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r + rnd(0, 6)]).sort((a, b) => a[1] - b[1]);
-    const team = need[ri(0, 5)][0];
+    let team = need[ri(0, 5)][0];
+    const order = draftOrder();
+    let trade = null;
+    if (!undrafted) {                         // the team that holds the pick takes you, unless a team that needs you trades up
+      const holder = order[n - 1];
+      if (holder && holder !== team && Math.random() < 0.65) team = holder;
+      else if (holder && holder !== team) trade = { to: team, from: holder };
+      order[n - 1] = team;
+    }
     m.team = team;
     m.draft = undrafted ? { year: S.year, round: 0, pick: 0, team } : { year: S.year, round: Math.ceil(n / 32), pick: n, team };
     m.sal = undrafted ? 0.9 : rookiePay(n); m.yrs = undrafted ? 3 : 4;
@@ -1092,8 +1100,81 @@
       R.team = pick(TEAMS.filter((t) => t !== team)); R.draft = { year: S.year, round: Math.ceil(rn / 32), pick: rn };
       R.rating = clamp(Math.round(80 - (rn - 1) / 257 * 8), 72, 80);
     }
+    S.dn = makeDraftNight(n, undrafted, order, trade, need.slice(0, 8).map((x) => x[0]));
     S.phase = "draft";
     save(); render(true);
+  }
+
+  // ---------- draft night: the real big board and draft order (../data), your pick, the phone call, the podium ----------
+  let BOARD = null, ORDER = null, dnT = 0;
+  function loadDraftData() {
+    if (BOARD) return Promise.resolve();
+    return Promise.all([fetch("../data/players.json").then((r) => r.json()), fetch("../data/draft_order.json").then((r) => r.json())])
+      .then(([p, o]) => { BOARD = p || []; ORDER = o || []; })
+      .catch(() => { BOARD = []; ORDER = []; });
+  }
+  const codeOf = (fullName) => (HAS_GM && GM.ABBR[fullName] ? GM.ABBR[fullName].toUpperCase() : null);
+  function draftOrder() {
+    const out = [];
+    for (let k = 0; k < 257; k++) {
+      const o = ORDER && ORDER[k], c = o && codeOf(o.team);
+      out.push(c && TEAMS.includes(c) ? c : TEAMS[k % 32]);
+    }
+    return out;
+  }
+  const roundOf = (k) => (k <= 32 ? 1 : k <= 64 ? 2 : k <= 100 ? 3 : k <= 138 ? 4 : k <= 176 ? 5 : k <= 220 ? 6 : 7);
+  function makeDraftNight(n, undrafted, order, trade, needy) {
+    const m = S.me, R = S.rival, last = undrafted ? 257 : n;
+    const pool = (BOARD || []).filter((x) => x.name !== m.name && (!R || x.name !== R.name)).map((x) => [x.name, x.position, x.college]);
+    const picks = [];
+    for (let k = 1; k <= last; k++) {
+      if (k === n && !undrafted) { picks.push([order[k - 1], m.name, m.pos, m.college, "me"]); continue; }
+      if (R && R.draft && R.draft.pick === k) { picks.push([R.team = order[k - 1], R.name, R.pos, R.college, "rival"]); continue; }
+      let x;
+      if (pool.length) {                       // mostly in board order, with some surprises
+        const r = Math.random(), j = Math.min(pool.length - 1, r < 0.45 ? 0 : r < 0.7 ? 1 : r < 0.87 ? 2 : 3 + ri(0, 3));
+        x = pool.splice(j, 1)[0];
+      } else x = [genName(), pick(Object.keys(POS)), pick(COLLEGES)];
+      picks.push([order[k - 1], x[0], x[1], x[2], ""]);
+    }
+    // where the experts had you: close to where you go, but not exactly (that's the drama)
+    const c = undrafted ? ri(200, 240) : clamp(n + Math.round(rnd(-0.35, 0.2) * Math.max(8, n)), 1, 250);
+    const w = Math.max(3, Math.round(c * 0.18));
+    const proj = { lo: clamp(c - w, 1, 257), hi: clamp(c + w, 1, 257) };
+    const udfa = undrafted ? [...new Set(needy)].slice(0, 3).map((t, i) => ({ t, bonus: [25, 15, 10][i] + ri(0, 10) })) : null;
+    return { stage: "pre", i: 0, n: undrafted ? 0 : n, picks, proj, trade, udfa, seen: {}, room: proj.lo <= 24 ? "green" : "home" };
+  }
+  function projText(p) {
+    const a = roundOf(p.lo), b = roundOf(p.hi);
+    return a === b ? `Round ${a} · picks ${p.lo}-${p.hi}` : `Rounds ${a}-${b} · picks ${p.lo}-${p.hi}`;
+  }
+  // one pick at a time; returns a banner when something happens
+  function dnStep() {
+    const dn = S.dn, n = dn.n || 258, k = dn.i + 1;
+    if (dn.n && k === dn.n) { dn.stage = "call"; return; }
+    if (k > dn.picks.length) { dn.stage = "udfa"; return; }
+    dn.i = k;
+    const p = dn.picks[k - 1];
+    dn.ev = null;
+    if (p[4] === "rival") dn.ev = { t: "rival", h: `Your rival is off the board`, b: `${p[1]} goes #${k} to the ${full(p[0])}.${dn.n ? "" : " You're still waiting."}` };
+    else if (!dn.seen.slide && k >= dn.proj.hi && k < n - 1) { dn.seen.slide = 1; dn.ev = { t: "slide", h: "You're sliding", b: `You're past where the experts had you. ${dn.room === "green" ? "The cameras find you in the green room." : "Your family gets quiet."} Stay ready.` }; }
+    else if (dn.trade && !dn.seen.trade && k === n - 3) { dn.seen.trade = 1; dn.ev = { t: "trade", h: "🚨 Trade!", b: `The ${full(dn.trade.to)} trade up to pick #${n}, sending picks to the ${full(dn.trade.from)}.` }; }
+    else if (!dn.seen.phone && k === n - 2) { dn.seen.phone = 1; dn.ev = { t: "phone", h: "📱 Your agent", b: dn.trade ? `"The ${short(dn.trade.to)} just moved up. Keep your phone in your hand."` : `"Couple teams are calling. Keep your phone in your hand."` }; }
+    if ((k === 32 && n > 33) || (k === 100 && n > 101)) dn.stage = "break";
+  }
+  function dnSpeed() {
+    const dn = S.dn, gap = (dn.n || 258) - dn.i;
+    if (dn.ev) return 1700;
+    return gap > 14 ? 260 : gap > 6 ? 620 : 1100;
+  }
+  function dnSchedule() {
+    clearTimeout(dnT);
+    if (!S || S.phase !== "draft" || !S.dn || S.dn.stage !== "live") return;
+    dnT = setTimeout(() => { if (S && S.dn && S.dn.stage === "live") { dnStep(); save(); render(); } }, dnSpeed());
+  }
+  function pickRow(p, k, cls) {
+    return `<li class="dn-pk${p[4] ? " " + p[4] : ""}${cls || ""}"><span class="dn-no">${k}</span>${gmImg(p[0], p[4] === "me" ? "happy" : "neutral", 34)}
+      <span class="dn-who"><b>${esc(p[1])}</b><i>${esc(p[2])} · ${esc(p[3])}</i></span><span class="dn-tm">${esc(short(p[0]))}</span></li>`;
   }
 
 
@@ -2173,13 +2254,66 @@
       <div class="cr-focus">${[["speed", "⏱ Train for the forty", "Big risk, big reward"], ["interviews", "🧠 Ace the interviews", "Safe bump, coaches trust you"], ["proday", "🏟 Skip it, do a pro day", "Anything can happen"]].map(([k, l, d]) => `<button class="cr-fb" data-comb="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`;
   }
   function draftView() {
+    const m = S.me, d = m.draft, dn = S.dn;
+    if (!dn) return oldDraftView();
+    const yr = d.year;
+    if (dn.stage === "pre") {
+      return `<div class="dn dn-pre"><p class="cr-eye">${yr} NFL DRAFT · DRAFT NIGHT</p>
+        <h2 class="dn-big">Tonight's the night</h2>
+        <div class="dn-me">${jersey(120, "neutral")}<div><b>${esc(m.name)}</b><span>${m.pos} · ${esc(m.college)} · ${m.rating} OVR</span>
+          <em>${S.combineNote ? esc(S.combineNote) : ""}</em></div></div>
+        <div class="dn-proj"><small>WHERE THE EXPERTS HAVE YOU</small><b>${dn.n || dn.udfa ? projText(dn.proj) : ""}</b></div>
+        <p class="dn-room">${dn.room === "green" ? "🎟 You got the call: a seat in the <b>green room</b>, with the cameras on you." : "🏠 You're watching at home with family and friends. The phone's on the table."}</p>
+        <div class="dn-board"><small>TOP OF THE BOARD</small><ol>${(BOARD || []).slice(0, 5).map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.name)}</b><i>${esc(x.position)} · ${esc(x.college)}</i></li>`).join("")}</ol></div>
+        <button class="fh-go" data-dn="start">Start the draft</button></div>`;
+    }
+    if (dn.stage === "live" || dn.stage === "break") {
+      const k = dn.i, next = dn.picks[k] || null, clockTeam = next ? next[0] : dn.n ? d.team : null;
+      const feed = dn.picks.slice(Math.max(0, k - 6), k).map((p, j, arr) => pickRow(p, k - arr.length + j + 1, j === arr.length - 1 ? " new" : "")).reverse().join("");
+      const left = dn.n ? dn.n - k - 1 : null;
+      return `<div class="dn dn-live"><div class="dn-top"><p class="cr-eye">${yr} NFL DRAFT · ROUND ${roundOf(Math.min(k + 1, 257))}</p>
+          <div class="dn-clock">${clockTeam ? gmImg(clockTeam, "neutral", 64) : ""}<div><small>ON THE CLOCK · PICK ${k + 1}</small><b>${clockTeam ? esc(full(clockTeam)) : "—"}</b><i class="dn-bar" style="animation-duration:${dnSpeed()}ms"></i></div></div>
+          <p class="dn-status">${dn.n ? (left > 0 ? `${left} pick${left > 1 ? "s" : ""} until yours` : "You could be next…") : "Waiting on your name…"} · Projected ${projText(dn.proj)}</p></div>
+        ${dn.ev ? `<div class="dn-ev ${dn.ev.t}"><b>${esc(dn.ev.h)}</b><p>${esc(dn.ev.b)}</p></div>` : ""}
+        ${dn.stage === "break" ? `<div class="dn-ev brk"><b>${k === 32 ? "Round 1 is over" : "Day 2 is over"}</b><p>${k === 32 ? "32 names called. Not yours. Day 2 starts with the second round." : "Rounds 2 and 3 are done. Day 3 is a long one."} You're still on the board.</p><button class="fh-go" data-dn="go">Keep watching</button></div>` : ""}
+        <ol class="dn-feed">${feed}</ol>
+        <button class="dn-skip" data-dn="skip">⏩ Skip to ${dn.n ? "my pick" : "the end of the draft"}</button></div>`;
+    }
+    if (dn.stage === "call") {
+      return `<div class="dn dn-call"><p class="cr-eye">PICK ${dn.n} · ${esc(full(d.team)).toUpperCase()} ON THE CLOCK</p>
+        <div class="dn-phone"><span class="dn-ring">${gmImg(d.team, "happy", 120)}</span><b>Incoming call</b><span>${esc(full(d.team))}</span></div>
+        <button class="fh-go dn-answer" data-dn="answer">📞 Answer</button></div>`;
+    }
+    if (dn.stage === "talk") {
+      return `<div class="dn dn-call"><div class="cr-say">${gmImg(d.team, "happy", 80)}<div><b>${esc(short(d.team))} GM</b>
+        <p>"${esc(m.name.split(" ")[0])}! We're taking you at ${dn.n}. ${dn.trade ? "We traded up to get you, so don't make me look bad. " : ""}You ready to be a ${esc(short(d.team).replace(/s$/, ""))}?"</p></div></div>
+        <button class="fh-go" data-dn="podium">Let's go!</button></div>`;
+    }
+    if (dn.stage === "udfa") {
+      return `<div class="dn dn-call"><p class="cr-eye">${yr} NFL DRAFT · OVER</p><h2 class="dn-big">257 picks. None of them you.</h2>
+        <p class="dn-room">It stings. Then the phone starts buzzing: teams want you as an undrafted free agent. You get to pick.</p>
+        <div class="dn-udfa">${dn.udfa.map((o) => `<button class="cr-fb" data-udfa="${o.t}">${gmImg(o.t, "neutral", 44)}<b>${esc(full(o.t))}</b><span>$${o.bonus}K signing bonus · a real shot at the roster</span></button>`).join("")}</div></div>`;
+    }
+    // the podium
+    const round = d.round, chip = (k, v) => `<span><small>${k}</small>${v}</span>`;
+    return `<div class="dn dn-podium" style="--tm:${tint(d.team)}">
+      <p class="cr-eye">${round ? `ROUND ${round} · PICK ${d.pick}` : "UNDRAFTED FREE AGENT"}</p>
+      <p class="dn-comm">${round ? `"With the ${ord(d.pick)} pick in the ${yr} NFL Draft, the ${esc(full(d.team))} select…"` : `"The ${esc(full(d.team))} have signed…"`}</p>
+      <div class="dn-hero">${jersey(150, "happy")}<i class="dn-conf" aria-hidden="true">${"<b></b>".repeat(18)}</i></div>
+      <h2 class="dn-name">${esc(m.name)}</h2>
+      <p class="dn-sub">${POS[m.pos].name} · ${esc(m.college)}</p>
+      <div class="dn-chips">${chip("Team", esc(short(d.team)))}${chip("Rookie deal", `${m.yrs} yrs · ${money(m.sal)}/yr`)}${chip("Overall", m.rating)}</div>
+      ${S.combineNote ? `<p class="in-note">${esc(S.combineNote)}</p>` : ""}
+      ${storyOn() && S.rival && S.rival.team ? `<div class="cr-card"><div class="cr-say">${speaker("rival")}<div><b>${esc(S.rival.name)}</b><p>Your rival went pick ${S.rival.draft.pick} to the ${esc(full(S.rival.team))}. ${S.rival.draft.pick < (d.pick || 999) ? "He went before you. Remember that." : "You went first. He won't forget it."}</p></div></div></div>` : ""}
+      <button class="fh-go cr-start" id="cr-rookie">Start your rookie season</button></div>`;
+  }
+  function oldDraftView() {
     const m = S.me, d = m.draft;
     return `<div class="fr-result cr-sum cr-draft">${gmImg(d.team, "happy", 120)}
       <span class="fr-eyebrow">${d.year} NFL DRAFT${d.round ? ` · ROUND ${d.round}` : ""}</span>
       <h2 class="fr-big">${d.round ? `Pick ${d.pick}` : "Undrafted"}</h2>
       <p class="fr-headline">${d.round ? `The ${esc(full(d.team))} select ${esc(m.name)}, ${m.pos}, ${esc(m.college)}.` : `You go undrafted, but the ${esc(full(d.team))} sign you right after.`}</p>
       <p class="in-note">${esc(S.combineNote || "")} Rookie deal: ${m.yrs} years, ${money(m.sal)} a year.</p></div>
-      ${storyOn() && S.rival && S.rival.team ? `<div class="cr-card"><div class="cr-say">${speaker("rival")}<div><b>${esc(S.rival.name)}</b><p>Your rival went pick ${S.rival.draft.pick} to the ${esc(full(S.rival.team))}. ${S.rival.draft.pick < (d.pick || 999) ? "He went before you. Remember that." : "You went first. He won't forget it."}</p></div></div></div>` : ""}
       <button class="fh-go cr-start" id="cr-rookie">Start your rookie season</button>`;
   }
 
@@ -2211,7 +2345,7 @@
     if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
-    if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); top(toTop); return; }
+    if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); if (toTop) top(toTop); dnSchedule(); return; }
     const y = window.scrollY;
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
@@ -2292,7 +2426,16 @@
       f.num = String(clamp(parseInt(f.num, 10) || 1, 0, 99));
       create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look, story: f.story !== false, diff: f.diff || "pro" });
     });
-    on("[data-comb]", (el) => combine(el.dataset.comb));
+    on("[data-comb]", (el) => { el.disabled = true; loadDraftData().then(() => combine(el.dataset.comb)); });
+    on("[data-dn]", (el) => {
+      const dn = S.dn, a = el.dataset.dn;
+      if (a === "start" || a === "go") { dn.stage = "live"; dn.ev = null; if (a === "go" && dn.n) dn.i = Math.max(dn.i, dn.n - 9); else if (a === "go") dn.i = Math.max(dn.i, dn.picks.length - 9); }
+      if (a === "skip") { dn.stage = "live"; dn.ev = null; dn.i = Math.max(dn.i, (dn.n ? dn.n : dn.picks.length + 1) - 4); }
+      if (a === "answer") dn.stage = "talk";
+      if (a === "podium") { dn.stage = "podium"; dn.i = dn.n; }
+      save(); render(true);
+    });
+    on("[data-udfa]", (el) => { const t2 = el.dataset.udfa; S.me.team = t2; S.me.draft.team = t2; S.dn.stage = "podium"; save(); render(true); });
     if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
     // hub
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
