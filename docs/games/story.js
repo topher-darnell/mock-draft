@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "6";
+  const V = "7";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -130,10 +130,15 @@
     }
     const old = stage.querySelector(".st-img");
     const img = document.createElement("div");
-    img.className = `st-img ${fx === "cut" ? "cut" : i % 2 ? "kb-b" : "kb-a"}`;
+    img.className = `st-img ${fx === "cut" ? "cut" : fx === "art" ? `comic ${i % 2 ? "cb" : "ca"}` : i % 2 ? "kb-b" : "kb-a"}`;
     img.innerHTML = `<img class="st-bg" src="${src(ch, i)}" alt="" aria-hidden="true"><img class="st-fg" src="${src(ch, i)}" alt="" decoding="async">`;
     if (stage.querySelector(".st-trans")) stage.innerHTML = "";
     if (fx === "cut" && !again) { stage.innerHTML = ""; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); stage.appendChild(img); buzz(); }
+    else if (fx === "art") {                                       // comic panels: slam in, the old panel slides away, then hold still
+      stage.querySelector(".st-title") && stage.querySelector(".st-title").remove();
+      if (old) { old.classList.add(old.classList.contains("comic") ? "comic-out" : "out"); setTimeout(() => old.remove(), 450); }
+      stage.appendChild(img); if (!again) buzz("LIGHT");
+    }
     else { stage.querySelector(".st-title") && stage.querySelector(".st-title").remove(); stage.appendChild(img); if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 900); } }
     if (ch.slides[i + 1] && ch.slides[i + 1][1] !== "card") { const pre = new Image(); pre.src = src(ch, i + 1); }
     el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
@@ -173,7 +178,7 @@
     P.el.remove(); P = null;
     document.body.classList.remove("st-open");
   }
-  function buzz() { try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && C.Haptics.impact({ style: "HEAVY" }); } catch (e) { /* ignore */ } }
+  function buzz(s) { try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && C.Haptics.impact({ style: s || "HEAVY" }); } catch (e) { /* ignore */ } }
 
   // ---------- the menu and the chapter strip (drawn inside College Career's screens) ----------
   function menu(o) {
