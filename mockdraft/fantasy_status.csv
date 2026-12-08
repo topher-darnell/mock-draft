@@ -42,7 +42,7 @@ week,name,team,roster,report,injury,final,number
 13,George Kittle,SF,ACT,,,1,85
 13,Aaron Jones,MIN,ACT,,,1,33
 13,Kendrick Bourne,ARI,RES,,,1,17
-13,Nick Mullens,SEA,ACT,,,1,17
+13,Nick Mullens,SEA,INA,,,1,17
 12,Tim Patrick,NYJ,ACT,,,,17
 13,Patrick Ricard,NYG,ACT,,,1,45
 12,Pharaoh Brown,IND,ACT,,,,49
@@ -264,7 +264,7 @@ week,name,team,roster,report,injury,final,number
 13,Velus Jones Jr.,SEA,ACT,,,1,33
 13,Brian Robinson,ATL,RES,,,1,15
 12,Jelani Woods,NYJ,INA,,,,86
-13,KaVontae Turpin,DAL,ACT,Out,Toe,1,9
+13,KaVontae Turpin,DAL,INA,Out,Toe,1,9
 12,Jeremy Ruckert,NYJ,ACT,,,,89
 13,Chig Okonkwo,WAS,ACT,,Neck,1,85
 13,Romeo Doubs,NE,ACT,Questionable,Shoulder,1,87
@@ -273,7 +273,7 @@ week,name,team,roster,report,injury,final,number
 13,Isaiah Likely,NYG,ACT,,,1,9
 13,Kyren Williams,LAR,ACT,,Toe,1,23
 13,Zamir White,NO,DEV,,,1,26
-13,Jake Ferguson,DAL,ACT,Out,Knee,1,87
+13,Jake Ferguson,DAL,INA,Out,Knee,1,87
 13,Charlie Kolar,LAC,ACT,,,1,88
 13,Skyy Moore,GB,ACT,,,1,23
 13,Erik Ezukanma,PHI,DEV,,,1,82
@@ -313,7 +313,7 @@ week,name,team,roster,report,injury,final,number
 13,Quentin Johnston,LAC,ACT,,,1,1
 13,Luke Schoonmaker,DAL,ACT,,,1,86
 13,Hendon Hooker,TEN,DEV,,,1,16
-13,Kendre Miller,DAL,DEV,,,1,31
+13,Kendre Miller,DAL,ACT,,,1,31
 13,Tank Bigsby,PHI,RES,Doubtful,Abdomen,1,8
 13,Darnell Washington,PIT,ACT,,Not injury related - resting player,1,80
 13,Michael Wilson,ARI,RES,,,1,14
@@ -372,7 +372,7 @@ week,name,team,roster,report,injury,final,number
 13,De'Von Achane,MIA,RES,,,1,28
 13,Elijah Higgins,ARI,ACT,,,1,84
 13,Payne Durham,TB,ACT,,,1,87
-13,Jonathan Mingo,DAL,ACT,Out,Ankle,1,18
+13,Jonathan Mingo,DAL,INA,Out,Ankle,1,18
 12,Zay Flowers,BAL,ACT,,,,4
 13,Sam LaPorta,DET,ACT,,,1,87
 12,Michael Mayer,LV,ACT,,,,87
@@ -756,7 +756,7 @@ week,name,team,roster,report,injury,final,number
 13,Nate Boerkircher,JAX,ACT,,,1,87
 13,Max Klare,LAR,ACT,,,1,86
 12,Omar Cooper Jr.,NYJ,INA,,,,11
-13,Jadarian Price,SEA,ACT,Out,Knee,1,8
+13,Jadarian Price,SEA,INA,Out,Knee,1,8
 13,Caleb Douglas,MIA,ACT,,,1,7
 13,Will Kacmarek,MIA,ACT,,,1,89
 13,Chris Bell,MIA,ACT,,,1,18
@@ -772,7 +772,7 @@ week,name,team,roster,report,injury,final,number
 13,Grant Finley,NYG,DEV,,,1,47
 12,Al-Jay Henderson,NYJ,DEV,,,,36
 12,Sterling Shepard,NYJ,DEV,,,,87
-13,Marquez Valdes-Scantling,DAL,DEV,,,1,85
+13,Marquez Valdes-Scantling,DAL,ACT,,,1,85
 13,Josiah Deguara,SF,DEV,,,1,42
 13,Jack Stoll,LAR,ACT,,,1,43
 13,Khalil Herbert,ATL,ACT,,,1,25

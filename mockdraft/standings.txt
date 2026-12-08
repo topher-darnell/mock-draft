@@ -1,16 +1,17 @@
-# 2027 draft order after Week 12 (Nov 30, 2026, incl. MNF CAR 38-20 TB), matching WalterFootball (updated Dec 1) and Athlon (Nov 30). Records match nflverse final scores. One line per group of teams with the same record; playoff teams (if the season ended today) go after non-playoff teams, so the 6-5 group is split.
-TEN LAC MIA
-IND ARI
-TB NO ATL
-BAL NYJ
-PHI
-DAL LV
-HOU
+# 2027 draft order after Week 13 (Dec 7, 2026, incl. MNF SEA 36-10 DAL). Records from nflverse final scores, match NFL.com (entering Week 14). Ties broken by full-schedule strength of schedule (same convention as last week), which matches NFL Draft Buzz for the 4-8 group; NFL.com uses opponents played so far and lists BAL NYJ PHI TB there. Playoff teams (if the season ended today) go after non-playoff teams, in the order NFL.com and NFL Draft Buzz list them.
+LAC MIA
+TEN
+IND NO ATL
+ARI
+BAL TB PHI NYJ
+DAL
+HOU LV
 WAS
-CLE GB SEA
-CAR NE
-PIT LAR
+CLE LAR SEA
+CAR
+GB NE
 NYG
-KC CIN DET DEN MIN JAX
-CHI
-SF BUF
+CIN PIT JAX
+KC DET MIN DEN
+BUF CHI
+SF

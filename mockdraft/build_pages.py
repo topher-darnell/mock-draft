@@ -39,7 +39,7 @@ CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.absp
 CAREER_V = "74"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "55"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "5"
 TODAY = datetime.date.today()
 

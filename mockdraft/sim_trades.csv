@@ -1,61 +1,61 @@
 pick,round,from,to,pct,player,position,gave
-18,1,Seattle Seahawks,Minnesota Vikings,31.9,Arch Manning,QB,28 59
-19,1,Carolina Panthers,Minnesota Vikings,21.9,Arch Manning,QB,28 59
-26,1,Detroit Lions,Arizona Cardinals,20.1,Darian Mensah,QB,36 69
-27,1,Denver Broncos,Arizona Cardinals,16.3,Dante Moore,QB,36 69
-20,1,New England Patriots,Minnesota Vikings,15.5,Arch Manning,QB,28 59
-24,1,Kansas City Chiefs,Miami Dolphins,15.2,Darian Mensah,QB,34 65
-27,1,Denver Broncos,Indianapolis Colts,14.6,Dante Moore,QB,37 80
-25,1,Cincinnati Bengals,Miami Dolphins,10.4,Trinidad Chambliss,QB,34 65
-22,1,Cleveland Browns,Minnesota Vikings,10.2,Trinidad Chambliss,QB,28 75
-29,1,Philadelphia Eagles,Indianapolis Colts,8.6,Darian Mensah,QB,37 80
-29,1,Philadelphia Eagles,Arizona Cardinals,8.3,Darian Mensah,QB,36 69
-23,1,New York Giants,Minnesota Vikings,8.0,Trinidad Chambliss,QB,28 75
-30,1,Tennessee Titans,Indianapolis Colts,6.7,Dante Moore,QB,37 80
-26,1,Detroit Lions,Miami Dolphins,5.5,Darian Mensah,QB,34 65
-33,2,Los Angeles Chargers,Arizona Cardinals,4.4,Dante Moore,QB,36 112
-30,1,Tennessee Titans,Arizona Cardinals,4.3,Dante Moore,QB,36 69
-50,2,Cleveland Browns,Atlanta Falcons,4.0,Austin Simmons,QB,60 70
-33,2,Los Angeles Chargers,Indianapolis Colts,3.8,Dante Moore,QB,37 107
-31,1,San Francisco 49ers,Indianapolis Colts,3.7,Dante Moore,QB,37 80
-24,1,Kansas City Chiefs,Detroit Lions,3.7,Jamari Johnson,TE,26 88
-27,1,Denver Broncos,Miami Dolphins,3.7,Dante Moore,QB,34 65
-23,1,New York Giants,Detroit Lions,3.4,Jamari Johnson,TE,26 88
-6,1,Tampa Bay Buccaneers,Las Vegas Raiders,3.4,Charlie Becker,WR,13 44 114
-53,2,Los Angeles Rams,Atlanta Falcons,3.4,Austin Simmons,QB,60 70
-51,2,New England Patriots,Atlanta Falcons,3.3,Austin Simmons,QB,60 70
-32,1,Buffalo Bills,Indianapolis Colts,3.2,A'Mauri Washington,IDL,37 80
-38,2,New Orleans Saints,Green Bay Packers,3.2,Carter Smith,IOL,48 82
-25,1,Cincinnati Bengals,Minnesota Vikings,3.1,Trinidad Chambliss,QB,28 75
-24,1,Kansas City Chiefs,Minnesota Vikings,3.1,Trinidad Chambliss,QB,28 75
-54,2,Pittsburgh Steelers,Atlanta Falcons,3.0,Austin Simmons,QB,60 110
-4,1,New York Jets,Baltimore Ravens,3.0,Leonard Moore,CB,9 42 73
-42,2,Baltimore Ravens,Arizona Cardinals,3.0,Austin Simmons,QB,46 112
-39,2,Atlanta Falcons,Arizona Cardinals,2.9,Austin Simmons,QB,46 69
-41,2,New York Jets,Arizona Cardinals,2.9,Austin Simmons,QB,46 106
-33,2,Los Angeles Chargers,New York Jets,2.8,Kyngstonn Viliamu-Asa,LB,41 74
-31,1,San Francisco 49ers,Arizona Cardinals,2.8,Dante Moore,QB,36 69
-24,1,Kansas City Chiefs,Denver Broncos,2.8,Jamari Johnson,TE,27 89
-22,1,Cleveland Browns,Denver Broncos,2.7,Jamari Johnson,TE,27 89
-52,2,Carolina Panthers,Atlanta Falcons,2.6,Austin Simmons,QB,60 70
-23,1,New York Giants,Denver Broncos,2.5,Jamari Johnson,TE,27 89
-29,1,Philadelphia Eagles,Miami Dolphins,2.5,Darian Mensah,QB,34 65
-13,1,Las Vegas Raiders,New York Giants,2.4,Ashton Hampton,CB,23 55 87
-15,1,Washington Commanders,Kansas City Chiefs,2.4,Cam Coleman,WR,24 61 92
-45,2,Dallas Cowboys,Pittsburgh Steelers,2.3,Kingston Lopa,S,54 85
-33,2,Los Angeles Chargers,Baltimore Ravens,2.3,A'Mauri Washington,IDL,42 73
-48,2,Green Bay Packers,Los Angeles Rams,2.3,KJ Duff,WR,53 123 161
-5,1,Arizona Cardinals,Baltimore Ravens,2.3,Leonard Moore,CB,9 42
-47,2,Washington Commanders,Pittsburgh Steelers,2.3,Kingston Lopa,S,54 85
-40,2,Tampa Bay Buccaneers,Arizona Cardinals,2.3,Austin Simmons,QB,46 106
-10,1,New York Jets,New England Patriots,2.3,Chris Cole,LB,20 51 84
-29,1,Philadelphia Eagles,Buffalo Bills,2.2,KJ Bolden,S,32 96
-30,1,Tennessee Titans,Buffalo Bills,2.2,KJ Bolden,S,32 96
-39,2,Atlanta Falcons,Green Bay Packers,2.2,Carter Smith,IOL,48 82
-11,1,Philadelphia Eagles,New England Patriots,2.1,Chris Cole,LB,20 51 84
-25,1,Cincinnati Bengals,Denver Broncos,2.0,Jamari Johnson,TE,27 89
-32,1,Buffalo Bills,Arizona Cardinals,2.0,Darian Mensah,QB,36 106
-34,2,Miami Dolphins,New York Jets,1.9,Kyngstonn Viliamu-Asa,LB,41 74
-40,2,Tampa Bay Buccaneers,Green Bay Packers,1.9,Carter Smith,IOL,48 98
-30,1,Tennessee Titans,Los Angeles Chargers,1.8,Kade Pieper,IOL,33 104
-17,1,Dallas Cowboys,Cleveland Browns,1.8,Arch Manning,QB,22 50
+18,1,Seattle Seahawks,Minnesota Vikings,25.1,Trinidad Chambliss,QB,28 59
+15,1,Washington Commanders,Pittsburgh Steelers,23.8,Arch Manning,QB,24 55 151
+23,1,Cincinnati Bengals,Miami Dolphins,19.1,Trinidad Chambliss,QB,33 66
+19,1,Carolina Panthers,Minnesota Vikings,18.0,Trinidad Chambliss,QB,28 59
+14,1,Las Vegas Raiders,Pittsburgh Steelers,17.4,Arch Manning,QB,24 55 89
+20,1,Dallas Cowboys,Minnesota Vikings,17.1,Trinidad Chambliss,QB,28 59
+17,1,Cleveland Browns,Pittsburgh Steelers,15.3,Arch Manning,QB,24 55
+18,1,Seattle Seahawks,Pittsburgh Steelers,13.3,Arch Manning,QB,24 76
+29,1,Denver Broncos,Indianapolis Colts,13.0,Dante Moore,QB,38 80
+21,1,New England Patriots,Minnesota Vikings,12.4,Trinidad Chambliss,QB,28 72
+34,2,Los Angeles Chargers,Indianapolis Colts,11.6,Dante Moore,QB,38 106
+25,1,Philadelphia Eagles,Miami Dolphins,11.3,Darian Mensah,QB,33 66
+26,1,Kansas City Chiefs,Miami Dolphins,10.3,Darian Mensah,QB,33 66
+19,1,Carolina Panthers,Pittsburgh Steelers,8.4,Trinidad Chambliss,QB,24 76
+22,1,New York Giants,Minnesota Vikings,8.4,Trinidad Chambliss,QB,28 72
+34,2,Los Angeles Chargers,Arizona Cardinals,7.7,Dante Moore,QB,39 109
+20,1,Dallas Cowboys,Pittsburgh Steelers,6.3,Trinidad Chambliss,QB,24 76
+29,1,Denver Broncos,Arizona Cardinals,6.3,Darian Mensah,QB,39 71
+43,2,Baltimore Ravens,Arizona Cardinals,6.2,Austin Simmons,QB,46 111
+23,1,Cincinnati Bengals,Minnesota Vikings,5.8,Trinidad Chambliss,QB,28 72
+35,2,Tennessee Titans,Indianapolis Colts,5.7,Dante Moore,QB,38 106
+27,1,Detroit Lions,Miami Dolphins,5.6,Darian Mensah,QB,33 66
+30,1,Buffalo Bills,Indianapolis Colts,5.4,Dante Moore,QB,38 80
+42,2,New York Jets,Arizona Cardinals,5.1,Austin Simmons,QB,46 111
+40,2,Tampa Bay Buccaneers,Arizona Cardinals,5.0,Austin Simmons,QB,46 71
+31,1,Tennessee Titans,Indianapolis Colts,4.6,Darian Mensah,QB,38 80
+30,1,Buffalo Bills,Arizona Cardinals,4.5,Dante Moore,QB,39 71
+35,2,Tennessee Titans,Arizona Cardinals,4.5,Dante Moore,QB,39 111
+6,1,Atlanta Falcons,Las Vegas Raiders,4.4,Charlie Becker,WR,14 45 90
+41,2,Philadelphia Eagles,Arizona Cardinals,4.2,Austin Simmons,QB,46 111
+36,2,New Orleans Saints,Indianapolis Colts,3.7,Darian Mensah,QB,38 129
+48,2,Los Angeles Rams,Atlanta Falcons,3.7,Austin Simmons,QB,56 68
+5,1,New Orleans Saints,New York Jets,3.6,Drew Mestemaker,QB,11 12
+25,1,Philadelphia Eagles,Minnesota Vikings,3.6,Trinidad Chambliss,QB,28 72
+47,2,Washington Commanders,Atlanta Falcons,3.5,Austin Simmons,QB,56 68
+29,1,Denver Broncos,Miami Dolphins,3.4,Dante Moore,QB,33 103
+44,2,Dallas Cowboys,Arizona Cardinals,3.1,Austin Simmons,QB,46 111
+25,1,Philadelphia Eagles,Detroit Lions,3.1,Jamari Johnson,TE,27 93
+32,1,San Francisco 49ers,Indianapolis Colts,3.0,Darian Mensah,QB,38 80
+3,1,Tennessee Titans,Philadelphia Eagles,3.0,Leonard Moore,CB,10 25 41
+6,1,Atlanta Falcons,Cleveland Browns,2.8,Dylan Stewart,EDGE,16 17
+36,2,New Orleans Saints,Arizona Cardinals,2.5,Dante Moore,QB,39 111
+8,1,Baltimore Ravens,Las Vegas Raiders,2.5,Charlie Becker,WR,14 45
+22,1,New York Giants,Pittsburgh Steelers,2.4,Trinidad Chambliss,QB,24 89
+22,1,New York Giants,Denver Broncos,2.4,Jamari Johnson,TE,29 60
+21,1,New England Patriots,Pittsburgh Steelers,2.4,Trinidad Chambliss,QB,24 89
+33,2,Miami Dolphins,Indianapolis Colts,2.4,Dante Moore,QB,38 80
+7,1,Arizona Cardinals,Cleveland Browns,2.4,Dylan Stewart,EDGE,16 17
+11,1,New York Jets,New England Patriots,2.3,Chris Cole,LB,21 52 85
+33,2,Miami Dolphins,Arizona Cardinals,2.3,Dante Moore,QB,39 71
+42,2,New York Jets,Los Angeles Rams,2.2,Ryan Coleman-Williams,WR,48 119 155
+25,1,Philadelphia Eagles,Denver Broncos,2.2,Jamari Johnson,TE,29 91
+9,1,Tampa Bay Buccaneers,Las Vegas Raiders,2.1,Charlie Becker,WR,14 45
+23,1,Cincinnati Bengals,Detroit Lions,2.1,Jamari Johnson,TE,27 93
+53,2,Green Bay Packers,Atlanta Falcons,2.1,Clev Lubin,EDGE,56 108
+26,1,Kansas City Chiefs,Minnesota Vikings,2.1,Trinidad Chambliss,QB,28 72
+17,1,Cleveland Browns,Philadelphia Eagles,2.0,Greg Johnson,IOL,25 41
+26,1,Kansas City Chiefs,Denver Broncos,2.0,Jamari Johnson,TE,29 91
+22,1,New York Giants,Detroit Lions,2.0,Jamari Johnson,TE,27 58
+45,2,Las Vegas Raiders,Green Bay Packers,2.0,Cayden Green,IOL,53 98

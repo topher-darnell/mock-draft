@@ -1,135 +1,135 @@
 round,pick,team,from
-1,1,Tennessee Titans,
-1,2,Los Angeles Chargers,
-1,3,Miami Dolphins,
+1,1,Los Angeles Chargers,
+1,2,Miami Dolphins,
+1,3,Tennessee Titans,
 1,4,New York Jets,Indianapolis Colts
-1,5,Arizona Cardinals,
-1,6,Tampa Bay Buccaneers,
-1,7,New Orleans Saints,
-1,8,Atlanta Falcons,
-1,9,Baltimore Ravens,
-1,10,New York Jets,
-1,11,Philadelphia Eagles,
+1,5,New Orleans Saints,
+1,6,Atlanta Falcons,
+1,7,Arizona Cardinals,
+1,8,Baltimore Ravens,
+1,9,Tampa Bay Buccaneers,
+1,10,Philadelphia Eagles,
+1,11,New York Jets,
 1,12,New York Jets,Dallas Cowboys
-1,13,Las Vegas Raiders,
-1,14,Houston Texans,
+1,13,Houston Texans,
+1,14,Las Vegas Raiders,
 1,15,Washington Commanders,
 1,16,Cleveland Browns,
-1,17,Dallas Cowboys,Green Bay Packers
+1,17,Cleveland Browns,Los Angeles Rams
 1,18,Seattle Seahawks,
 1,19,Carolina Panthers,
-1,20,New England Patriots,
-1,21,Pittsburgh Steelers,
-1,22,Cleveland Browns,Los Angeles Rams
-1,23,New York Giants,
-1,24,Kansas City Chiefs,
-1,25,Cincinnati Bengals,
-1,26,Detroit Lions,
-1,27,Denver Broncos,
+1,20,Dallas Cowboys,Green Bay Packers
+1,21,New England Patriots,
+1,22,New York Giants,
+1,23,Cincinnati Bengals,
+1,24,Pittsburgh Steelers,
+1,25,Philadelphia Eagles,Jacksonville Jaguars
+1,26,Kansas City Chiefs,
+1,27,Detroit Lions,
 1,28,Minnesota Vikings,
-1,29,Philadelphia Eagles,Jacksonville Jaguars
-1,30,Tennessee Titans,Chicago Bears
-1,31,San Francisco 49ers,
-1,32,Buffalo Bills,
-2,33,Los Angeles Chargers,
-2,34,Miami Dolphins,
+1,29,Denver Broncos,
+1,30,Buffalo Bills,
+1,31,Tennessee Titans,Chicago Bears
+1,32,San Francisco 49ers,
+2,33,Miami Dolphins,
+2,34,Los Angeles Chargers,
 2,35,Tennessee Titans,
-2,36,Arizona Cardinals,
-2,37,Indianapolis Colts,
-2,38,New Orleans Saints,
-2,39,Atlanta Falcons,
+2,36,New Orleans Saints,
+2,37,Atlanta Falcons,
+2,38,Indianapolis Colts,
+2,39,Arizona Cardinals,
 2,40,Tampa Bay Buccaneers,
-2,41,New York Jets,
-2,42,Baltimore Ravens,
-2,43,Philadelphia Eagles,
-2,44,Las Vegas Raiders,
-2,45,Dallas Cowboys,
+2,41,Philadelphia Eagles,
+2,42,New York Jets,
+2,43,Baltimore Ravens,
+2,44,Dallas Cowboys,
+2,45,Las Vegas Raiders,
 2,46,Arizona Cardinals,Houston Texans
 2,47,Washington Commanders,
-2,48,Green Bay Packers,
+2,48,Los Angeles Rams,
 2,49,Seattle Seahawks,
 2,50,Cleveland Browns,
-2,51,New England Patriots,
-2,52,Carolina Panthers,
-2,53,Los Angeles Rams,
-2,54,Pittsburgh Steelers,
-2,55,New York Giants,
-2,56,Cincinnati Bengals,
-2,57,Detroit Lions,
-2,58,Denver Broncos,
+2,51,Carolina Panthers,
+2,52,New England Patriots,
+2,53,Green Bay Packers,
+2,54,New York Giants,
+2,55,Pittsburgh Steelers,
+2,56,Atlanta Falcons,Jacksonville Jaguars
+2,57,Cincinnati Bengals,
+2,58,Detroit Lions,
 2,59,Minnesota Vikings,
-2,60,Atlanta Falcons,Jacksonville Jaguars
+2,60,Denver Broncos,
 2,61,Kansas City Chiefs,
 2,62,Chicago Bears,
 2,63,Tennessee Titans,Buffalo Bills
 2,64,San Francisco 49ers,
-3,65,Miami Dolphins,
-3,66,Tennessee Titans,
-3,67,Los Angeles Chargers,
-3,68,Indianapolis Colts,
-3,69,Arizona Cardinals,
-3,70,Atlanta Falcons,
-3,71,Tampa Bay Buccaneers,
-3,72,New Orleans Saints,
-3,73,Baltimore Ravens,
-3,74,New York Jets,
-3,75,Minnesota Vikings,Philadelphia Eagles
+3,65,Los Angeles Chargers,
+3,66,Miami Dolphins,
+3,67,Tennessee Titans,
+3,68,Atlanta Falcons,
+3,69,Indianapolis Colts,
+3,70,New Orleans Saints,
+3,71,Arizona Cardinals,
+3,72,Minnesota Vikings,Philadelphia Eagles
+3,73,New York Jets,
+3,74,Baltimore Ravens,
+3,75,Tampa Bay Buccaneers,
 3,76,Pittsburgh Steelers,Dallas Cowboys
-3,77,Las Vegas Raiders,
-3,78,Houston Texans,
+3,77,Houston Texans,
+3,78,Las Vegas Raiders,
 3,79,Washington Commanders,
 3,80,Indianapolis Colts,Seattle Seahawks
 3,81,Cleveland Browns,
-3,82,Green Bay Packers,
+3,82,Kansas City Chiefs,Los Angeles Rams
 3,83,Carolina Panthers,
-3,84,New England Patriots,
-3,85,Pittsburgh Steelers,
-3,86,Kansas City Chiefs,Los Angeles Rams
-3,87,New York Giants,
-3,88,Detroit Lions,
-3,89,Denver Broncos,
+3,84,Green Bay Packers,
+3,85,New England Patriots,
+3,86,New York Giants,
+3,87,Jacksonville Jaguars,
+3,88,Cincinnati Bengals,
+3,89,Pittsburgh Steelers,
 3,90,Las Vegas Raiders,Minnesota Vikings
-3,91,Jacksonville Jaguars,
+3,91,Denver Broncos,
 3,92,Kansas City Chiefs,
-3,93,Cincinnati Bengals,
-3,94,Chicago Bears,
-3,95,San Francisco 49ers,
-3,96,Buffalo Bills,
+3,93,Detroit Lions,
+3,94,Buffalo Bills,
+3,95,Chicago Bears,
+3,96,San Francisco 49ers,
 3,97,Philadelphia Eagles,
 3,98,Green Bay Packers,
 3,99,Cincinnati Bengals,
 3,100,Los Angeles Chargers,
 3,101,Seattle Seahawks,
 3,102,Seattle Seahawks,
-4,103,Tennessee Titans,
+4,103,Miami Dolphins,
 4,104,Los Angeles Chargers,
-4,105,Miami Dolphins,
-4,106,Arizona Cardinals,
-4,107,Indianapolis Colts,
-4,108,Tampa Bay Buccaneers,
-4,109,New Orleans Saints,
-4,110,Atlanta Falcons,
-4,111,New York Jets,
-4,112,Arizona Cardinals,Baltimore Ravens
+4,105,Tennessee Titans,
+4,106,Indianapolis Colts,
+4,107,New Orleans Saints,
+4,108,Atlanta Falcons,
+4,109,Arizona Cardinals,
+4,110,New York Jets,
+4,111,Arizona Cardinals,Baltimore Ravens
+4,112,Tampa Bay Buccaneers,
 4,113,Philadelphia Eagles,
-4,114,Las Vegas Raiders,
-4,115,Green Bay Packers,Dallas Cowboys
+4,114,Green Bay Packers,Dallas Cowboys
+4,115,Las Vegas Raiders,
 4,116,Houston Texans,
 4,117,Washington Commanders,
 4,118,Cleveland Browns,
-4,119,Green Bay Packers,
+4,119,Los Angeles Rams,
 4,120,Cleveland Browns,Seattle Seahawks
-4,121,New England Patriots,
-4,122,Carolina Panthers,
-4,123,Los Angeles Rams,
-4,124,Dallas Cowboys,Pittsburgh Steelers
-4,125,Cleveland Browns,New York Giants
-4,126,Los Angeles Chargers,Denver Broncos
-4,127,Carolina Panthers,Minnesota Vikings
-4,128,Jacksonville Jaguars,
+4,121,Carolina Panthers,
+4,122,New England Patriots,
+4,123,Green Bay Packers,
+4,124,Cleveland Browns,New York Giants
+4,125,Cincinnati Bengals,
+4,126,Dallas Cowboys,Pittsburgh Steelers
+4,127,Jacksonville Jaguars,
+4,128,Los Angeles Chargers,Denver Broncos
 4,129,Indianapolis Colts,Kansas City Chiefs
-4,130,Cincinnati Bengals,
-4,131,Detroit Lions,
+4,130,Detroit Lions,
+4,131,Carolina Panthers,Minnesota Vikings
 4,132,Tennessee Titans,Chicago Bears
 4,133,Buffalo Bills,
 4,134,Indianapolis Colts,San Francisco 49ers
@@ -141,35 +141,35 @@ round,pick,team,from
 5,140,Los Angeles Chargers,
 5,141,Miami Dolphins,
 5,142,Buffalo Bills,Tennessee Titans
-5,143,Indianapolis Colts,
-5,144,Baltimore Ravens,Arizona Cardinals
-5,145,New Orleans Saints,
-5,146,Chicago Bears,Atlanta Falcons
-5,147,Tampa Bay Buccaneers,
-5,148,Philadelphia Eagles,Baltimore Ravens
-5,149,New York Jets,
-5,150,Philadelphia Eagles,
+5,143,New Orleans Saints,
+5,144,Chicago Bears,Atlanta Falcons
+5,145,Indianapolis Colts,
+5,146,Baltimore Ravens,Arizona Cardinals
+5,147,Philadelphia Eagles,Baltimore Ravens
+5,148,Tampa Bay Buccaneers,
+5,149,Philadelphia Eagles,
+5,150,New York Jets,
 5,151,Pittsburgh Steelers,Dallas Cowboys
-5,152,Las Vegas Raiders,
-5,153,Cleveland Browns,Houston Texans
+5,152,Cleveland Browns,Houston Texans
+5,153,Las Vegas Raiders,
 5,154,Washington Commanders,
-5,155,Green Bay Packers,
+5,155,Los Angeles Rams,
 5,156,Seattle Seahawks,
 5,157,Cleveland Browns,
 5,158,Minnesota Vikings,Carolina Panthers
-5,159,Philadelphia Eagles,New England Patriots
-5,160,Miami Dolphins,Pittsburgh Steelers
-5,161,Los Angeles Rams,
-5,162,Minnesota Vikings,New York Giants
-5,163,Minnesota Vikings,
-5,164,Jacksonville Jaguars,
+5,159,Green Bay Packers,
+5,160,Philadelphia Eagles,New England Patriots
+5,161,Minnesota Vikings,New York Giants
+5,162,Miami Dolphins,Pittsburgh Steelers
+5,163,Jacksonville Jaguars,
+5,164,Cincinnati Bengals,
 5,165,Indianapolis Colts,Kansas City Chiefs
-5,166,Cincinnati Bengals,
-5,167,Detroit Lions,
+5,166,Detroit Lions,
+5,167,Minnesota Vikings,
 5,168,Denver Broncos,
-5,169,New England Patriots,Chicago Bears
-5,170,San Francisco 49ers,
-5,171,Buffalo Bills,
+5,169,Buffalo Bills,
+5,170,New England Patriots,Chicago Bears
+5,171,San Francisco 49ers,
 5,172,Green Bay Packers,
 5,173,Green Bay Packers,
 5,174,Indianapolis Colts,
@@ -179,34 +179,34 @@ round,pick,team,from
 5,178,Seattle Seahawks,
 5,179,Baltimore Ravens,
 6,180,Miami Dolphins,
-6,181,Tennessee Titans,
-6,182,New Orleans Saints,Los Angeles Chargers
-6,183,Houston Texans,Arizona Cardinals
+6,181,New Orleans Saints,Los Angeles Chargers
+6,182,Tennessee Titans,
+6,183,Kansas City Chiefs,Atlanta Falcons
 6,184,Buffalo Bills,Indianapolis Colts
-6,185,Kansas City Chiefs,Atlanta Falcons
-6,186,Tampa Bay Buccaneers,
-6,187,New England Patriots,New Orleans Saints
-6,188,Minnesota Vikings,New York Jets
-6,189,Indianapolis Colts,Baltimore Ravens
-6,190,New York Jets,Philadelphia Eagles
-6,191,Las Vegas Raiders,
-6,192,Pittsburgh Steelers,Dallas Cowboys
+6,185,New England Patriots,New Orleans Saints
+6,186,Houston Texans,Arizona Cardinals
+6,187,Tampa Bay Buccaneers,
+6,188,New York Jets,Philadelphia Eagles
+6,189,Minnesota Vikings,New York Jets
+6,190,Indianapolis Colts,Baltimore Ravens
+6,191,Pittsburgh Steelers,Dallas Cowboys
+6,192,Las Vegas Raiders,
 6,193,New England Patriots,Houston Texans
 6,194,Washington Commanders,
 6,195,Los Angeles Chargers,Seattle Seahawks
 6,196,Houston Texans,Cleveland Browns
-6,197,Green Bay Packers,
-6,198,New England Patriots,
-6,199,Carolina Panthers,
-6,200,Los Angeles Rams,
-6,201,Pittsburgh Steelers,
-6,202,New York Giants,
-6,203,New York Giants,Jacksonville Jaguars
-6,204,New York Jets,Kansas City Chiefs
-6,205,Cincinnati Bengals,
-6,206,Detroit Lions,
+6,197,Los Angeles Rams,
+6,198,Carolina Panthers,
+6,199,New England Patriots,
+6,200,Green Bay Packers,
+6,201,New York Giants,
+6,202,New York Giants,Jacksonville Jaguars
+6,203,Cincinnati Bengals,
+6,204,Pittsburgh Steelers,
+6,205,Detroit Lions,
+6,206,New England Patriots,Minnesota Vikings
 6,207,Denver Broncos,
-6,208,New England Patriots,Minnesota Vikings
+6,208,New York Jets,Kansas City Chiefs
 6,209,Chicago Bears,
 6,210,Buffalo Bills,
 6,211,Kansas City Chiefs,San Francisco 49ers
@@ -220,38 +220,38 @@ round,pick,team,from
 6,219,Baltimore Ravens,
 6,220,Indianapolis Colts,
 6,221,Atlanta Falcons,
-7,222,Tennessee Titans,
-7,223,Detroit Lions,Los Angeles Chargers
-7,224,Pittsburgh Steelers,Miami Dolphins
+7,222,Detroit Lions,Los Angeles Chargers
+7,223,Pittsburgh Steelers,Miami Dolphins
+7,224,Tennessee Titans,
 7,225,Kansas City Chiefs,Indianapolis Colts
-7,226,Arizona Cardinals,
-7,227,Tampa Bay Buccaneers,
-7,228,Denver Broncos,New Orleans Saints
-7,229,Atlanta Falcons,
-7,230,Baltimore Ravens,
-7,231,Carolina Panthers,New York Jets
-7,232,New England Patriots,Philadelphia Eagles
+7,226,Denver Broncos,New Orleans Saints
+7,227,Atlanta Falcons,
+7,228,Arizona Cardinals,
+7,229,New England Patriots,Philadelphia Eagles
+7,230,Carolina Panthers,New York Jets
+7,231,Baltimore Ravens,
+7,232,Tampa Bay Buccaneers,
 7,233,Philadelphia Eagles,Dallas Cowboys
-7,234,Buffalo Bills,Las Vegas Raiders
-7,235,Cleveland Browns,Houston Texans
+7,234,Cleveland Browns,Houston Texans
+7,235,Buffalo Bills,Las Vegas Raiders
 7,236,Washington Commanders,
 7,237,Cleveland Browns,
-7,238,Green Bay Packers,
+7,238,Los Angeles Chargers,Los Angeles Rams
 7,239,Seattle Seahawks,
 7,240,Carolina Panthers,
-7,241,Houston Texans,New England Patriots
-7,242,Pittsburgh Steelers,
-7,243,Los Angeles Chargers,Los Angeles Rams
-7,244,Miami Dolphins,New York Giants
-7,245,San Francisco 49ers,Kansas City Chiefs
-7,246,Cincinnati Bengals,
-7,247,Detroit Lions,
+7,241,Green Bay Packers,
+7,242,Houston Texans,New England Patriots
+7,243,Miami Dolphins,New York Giants
+7,244,Cincinnati Bengals,
+7,245,Pittsburgh Steelers,
+7,246,Jacksonville Jaguars,
+7,247,Minnesota Vikings,
 7,248,Denver Broncos,
-7,249,Minnesota Vikings,
-7,250,Jacksonville Jaguars,
-7,251,Chicago Bears,
-7,252,Arizona Cardinals,San Francisco 49ers
-7,253,Indianapolis Colts,Buffalo Bills
+7,249,San Francisco 49ers,Kansas City Chiefs
+7,250,Detroit Lions,
+7,251,Indianapolis Colts,Buffalo Bills
+7,252,Chicago Bears,
+7,253,Arizona Cardinals,San Francisco 49ers
 7,254,Detroit Lions,
 7,255,Miami Dolphins,
 7,256,Kansas City Chiefs,
