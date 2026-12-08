@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "4";
+  const V = "5";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -36,6 +36,7 @@
         ["“Mom?”"],
         ["", "hold"],
         // three years later: Tyrese tells it himself, the words are drawn on the pictures
+        ["3 YEARS LATER", "card"],
         ["", "art"],
         ["", "art"],
         ["", "art"],
@@ -56,23 +57,41 @@
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", `Chapter ${ch.n}: ${ch.title}`);
     el.innerHTML = `<div class="st-stage"></div>
-      <div class="st-bar"><span class="st-prog">${ch.slides.map(() => "<i></i>").join("")}</span><button class="st-skip" type="button">Skip ›</button></div>
-      <div class="st-cap" aria-live="polite"></div><p class="st-hint">Tap to continue</p>`;
+      <div class="st-bar"><button class="st-back" type="button" aria-label="Previous picture">‹</button><span class="st-prog">${ch.slides.map((s, k) => `<i data-go="${k}" title="Go to ${k + 1}"></i>`).join("")}</span><button class="st-skip" type="button">Skip ›</button></div>
+      <div class="st-cap" aria-live="polite"></div><p class="st-hint">Tap or swipe · tap the left side to go back</p>`;
     document.body.appendChild(el);
     document.body.classList.add("st-open");
     P = { ch, el, i: -1, typing: null, done, t0: 0 };
     // preload the first pictures
     ch.slides.slice(0, 3).forEach((s, i) => { const im = new Image(); im.src = src(ch, i); });
     title();
-    el.addEventListener("click", (e) => { if (e.target.closest(".st-skip")) return finish(); next(); });
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".st-skip")) return finish();
+      if (e.target.closest(".st-back")) return back();
+      const d = e.target.closest("[data-go]");
+      if (d) return jump(+d.dataset.go);
+      if (P && P.swiped) { P.swiped = false; return; }
+      if (e.clientX < innerWidth * 0.28 && !e.target.closest(".st-bar")) return back();   // left side of the screen: back
+      next();
+    });
+    // swipe: left for the next picture, right to go back
+    let sx = 0, sy = 0;
+    el.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { P.swiped = true; setTimeout(() => P && (P.swiped = false), 400); if (dx < 0) next(true); else back(); }
+    }, { passive: true });
     el.querySelector(".st-skip").addEventListener("click", finish);
     document.addEventListener("keydown", key);
   }
-  const src = (ch, i) => `${ch.dir}${String(i + 1).padStart(2, "0")}.webp?v=${V}`;
+  // picture number for slide i: text cards (fx "card") have no picture, so they don't count
+  const picNo = (ch, i) => ch.slides.slice(0, i + 1).filter((s) => s[1] !== "card").length;
+  const src = (ch, i) => `${ch.dir}${String(picNo(ch, i)).padStart(2, "0")}.webp?v=${V}`;
   function key(e) {
     if (!P) return;
     if (e.key === "Escape") finish();
     else if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
   }
   function title() {
     const { ch, el } = P;
@@ -81,33 +100,50 @@
     el.querySelector(".st-cap").innerHTML = "";
     P.t0 = Date.now();
   }
-  function next() {
+  function back() {
+    if (!P) return;
+    if (P.typing) { clearInterval(P.typing); P.typing = null; }
+    if (P.state === "end") return show(P.ch.slides.length - 1, true);
+    if (P.i > 0) show(P.i - 1, true);
+    else if (P.i === 0) { P.i = -1; title(); }
+  }
+  function jump(k) { if (!P) return; if (P.typing) { clearInterval(P.typing); P.typing = null; } show(k, true); }
+  function next(force) {
     if (!P) return;
     if (P.typing) { clearInterval(P.typing); P.typing = null; P.capEl.textContent = P.full; return; }   // finish the line first
     if (P.state === "end") return finish();
-    if (Date.now() - P.t0 < 350) return;                         // no double taps through a picture
+    if (!force && Date.now() - P.t0 < 350) return;               // no double taps through a picture
     if (P.i + 1 >= P.ch.slides.length) return endCard();
     show(P.i + 1);
   }
-  function show(i) {
+  function show(i, again) {
     const { ch, el } = P, [cap, fx] = ch.slides[i];
     P.i = i; P.state = "slide"; P.t0 = Date.now();
     const stage = el.querySelector(".st-stage");
+    el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
+    el.classList.remove("art");
+    if (fx === "card") {                                          // a transition card: words on black, no picture
+      stage.innerHTML = `<div class="st-title st-trans"><b>${esc(cap)}</b></div>`;
+      el.querySelector(".st-cap").innerHTML = ""; el.querySelector(".st-cap").classList.add("empty");
+      P.t0 = Date.now() + 500;
+      return;
+    }
     const old = stage.querySelector(".st-img");
     const img = document.createElement("div");
     img.className = `st-img ${fx === "cut" ? "cut" : i % 2 ? "kb-b" : "kb-a"}`;
     img.innerHTML = `<img class="st-bg" src="${src(ch, i)}" alt="" aria-hidden="true"><img class="st-fg" src="${src(ch, i)}" alt="" decoding="async">`;
-    if (fx === "cut") { stage.innerHTML = ""; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); stage.appendChild(img); buzz(); }
+    if (stage.querySelector(".st-trans")) stage.innerHTML = "";
+    if (fx === "cut" && !again) { stage.innerHTML = ""; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); stage.appendChild(img); buzz(); }
     else { stage.querySelector(".st-title") && stage.querySelector(".st-title").remove(); stage.appendChild(img); if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 900); } }
-    if (ch.slides[i + 1]) { const pre = new Image(); pre.src = src(ch, i + 1); }
+    if (ch.slides[i + 1] && ch.slides[i + 1][1] !== "card") { const pre = new Image(); pre.src = src(ch, i + 1); }
     el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
     const capBox = el.querySelector(".st-cap");
     capBox.classList.toggle("empty", !cap);
     el.classList.toggle("art", fx === "art");
-    if (fx === "art") P.t0 = Date.now() + 900;                    // words on the picture: a moment to read before a tap moves on
+    if (fx === "art" && !again) P.t0 = Date.now() + 900;                    // words on the picture: a moment to read before a tap moves on
     capBox.classList.toggle("big", fx === "cut" || /^“/.test(cap));
     capBox.innerHTML = cap ? `<p></p>` : "";
-    if (cap) type(capBox.querySelector("p"), cap, fx === "cut");
+    if (cap) type(capBox.querySelector("p"), cap, fx === "cut" || again);
   }
   function type(p, text, instant) {
     P.capEl = p; P.full = text;

@@ -5136,3 +5136,8 @@ body.st-open { overflow: hidden; }
 .st-create .st-who + .st-who { margin-top: -4px; }
 /* chapter player: words drawn on the picture, no caption bar */
 .st-player.art .st-cap { min-height: 0; padding: 0; height: calc(6px + env(safe-area-inset-bottom)); background: #000; border: 0; }
+/* Story Mode: going back, and transition cards */
+.st-back { flex: none; width: 36px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.45); color: #F6E3C8; font: 900 22px/1 Inter, sans-serif; cursor: pointer; }
+.st-prog i { cursor: pointer; position: relative; }
+.st-prog i::after { content: ""; position: absolute; inset: -10px 0; }
+.st-trans b { font: italic 900 clamp(40px, 11vw, 84px)/1 Inter, sans-serif; letter-spacing: .02em; color: #F2B35E; text-transform: uppercase; animation: stTitle 1.4s ease both; }
