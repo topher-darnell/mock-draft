@@ -3321,6 +3321,16 @@ def home_feature():
           <p class="fx-sub">Free games and the fantasy tools that win leagues. No sign-up.</p>
         </div>
         <div class="fx-grid">
+          <a class="fx-card fx-fr fx-st" href="games/story.html">
+            <span class="fx-st-bg" aria-hidden="true"><img src="games/story/ch1/04.webp?v=1" alt="" width="1600" height="941" loading="lazy"></span>
+            <span class="fx-fr-text">
+              <span class="fx-eye">Story Mode <b class="fx-new">NEW</b></span>
+              <span class="fx-name">Tyrese Omah</span>
+              <span class="fx-line">Chapter 1 is out. Play as #25 from his freshman year at Pohama High, with Coach Robinson watching.</span>
+              <span class="fx-go">Start the story →</span>
+            </span>
+            <span class="fx-st-av" aria-hidden="true"><img src="games/story/tyrese.webp?v=1" alt="" width="395" height="640" loading="lazy"></span>
+          </a>
           <a class="fx-card fx-fr" href="games/franchise.html">
             <span class="fx-fr-text">
               <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
