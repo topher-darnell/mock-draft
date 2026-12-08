@@ -36,7 +36,7 @@ DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "6", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "73"
+CAREER_V = "74"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "54"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -1432,6 +1432,18 @@ def games_pages():
     write("games/college.html", page("games/college.html", "College Career: Recruit to Heisman to NFL Draft · Big Head GM",
           "College Career is a free football game: create a high school recruit, pick your school, win the starting job, chase the Heisman and the national title, then declare for the NFL Draft and go pro.",
           college, nav="games/career.html", scripts=(f"games/schools.js?v={PROCESS_V}", f"games/college.js?v={COLLEGE_V}"), body_class="info-page game-page", og_title="College Career: recruit to Heisman to the NFL"))
+    story = f"""
+    <div class="gm-shell fr-shell st-shell">
+      <div class="gm-top">
+        <div><p class="eyebrow">CAREER MODE · STORY</p><h1 class="gm-title">Story Mode</h1></div>
+        <a class="gm-exit" href="career.html">Career</a>
+      </div>
+      <div id="cc-app"><p class="in-note">Loading…</p></div>
+      <script type="application/json" id="pr-data">{json.dumps(pdata, separators=(",", ":")).replace("</", "<\\/")}</script>
+    </div>"""
+    write("games/story.html", page("games/story.html", "Story Mode: Tyrese Omah · Big Head GM",
+          "Story Mode is a free football story game: play as Tyrese Omah, #25, from his freshman year at Pohama High under Coach Robinson to college and the NFL Draft.",
+          story, nav="games/career.html", scripts=(f"games/story.js?v={STORY_V}", f"games/schools.js?v={PROCESS_V}", f"games/college.js?v={COLLEGE_V}"), body_class="info-page game-page st-page", og_title="Story Mode: Tyrese Omah"))
     write("games/process.html", page("games/process.html", "The Process: College Football Dynasty Game · Big Head GM",
           "The Process is a free college football dynasty game: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.",
           process, nav="games/", scripts=(f"games/saves.js?v={SAVES_V}", f"games/schools.js?v={PROCESS_V}", f"games/process.js?v={PROCESS_V}"), body_class="info-page game-page fr-page", og_title="The Process: college football dynasty"))
@@ -3714,7 +3726,8 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "7"
-COLLEGE_V = "24"
+COLLEGE_V = "25"
+STORY_V = "2"
 
 
 def my_gm_page():
@@ -3870,7 +3883,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
