@@ -3326,7 +3326,7 @@ def home_feature():
             <span class="fx-fr-text">
               <span class="fx-eye">Story Mode <b class="fx-new">NEW</b></span>
               <span class="fx-name">Tyrese Omah</span>
-              <span class="fx-line">Chapter 1 is out. Play as #25 from his freshman year at Pohama High, with Coach Robinson watching.</span>
+              <span class="fx-line">Chapter 1 is out. Play as Tyrese (#25) and Thomas (#6), freshmen at Pohama High under Coach Robinson.</span>
               <span class="fx-go">Start the story →</span>
             </span>
             <span class="fx-st-av" aria-hidden="true"><img src="games/story/tyrese.webp?v=1" alt="" width="395" height="640" loading="lazy"></span>
@@ -3736,8 +3736,8 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "7"
-COLLEGE_V = "25"
-STORY_V = "4"
+COLLEGE_V = "27"
+STORY_V = "5"
 
 
 def my_gm_page():

@@ -35,8 +35,8 @@
 
   // ---------- positions (same styles as the pro Career) ----------
   const POS = {
-    QB: { name: "Quarterback", arch: [["pocket", "Pocket passer", "Accurate, few picks"], ["dual", "Dual threat", "Runs for yards and TDs"], ["gun", "Gunslinger", "Big arm, big plays, more picks"]] },
-    RB: { name: "Running back", arch: [["power", "Power back", "Goal-line TDs"], ["speed", "Speed back", "Big runs"], ["receiving", "Receiving back", "Catches out of the backfield"]] },
+    QB: { name: "Quarterback", arch: [["pocket", "Pocket passer", "Accurate, few picks"], ["dual", "Dual threat", "Runs for yards and TDs"], ["gun", "Gunslinger", "Big arm, big plays, more picks"], ["fg", "Strong-arm field general", "Elite arm, elite football IQ", 1]] },
+    RB: { name: "Running back", arch: [["power", "Power back", "Goal-line TDs"], ["speed", "Speed back", "Big runs"], ["receiving", "Receiving back", "Catches out of the backfield"], ["elusive", "Elusive back", "Breakaway runs, Barry Sanders style", 1]] },
     WR: { name: "Wide receiver", arch: [["deep", "Deep threat", "Big yards per catch"], ["route", "Route runner", "Lots of catches"], ["red", "Red zone target", "Touchdowns"]] },
     TE: { name: "Tight end", arch: [["receiving", "Receiving TE", "A big target"], ["block", "Blocking TE", "Coaches love him"], ["hybrid", "Hybrid", "Bit of both"]] },
     EDGE: { name: "Edge rusher", arch: [["speed", "Speed rusher", "Sacks"], ["power", "Power rusher", "Sacks and stops"], ["stand", "Stand-up rusher", "Sacks and coverage"]] },
@@ -68,8 +68,8 @@
     S: ["Speed", "Man coverage", "Ball skills", "Tackling", "Zone coverage", "Hit power", "Play recognition", "Acceleration"]
   };
   const STYLE_SKILLS = {
-    QB: { pocket: [1, 5, 2, 4, 0, 7, 6, 3], dual: [3, 6, 1, 2, 0, 4, 7, 5], gun: [0, 4, 2, 1, 7, 6, 5, 3] },
-    RB: { power: [1, 6, 4, 2, 0, 7, 5, 3], speed: [0, 5, 2, 4, 1, 3, 6, 7], receiving: [3, 2, 5, 0, 4, 6, 7, 1] },
+    QB: { pocket: [1, 5, 2, 4, 0, 7, 6, 3], dual: [3, 6, 1, 2, 0, 4, 7, 5], gun: [0, 4, 2, 1, 7, 6, 5, 3], fg: [0, 2, 5, 1, 4, 6, 7, 3] },
+    RB: { power: [1, 6, 4, 2, 0, 7, 5, 3], speed: [0, 5, 2, 4, 1, 3, 6, 7], receiving: [3, 2, 5, 0, 4, 6, 7, 1], elusive: [0, 5, 2, 3, 6, 4, 1, 7] },
     WR: { deep: [0, 4, 1, 6, 3, 2, 7, 5], route: [2, 1, 3, 4, 7, 5, 0, 6], red: [1, 5, 6, 3, 2, 0, 7, 4] },
     TE: { receiving: [0, 1, 5, 4, 6, 7, 3, 2], block: [2, 3, 0, 5, 1, 7, 6, 4], hybrid: [0, 2, 1, 3, 5, 4, 6, 7] },
     EDGE: { speed: [0, 4, 2, 6, 3, 1, 5, 7], power: [1, 7, 2, 5, 3, 0, 6, 4], stand: [0, 2, 6, 3, 4, 5, 1, 7] },
@@ -94,6 +94,8 @@
     const order = (STYLE_SKILLS[m.pos] || {})[m.arch] || [0, 1, 2, 3, 4, 5, 6, 7], cap = Array(8).fill(99), w = Array(8).fill(0.125);
     order.forEach((sk, i) => { cap[sk] = ARCH_CAP[i]; w[sk] = ARCH_W[i]; });
     spdCaps(m.pos, cap);
+    if (m.arch === "elusive") { cap[0] = 99; cap[5] = 99; cap[2] = 99; }   // elite speed, acceleration and elusiveness
+    if (m.arch === "fg") { cap[0] = 99; cap[2] = 99; }                     // elite arm and football IQ
     return { cap, w, order };
   }
   const ovrOf = (sk, m) => { const P = skillPlan(m); return clamp(Math.round(sk.reduce((a, v, i) => a + P.w[i] * Math.min(99, v * 99 / P.cap[i]), 0)), 40, 99); };
@@ -492,15 +494,15 @@
       case "QB": {
         if (!st) { L.att = ri(0, 6); L.cmp = Math.round(L.att * 0.6); L.py = L.cmp * ri(7, 11); L.ptd = Math.random() < 0.15 ? 1 : 0; break; }
         L.att = Math.max(14, Math.round(norm(31, 5)));
-        L.cmp = Math.round(L.att * clamp(0.56 + (R - 65) * 0.006 + (a === "pocket" ? 0.03 : 0) + rnd(-0.07, 0.07), 0.42, 0.82));
-        L.py = Math.round(L.cmp * Math.max(6, norm(11.4 + (R - 70) * 0.08 + (a === "gun" ? 1 : 0), 1.6)));
-        L.ptd = pois(1.5 * f + (a === "gun" ? 0.3 : 0)); L.int = pois(a === "gun" ? 0.85 : a === "pocket" ? 0.45 : 0.6);
+        L.cmp = Math.round(L.att * clamp(0.56 + (R - 65) * 0.006 + (a === "pocket" ? 0.03 : a === "fg" ? 0.02 : 0) + rnd(-0.07, 0.07), 0.42, 0.82));
+        L.py = Math.round(L.cmp * Math.max(6, norm(11.4 + (R - 70) * 0.08 + (a === "gun" || a === "fg" ? 1 : 0), 1.6)));
+        L.ptd = pois(1.5 * f + (a === "gun" ? 0.3 : a === "fg" ? 0.3 : 0)); L.int = pois(a === "gun" ? 0.85 : a === "pocket" ? 0.45 : a === "fg" ? 0.5 : 0.6);
         L.car = a === "dual" ? ri(7, 13) : ri(1, 5); L.ry = Math.round(L.car * norm(a === "dual" ? 5.6 * f : 1.5, 2)); L.rtd = pois(a === "dual" ? 0.6 : 0.08);
         break;
       }
       case "RB":
-        L.car = Math.round(Math.max(2, norm(18, 4)) * (st ? 1 : 0.3)); L.ry = Math.round(L.car * norm(4.6 + (f - 1) * 2.4 + (a === "speed" ? 0.45 : 0), 1.4));
-        L.rtd = pois(1.05 * f + (a === "power" ? 0.35 : 0)); L.rec = pois((1.8 + (a === "receiving" ? 1.6 : 0)) * (st ? 1 : 0.3)); L.rcy = Math.round(L.rec * Math.max(2, norm(8, 3))); L.rctd = pois((0.12 + (a === "receiving" ? 0.12 : 0)) * f);
+        L.car = Math.round(Math.max(2, norm(18, 4)) * (st ? 1 : 0.3)); L.ry = Math.round(L.car * norm(4.6 + (f - 1) * 2.4 + (a === "speed" ? 0.45 : a === "elusive" ? 0.7 : 0), a === "elusive" ? 1.9 : 1.4));
+        L.rtd = pois(1.05 * f + (a === "power" ? 0.35 : a === "elusive" ? -0.1 : 0)); L.rec = pois((1.8 + (a === "receiving" ? 1.6 : 0)) * (st ? 1 : 0.3)); L.rcy = Math.round(L.rec * Math.max(2, norm(8, 3))); L.rctd = pois((0.12 + (a === "receiving" ? 0.12 : 0)) * f);
         break;
       case "WR": case "TE": {
         const te = pos === "TE";
@@ -673,6 +675,25 @@
   const HSN = STORY ? 4 : 3;                                         // high school seasons you play
   const HSY = STORY ? ["", "freshman", "sophomore", "junior", "senior"] : ["", "sophomore", "junior", "senior"];
   const inHS = () => C && (C.phase === "hs" || C.phase === "hsoff" || C.phase === "hsdone");
+  // Story Mode follows two boys on the same team. C is the one you're playing as; C.duo.other is the other one.
+  const duo = () => (STORY && C && C.duo && C.duo.other) || null;
+  function swapDuo() { const o = C.duo.other; delete C.duo; o.duo = { other: C }; C = o; }
+  let FORCE = null, LASTRES = null, POQ = null;
+  function poNext(x) {                               // playoff opponents: the same for both boys
+    if (!POQ) return x;
+    if (POQ.rec) { POQ.list.push(Object.assign({}, x)); return x; }
+    return POQ.list.length ? Object.assign({}, POQ.list.shift(), { res: null }) : x;
+  }
+  // play the same high school step for both boys: same opponent, same final score, their own stat lines
+  function duoRun(step) {
+    if (!duo()) return step();
+    POQ = { rec: true, list: [] }; FORCE = null; LASTRES = null;
+    step();
+    const res = LASTRES;
+    swapDuo(); POQ.rec = false; FORCE = res;
+    step();
+    swapDuo(); FORCE = null; POQ = null;
+  }
   const hsYr = () => (C.hs && C.hs.yr) || HSN;                     // saves from before: senior year
   const hsYear = () => C.year - (HSN + 1) + hsYr();
   const stateOf = (H) => (H.state ? `${H.state} state` : "state");                        // the calendar year of this high school season
@@ -707,9 +728,11 @@
     H.tr = clamp(H.tr + rnd(-2, 3), 58, 72); H.games = hsSchedule(H.name.split(" ")[0]); C.last = null;
   }
   function hsGame(g) {
-    const me = C.me, H = C.hs, T = H.tr + (me.rating - 62) * 0.45;
+    const me = C.me, H = C.hs, mate = duo(), T = H.tr + (mate ? ((me.rating - 62) + (mate.me.rating - 62)) * 0.32 : (me.rating - 62) * 0.45);
     let us = Math.max(0, Math.round(norm(28 + (T - g.r) * 0.8 + (g.home ? 2 : -2), 10))), them = Math.max(0, Math.round(norm(24 + (g.r - T) * 0.8, 10)));
     if (us === them) us += 7;
+    if (FORCE) [us, them] = FORCE;
+    LASTRES = [us, them];
     const won = us > them;
     const line = baseLine(me.pos, me.arch, me.rating + 13, true, won);
     if (me.pos2) addTwoWay(line, me.rating2 + 13, won);
@@ -744,7 +767,7 @@
     if (H.wk < 10) {
       H.wk++;
       if (H.wk === 10) {
-        if (H.w >= 7) { H.po.push({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 64 + rnd(0, 6), home: true, kind: "State playoffs: 1st round", res: null }); C.flash = `🏈 ${H.w}-${H.l}: you're in the ${stateOf(H)} playoffs!`; }
+        if (H.w >= 7) { H.po.push(poNext({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 64 + rnd(0, 6), home: true, kind: "State playoffs: 1st round", res: null })); C.flash = `🏈 ${H.w}-${H.l}: you're in the ${stateOf(H)} playoffs!`; }
         else hsFinish();
       }
       return;
@@ -752,7 +775,7 @@
     const rounds = ["State playoffs: 1st round", "State semifinal", "State championship"], i = rounds.indexOf(g.kind);
     if (!won) return hsFinish();
     if (i === 2) { H.title = true; H.score += 6; return hsFinish(); }
-    H.po.push({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null });
+    H.po.push(poNext({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null }));
   }
   function hsFinish() {
     const H = C.hs, me = C.me, gp = H.sea.g || 1, x = ptsMe(H.sea) / gp / (baseOf(me) * 0.8);
@@ -965,8 +988,8 @@
     return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * ART.w / ART.h)}" height="${size}">`;
   }
   function jersey(size, mood, full) {
-    if (STORY) return full ? `<img class="st-av" src="${STORY.avatar}" alt="" width="${Math.round(size * 0.62)}" height="${size}">`
-      : `<span class="cr-head st-head" style="width:${size}px;height:${size}px"><img src="${STORY.head}" alt="" width="${size}" height="${size}"></span>`;
+    if (STORY) { const P = STORY.who(C.me); return full ? `<img class="st-av" src="${P.avatar}" alt="" width="${Math.round(size * 0.62)}" height="${size}">`
+      : `<span class="cr-head st-head" style="width:${size}px;height:${size}px"><img src="${P.head}" alt="" width="${size}" height="${size}"></span>`; }
     const me = C.me, img = me.look && avatar(me.look, mood || "neutral", full ? size * 1.45 : size, !full);
     if (img) return full ? img : `<span class="cr-head" style="width:${size}px;height:${size}px">${img}</span>`;
     return `<span class="cr-jersey" style="--jt:${me.school != null ? SCHOOLS[me.school][4] : "#2a3340"};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px">${esc(me.num)}</span>`;
@@ -1062,16 +1085,12 @@
 
   const yrLabel = () => (inHS() ? `${C.hs.name} · ${HSY[hsYr()][0].toUpperCase() + HSY[hsYr()].slice(1)}` : C.me.school != null ? `${NAME(C.me.school)} · ${yrName(C.me)}` : "Signing day");
   function storyCreate() {
-    if (!ui.f) ui.f = { arch: "", look: Object.assign({}, STORY.look) };
-    const f = ui.f;
-    return `<div class="st-create"><p class="st-eye">CHAPTER 1 · TYRESE OMAH</p>
-      <div class="st-who"><img src="${STORY.avatar}" alt="Tyrese Omah, #25" width="198" height="320">
-        <div><h2 class="st-name">Tyrese Omah</h2><p class="st-sub">#25 · Running back · ${esc(STORY.school)} freshman</p>
-        <p class="st-text">His dad Kenny wore 25 for ${esc(STORY.school.replace(/ High$/, ""))}. Now it's Tyrese's turn, and ${esc(STORY.coach)} is watching.</p></div></div>
-      <h3 class="st-h">What kind of back is he?</h3>
-      <div class="cr-arch st-arch">${POS.RB.arch.map(([k, l, d]) => `<button class="cr-fb${f.arch === k ? " on" : ""}" data-arch="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
-      <p class="fh-msg cc-err" id="cc-msg" hidden></p>
-      <button class="fh-go cr-start st-go" data-act="offers"${f.arch ? "" : " disabled"}>Start his freshman season →</button>
+    const card = (P) => `<div class="st-who"><img src="${P.avatar}" alt="${esc(P.name)}, #${P.num}" width="198" height="320">
+        <div><h2 class="st-name">${esc(P.name)}</h2><p class="st-sub">#${P.num} · ${esc(P.label)} · ${Math.floor(P.ht[0] / 12)}'${P.ht[0] % 12}", ${P.wt[0]} lbs</p><p class="st-text">${esc(P.blurb)}</p></div></div>`;
+    return `<div class="st-create"><p class="st-eye">${esc(STORY.school.toUpperCase())} · FRESHMAN YEAR</p>
+      ${STORY.players.map(card).join("")}
+      <p class="in-note">You play as both of them. Switch between Tyrese and Thomas any time: same team, same games, their own careers.</p>
+      <button class="fh-go cr-start st-go" data-act="offers">Start freshman year →</button>
       <button class="cr-link" data-act="menu">← Story menu</button></div>`;
   }
   function createView() {
@@ -1093,7 +1112,7 @@
       <div class="fr-chips cr-wrap">${Object.keys(POS).map((p) => `<button class="fr-chip${f.pos === p ? " on" : ""}" data-pos="${p}">${p}</button>`).join("")}</div>
       ${TWO[f.pos] ? `<button class="cr-fb cc-two${f.two ? " on" : ""}" data-act="two"><b>${f.two ? "✅" : "➕"} Two-way player: also play ${TWO[f.pos]}</b><span>Stats on both sides of the ball and a shot at more awards. Your skill points are split between two sets of skills, so it's harder.</span></button>` : ""}
       <p class="cr-lab">Style</p>
-      <div class="cr-arch">${POS[f.pos].arch.map(([k, l, d]) => `<button class="cr-fb${f.arch === k ? " on" : ""}" data-arch="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+      <div class="cr-arch">${POS[f.pos].arch.filter((x) => !x[3]).map(([k, l, d]) => `<button class="cr-fb${f.arch === k ? " on" : ""}" data-arch="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
       <label class="cr-lab">Jersey number<input id="cc-num" maxlength="2" inputmode="numeric" value="${esc(f.num)}"></label>
       <p class="cr-lab">Challenge <small class="cc-badgecnt">🏅 ${Object.keys(b).length}/${Object.keys(CH).length} badges</small></p>
       <div class="cr-arch cc-chs"><button class="cr-fb${!f.mode ? " on" : ""}" data-mode=""><b>🏈 Normal career</b><span>Pick your star rating and your school</span></button>${Object.entries(CH).map(([k, c]) => `<button class="cr-fb${f.mode === k ? " on" : ""}" data-mode="${k}"><b>${b[k] ? "🏅 " : ""}${c.n}</b><span>${c.d}</span></button>`).join("")}</div>
@@ -1122,7 +1141,8 @@
         <div class="fh-name"><b>${esc(me.name)}${rkTag()}</b><span>${posLabel(me)} · ${hs ? `${esc(C.hs.name)} · ${starsOf(C.hs.score)}★ recruit` : `${me.school != null ? esc(ABBR(me.school)) + " · " : ""}${C.phase === "season" || C.phase === "post" ? role() + " · " : ""}${yrName(me)}`}</span></div>
         <div class="cr-ovr"><b>${me.rating}</b><span>${me.sp ? `⭐ ${me.sp} pts` : "OVR"}</span></div>
       </div>
-      <p class="cr-status">${status()}</p>
+      <p class="cr-status">${status()}${STORY ? ` · ${STORY.size(C.me, C)}` : ""}</p>
+      ${STORY && duo() ? STORY.switcher(C, duo()) : ""}
       <nav class="fh-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" class="fh-tab${ui.tab === k ? " on" : ""}" data-tab="${k}">${l}${k === "player" && (me.sp >= 1 || pendingAb()) ? "<i>!</i>" : ""}</button>`).join("")}</nav>
     </div>`;
   }
@@ -1502,9 +1522,18 @@
     if (d.buy) { buy(d.buy); saveAll(); return draw(); }
     if (act === "envelope") { C.ceremony = "reveal"; if ((C.lg.heis[0] || {}).me) buzz("SUCCESS"); saveAll(); return draw(true); }
     if (act === "cerdone") { C.ceremony = null; saveAll(); return draw(true); }
-    if (act === "hsplay") { hsPlay(); saveAll(); return draw(true); }
-    if (act === "hssim") { while (C.phase === "hs") hsPlay(); saveAll(); return draw(true); }
-    if (act === "hsnext" && C.phase === "hsoff") { nextHSYear(); C.phase = "hs"; ui.tab = "home"; saveAll(); return draw(true); }
+    if (act === "hsplay") { duoRun(hsPlay); saveAll(); return draw(true); }
+    if (act === "hssim") { while (C.phase === "hs") duoRun(hsPlay); saveAll(); return draw(true); }
+    if (act === "swap" && duo()) { swapDuo(); ui = freshUi({ tab: ui.tab }); saveAll(); return draw(true); }
+    if (act === "hsnext" && C.phase === "hsoff") {
+      nextHSYear(); C.phase = "hs"; ui.tab = "home";
+      const m = duo();
+      if (m && m.phase === "hsoff") {                // the other boy starts the same season: same schedule
+        const H = C.hs, keep = { tr: H.tr, games: H.games.map((g) => ({ o: g.o, r: g.r, home: g.home, res: null })) };
+        swapDuo(); nextHSYear(); C.phase = "hs"; C.hs.tr = keep.tr; C.hs.games = keep.games; swapDuo();
+      }
+      saveAll(); return draw(true);
+    }
     if (act === "signing") {
       C.offers = hsOffers();
       const ch = C.ch && C.ch.id, bama = SCHOOLS.findIndex((x) => x[0] === "Alabama");
@@ -1513,13 +1542,19 @@
       C.phase = "offers"; saveAll(); return draw(true);
     }
     if (act === "offers" && STORY) {
-      const f = ui.f;
-      if (!f.arch) return;
-      C = { v: 1, year: 2026, story: { ch: [1] }, phase: "offers", me: { name: STORY.name, pos: "RB", arch: f.arch, num: STORY.num, stars: 3, look: f.look, rating: START[3] - 9 + ri(-1, 1), yr: 1, hype: 15, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
-      initSkills(C.me);
-      C.me.cash = 0; C.me.sp = 8;
-      C.hs = makeHS(); C.phase = "hs";
-      C.flash = `🏈 Freshman year at ${STORY.school}. ${STORY.coach} gave you number 25.`;
+      const make = (P) => {
+        C = { v: 1, year: 2030, story: { ch: [1] }, phase: "offers", me: { name: P.name, who: P.key, pos: P.pos, arch: P.arch, num: P.num, stars: 3, look: Object.assign({}, P.look), rating: START[3] - P.behind + ri(-1, 1), yr: 1, hype: 15, nil: 0, awards: [], seasons: [], car: blank(), xp: 0, school: null } };
+        initSkills(C.me);
+        C.me.cash = 0; C.me.sp = 8;
+        return C;
+      };
+      const [P1, P2] = STORY.players;
+      const B = make(P2), A = make(P1);
+      A.hs = makeHS(); A.phase = "hs";
+      B.hs = JSON.parse(JSON.stringify(A.hs)); B.phase = "hs";    // same school, same schedule
+      A.flash = `🏈 Freshman year at ${STORY.school}. ${STORY.coach} gave you number ${P1.num}.`;
+      B.flash = `🏈 Freshman year at ${STORY.school}. Number ${P2.num}, quarterback.`;
+      C = A; C.duo = { other: B };
       ui = freshUi(); saveAll(); count("story-start", "Story Mode: new story"); return draw(true);
     }
     if (act === "chapter") { STORY.play(+d.ch || 1, () => draw(true)); return; }
