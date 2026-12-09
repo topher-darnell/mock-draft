@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "10";
+  const V = "11";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -37,12 +37,12 @@
         ["", "hold"],
         // three years later: Tyrese tells it himself, the words are drawn on the pictures
         ["3 YEARS LATER", "card"],
-        ["", "art"],
-        ["", "art"],
-        ["", "art"],
-        ["", "art"],
-        ["", "art"],
-        ["", "art"],
+        ["We just finished the Doomsday Heist.", "art"],
+        ["Dale told me to go do the dishes for some reason, even though I did them this morning.", "art"],
+        ["He had me do dishes this morning, take the trash out, run 2 laps around the field at practice, clean my room, and now do more dishes.", "art"],
+        ["He is a lot harder on me than he is with Thomas. He says because Thomas is QB, he needs “more peace.” Are we playing good cop, bad cop?", "art"],
+        ["Thomas does have peace though. He didn't talk once during the Heist.", "art"],
+        ["I have to buy new cleats before the game next week. Mine literally exploded for some reason. School starts tomorrow, so Dale's making us both go to bed by 9:30.", "art"],
       ],
     },
     {

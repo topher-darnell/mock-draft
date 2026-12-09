@@ -3737,7 +3737,7 @@ def sitemap(paths):
 XP_V = "3"
 PROCESS_V = "7"
 COLLEGE_V = "29"
-STORY_V = "12"
+STORY_V = "13"
 
 
 def my_gm_page():

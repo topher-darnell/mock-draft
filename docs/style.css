@@ -5102,7 +5102,7 @@ body.st-open { overflow: hidden; }
 .st-prog i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.22); }
 .st-prog i.on { background: #E8A04A; }
 .st-skip { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.45); color: #F6E3C8; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
-.st-cap { min-height: 120px; padding: 18px 22px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, #120B0C, #0A0707); border-top: 1px solid #2E1C1E; display: grid; align-content: center; }
+.st-cap { min-height: 120px; padding: 18px 22px calc(30px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, #120B0C, #0A0707); border-top: 1px solid #2E1C1E; display: grid; align-content: center; }
 .st-cap p { margin: 0 auto; max-width: 760px; font: 500 clamp(17px, 4.4vw, 22px)/1.5 Georgia, "Times New Roman", serif; color: #F6E3C8; text-align: center; }
 .st-cap.big p { font: italic 900 clamp(26px, 7vw, 40px)/1.2 Inter, sans-serif; letter-spacing: .02em; color: #fff; }
 .st-cap.empty { background: #000; border-top-color: #000; }
