@@ -5189,3 +5189,20 @@ body.st-open { overflow: hidden; }
 .st-duo b { font: italic 900 18px/1.1 Inter, sans-serif; text-transform: uppercase; color: #F6E3C8; margin-top: 6px; }
 .st-duo span { font-size: 13px; font-weight: 800; color: #E8A04A; }
 .st-soontxt { margin: 0; color: #D9C3A6; font-size: 15px; line-height: 1.5; text-align: center; }
+/* Story Mode: text slides (a chapter without pictures yet) and the signing day screen */
+.st-words { display: grid; gap: 18px; justify-items: center; max-width: 760px; padding: 24px 26px; text-align: center; }
+.st-words span { font: 800 12px/1 Inter, sans-serif; letter-spacing: .3em; color: #E8A04A; }
+.st-words p { margin: 0; font: 500 clamp(21px, 5.6vw, 32px)/1.45 Georgia, "Times New Roman", serif; color: #F6E3C8; }
+.st-player .st-stage:has(.st-words) { background: radial-gradient(90% 70% at 50% 45%, #2A1517, #0A0607 75%); }
+.st-chtxt { width: 112px; height: 63px; border-radius: 9px; display: grid; place-items: center; background: radial-gradient(circle, #4A2226, #1C1416); font: italic 900 30px/1 Inter, sans-serif; color: #E8A04A; }
+.st-sign { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; }
+.st-offer { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: linear-gradient(165deg, #2E1519, #1C1416 70%); border: 1px solid #861F41; }
+.st-offer.uva { background: linear-gradient(165deg, #171C2E, #1C1416 70%); border-color: #3B4A7A; }
+.st-offh { display: flex; align-items: center; gap: 12px; }
+.st-offh > div { display: grid; gap: 2px; }
+.st-offh b { font: italic 900 22px/1.1 Inter, sans-serif; text-transform: uppercase; color: #F6E3C8; }
+.st-offh span { font-size: 13px; font-weight: 700; color: #D9C3A6; }
+.st-choice { display: grid; gap: 10px; }
+.st-choice button { display: grid; gap: 3px; text-align: center; padding: 16px; }
+.st-choice b { font-size: 19px; font-weight: 900; }
+.st-choice small { font-size: 13px; font-weight: 700; opacity: .8; }

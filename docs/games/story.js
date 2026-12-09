@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "8";
+  const V = "9";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -45,6 +45,28 @@
         ["", "art"],
       ],
     },
+    {
+      // Chapter 3: the summer after junior year. Text only until the pictures come in (fx "text": words on a dark screen).
+      n: 3, title: "The Knock", dir: "story/ch3/",
+      slides: [
+        ["Virginia Tech Football scouts went to go watch Tyrese Omah play at Pohama HS championship after seeing his stellar speed on film.", "text"],
+        ["When they watched him play, Tyrese Omah didn’t just blow them away, but so did Thomas Robinson.", "text"],
+        ["Dale got a knock on the door in the summer after the kids’ junior year.", "text"],
+        ["It was very sunny and hot day with the sun melting Tyrese as he mowed the backyard.", "text"],
+        ["Thomas was helping Dale fix the table legs that broke the night before.", "text"],
+        ["“I’ll get it…” said Dale, “Tyrese probably locked himself out again.”", "text"],
+        ["When Dale answered the door, there stood the Head Coach of Virginia Tech Football.", "text"],
+        ["Tyrese and Thomas were very well known in the area, but they were still 3-star recruits.", "text"],
+        ["“Is this the house of Head Coach Dale Robinson?”, said Coach Janklin.", "text"],
+        ["“How you know?”, said Dale.", "text"],
+        ["“This is Coach Janklin of Vir…”", "text"],
+        ["“I know damn well who you are coach.” Dale interrupted.", "text"],
+        ["“Sorry for the surprise show, but I would like to invite Tyrese and Thomas to try out for the Virginia Tech football team after their senior year of school of course.”", "text"],
+        ["“I will also be hosting a workout this weekend. I will leave my card with you.”", "text"],
+        ["Coach Janklin hands Dale his card and details for both Tyrese and Thomas.", "text"],
+        ["Coach Janklin leaves.", "text"],
+      ],
+    },
   ];
 
   // ---------- the chapter player ----------
@@ -63,7 +85,7 @@
     document.body.classList.add("st-open");
     P = { ch, el, i: -1, typing: null, done, t0: 0 };
     // preload the first pictures
-    ch.slides.slice(0, 3).forEach((s, i) => { const im = new Image(); im.src = src(ch, i); });
+    ch.slides.slice(0, 3).forEach((s, i) => { if (!["card", "text"].includes(s[1])) { const im = new Image(); im.src = src(ch, i); } });
     title();
     el.addEventListener("click", (e) => {
       if (e.target.closest(".st-skip")) return finish();
@@ -85,7 +107,7 @@
     document.addEventListener("keydown", key);
   }
   // picture number for slide i: text cards (fx "card") have no picture, so they don't count
-  const picNo = (ch, i) => ch.slides.slice(0, i + 1).filter((s) => s[1] !== "card").length;
+  const picNo = (ch, i) => ch.slides.slice(0, i + 1).filter((s) => s[1] !== "card" && s[1] !== "text").length;
   const src = (ch, i) => `${ch.dir}${String(picNo(ch, i)).padStart(2, "0")}.webp?v=${V}`;
   function key(e) {
     if (!P) return;
@@ -122,6 +144,12 @@
     const stage = el.querySelector(".st-stage");
     el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
     el.classList.remove("art");
+    if (fx === "text") {                                          // no picture yet: the words fill the screen
+      stage.innerHTML = `<div class="st-words"><span>CHAPTER ${ch.n}</span><p></p></div>`;
+      const cb = el.querySelector(".st-cap"); cb.innerHTML = ""; cb.classList.add("empty");
+      type(stage.querySelector(".st-words p"), cap, again);
+      return;
+    }
     if (fx === "card") {                                          // a transition card: words on black, no picture
       stage.innerHTML = `<div class="st-title st-trans"><b>${esc(cap)}</b></div>`;
       el.querySelector(".st-cap").innerHTML = ""; el.querySelector(".st-cap").classList.add("empty");
@@ -141,7 +169,7 @@
       stage.appendChild(img); if (!again) buzz("LIGHT");
     }
     else { stage.querySelector(".st-title") && stage.querySelector(".st-title").remove(); stage.appendChild(img); if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 900); } }
-    if (ch.slides[i + 1] && ch.slides[i + 1][1] !== "card") { const pre = new Image(); pre.src = src(ch, i + 1); }
+    if (ch.slides[i + 1] && !["card", "text"].includes(ch.slides[i + 1][1])) { const pre = new Image(); pre.src = src(ch, i + 1); }
     el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
     const capBox = el.querySelector(".st-cap");
     capBox.classList.toggle("empty", !cap);
@@ -191,7 +219,7 @@
       <button class="${live ? "cr-menub alt" : "fh-go cr-menub st-go"}" data-act="newc">${live ? "➕ Start the story over" : "▶ Begin Chapter 1"}</button>
       ${o.saves ? `<button class="cr-menub alt" data-act="loadopen">📂 Load a saved story (${o.saves})</button>` : ""}
       <h3 class="st-h">Chapters</h3>
-      <ol class="st-chs">${CHAPTERS.map((c) => `<li><button class="st-ch" data-act="chapter" data-ch="${c.n}"><img src="${c.dir}01.webp?v=${V}" alt="" width="160" height="90" loading="lazy"><span><small>CHAPTER ${c.n}</small><b>${esc(c.title)}</b></span><i>▶</i></button></li>`).join("")}
+      <ol class="st-chs">${CHAPTERS.filter((c) => c.n === 1 || (live && live.story && live.story["s" + c.n])).map((c) => `<li><button class="st-ch" data-act="chapter" data-ch="${c.n}">${c.n === 1 ? `<img src="${c.dir}01.webp?v=${V}" alt="" width="160" height="90" loading="lazy">` : `<span class="st-chtxt">${c.n}</span>`}<span><small>CHAPTER ${c.n}</small><b>${esc(c.title)}</b></span><i>▶</i></button></li>`).join("")}
         <li class="st-soon"><span><small>CHAPTER 2</small><b>Coming soon</b></span></li></ol>
       <p class="in-note">Your story saves on this device. Story Mode doesn't touch your College Career saves.</p>
       <a class="cr-link cc-back" href="career.html">← All career modes</a></div>`;
@@ -244,7 +272,7 @@
     soon: SOON, teaser,
     name: "Tyrese Omah", num: "25", school: "Pohama High", town: "Pohama", state: "", coach: "Coach Robinson",
     avatar: PLAYERS[0].avatar, head: PLAYERS[0].head, look: PLAYERS[0].look,
-    players: PLAYERS, who, size, switcher,
+    players: PLAYERS, who, size, switcher, has: (n) => CHAPTERS.some((c) => c.n === n),
     chapters: CHAPTERS, play, menu, strip,
   };
 })();

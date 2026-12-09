@@ -700,7 +700,7 @@
   const TOWNS = ["Riverside", "Oak Hill", "Lincoln", "Central", "Westview", "Eastside", "Pine Ridge", "Valley", "Lakeview", "Northgate", "Southside", "Hillcrest", "Fairview", "Kingston", "Brookfield", "Clearwater", "Mesa Verde", "Red Rock", "Cedar Park", "Summit", "Harbor", "Ironwood", "Bayou", "Canyon"];
   const MASCOTS = ["Eagles", "Tigers", "Wildcats", "Bulldogs", "Panthers", "Knights", "Spartans", "Mustangs", "Rams", "Falcons", "Hornets", "Titans"];
   const STATES = ["Texas", "Florida", "Georgia", "California", "Ohio", "Alabama", "Louisiana", "Pennsylvania", "North Carolina", "Michigan"];
-  const starsOf = (score) => clamp(Math.round(score / 20), 2, 5);
+  const starsOf = (score) => (STORY ? 3 : clamp(Math.round(score / 20), 2, 5));   // Story Mode: Tyrese and Thomas stay 3-star recruits
   // national recruit rank from the recruiting score (5★ is about the top 32, 4★ the top 350, 3★ the top 2,000)
   const RK_PTS = [[25, 4200], [50, 2000], [70, 350], [90, 32], [114, 1]];
   function hsRank(score) {
@@ -745,12 +745,12 @@
     const before = starsOf(H.score);
     H.rkPrev = hsRank(H.score);
     const damp = (STORY ? [0, 0.2, 0.35, 0.6, 1] : [0, 0.35, 0.6, 1])[hsYr()];                         // senior year counts the most
-    H.score = clamp(H.score + ((gr.x - 0.85) * 6 + (won ? 1 : -0.6) + (g.kind ? 1.5 : 0)) * damp, 25, 110);
+    H.score = clamp(H.score + ((gr.x - 0.85) * 6 + (won ? 1 : -0.6) + (g.kind ? 1.5 : 0)) * damp, STORY ? 50 : 25, STORY ? 69 : 110);
     const now = starsOf(H.score);
     if (now !== before) C.flash = now > before ? `⭐ Your recruiting stock is up: you're a ${now}★ recruit now!` : `📉 Scouts cooled off: you're a ${now}★ recruit now.`;
     // offers come in as you play well
     const want = now + (gr.x >= 1.6 ? 1 : 0);
-    if (Math.random() < 0.25 + Math.max(0, gr.x - 0.8) * 0.35) {
+    if (!STORY && Math.random() < 0.25 + Math.max(0, gr.x - 0.8) * 0.35) {
       const pool = SCHOOLS.map((x, i) => i).filter((t) => !H.offers.includes(t) && Math.abs(PR(t) - want) <= 1);
       const t = pool.length ? pick(pool) : null;
       if (t != null) { H.offers.push(t); H.feed.unshift(`🎉 ${NAME(t)} offered you a scholarship!`); }
@@ -1122,7 +1122,24 @@
       <p class="fh-msg cc-err" id="cc-msg" hidden></p>
       <button class="fh-go cr-start" data-act="offers">Start your high school career →</button></div></div>`;
   }
+  function storySignView() {
+    const vt = SCHOOLS.findIndex((x) => x[0] === "Virginia Tech"), uva = SCHOOLS.findIndex((x) => x[0] === "Virginia");
+    const T = STORY.players[0], Q = STORY.players[1];
+    return `<div class="st-sign"><p class="st-eye">SIGNING DAY · ${esc(STORY.school.toUpperCase())}</p>
+      <h2 class="st-name">Where to next?</h2>
+      <div class="st-offer"><div class="st-offh">${badge(vt)}<div><b>Virginia Tech</b><span>Coach Janklin · scholarship offer to both</span></div></div>
+        <div class="st-duo">${[Q, T].map((P) => `<div><img src="${P.avatar}" alt="" width="124" height="200"><b>${esc(P.name)}</b><span>${P.key === "thomas" ? "✍️ Going to Tech" : "Deciding…"}</span></div>`).join("")}</div>
+        <p class="st-text">Thomas already made up his mind: he wants Virginia Tech. Coach Janklin wants them both.</p></div>
+      <div class="st-offer uva"><div class="st-offh">${badge(uva)}<div><b>Virginia</b><span>UVA's coach · scholarship offer to Tyrese</span></div></div>
+        <p class="st-text">Virginia Tech's biggest rival wants Tyrese too. He'd be on his own, and he'd see Thomas every year in the rivalry game.</p></div>
+      <h3 class="st-h">Tyrese's choice</h3>
+      <div class="st-choice">
+        <button class="fh-go st-go" data-ssign="vt"><b>Go to Tech together</b><small>Tyrese and Thomas, both Hokies</small></button>
+        <button class="cr-menub alt" data-ssign="uva"><b>Go my own path</b><small>Tyrese signs with UVA, Thomas goes to Tech</small></button>
+      </div></div>`;
+  }
   function offersView(transfer) {
+    if (STORY && C.ssign) return storySignView();
     const me = C.me;
     return `${transfer ? "" : `<div class="cr-card"><p class="cr-eye">SIGNING DAY · ${me.stars}★ ${esc(POS[me.pos].name.toUpperCase())}${C.hs ? ` · #${fmt(hsRank(C.hs.score))} NATIONALLY` : ""}</p><b>Your scholarship offers</b><p class="in-note">A better program wins more and gets you seen, but you'll have to beat out better players to start.</p></div>`}
       ${transfer ? `<div class="cr-card"><p class="cr-eye">TRANSFER PORTAL</p><b>These schools want you</b><p class="in-note">Pick one, or stay where you are.</p></div>` : ""}
@@ -1238,13 +1255,13 @@
         <p class="cr-line">${esc(seasonText(H.sea))} · ${gp} games</p>
         ${H.aw.length ? `<ul class="cc-awards">${H.aw.map((a) => `<li>🏅 ${esc(a)}</li>`).join("")}</ul>` : ""}
         <p class="cr-up">You started as a ${H.start}★ and finished as a <b>${me.stars}★ recruit</b>: #${fmt(hsRank(H.score))} in the nation, #${posRank(hsRank(H.score), me.pos)} ${esc(me.pos)}.</p></div>
-        <button class="cr-menub" data-act="signing">✍️ Signing day: see your offers →</button>` + histHTML();
+        <button class="cr-menub" data-act="signing">✍️ Signing day${STORY ? "" : ": see your offers"} →</button>` + histHTML();
       return h;
     }
     const g = hsNext(), stNow = starsOf(H.score);
     h += resultCard(C.last) + upBanner();
     if (g) h += `<div class="fh-next"><span>${g.kind ? esc(g.kind.toUpperCase()) : `WEEK ${H.wk + 1} OF 10`} · ${H.w}-${H.l}</span><b>${g.home ? "vs" : "@"} ${esc(g.o)}</b>
-        <p class="cr-nextsub">${HSY[hsYr()][0].toUpperCase() + HSY[hsYr()].slice(1)} year at ${esc(H.name)}${H.state ? ` (${esc(H.state)})` : ""}. Every big game moves your star rating and brings in offers${hsYr() < HSN ? ", and your senior year counts the most" : ""}. Spend skill points in the Player tab any time.</p>
+        <p class="cr-nextsub">${HSY[hsYr()][0].toUpperCase() + HSY[hsYr()].slice(1)} year at ${esc(H.name)}${H.state ? ` (${esc(H.state)})` : ""}. ${STORY ? "Every big game moves your recruiting rank" : `Every big game moves your star rating and brings in offers${hsYr() < HSN ? ", and your senior year counts the most" : ""}`}. Spend skill points in the Player tab any time.</p>
         <button class="fh-go" data-act="hsplay">Play ${g.kind ? "the game" : `week ${H.wk + 1}`}</button>
         <button class="cr-sim" data-act="hssim">Sim the rest of the season</button></div>`;
     const rk = hsRank(H.score), mv = H.rkPrev ? H.rkPrev - rk : 0;
@@ -1526,6 +1543,13 @@
     if (act === "hsplay") { duoRun(hsPlay); saveAll(); return draw(true); }
     if (act === "hssim") { while (C.phase === "hs") duoRun(hsPlay); saveAll(); return draw(true); }
     if (act === "swap" && duo()) { swapDuo(); ui = freshUi({ tab: ui.tab }); saveAll(); return draw(true); }
+    if (act === "hsnext" && C.phase === "hsoff" && STORY && hsYr() === HSN - 1 && !(C.story && C.story.s3) && STORY.has(3)) {
+      const mark = (X) => { X.story = Object.assign(X.story || {}, { s3: 1 }); X.hs.feed = X.hs.feed || []; X.hs.feed.unshift("🏈 Virginia Tech's Coach Janklin came to the house: a tryout invite and a workout this weekend."); };
+      mark(C); if (duo()) mark(duo());
+      C.flash = "📇 Coach Janklin left his card: Virginia Tech wants you both.";
+      saveAll();
+      return STORY.play(3, () => { const nb = document.createElement("button"); nb.dataset.act = "hsnext"; app.appendChild(nb); nb.click(); nb.remove(); });
+    }
     if (act === "hsnext" && C.phase === "hsoff") {
       nextHSYear(); C.phase = "hs"; ui.tab = "home";
       const m = duo();
@@ -1534,6 +1558,25 @@
         swapDuo(); nextHSYear(); C.phase = "hs"; C.hs.tr = keep.tr; C.hs.games = keep.games; swapDuo();
       }
       saveAll(); return draw(true);
+    }
+    if (act === "signing" && STORY) {
+      const m = duo();
+      if (m && m.phase !== "hsdone") { C.flash = `Finish ${m.me.name.split(" ")[0]}'s senior season first.`; return draw(); }
+      C.phase = "offers"; C.offers = []; C.ssign = true; saveAll(); return draw(true);
+    }
+    if (d.ssign) {                                   // Tyrese picks: Virginia Tech with Thomas, or his own path at UVA
+      const vt = SCHOOLS.findIndex((x) => x[0] === "Virginia Tech"), uva = SCHOOLS.findIndex((x) => x[0] === "Virginia");
+      const sign = (X, t) => {
+        const keepC = C; C = X;
+        C.me.school = t; C.me.nil = 12000; C.me.cash = (C.me.cash || 0) + 12000; C.promise = null;
+        delete C.offers; delete C.ssign; C.story = Object.assign(C.story || {}, { path: d.ssign });
+        C.flash = `✍️ ${C.me.name.split(" ")[0]} signed with ${NAME(t)}${t === vt ? " (Coach Janklin)" : ""}!`;
+        newSeason(); C = keepC;
+      };
+      const tyrese = C.me.who === "tyrese" ? C : duo(), thomas = C.me.who === "thomas" ? C : duo();
+      if (thomas) sign(thomas, vt);
+      if (tyrese) sign(tyrese, d.ssign === "uva" ? uva : vt);
+      ui = freshUi(); saveAll(); count("story-sign-" + d.ssign, "Story Mode: signing day"); return draw(true);
     }
     if (act === "signing") {
       C.offers = hsOffers();
