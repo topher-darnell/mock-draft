@@ -5135,7 +5135,8 @@ body.st-open { overflow: hidden; }
 .st-switch i { font-style: normal; font-size: 12px; color: #F2B35E; }
 .st-create .st-who + .st-who { margin-top: -4px; }
 /* chapter player: words drawn on the picture, no caption bar */
-.st-player.art .st-cap { min-height: 0; padding: 0; height: calc(6px + env(safe-area-inset-bottom)); background: #000; border: 0; }
+/* only when a comic panel has no words */
+.st-player.art .st-cap.empty { min-height: 0; padding: 0; height: calc(6px + env(safe-area-inset-bottom)); background: #000; border: 0; }
 /* Story Mode: going back, and transition cards */
 .st-back { flex: none; width: 36px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.45); color: #F6E3C8; font: 900 22px/1 Inter, sans-serif; cursor: pointer; }
 .st-prog i { cursor: pointer; position: relative; }
@@ -5147,7 +5148,7 @@ body.st-open { overflow: hidden; }
 .st-img.comic .st-bg { display: none; }
 .st-img.comic .st-fg { width: calc(100% - 20px); max-height: calc(100% - 20px); height: auto; object-fit: contain; border: 4px solid #fff; border-radius: 4px;
   box-shadow: 8px 8px 0 #000, 0 20px 50px rgba(0,0,0,.6); animation: comicIn .42s cubic-bezier(.2,1.5,.4,1) both; }
-@media (min-aspect-ratio: 4/3) { .st-img.comic .st-fg { width: auto; height: auto; max-width: calc(100% - 60px); max-height: calc(100% - 70px); } }
+@media (min-aspect-ratio: 4/3) { .st-img.comic .st-fg { width: auto; height: auto; max-width: calc(100% - 60px); max-height: calc(100% - 120px); } }
 .st-img.comic.cb .st-fg { animation-name: comicInB; }
 .st-img.comic-out { animation: comicOut .4s ease-in both; }
 @keyframes comicIn { 0% { opacity: 0; transform: translateX(60px) rotate(4deg) scale(1.12); } 60% { opacity: 1; } 100% { transform: rotate(-1deg) scale(1); } }
