@@ -217,3 +217,21 @@ fantasy,football,mock draft,franchise,start sit,trade analyzer,waiver wire,ppr,d
 ```
 
 **Review notes:** none needed (no new permissions or data).
+
+## Version 1.4 (sideways game modes)
+
+Story Mode, Career, College Career, The Process and Franchise get a **↻ Sideways** button. Everything else stays upright, and upright is still the default.
+
+**Build and upload:** in Terminal, in the `ios-app` folder: `bash ship-1.4.sh`. It adds the screen-rotation plugin, builds and uploads.
+
+**App Store Connect:** + next to iOS App → **1.4**, pick build **1.4 (13)** once it finishes processing. Keep the same screenshots.
+
+**What's New in This Version [4000]**
+
+```
+• Play sideways: Story Mode, Career, The Process and Franchise now have a Sideways button. Tap it again to go back upright.
+• Story Mode: swipe or tap the left side to go back a picture, and a fix for pictures getting stuck.
+• New: Story Mode. Play as Tyrese Omah and Thomas Robinson, freshmen at Pohama High.
+```
+
+**Review notes:** none needed (no new permissions or data).
