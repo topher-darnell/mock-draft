@@ -5154,3 +5154,7 @@ body.st-open { overflow: hidden; }
 @keyframes comicInB { 0% { opacity: 0; transform: translateX(-60px) rotate(-4deg) scale(1.12); } 60% { opacity: 1; } 100% { transform: rotate(1deg) scale(1); } }
 @keyframes comicOut { to { opacity: 0; transform: translateX(-80px) rotate(-6deg) scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .st-img.comic .st-fg, .st-img.comic-out { animation: none !important; } }
+/* each picture is its own layer, so the newest one is always on top (BANG! used to stay in front after going back) */
+.st-img { isolation: isolate; z-index: 0; }
+.st-img:last-child { z-index: 1; }
+.st-img.out, .st-img.comic-out { z-index: 0; pointer-events: none; }

@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "7";
+  const V = "8";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -128,7 +128,8 @@
       P.t0 = Date.now() + 500;
       return;
     }
-    const old = stage.querySelector(".st-img");
+    const olds = [...stage.querySelectorAll(".st-img:not(.out):not(.comic-out)")], old = olds[olds.length - 1] || null;
+    olds.slice(0, -1).forEach((o) => o.remove());                // fast taps: only the last picture fades out, older ones go now
     const img = document.createElement("div");
     img.className = `st-img ${fx === "cut" ? "cut" : fx === "art" ? `comic ${i % 2 ? "cb" : "ca"}` : i % 2 ? "kb-b" : "kb-a"}`;
     img.innerHTML = `<img class="st-bg" src="${src(ch, i)}" alt="" aria-hidden="true"><img class="st-fg" src="${src(ch, i)}" alt="" decoding="async">`;
