@@ -1,5 +1,5 @@
 #!/bin/bash
-# Big Head GM 1.4: lets Story Mode, Career, The Process and Franchise turn sideways (the rest of the app stays upright).
+# Big Head GM 1.4: Story Mode, Career, The Process and Franchise turn with the phone (the rest of the app stays upright).
 # Builds and uploads to App Store Connect in one go, no clicking in Xcode.
 # Run:   cd ~/mock-draft/ios-app && bash ship-1.4.sh
 set -e

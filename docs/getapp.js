@@ -85,44 +85,12 @@
   if (native) setUpNative();
   setUpRotate(native ? (cap.Plugins || {}).ScreenOrientation : null);
 
-  // ---------- landscape: Story Mode, Career, College Career, The Process and Franchise can turn sideways ----------
-  // Upright is the default everywhere. In the app (1.4+) the button locks the screen sideways; other pages stay upright.
-  // On a phone browser it can't turn the screen, so it says to turn the phone (the pages fit either way).
+  // ---------- landscape: Story Mode, Career, College Career, The Process and Franchise turn with the phone ----------
+  // Everything else stays upright. In the app (1.4+) this uses the screen-orientation plugin; a phone browser already turns on its own.
   function setUpRotate(SO) {
-    const OK = /\/games\/(story|career|college|process|franchise)\.html/.test(location.pathname), RK = "bhg-orient";
-    const want = () => (store(RK) === "landscape" ? "landscape" : "portrait");
-    const lock = (o) => { try { SO && SO.lock({ orientation: o }); } catch (e) { /* older app */ } };
-    if (!OK) { lock("portrait"); return; }
-    lock(want());
-    const touch = matchMedia("(pointer: coarse)").matches;
-    if (!SO && !touch) return;                                    // desktop: nothing to rotate
-    const draw = () => {
-      const top = document.querySelector(".gm-top");
-      if (!top) return;
-      let b = top.querySelector(".bhg-rotate");
-      if (!b) {
-        b = document.createElement("button");
-        b.type = "button"; b.className = "bhg-rotate";
-        b.addEventListener("click", () => {
-          if (!SO) { toastRotate(); return; }
-          const next = want() === "landscape" ? "portrait" : "landscape";
-          store(RK, next); lock(next); draw(); count("rotate-" + next);
-        });
-        top.appendChild(b);
-      }
-      const land = SO ? want() === "landscape" : innerWidth > innerHeight;
-      b.innerHTML = land ? "↻ Upright" : "↻ Sideways";
-      b.setAttribute("aria-label", land ? "Turn the game upright" : "Turn the game sideways");
-    };
-    function toastRotate() {
-      const land = innerWidth > innerHeight;
-      let el = document.querySelector(".bhg-rotmsg");
-      if (!el) { el = document.createElement("p"); el.className = "bhg-rotmsg"; document.body.appendChild(el); }
-      el.textContent = land ? "Turn your phone upright to go back." : "Turn your phone sideways. (Rotation lock needs to be off.)";
-      el.classList.add("on"); clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove("on"), 2600);
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
-    addEventListener("resize", draw);
+    if (!SO) return;
+    const free = /\/games\/(story|career|college|process|franchise)\.html/.test(location.pathname);
+    try { free ? SO.unlock() : SO.lock({ orientation: "portrait" }); } catch (e) { /* older app */ }
   }
 
   // ---------- the iPhone app (Capacitor): native share, haptics, daily game reminders ----------

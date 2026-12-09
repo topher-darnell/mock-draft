@@ -5160,10 +5160,6 @@ body.st-open { overflow: hidden; }
 .st-img.out, .st-img.comic-out { z-index: 0; pointer-events: none; }
 
 /* ---------- landscape: rotate button and a compact sideways layout for the long game modes ---------- */
-.bhg-rotate { margin-left: auto; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-.gm-top .bhg-rotate + .gm-exit, .gm-top .gm-exit + .bhg-rotate { margin-left: 8px; }
-.bhg-rotmsg { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 500; margin: 0; padding: 12px 16px; border-radius: 14px; background: #1F2732; border: 1px solid var(--accent); color: var(--text); font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; }
-.bhg-rotmsg.on { opacity: 1; transform: translate(-50%, 0); }
 @media (orientation: landscape) and (max-height: 520px) {
   body.game-page .gd-tabs { display: none !important; }                       /* the tab bar eats a third of a sideways phone */
   body.game-page .site-header { padding-top: 4px; padding-bottom: 4px; min-height: 0; }

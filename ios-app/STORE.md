@@ -220,7 +220,7 @@ fantasy,football,mock draft,franchise,start sit,trade analyzer,waiver wire,ppr,d
 
 ## Version 1.4 (sideways game modes)
 
-Story Mode, Career, College Career, The Process and Franchise get a **↻ Sideways** button. Everything else stays upright, and upright is still the default.
+Story Mode, Career, College Career, The Process and Franchise turn sideways when you turn the phone. Everything else stays upright.
 
 **Build and upload:** in Terminal, in the `ios-app` folder: `bash ship-1.4.sh`. It adds the screen-rotation plugin, builds and uploads.
 
@@ -229,7 +229,7 @@ Story Mode, Career, College Career, The Process and Franchise get a **↻ Sidewa
 **What's New in This Version [4000]**
 
 ```
-• Play sideways: Story Mode, Career, The Process and Franchise now have a Sideways button. Tap it again to go back upright.
+• Play sideways: turn your phone in Story Mode, Career, The Process and Franchise.
 • Story Mode: swipe or tap the left side to go back a picture, and a fix for pictures getting stuck.
 • New: Story Mode. Play as Tyrese Omah and Thomas Robinson, freshmen at Pohama High.
 ```
