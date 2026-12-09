@@ -1463,6 +1463,7 @@
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3800);
   }
   function draw(toTop) {
+    if (STORY && STORY.soon) { app.innerHTML = STORY.teaser(); return; }   // Story Mode is "coming soon" (story.js; ?preview opens it)
     const wide = C && !ui.menu && !ui.load && !ui.create && C.phase !== "offers" && (C.me.school != null || C.hs);
     document.body.classList.toggle("cr-wide", !!wide);
     const y = window.scrollY;

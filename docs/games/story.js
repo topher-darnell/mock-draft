@@ -229,7 +229,19 @@
       <button data-act="swap"><img src="${Q.head}" alt="" width="28" height="28">${esc(Q.name.split(" ")[0])} <b>${o.rating}</b>${o.sp ? `<i>⭐${o.sp}</i>` : ""}</button></div>`;
   }
 
+  // ---------- coming soon: the page shows a teaser. Add ?preview to the address to play it anyway. ----------
+  const SOON = !/[?&]preview\b/.test(location.search);
+  function teaser() {
+    return `<div class="st-menu st-teaser">
+      <div class="st-hero"><img src="story/ch1/21.webp?v=${V}" alt="Coach Robinson standing alone at the 50-yard line at night, looking toward the street" width="1600" height="901">
+        <div class="st-herotxt"><span>STORY MODE · COMING SOON</span><b>Tyrese Omah</b><em>Two boys. One coach. One house on Dale Robinson Field.</em></div></div>
+      <div class="st-duo">${PLAYERS.map((P) => `<div><img src="${P.avatar}" alt="" width="124" height="200"><b>${esc(P.name)}</b><span>#${P.num} · ${P.pos}</span></div>`).join("")}</div>
+      <p class="st-soontxt">Play as Tyrese and Thomas from freshman year at Pohama High to college and the NFL. The story is still being written. Check back soon.</p>
+      <a class="fh-go cr-menub st-go" href="career.html">Play Career mode for now →</a></div>`;
+  }
+
   window.BHG_STORY = {
+    soon: SOON, teaser,
     name: "Tyrese Omah", num: "25", school: "Pohama High", town: "Pohama", state: "", coach: "Coach Robinson",
     avatar: PLAYERS[0].avatar, head: PLAYERS[0].head, look: PLAYERS[0].look,
     players: PLAYERS, who, size, switcher,
