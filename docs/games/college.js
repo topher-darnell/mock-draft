@@ -731,10 +731,30 @@
     const me = C.me, H = C.hs, mate = duo(), T = H.tr + (mate ? ((me.rating - 62) + (mate.me.rating - 62)) * 0.32 : (me.rating - 62) * 0.45);
     let us = Math.max(0, Math.round(norm(28 + (T - g.r) * 0.8 + (g.home ? 2 : -2), 10))), them = Math.max(0, Math.round(norm(24 + (g.r - T) * 0.8, 10)));
     if (us === them) us += 7;
+    // Story Mode, freshman year: the boys sit all season, Pohama always reaches the state final (Chapter 2),
+    // and the final picks up at halftime, down 28-6: Tyrese's kickoff-return TD and Thomas's 2-pt pass make it 28-14
+    const fresh = STORY && hsYr() === 1, final1 = fresh && g.kind === "State championship";
+    if (fresh && !FORCE) {
+      if (final1) {
+        us = 14 + Math.max(0, Math.round(norm(15, 7)));         // the spark: a close second half
+        them = 28 + Math.max(0, Math.round(norm(7, 5)));
+        if (us === them) us += 3;
+      } else if ((g.kind || H.l >= 2) && us <= them) [us, them] = [them + Math.round(rnd(3, 10)), us];
+    }
     if (FORCE) [us, them] = FORCE;
     LASTRES = [us, them];
     const won = us > them;
+    if (fresh && !final1) {                                     // on the sideline: practice, no stats
+      g.res = [us, them]; g.line = blank(); g.st = false; g.bench = true; g.gr = null;
+      if (won) H.w++; else H.l++;
+      g.sp = addXP(2); C.last = g;
+      return won;
+    }
     const line = baseLine(me.pos, me.arch, me.rating + 13, true, won);
+    if (final1) {                                               // one half of football
+      for (const k of Object.keys(line)) if (k !== "g" && typeof line[k] === "number") line[k] = Math.round(line[k] * 0.55);
+      g.note = me.pos === "RB" ? "🏃 Took the 2nd-half kickoff all the way back for a touchdown" : "🎯 2-point pass to TE Fred Loosky";
+    }
     if (me.pos2) addTwoWay(line, me.rating2 + 13, won);
     for (const k of ["py", "ry", "rcy", "tkl"]) line[k] = Math.round((line[k] || 0) * 1.1);
     const gr = gradeOf(line);
@@ -775,13 +795,22 @@
     const rounds = ["State playoffs: 1st round", "State semifinal", "State championship"], i = rounds.indexOf(g.kind);
     if (!won) return hsFinish();
     if (i === 2) { H.title = true; H.score += 6; return hsFinish(); }
-    H.po.push(poNext({ o: `${pick(TOWNS)} ${pick(MASCOTS)}`, r: 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null }));
+    const soc = STORY && hsYr() === 1 && i === 1;                 // Story Mode: the freshman final is against Socia County
+    H.po.push(poNext({ o: soc ? "Socia County" : `${pick(TOWNS)} ${pick(MASCOTS)}`, r: soc ? 72 : 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null }));
+  }
+  // Story Mode Chapter 2 plays right before the freshman state final, then the game picks up at halftime
+  const needCh2 = () => STORY && C && C.phase === "hs" && hsYr() === 1 && !(C.story && C.story.s2) && STORY.has(2) && (hsNext() || {}).kind === "State championship";
+  function playCh2() {
+    const mark = (X) => { X.story = Object.assign(X.story || {}, { s2: 1 }); X.hs.feed = X.hs.feed || []; X.hs.feed.unshift("🏆 Down 28-6 at halftime of the state final, Coach finally put Tyrese and Thomas in."); };
+    mark(C); if (duo()) mark(duo());
+    saveAll();
+    return STORY.play(2, () => { duoRun(hsPlay); saveAll(); draw(true); });
   }
   function hsFinish() {
     const H = C.hs, me = C.me, gp = H.sea.g || 1, x = ptsMe(H.sea) / gp / (baseOf(me) * 0.8);
     const aw = [];
     if (H.title) aw.push(H.state ? `${H.state} state champion` : "State champion");
-    if (x >= 1.05) aw.push("All-State");
+    if (x >= 1.05 && !(STORY && hsYr() === 1)) aw.push("All-State");
     if (x >= 1.45 && H.w >= 8 && hsYr() === HSN) { aw.push(H.state ? `${H.state} Mr. Football` : "Mr. Football"); H.score += 4; }
     for (const a of aw) me.awards.push({ y: hsYear(), a: `${a} (HS)` });
     H.aw = aw; H.done = true;
@@ -1184,7 +1213,8 @@
     return `<div class="cr-card cr-res ${won ? "w" : "l"}">
       <p class="cr-eye">${eye}</p>
       <div class="cr-score">${jersey(48, won ? "happy" : "mad")}<b>${won ? "W" : "L"} ${g.res[0]}-${g.res[1]}</b>${g.gr ? `<span class="cr-grade g${g.gr[0]}">${g.gr}</span>` : ""}</div>
-      <p class="cr-line">${g.rs ? "🎽 Redshirting: you practiced all week and watched from the sideline." : `${esc(lineText(g.line))}${g.st ? "" : " (off the bench)"}`}</p>
+      <p class="cr-line">${g.rs ? "🎽 Redshirting: you practiced all week and watched from the sideline." : g.bench ? "🪑 On the sideline: you put in the work at practice but didn't get in." : `${esc(lineText(g.line))}${g.st ? "" : " (off the bench)"}`}</p>
+      ${g.note ? `<p class="cr-line">${esc(g.note)}</p>` : ""}
       ${g.sp ? `<p class="cr-up">⭐ +${g.sp} skill point${g.sp > 1 ? "s" : ""}${g.gdWin ? " · 🎙 Gameday win: +$10K NIL and a Heisman boost" : ""}</p>` : ""}
       ${hmove}
     </div>`;
@@ -1243,7 +1273,8 @@
     if (C.phase === "hsoff") {
       const nx = HSY[hsYr() + 1], rk = hsRank(H.score);
       h += `<div class="cr-card"><p class="cr-eye">${hsYear()} ${HSY[hsYr()].toUpperCase()} SEASON · ${esc(H.name.toUpperCase())}</p><b>${H.w}-${H.l}${H.title ? " · 🏆 State champions" : ""}</b>
-        <p class="cr-line">${esc(seasonText(H.sea))} · ${H.sea.g || 0} games</p>
+        ${STORY && hsYr() === 1 ? (() => { const f = H.po.find((x) => x.kind === "State championship" && x.res); return `<p class="cr-line">🪑 Sat out the season, then played the second half of the state final${f ? ` vs ${esc(f.o)} (${f.res[0] > f.res[1] ? "W" : "L"} ${f.res[0]}-${f.res[1]})` : ""}</p><p class="cr-line">${esc(seasonText(H.sea))}${f && f.note ? ` · ${esc(f.note)}` : ""}</p>`; })()
+          : `<p class="cr-line">${esc(seasonText(H.sea))} · ${H.sea.g || 0} game${H.sea.g === 1 ? "" : "s"}</p>`}
         ${H.aw.length ? `<ul class="cc-awards">${H.aw.map((a) => `<li>🏅 ${esc(a)}</li>`).join("")}</ul>` : ""}
         <p class="cr-up">You're a <b>${me.stars}★ recruit</b>: #${fmt(rk)} in the nation, #${posRank(rk, me.pos)} ${esc(me.pos)} · ${H.offers.length} offer${H.offers.length === 1 ? "" : "s"} · ⭐ +6 skill points from the offseason</p></div>
         ${upBanner()}<button class="cr-menub" data-act="hsnext">🏈 Start your ${nx} year →</button>` + histHTML();
@@ -1381,7 +1412,7 @@
     if (v === "log") {
       if (C.hs && inHS()) {
         const hg = C.hs.games.concat(C.hs.po).filter((x) => x.res);
-        return h + (hg.length ? `<ol class="cr-log">${hg.slice().reverse().map((x) => { const won = x.res[0] > x.res[1]; return `<li class="${won ? "w" : "l"}"><span>${x.kind ? "🏆" : `W${C.hs.games.indexOf(x) + 1}`}</span><b>${x.home ? "vs" : "@"} ${esc(x.o)} <em>${won ? "W" : "L"} ${x.res[0]}-${x.res[1]}</em></b><i>${esc(lineText(x.line))}</i></li>`; }).join("")}</ol>` : `<div class="fh-empty">No games yet.</div>`);
+        return h + (hg.length ? `<ol class="cr-log">${hg.slice().reverse().map((x) => { const won = x.res[0] > x.res[1]; return `<li class="${won ? "w" : "l"}"><span>${x.kind ? "🏆" : `W${C.hs.games.indexOf(x) + 1}`}</span><b>${x.home ? "vs" : "@"} ${esc(x.o)} <em>${won ? "W" : "L"} ${x.res[0]}-${x.res[1]}</em></b><i>${x.bench ? "Didn't play" : esc(lineText(x.line))}</i></li>`; }).join("")}</ol>` : `<div class="fh-empty">No games yet.</div>`);
       }
       const s = C.season, g = s ? s.games.concat(s.post).filter((x) => x.res) : [];
       h += g.length ? `<ol class="cr-log">${g.slice().reverse().map((x) => { const won = x.res[0] > x.res[1]; return `<li class="${won ? "w" : "l"}"><span>${x.kind ? "🏆" : `W${s.games.indexOf(x) + 1}`}</span><b>${x.kind ? esc(x.kind) + " vs" : x.home ? "vs" : "@"} ${esc(ABBR(x.o))} <em>${won ? "W" : "L"} ${x.res[0]}-${x.res[1]}</em></b><i>${esc(lineText(x.line))}</i></li>`; }).join("")}</ol>`
@@ -1540,8 +1571,9 @@
     if (d.buy) { buy(d.buy); saveAll(); return draw(); }
     if (act === "envelope") { C.ceremony = "reveal"; if ((C.lg.heis[0] || {}).me) buzz("SUCCESS"); saveAll(); return draw(true); }
     if (act === "cerdone") { C.ceremony = null; saveAll(); return draw(true); }
+    if ((act === "hsplay" || act === "hssim") && needCh2()) return playCh2();
     if (act === "hsplay") { duoRun(hsPlay); saveAll(); return draw(true); }
-    if (act === "hssim") { while (C.phase === "hs") duoRun(hsPlay); saveAll(); return draw(true); }
+    if (act === "hssim") { while (C.phase === "hs" && !needCh2()) duoRun(hsPlay); if (needCh2()) return playCh2(); saveAll(); return draw(true); }
     if (act === "swap" && duo()) { swapDuo(); ui = freshUi({ tab: ui.tab }); saveAll(); return draw(true); }
     if (act === "hsnext" && C.phase === "hsoff" && STORY && hsYr() === HSN - 1 && !(C.story && C.story.s3) && STORY.has(3)) {
       const mark = (X) => { X.story = Object.assign(X.story || {}, { s3: 1 }); X.hs.feed = X.hs.feed || []; X.hs.feed.unshift("🏈 Virginia Tech's Coach Janklin came to the house: a tryout invite and a workout this weekend."); };

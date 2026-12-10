@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "11";
+  const V = "13";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -43,6 +43,30 @@
         ["He is a lot harder on me than he is with Thomas. He says because Thomas is QB, he needs “more peace.” Are we playing good cop, bad cop?", "art"],
         ["Thomas does have peace though. He didn't talk once during the Heist.", "art"],
         ["I have to buy new cleats before the game next week. Mine literally exploded for some reason. School starts tomorrow, so Dale's making us both go to bed by 9:30.", "art"],
+      ],
+    },
+    {
+      // Chapter 2: the freshman state championship, at halftime. Plays right before that game. Text only until the pictures come in.
+      n: 2, title: "Kick It to 25", dir: "story/ch2/",
+      slides: [
+        ["Thomas and Tyrese were bored sitting on the sideline in the championship game. They were plotting how they would comeback if coach let them play.", "text"],
+        ["Sitting out all season was hard for both Thomas and Tyrese. Though, they both put in the work in practices and coach saw it.", "text"],
+        ["After Socia County scored on the last play to make the score 28-6 at halftime, coach thought he should make a change.", "text"],
+        ["With one QB throwing 3 interceptions and the other injured, coach looked to Thomas.", "text"],
+        ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "text"],
+        ["When Tyrese steps out onto the field, Socia County’s kids were a lot bigger than he imagined.", "text"],
+        ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "text"],
+        ["Tyrese put his head down and looked at his number 25.", "text"],
+        ["When Tyrese searched the crowd, a tear dropped from his eye. He wished his parents were there.", "text"],
+        ["Coach saw Tyrese was surprisingly upright. Not stiff or bent. He could see it in his eyes.", "text"],
+        ["Just like when Kenny was on the field, but this time was different.", "text"],
+        ["Dale could hear the other coach yell, “KICK IT TO 25! KICK IT TO 25!”", "text"],
+        ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "text"],
+        ["He ran to the 20 running behind two blockers. 5 defenders were coming straight towards him. With 2 blocked.", "text"],
+        ["Tyrese spun one and got the other two defenders dancing to the ground.", "text"],
+        ["Before they knew it, Tyrese was at the 40, the 50, the 40, the 20, the 10, touchdown.", "text"],
+        ["Dale told me he never saw someone run that fast in his life.", "text"],
+        ["He sent Thomas out there to go for 2. Thomas threw a perfect pass to our TE Fred Loosky (6’2 230) and caught it to make the score 28-14.", "text"],
       ],
     },
     {
@@ -220,13 +244,14 @@
       ${o.saves ? `<button class="cr-menub alt" data-act="loadopen">📂 Load a saved story (${o.saves})</button>` : ""}
       <h3 class="st-h">Chapters</h3>
       <ol class="st-chs">${CHAPTERS.filter((c) => c.n === 1 || (live && live.story && live.story["s" + c.n])).map((c) => `<li><button class="st-ch" data-act="chapter" data-ch="${c.n}">${c.n === 1 ? `<img src="${c.dir}01.webp?v=${V}" alt="" width="160" height="90" loading="lazy">` : `<span class="st-chtxt">${c.n}</span>`}<span><small>CHAPTER ${c.n}</small><b>${esc(c.title)}</b></span><i>▶</i></button></li>`).join("")}
-        <li class="st-soon"><span><small>CHAPTER 2</small><b>Coming soon</b></span></li></ol>
+        <li class="st-soon"><span><small>CHAPTER 4</small><b>Coming soon</b></span></li></ol>
       <p class="in-note">Your story saves on this device. Story Mode doesn't touch your College Career saves.</p>
       <a class="cr-link cc-back" href="career.html">← All career modes</a></div>`;
   }
-  function strip() {
+  function strip(C) {                                         // the latest chapter this story has reached
+    const got = CHAPTERS.filter((c) => c.n === 1 || (C && C.story && C.story["s" + c.n])), c = got[got.length - 1];
     return `<div class="st-strip"><img src="story/ch1/04.webp?v=${V}" alt="" width="1600" height="941" loading="lazy">
-      <div><small>CHAPTER 1</small><b>Tyrese Omah</b></div><button class="st-replay" data-act="chapter" data-ch="1">▶ Replay</button></div>`;
+      <div><small>CHAPTER ${c.n}</small><b>${esc(c.title)}</b></div><button class="st-replay" data-act="chapter" data-ch="${c.n}">▶ Replay</button></div>`;
   }
 
   // ---------- the two boys ----------
