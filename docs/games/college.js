@@ -726,19 +726,20 @@
   const HSDEPTH = { QB: 2, RB: 2, WR: 4, TE: 2, OL: 5, DL: 4, LB: 3, CB: 3, S: 2, K: 1 };
   const hsKid = (p, cl, H) => ({ p, n: `${pick(FIRST)} ${pick(LAST)}`, cl, r: Math.round(clamp(norm(H.tr - 6 + cl * 3, 3), 45, 78)) });
   function hsRosterNew(H) {
-    const out = [{ p: "TE", n: "Fred Loosky", cl: 1, r: 60, size: "6'2\", 230 lbs", fred: true }];
+    const out = [{ p: "TE", n: "Fred Loosky", cl: 1, r: 85, fred: true }];
     for (const pos of Object.keys(HSDEPTH)) while (out.filter((x) => x.p === pos).length < HSDEPTH[pos]) out.push(hsKid(pos, ri(1, 4), H));
     for (const x of out) if ((x.p === "QB" || x.p === "RB") && !x.fred) { x.cl = Math.max(x.cl, 3); x.r = Math.max(x.r, 62); }   // freshman year: upperclassmen ahead of the boys
     return out;
   }
   function hsRosterAge(H) {                            // a new season: everyone moves up a class and gets better, seniors graduate, freshmen fill in
-    const R = (H.roster || []).filter((x) => x.cl < 4).map((x) => Object.assign({}, x, { cl: x.cl + 1, r: Math.min(85, x.r + ri(2, 5)) }));
+    const R = (H.roster || []).filter((x) => x.cl < 4).map((x) => Object.assign({}, x, { cl: x.cl + 1, r: x.fred ? 85 : Math.min(85, x.r + ri(2, 5)) }));
     for (const pos of Object.keys(HSDEPTH)) while (R.filter((x) => x.p === pos).length < HSDEPTH[pos]) R.push(hsKid(pos, 1, H));
     H.roster = R;
   }
   function hsRoster() {                                // older story saves: build it once, then give the other boy the same one
     const H = C.hs;
     if (!H.roster) { H.roster = hsRosterNew(H); const m = duo(); if (m && m.hs) m.hs.roster = JSON.parse(JSON.stringify(H.roster)); }
+    for (const X of [C, duo()]) if (X && X.hs && X.hs.roster) for (const x of X.hs.roster) if (x.fred) { x.r = 85; delete x.size; }   // Fred Loosky is an 85 all four years
     return H.roster;
   }
   function hsTeamTab() {
@@ -749,7 +750,7 @@
       <h2 class="fr-h2">Roster</h2><div class="cc-roster">${Object.keys(HSDEPTH).map((pos) => {
         const list = R.filter((x) => x.p === pos).slice().sort((a, b) => b.r - a.r), mine = boys.filter((b) => b.p === pos);
         for (const b of mine) list.splice(fr ? list.length : 0, 0, b);
-        return `<div><h3 class="cc-rh">${pos}</h3><ol class="cr-div">${list.map((x) => `<li class="${x.boy ? "me" : ""}"><b>${esc(x.n)}${x.you ? " (you)" : ""} <small>${CL[Math.min(4, x.cl)]}${x.size ? ` · ${esc(x.size)}` : ""}</small></b><em>${x.r}</em></li>`).join("")}</ol></div>`;
+        return `<div><h3 class="cc-rh">${pos}</h3><ol class="cr-div">${list.map((x) => `<li class="${x.boy ? "me" : ""}"><b>${esc(x.n)}${x.you ? " (you)" : ""} <small>${CL[Math.min(4, x.cl)]}</small></b><em>${x.r}</em></li>`).join("")}</ol></div>`;
       }).join("")}</div>`;
     return h;
   }
