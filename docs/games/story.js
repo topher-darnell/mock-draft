@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "17";
+  const V = "19";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -260,7 +260,7 @@
   const PLAYERS = [
     { key: "tyrese", name: "Tyrese Omah", pos: "RB", arch: "elusive", num: "25", label: "Elusive back", behind: 10,
       ht: [63, 69], wt: [100, 195], avatar: `story/tyrese.webp?v=${V}`, head: `story/tyrese-head.webp?v=${V}`,
-      avatar2: `story/tyrese2.webp?v=${V}`, head2: `story/tyrese2-head.webp?v=${V}`,   // his look after Chapter 2
+      avatar2: `story/tyrese2.webp?v=${V}`, head2: `story/tyrese2-head.webp?v=${V}`,   // his look from freshman season on (Pohama jersey)
       blurb: "Small, quiet and fast. His dad Kenny wore 25 for Pohama. Elite speed, acceleration and elusiveness. Not much power yet.",
       look: { skin: 2, top: 0, eyes: 0, brows: 0, mouth: 3, beard: 0, glasses: 0, outfit: 4 } },
     { key: "thomas", name: "Thomas Robinson", pos: "QB", arch: "fg", num: "6", label: "Strong-arm field general", behind: 7,
@@ -270,8 +270,8 @@
       look: { skin: 0, top: 8, eyes: 0, brows: 0, mouth: 0, beard: 0, glasses: 1, outfit: 4 } },
   ];
   const who = (me) => PLAYERS.find((P) => P.key === (me && me.who)) || PLAYERS[0];
-  // the pictures for one boy's save: the new look once Chapter 2 has played
-  const art = (X) => { const P = who(X && X.me), n = X && X.story && X.story.s2; return { avatar: n ? P.avatar2 : P.avatar, head: n ? P.head2 : P.head }; };
+  // the pictures for one boy's save: the Pohama jersey look from the start of freshman season
+  const art = (X) => { const P = who(X && X.me); return { avatar: P.avatar2, head: P.head2 }; };
   // they grow up: freshman to senior in high school, then filling out in college
   function size(me, C) {
     const P = who(me), hs = C.hs && ["hs", "hsoff", "hsdone"].includes(C.phase);

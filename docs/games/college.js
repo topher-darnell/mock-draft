@@ -1214,7 +1214,7 @@
 
   const yrLabel = () => (inHS() ? `${C.hs.name} · ${HSY[hsYr()][0].toUpperCase() + HSY[hsYr()].slice(1)}` : C.me.school != null ? `${NAME(C.me.school)} · ${yrName(C.me)}` : "Signing day");
   function storyCreate() {
-    const card = (P) => `<div class="st-who"><img src="${P.avatar}" alt="${esc(P.name)}, #${P.num}" width="198" height="320">
+    const card = (P) => `<div class="st-who"><img src="${P.avatar2}" alt="${esc(P.name)}, #${P.num}" width="198" height="320">
         <div><h2 class="st-name">${esc(P.name)}</h2><p class="st-sub">#${P.num} · ${esc(P.label)} · ${Math.floor(P.ht[0] / 12)}'${P.ht[0] % 12}", ${P.wt[0]} lbs</p><p class="st-text">${esc(P.blurb)}</p></div></div>`;
     return `<div class="st-create"><p class="st-eye">${esc(STORY.school.toUpperCase())} · FRESHMAN YEAR</p>
       ${STORY.players.map(card).join("")}
