@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "16";
+  const V = "17";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -52,7 +52,7 @@
         ["Thomas and Tyrese were bored sitting on the sideline in the championship game.", "text"],
         ["Sitting out most of the season was tough. They both put in the work in practices and coach noticed.", "text"],
         ["After Socia County scored to make it 28-6 before halftime, coach thought he should make a change.", "text"],
-        ["With their starting QB throwing his third interception on the last play of the half and the other injured, coach looked to Thomas.", "text"],
+        ["With our starting QB throwing his third interception on the last play of the half and the other injured, coach looked to Thomas.", "text"],
         ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "text"],
         ["When Tyrese steps out onto the field, Socia County’s kids were a lot bigger than he imagined.", "text"],
         ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "text"],
