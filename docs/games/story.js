@@ -284,7 +284,7 @@
   }
 
   // ---------- coming soon: the page shows a teaser. Add ?preview to the address to play it anyway. ----------
-  const SOON = !/[?&]preview\b/.test(location.search);
+  const SOON = false;   // Story Mode is live (set back to !/[?&]preview\b/.test(location.search) to show the teaser again)
   function teaser() {
     return `<div class="st-menu st-teaser">
       <div class="st-hero"><img src="story/ch1/21.webp?v=${V}" alt="Coach Robinson standing alone at the 50-yard line at night, looking toward the street" width="1600" height="901">

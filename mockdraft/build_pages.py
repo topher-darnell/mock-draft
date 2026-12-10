@@ -36,7 +36,7 @@ DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "6", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "75"
+CAREER_V = "76"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "55"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -3324,10 +3324,10 @@ def home_feature():
           <a class="fx-card fx-fr fx-st" href="games/story.html">
             <span class="fx-st-bg" aria-hidden="true"><img src="games/story/ch1/04.webp?v=1" alt="" width="1600" height="941" loading="lazy"></span>
             <span class="fx-fr-text">
-              <span class="fx-eye">Story Mode <b class="fx-new">COMING SOON</b></span>
+              <span class="fx-eye">Story Mode <b class="fx-new">NEW</b></span>
               <span class="fx-name">Tyrese Omah</span>
-              <span class="fx-line">Play as Tyrese (#25) and Thomas (#6), freshmen at Pohama High under Coach Robinson. The story is still being written.</span>
-              <span class="fx-go">Take a look →</span>
+              <span class="fx-line">Chapters 1–3 are out. Play as Tyrese (#25) and Thomas (#6), freshmen at Pohama High under Coach Robinson.</span>
+              <span class="fx-go">Start the story →</span>
             </span>
             <span class="fx-st-av" aria-hidden="true"><img src="games/story/tyrese.webp?v=1" alt="" width="395" height="640" loading="lazy"></span>
           </a>
@@ -3737,7 +3737,7 @@ def sitemap(paths):
 XP_V = "3"
 PROCESS_V = "7"
 COLLEGE_V = "31"
-STORY_V = "15"
+STORY_V = "16"
 
 
 def my_gm_page():
