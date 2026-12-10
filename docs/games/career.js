@@ -1061,6 +1061,7 @@
     S.diff = DIFF[f.diff] ? f.diff : "pro";
     if (f.rating) S.me.rating = f.rating;                       // came up through College Career
     if (f.stock) S.stock = f.stock;
+    if (f.storyKey) { S.storyKey = f.storyKey; S.avoid = f.avoid || []; }   // Story Mode: the other boy's draft pick is off limits
     if (f.colAwards) S.me.colAwards = f.colAwards;
     if (f.fam && f.fam.length) S.me.fam = f.fam;
     if (f.colLine) S.me.colLine = f.colLine;
@@ -1079,6 +1080,7 @@
     const stock = m.rating + 6 + (S.stock || 0) + bump + rnd(-3, 3);
     let n = Math.round((79 - stock) / 13 * 224) + 1;
     n = clamp(n, 1, 262);
+    while (S.avoid && S.avoid.includes(n)) n++;      // Story Mode: never the same pick as the other boy
     const undrafted = n > 257;
     const need = TEAMS.map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r + rnd(0, 6)]).sort((a, b) => a[1] - b[1]);
     let team = need[ri(0, 5)][0];
@@ -1093,6 +1095,7 @@
     m.team = team;
     m.draft = undrafted ? { year: S.year, round: 0, pick: 0, team } : { year: S.year, round: Math.ceil(n / 32), pick: n, team };
     m.sal = undrafted ? 0.9 : rookiePay(n); m.yrs = undrafted ? 3 : 4;
+    if (S.storyKey && !undrafted) { try { const t = JSON.parse(localStorage.getItem("bhg-story-picks") || "{}"); t[S.storyKey] = n; localStorage.setItem("bhg-story-picks", JSON.stringify(t)); } catch (e) { /* ignore */ } }
     m.rating = undrafted ? 72 : clamp(Math.round(80 - (n - 1) / 257 * 8 + rnd(-0.6, 0.6)), 72, 80);
     initSkills(m);
     m.xp = 0;

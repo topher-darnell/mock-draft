@@ -694,13 +694,18 @@
   }
 
   // NFL projection: rating + what you won
-  function stockBonus() {
-    const me = C.me, has = (a) => me.awards.filter((x) => x.a === a).length;
+  function stockBonus(me) {
+    me = me || C.me; const has = (a) => me.awards.filter((x) => x.a === a).length;
     return has("Heisman Trophy") * 6 + has("All-American") * 2.5 + has(AWARD[me.pos]) * 2 + has("National champion") * 1;
   }
+  const projScore = (me) => me.rating + stockBonus(me) + (me.pos === "QB" ? 2 : me.pos === "RB" ? -2 : 0);
+  const projRaw = (me) => clamp(Math.round((100 - projScore(me)) / 28 * 224) + 1, 1, 270);
   function projPick() {
-    const s = C.me.rating + stockBonus() + (C.me.pos === "QB" ? 2 : C.me.pos === "RB" ? -2 : 0);
-    return clamp(Math.round((100 - s) / 28 * 224) + 1, 1, 270);
+    const n = projRaw(C.me), o = duo();
+    if (!o || !o.me || o.me.school == null || n > 224 || projRaw(o.me) !== n) return n;
+    // Story Mode: the two boys are never projected at the same pick. The better prospect goes first (a tie goes to the QB).
+    const a = projScore(C.me), b = projScore(o.me);
+    return a > b || (a === b && C.me.pos === "QB") ? n : n + 1;
   }
   const projText = (n) => (n > 224 ? "Undrafted (you could still sign after the draft)" : `Round ${Math.ceil(n / 32)} (around pick ${n})`);
 
@@ -716,6 +721,10 @@
       legend: me.awards.some((x) => x.a === "Heisman Trophy") ? "Heisman winner" : me.awards.some((x) => x.a === "National champion") ? "National champion" : "",
       fam: (C.legacy && C.legacy.fam) || [], colHi: collegeHi(me),
     };
+    if (STORY) {                                       // Story Mode: never the same draft pick as the other boy
+      let taken = {}; try { taken = JSON.parse(localStorage.getItem("bhg-story-picks") || "{}"); } catch (e) { /* ignore */ }
+      f.storyKey = me.who; f.avoid = Object.keys(taken).filter((k) => k !== me.who).map((k) => taken[k]).filter(Boolean);
+    }
     try { localStorage.setItem(HANDOFF, JSON.stringify(f)); } catch (e) { /* ignore */ }
     C.phase = "pro"; saveAll();
     location.href = "career.html?from=college";
@@ -1732,6 +1741,7 @@
       };
       const [P1, P2] = STORY.players;
       const B = make(P2), A = make(P1);
+      try { localStorage.removeItem("bhg-story-picks"); } catch (e) { /* ignore */ }   // a new story: no draft picks taken yet
       A.hs = makeHS(); A.hs.tr = 64; A.hs.roster = hsRosterNew(A.hs); A.phase = "hs";
       B.hs = JSON.parse(JSON.stringify(A.hs)); B.phase = "hs";    // same school, same schedule
       A.flash = `🏈 Freshman year at ${STORY.school}. ${STORY.coach} gave you number ${P1.num}.`;
