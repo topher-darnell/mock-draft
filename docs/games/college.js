@@ -272,7 +272,7 @@
     if (share) { C.lg = JSON.parse(JSON.stringify(share.lg)); C.pr = share.pr.slice(); }
     else C.lg = { tr: SCHOOLS.map((s, i) => 60 + PR(i) * 4 + norm(0, 2.5)), sched: makeSchedule(), rec: SCHOOLS.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), pl: makePlayers(), post: null, heis: null };
     const games = C.lg.sched.map((wk, w) => { const g = wk.find(([a, h]) => a === t || h === t); return { wk: w, o: g[0] === t ? g[1] : g[0], home: g[1] === t, conf: w >= 3 && CONF(t) !== "Independent" && CONF(g[0] === t ? g[1] : g[0]) !== "Independent", res: null, line: null }; });
-    const promised = C.promise === t;
+    const promised = C.promise === t || (STORY && !me.seasons.length);   // Story Mode: both boys start their first college season
     if (promised) C.lg.pl.filter((p) => p.t === t && p.p === me.pos && !p.real).forEach((p, k) => { p.r = Math.min(p.r, me.rating - 2 - k * 2); });
     C.promise = null;
     C.season = { year: C.year, games, wk: 0, w: 0, l: 0, sea: blank(), post: [], postStep: null, confW: false, champ: false, buff: {}, hb: 0, hr: 0 };
@@ -292,10 +292,14 @@
   const teamR = (t) => { const o = duo(), b = inCol(o) && o.me.school === t && o.season.year === C.season.year ? boostOf(o) : 0; return (t === C.me.school ? teamRating() : C.lg.tr[t]) + b; };
   // one league for both boys: every score the first boy's week makes is replayed for the other (keyed by stage and matchup)
   let SREC = null, SREP = null;
+  // Story Mode, the boys' first college season: they start, and it ends with Virginia Tech vs UVA for the national title
+  const firstCol = () => !!(STORY && C && C.me.school != null && !C.me.seasons.length);
+  const vaTeams = () => [SCHOOLS.findIndex((x) => x[0] === "Virginia Tech"), SCHOOLS.findIndex((x) => x[0] === "Virginia")];
   const sKey = (a, h) => `${C.phase === "season" ? "w" + C.season.wk : "p" + (C.lg.post ? C.lg.post.step + C.lg.post.round : "")}|${a}|${h}`;
   function simScore(a, h, neutral) {
     if (SREP && SREP.has(sKey(a, h))) return SREP.get(sKey(a, h)).slice();
-    const r = simScore0(a, h, neutral);
+    let r = simScore0(a, h, neutral);
+    if (firstCol()) { const V = vaTeams(), fa = V.includes(a), fh = V.includes(h); if (fa !== fh && (fa ? r[0] < r[1] : r[1] < r[0])) r = [r[1], r[0]]; }   // Tech and UVA beat everyone else
     if (SREC) { SREC.set(sKey(a, h), r.slice()); SREC.set(sKey(h, a), [r[1], r[0]]); }   // neutral sites: either team order finds it
     return r;
   }
@@ -491,6 +495,7 @@
       const order = topTeams(), field = new Set(P.champs);
       for (const t of order) { if (field.size >= 12) break; field.add(t); }
       P.seeds = order.filter((t) => field.has(t)).slice(0, 12);
+      if (firstCol()) { const two = vaTeams().sort((x, y) => power(y) - power(x)); P.seeds = two.concat(P.seeds.filter((t) => !two.includes(t))).slice(0, 12); }   // the 1 and 2 seeds: opposite halves, so they meet in the final
       P.step = "playoff";
       const seed = P.seeds.indexOf(me);
       if (seed >= 0) C.flash = seed < 4 ? `🎉 You're in the playoff as the #${seed + 1} seed with a first-round bye!` : `🎉 You're in the 12-team playoff as the #${seed + 1} seed!`;
@@ -1331,7 +1336,7 @@
       ${c ? `<h2 class="fr-h2">${esc(c)}</h2><ol class="cr-div">${confTable(c).slice(0, 8).map((t) => `<li class="${t === me.school ? "me" : ""}"><b>${esc(rk(t))}${esc(NAME(t))}</b><em>${R[t].cw}-${R[t].cl} · ${R[t].w}-${R[t].l}</em></li>`).join("")}</ol>` : ""}`;
   }
   // one redshirt a career: sit (up to week 4 you can still change your mind) and keep the year of eligibility
-  const canRS = () => C.phase === "season" && !C.me.rsUsed && C.season.wk <= 4;
+  const canRS = () => C.phase === "season" && !C.me.rsUsed && C.season.wk <= 4 && !firstCol();
   function redshirtHTML() {
     const s = C.season;
     if (s.rs) return `<div class="cc-dc cc-rs"><p>🎽 You're redshirting this year. You practice and earn skill points, but you don't play, and this year doesn't count. You'll still have 4 years to play.</p>${canRS() ? `<button class="cr-link" data-act="unrs">Cancel the redshirt and play</button>` : ""}</div>`;
