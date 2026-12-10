@@ -266,10 +266,11 @@
   const FIRST = ["Jalen", "Marcus", "Tyler", "Caleb", "Jordan", "Malik", "Trey", "DeShawn", "Brody", "Cole", "Isaiah", "Xavier", "Kendrick", "Cam", "Drew", "Elijah", "Jaylen", "Bryce", "Kyler", "Darius", "Andre", "Devin", "Mason", "Carter", "Ty", "Jace", "Micah", "Zion", "Nico", "Luke", "Garrett", "Kobe", "Amari", "Javon", "Dante", "Colby", "Keon", "Roman", "Tate", "Landon", "Josiah", "Chase", "Eli", "Grant", "Kai", "Lamar", "Nate"];
   const LAST = ["Johnson", "Williams", "Carter", "Brooks", "Mitchell", "Hayes", "Coleman", "Reed", "Bennett", "Holloway", "Pruitt", "McCoy", "Dawson", "Fields", "Grimes", "Jennings", "Kirkland", "Lockett", "Mosley", "Nash", "Pittman", "Rhodes", "Sutton", "Tatum", "Vance", "Whitfield", "Yates", "Barrow", "Crowder", "Dupree", "Ellison", "Gaines", "Harper", "Knox", "Langston", "Merritt", "Norwood", "Polk", "Ransom", "Stokes", "Underwood", "Wilder", "Bridges", "Cobb", "Darby", "Ferrell", "Hardin", "Ingram", "Kemp", "Lyons"];
 
-  function newSeason() {
+  function newSeason(share) {
     const me = C.me, t = me.school;
     C.pr = C.pr || SCHOOLS.map((s) => s[3]);
-    C.lg = { tr: SCHOOLS.map((s, i) => 60 + PR(i) * 4 + norm(0, 2.5)), sched: makeSchedule(), rec: SCHOOLS.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), pl: makePlayers(), post: null, heis: null };
+    if (share) { C.lg = JSON.parse(JSON.stringify(share.lg)); C.pr = share.pr.slice(); }
+    else C.lg = { tr: SCHOOLS.map((s, i) => 60 + PR(i) * 4 + norm(0, 2.5)), sched: makeSchedule(), rec: SCHOOLS.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, pf: 0, pa: 0 })), pl: makePlayers(), post: null, heis: null };
     const games = C.lg.sched.map((wk, w) => { const g = wk.find(([a, h]) => a === t || h === t); return { wk: w, o: g[0] === t ? g[1] : g[0], home: g[1] === t, conf: w >= 3 && CONF(t) !== "Independent" && CONF(g[0] === t ? g[1] : g[0]) !== "Independent", res: null, line: null }; });
     const promised = C.promise === t;
     if (promised) C.lg.pl.filter((p) => p.t === t && p.p === me.pos && !p.real).forEach((p, k) => { p.r = Math.min(p.r, me.rating - 2 - k * 2); });
@@ -285,8 +286,20 @@
     const vs = C.season && C.season.dc ? C.season.dc.r : startLine(t);
     return base + (starter() ? (me.rating - vs) * (me.pos === "QB" ? 0.45 : 0.18) + (me.pos === "QB" ? 1.5 : 0.5) + (has("team") ? 1.6 : 0) : 0);
   }
-  const teamR = (t) => (t === C.me.school ? teamRating() : C.lg.tr[t]);
+  // Story Mode in college: the other boy lifts his team too (same school or not)
+  const inCol = (X) => X && X.me && X.me.school != null && X.season && (X.phase === "season" || X.phase === "post");
+  function boostOf(X) { const keep = C; C = X; const r = teamRating() - C.lg.tr[C.me.school]; C = keep; return r; }
+  const teamR = (t) => { const o = duo(), b = inCol(o) && o.me.school === t && o.season.year === C.season.year ? boostOf(o) : 0; return (t === C.me.school ? teamRating() : C.lg.tr[t]) + b; };
+  // one league for both boys: every score the first boy's week makes is replayed for the other (keyed by stage and matchup)
+  let SREC = null, SREP = null;
+  const sKey = (a, h) => `${C.phase === "season" ? "w" + C.season.wk : "p" + (C.lg.post ? C.lg.post.step + C.lg.post.round : "")}|${a}|${h}`;
   function simScore(a, h, neutral) {
+    if (SREP && SREP.has(sKey(a, h))) return SREP.get(sKey(a, h)).slice();
+    const r = simScore0(a, h, neutral);
+    if (SREC) { SREC.set(sKey(a, h), r.slice()); SREC.set(sKey(h, a), [r[1], r[0]]); }   // neutral sites: either team order finds it
+    return r;
+  }
+  function simScore0(a, h, neutral) {
     const A = teamR(a), H = teamR(h), e = neutral ? 0 : 1.5;
     let sa = Math.max(0, Math.round(norm(27 + (A - H) * 0.65 - e, 8.5))), sh = Math.max(0, Math.round(norm(27 + (H - A) * 0.65 + e, 8.5)));
     const snap = (x) => (x === 1 ? 0 : x === 4 || x === 5 ? 3 : x); sa = snap(sa); sh = snap(sh);
@@ -301,11 +314,13 @@
   }
   // the stars on every other team put up numbers too (leaders and the Heisman race)
   function npcGame(t, won) {
-    const me = C.me, mineSits = t === me.school && starter();
-    let skipped = false; const seenWR = {};
+    const me = C.me, mineSits = t === me.school && starter(), o = duo();
+    const oSits = inCol(o) && o.me.school === t && !o.season.rs && (o.season.dc ? o.season.dc.won : true);
+    let skipped = false, oSkipped = false; const seenWR = {};
     for (const p of C.lg.pl) {
       if (p.t !== t) continue;
       if (mineSits && p.p === me.pos && !skipped && (!C.season.dc || p.n === C.season.dc.n)) { skipped = true; continue; }
+      if (oSits && p.p === o.me.pos && !oSkipped && (!o.season.dc || p.n === o.season.dc.n)) { oSkipped = true; continue; }
       if (Math.random() < 0.06) continue;
       const L = baseLine(p.p, p.a, p.r, true, won);
       if (p.p === "WR" && seenWR[t]) { L.rec = Math.round(L.rec * 0.7); L.rcy = Math.round(L.rcy * 0.7); L.rctd = Math.round(L.rctd * 0.7); }
@@ -373,6 +388,32 @@
     if (s.wk >= 12) startPost();
   }
 
+  // ---------- Story Mode: both boys in college, one league ----------
+  const colSync = () => { const o = duo(); return !!(inCol(C) && inCol(o) && o.season.year === C.season.year && o.phase === C.phase && o.season.wk === C.season.wk && JSON.stringify(o.lg.post && [o.lg.post.step, o.lg.post.round]) === JSON.stringify(C.lg.post && [C.lg.post.step, C.lg.post.round])); };
+  function heisMe(X) { for (const x of (X.lg.heis || [])) x.me = x.n === X.me.name; }
+  function duoCol(step) {
+    if (!colSync()) return step();
+    const before = JSON.stringify(C.lg), wasCcg = C.lg.post && C.lg.post.step === "ccg";
+    const rec = new Map(); SREC = rec;
+    try { step(); } finally { SREC = null; }
+    swapDuo();
+    try { C.lg = JSON.parse(before); SREP = rec; step(); }
+    finally { SREP = null; C.lg = JSON.parse(JSON.stringify(C.duo.other.lg)); swapDuo(); }   // same league numbers for both, and never left swapped
+    if (wasCcg) {                                                   // the Heisman finalists, with both boys' final numbers
+      const race = heismanRace(), o = duo();
+      C.lg.heis = race.slice(0, 4).map((r) => ({ n: r.n, t: r.t, p: r.p }));
+      o.lg.heis = JSON.parse(JSON.stringify(C.lg.heis));
+      for (const X of [C, o]) { heisMe(X); X.ceremony = X.lg.heis.some((x) => x.me) ? "invite" : null; }
+    } else heisMe(duo());
+  }
+  function aliveOf(X) {
+    const keep = C; C = X;
+    const P = C.lg.post, m = C.me.school;
+    const r = C.phase === "post" && P && (P.step === "ccg" || myPostGame() || (P.step === "playoff" && P.seeds.includes(m) && !P.rounds.some((r) => r.some((x) => (x[0] === m && x[2] < x[3]) || (x[1] === m && x[3] < x[2])))));
+    C = keep; return !!r;
+  }
+  function startNext(share) { if (!lastRS()) C.me.yr++; C.year++; newSeason(share); C.last = null; }
+
   // ---------- rankings, standings, the Heisman race ----------
   function power(t) {
     const r = C.lg.rec[t], g = r.w + r.l, R = C.lg.tr[t];
@@ -402,6 +443,8 @@
     const score = (st, p, t) => points(st, p) * HW[p] + R[t].w * 13;
     const rows = C.lg.pl.filter((p) => p.st.g).map((p) => ({ n: p.n, t: p.t, p: p.p, v: score(p.st, p.p, p.t), st: p.st }));
     if (C.season.sea.g) rows.push({ n: me.name, t: me.school, p: me.pos, v: (score(C.season.sea, me.pos, me.school) + (C.season.hb || 0)) * (C.season.buff && C.season.buff.hype ? 1.12 : 1), st: C.season.sea, me: true });
+    const o = duo(), os = o && o.season;
+    if (inCol(o) && os.year === C.season.year && os.sea.g) rows.push({ n: o.me.name, t: o.me.school, p: o.me.pos, v: (score(os.sea, o.me.pos, o.me.school) + (os.hb || 0)) * (os.buff && os.buff.hype ? 1.12 : 1), st: os.sea });
     return rows.sort((a, b) => b.v - a.v);
   }
   const KEY = { QB: ["py", "ptd", "int", "ry"], RB: ["ry", "rtd", "rec", "rcy"], WR: ["rcy", "rec", "rctd"], TE: ["rcy", "rec", "rctd"], EDGE: ["sck", "tkl", "ff"], IDL: ["sck", "tkl", "ff"], LB: ["tkl", "sck", "dint", "pbu"], CB: ["dint", "pbu", "tkl"], S: ["tkl", "dint", "pbu"] };
@@ -409,6 +452,8 @@
   function leaders(k) {
     const me = C.me, rows = C.lg.pl.map((p) => ({ n: p.n, t: p.t, p: p.p, v: p.st[k] || 0 }));
     rows.push({ n: me.name, t: me.school, p: me.pos, v: C.season.sea[k] || 0, me: true });
+    const o = duo();
+    if (inCol(o) && o.season.year === C.season.year) rows.push({ n: o.me.name, t: o.me.school, p: o.me.pos, v: o.season.sea[k] || 0 });
     return rows.sort((a, b) => b.v - a.v);
   }
   function heisLine(st, p) {
@@ -449,7 +494,7 @@
       P.step = "playoff";
       const seed = P.seeds.indexOf(me);
       if (seed >= 0) C.flash = seed < 4 ? `🎉 You're in the playoff as the #${seed + 1} seed with a first-round bye!` : `🎉 You're in the 12-team playoff as the #${seed + 1} seed!`;
-      else if (s.w >= 6) { const near = topTeams().filter((t) => t !== me && !P.seeds.includes(t) && C.lg.rec[t].w >= 6).sort((a, b) => Math.abs(power(a) - power(me)) - Math.abs(power(b) - power(me)))[0]; s.bowl = { kind: pick(["Citrus Bowl", "Gator Bowl", "Alamo Bowl", "Holiday Bowl", "Music City Bowl", "Las Vegas Bowl", "Pop-Tarts Bowl", "Liberty Bowl", "Sun Bowl"]), o: near, neutral: true, res: null }; }
+      else if (s.w >= 6) { const near = topTeams().filter((t) => t !== me && !P.seeds.includes(t) && C.lg.rec[t].w >= 6).sort((a, b) => Math.abs(power(a) - power(me)) - Math.abs(power(b) - power(me)))[0]; s.bowl = { kind: ["Citrus Bowl", "Gator Bowl", "Alamo Bowl", "Holiday Bowl", "Music City Bowl", "Las Vegas Bowl", "Pop-Tarts Bowl", "Liberty Bowl", "Sun Bowl"][(me * 7 + C.year) % 9], o: near, neutral: true, res: null }; }
       setNext();
       return;
     }
@@ -841,6 +886,16 @@
     saveAll();
     return STORY.play(2, () => { duoRun(hsPlay); saveAll(); draw(true); });
   }
+  function spTo(m, target) {                          // fewest skill points to reach an overall (the same picks Auto upgrade makes)
+    const P = skillPlan(m), SK = m.skills.slice(); let n = 0;
+    for (let k = 0; k < 3000 && ovrOf(SK, m) < target; k++) {
+      let best = -1, val = 0;
+      SK.forEach((v, i) => { if (v < P.cap[i]) { const g = (P.w[i] * 99 / P.cap[i]) / skillCost(v); if (g > val) { val = g; best = i; } } });
+      if (best < 0) break;
+      n += skillCost(SK[best]); SK[best]++;
+    }
+    return n;
+  }
   function hsFinish() {
     const H = C.hs, me = C.me, gp = H.sea.g || 1, x = ptsMe(H.sea) / gp / (baseOf(me) * 0.8);
     const aw = [];
@@ -854,6 +909,11 @@
     add(H.car, H.sea);
     me.stars = starsOf(H.score); me.hsRank = hsRank(H.score);
     me.sp = (me.sp || 0) + (hsYr() < HSN ? 6 : 12);
+    if (STORY && hsYr() === 1 && H.title) {          // Story Mode: the freshman state title earns enough points to reach 78 overall
+      const need = spTo(me, 78);
+      if (need > me.sp) me.sp = need;
+      C.flash = `🏆 State champions! ${me.name.split(" ")[0]} has ${me.sp} skill points: enough to reach a 78 overall. Spend them in the Player tab.`;
+    }
     C.phase = hsYr() < HSN ? "hsoff" : "hsdone";
   }
   function hsOffers() {
@@ -1595,7 +1655,10 @@
       if (C.phase === "portal") { C.flash = `🔁 You transferred to ${NAME(x.t)}.`; if (!lastRS()) me.yr++; C.year++; }
       else C.flash = `✍️ You signed with ${NAME(x.t)}!`;
       me.school = x.t; me.nil = (me.nil || 0) + x.nil; C.promise = x.start ? x.t : null; me.cash = (me.cash || 0) + x.nil;
-      delete C.offers; newSeason(); ui = freshUi(); saveAll(); return draw(true);
+      const o = STORY && duo(), share = inCol(o) && o.season.year === C.year && o.phase === "season" && o.season.wk === 0 ? { lg: o.lg, pr: o.pr } : null;
+      delete C.offers; newSeason(share);
+      if (o && o.me.school != null && o.phase === "off" && o.year === C.year - 1) { const sh = { lg: C.lg, pr: C.pr }; swapDuo(); startNext(sh); swapDuo(); }   // the other boy's next season starts in the same league
+      ui = freshUi(); saveAll(); return draw(true);
     }
     if (act === "menu") { ui = freshUi({ menu: true }); return draw(true); }
     if (act === "storyload") { ui = freshUi({ load: true }); return draw(true); }
@@ -1639,8 +1702,9 @@
         C.me.school = t; C.me.nil = 12000; C.me.cash = (C.me.cash || 0) + 12000; C.promise = null;
         delete C.offers; delete C.ssign; C.story = Object.assign(C.story || {}, { path: d.ssign });
         C.flash = `✍️ ${C.me.name.split(" ")[0]} signed with ${NAME(t)}${t === vt ? " (Coach Janklin)" : ""}!`;
-        newSeason(); C = keepC;
+        newSeason(shareLg); shareLg = shareLg || { lg: C.lg, pr: C.pr }; C = keepC;
       };
+      let shareLg = null;
       const tyrese = C.me.who === "tyrese" ? C : duo(), thomas = C.me.who === "thomas" ? C : duo();
       if (thomas) sign(thomas, vt);
       if (tyrese) sign(tyrese, d.ssign === "uva" ? uva : vt);
@@ -1691,15 +1755,32 @@
       C.hs = makeHS(); C.phase = "hs";
       ui = freshUi(); saveAll(); count("college-start", "College Career: new player"); return draw(true);
     }
-    if (act === "play") { if (C.phase === "season") playWeek(); else if (myPostGame()) advancePost(); saveAll(); return draw(true); }
+    if (act === "play") { if (C.phase === "season") duoCol(playWeek); else if (myPostGame()) duoCol(advancePost); saveAll(); return draw(true); }
     if (act === "simall") {
-      const alive = () => { const P = C.lg.post, m = C.me.school; return P.step === "ccg" || myPostGame() || (P.step === "playoff" && P.seeds.includes(m) && !P.rounds.some((r) => r.some((x) => (x[0] === m && x[2] < x[3]) || (x[1] === m && x[3] < x[2])))); };
-      while (C.phase === "season") playWeek(); while (C.phase === "post" && C.lg.post.step !== "done" && alive()) advancePost(); saveAll(); return draw(true);
+      const both = colSync(), o = duo();
+      while (C.phase === "season") duoCol(playWeek);
+      while (C.phase === "post" && C.lg.post.step !== "done" && (aliveOf(C) || (both && aliveOf(o)))) duoCol(advancePost);
+      saveAll(); return draw(true);
     }
     if (act === "rs" && canRS()) { C.season.rs = true; C.flash = "🎽 You're redshirting this year. You keep the year of eligibility."; saveAll(); return draw(); }
     if (act === "unrs" && canRS()) { C.season.rs = false; C.flash = "You're back in uniform."; saveAll(); return draw(); }
-    if (act === "advance") { advancePost(); saveAll(); return draw(true); }
-    if (act === "close") { closeSeason(); chCheckSeason(); saveAll(); return draw(true); }
+    if (act === "advance") { duoCol(advancePost); saveAll(); return draw(true); }
+    if (act === "close") {
+      const both = colSync();
+      if (both) duoCol(finishPost);
+      closeSeason(); chCheckSeason();
+      if (both) { swapDuo(); closeSeason(); chCheckSeason(); C.pr = C.duo.other.pr.slice(); swapDuo(); }   // both boys' seasons end together
+      saveAll(); return draw(true);
+    }
+    if ((act === "return" || act === "stay") && STORY && duo() && duo().me.school != null && duo().year === C.year && duo().phase !== "done") {
+      const o = duo();                                  // the next season starts for both boys, in one league
+      if (o.phase !== "off") { C.flash = `Finish ${o.me.name.split(" ")[0]}'s offseason first.`; return draw(); }
+      if (act === "stay") delete C.offers;
+      startNext();
+      const share = { lg: C.lg, pr: C.pr };
+      swapDuo(); delete C.offers; startNext(share); swapDuo();
+      saveAll(); return draw(true);
+    }
     if (act === "return") { if (!lastRS()) C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }
     if (act === "portal") {
       const last = C.me.seasons[C.me.seasons.length - 1];
