@@ -736,29 +736,31 @@
     const fresh = STORY && hsYr() === 1, final1 = fresh && g.kind === "State championship";
     if (fresh && !FORCE) {
       if (final1) {
-        us = 14 + Math.max(0, Math.round(norm(15, 7)));         // the spark: a close second half
-        them = 28 + Math.max(0, Math.round(norm(7, 5)));
-        if (us === them) us += 3;
+        us = 38; them = 35;                                     // the author's ending: Thomas to Tyrese for the game-winner
       } else if ((g.kind || H.l >= 2) && us <= them) [us, them] = [them + Math.round(rnd(3, 10)), us];
     }
     if (FORCE) [us, them] = FORCE;
     LASTRES = [us, them];
     const won = us > them;
-    if (fresh && !final1) {                                     // on the sideline: practice, no stats
+    const mop = fresh && !g.kind && us - them >= 28;               // they only get in when Pohama is up big (28+)
+    if (fresh && !final1 && !mop) {                             // on the sideline: practice, no stats
       g.res = [us, them]; g.line = blank(); g.st = false; g.bench = true; g.gr = null;
       if (won) H.w++; else H.l++;
       g.sp = addXP(2); C.last = g;
       return won;
     }
     const line = baseLine(me.pos, me.arch, me.rating + 13, true, won);
+    if (mop) { for (const k of Object.keys(line)) if (k !== "g" && typeof line[k] === "number") line[k] = Math.round(line[k] * 0.3); g.mop = true; }
     if (final1) {                                               // one half of football
       for (const k of Object.keys(line)) if (k !== "g" && typeof line[k] === "number") line[k] = Math.round(line[k] * 0.55);
-      g.note = me.pos === "RB" ? "🏃 Took the 2nd-half kickoff all the way back for a touchdown" : "🎯 2-point pass to TE Fred Loosky";
+      if (me.pos === "RB") { line.rec = Math.max(1, line.rec); line.rctd = Math.max(1, line.rctd); line.rcy = Math.max(line.rcy, 12); }
+      else { line.ptd = Math.max(1, line.ptd); line.cmp = Math.max(line.cmp, line.ptd); line.att = Math.max(line.att, line.cmp); }
+      g.note = me.pos === "RB" ? "🏃 Took the 2nd-half kickoff all the way back for a touchdown · 🏆 Caught the game-winning TD from Thomas" : "🎯 2-point pass to TE Fred Loosky · 🏆 Threw the game-winning TD to Tyrese";
     }
     if (me.pos2) addTwoWay(line, me.rating2 + 13, won);
     for (const k of ["py", "ry", "rcy", "tkl"]) line[k] = Math.round((line[k] || 0) * 1.1);
     const gr = gradeOf(line);
-    g.res = [us, them]; g.line = line; g.st = true; g.gr = gr.g;
+    g.res = [us, them]; g.line = line; g.st = !mop; g.gr = gr.g;
     add(H.sea, line);
     if (won) H.w++; else H.l++;
     g.sp = addXP(((7 + Math.min(2.2, gr.x) * 6 + (won ? 2 : 0)) * (hsYr() < HSN ? 0.5 : 1.1)));   // you grow most as a senior
@@ -1213,7 +1215,7 @@
     return `<div class="cr-card cr-res ${won ? "w" : "l"}">
       <p class="cr-eye">${eye}</p>
       <div class="cr-score">${jersey(48, won ? "happy" : "mad")}<b>${won ? "W" : "L"} ${g.res[0]}-${g.res[1]}</b>${g.gr ? `<span class="cr-grade g${g.gr[0]}">${g.gr}</span>` : ""}</div>
-      <p class="cr-line">${g.rs ? "🎽 Redshirting: you practiced all week and watched from the sideline." : g.bench ? "🪑 On the sideline: you put in the work at practice but didn't get in." : `${esc(lineText(g.line))}${g.st ? "" : " (off the bench)"}`}</p>
+      <p class="cr-line">${g.rs ? "🎽 Redshirting: you practiced all week and watched from the sideline." : g.bench ? "🪑 On the sideline: you put in the work at practice but didn't get in." : `${esc(lineText(g.line))}${g.mop ? " (got in with the game out of reach)" : g.st ? "" : " (off the bench)"}`}</p>
       ${g.note ? `<p class="cr-line">${esc(g.note)}</p>` : ""}
       ${g.sp ? `<p class="cr-up">⭐ +${g.sp} skill point${g.sp > 1 ? "s" : ""}${g.gdWin ? " · 🎙 Gameday win: +$10K NIL and a Heisman boost" : ""}</p>` : ""}
       ${hmove}
@@ -1273,7 +1275,7 @@
     if (C.phase === "hsoff") {
       const nx = HSY[hsYr() + 1], rk = hsRank(H.score);
       h += `<div class="cr-card"><p class="cr-eye">${hsYear()} ${HSY[hsYr()].toUpperCase()} SEASON · ${esc(H.name.toUpperCase())}</p><b>${H.w}-${H.l}${H.title ? " · 🏆 State champions" : ""}</b>
-        ${STORY && hsYr() === 1 ? (() => { const f = H.po.find((x) => x.kind === "State championship" && x.res); return `<p class="cr-line">🪑 Sat out the season, then played the second half of the state final${f ? ` vs ${esc(f.o)} (${f.res[0] > f.res[1] ? "W" : "L"} ${f.res[0]}-${f.res[1]})` : ""}</p><p class="cr-line">${esc(seasonText(H.sea))}${f && f.note ? ` · ${esc(f.note)}` : ""}</p>`; })()
+        ${STORY && hsYr() === 1 ? (() => { const f = H.po.find((x) => x.kind === "State championship" && x.res); return `<p class="cr-line">🪑 Only got in when Pohama was up big, then played the second half of the state final${f ? ` vs ${esc(f.o)} (${f.res[0] > f.res[1] ? "W" : "L"} ${f.res[0]}-${f.res[1]})` : ""}</p><p class="cr-line">${esc(seasonText(H.sea))}${f && f.note ? ` · ${esc(f.note)}` : ""}</p>`; })()
           : `<p class="cr-line">${esc(seasonText(H.sea))} · ${H.sea.g || 0} game${H.sea.g === 1 ? "" : "s"}</p>`}
         ${H.aw.length ? `<ul class="cc-awards">${H.aw.map((a) => `<li>🏅 ${esc(a)}</li>`).join("")}</ul>` : ""}
         <p class="cr-up">You're a <b>${me.stars}★ recruit</b>: #${fmt(rk)} in the nation, #${posRank(rk, me.pos)} ${esc(me.pos)} · ${H.offers.length} offer${H.offers.length === 1 ? "" : "s"} · ⭐ +6 skill points from the offseason</p></div>
