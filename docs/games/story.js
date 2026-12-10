@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "13";
+  const V = "15";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -49,24 +49,25 @@
       // Chapter 2: the freshman state championship, at halftime. Plays right before that game. Text only until the pictures come in.
       n: 2, title: "Kick It to 25", dir: "story/ch2/",
       slides: [
-        ["Thomas and Tyrese were bored sitting on the sideline in the championship game. They were plotting how they would comeback if coach let them play.", "text"],
-        ["Sitting out all season was hard for both Thomas and Tyrese. Though, they both put in the work in practices and coach saw it.", "text"],
-        ["After Socia County scored on the last play to make the score 28-6 at halftime, coach thought he should make a change.", "text"],
-        ["With one QB throwing 3 interceptions and the other injured, coach looked to Thomas.", "text"],
+        ["Thomas and Tyrese were bored sitting on the sideline in the championship game.", "text"],
+        ["Sitting out most of the season was tough. They both put in the work in practices and coach noticed.", "text"],
+        ["After Socia County scored to make it 28-6 before halftime, coach thought he should make a change.", "text"],
+        ["With their starting QB throwing his third interception on the last play of the half and the other injured, coach looked to Thomas.", "text"],
         ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "text"],
         ["When Tyrese steps out onto the field, Socia County’s kids were a lot bigger than he imagined.", "text"],
         ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "text"],
         ["Tyrese put his head down and looked at his number 25.", "text"],
-        ["When Tyrese searched the crowd, a tear dropped from his eye. He wished his parents were there.", "text"],
-        ["Coach saw Tyrese was surprisingly upright. Not stiff or bent. He could see it in his eyes.", "text"],
-        ["Just like when Kenny was on the field, but this time was different.", "text"],
+        ["When he searched the crowd, a tear dropped from his eye. He wished his parents were there.", "text"],
+        ["Coach saw Tyrese was surprisingly upright and had his head down looking at his number. Not stiff nor bent.", "text"],
+        ["Coach could see it in his eyes. Just like when Kenny was on the field, but this time was different.", "text"],
         ["Dale could hear the other coach yell, “KICK IT TO 25! KICK IT TO 25!”", "text"],
         ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "text"],
-        ["He ran to the 20 running behind two blockers. 5 defenders were coming straight towards him. With 2 blocked.", "text"],
+        ["Tyrese caught it. He ran to the 20 running behind two blockers.", "text"],
+        ["5 defenders were coming straight towards him. With 2 blocked.", "text"],
         ["Tyrese spun one and got the other two defenders dancing to the ground.", "text"],
-        ["Before they knew it, Tyrese was at the 40, the 50, the 40, the 20, the 10, touchdown.", "text"],
+        ["Before they knew it, Tyrese was at the 50, the 40, the 30, 20, 10, touchdown.", "text"],
         ["Dale told me he never saw someone run that fast in his life.", "text"],
-        ["He sent Thomas out there to go for 2. Thomas threw a perfect pass to our TE Fred Loosky (6’2 230) and caught it to make the score 28-14.", "text"],
+        ["He sent Thomas out to go for 2. Thomas threw a perfect pass to our TE Fred Loosky and caught it to make the score 28-14.", "text"],
       ],
     },
     {
