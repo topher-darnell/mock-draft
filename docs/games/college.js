@@ -722,10 +722,42 @@
   function hsSchedule(town) {
     return shuffle(TOWNS.filter((x) => x !== town)).slice(0, 10).map((o, i) => ({ o: `${o} ${pick(MASCOTS)}`, r: 54 + rnd(0, 18), home: i % 2 === 0, res: null }));
   }
+  // ---------- Story Mode: one Pohama roster, shared by both boys (same names, same ratings) ----------
+  const HSDEPTH = { QB: 2, RB: 2, WR: 4, TE: 2, OL: 5, DL: 4, LB: 3, CB: 3, S: 2, K: 1 };
+  const hsKid = (p, cl, H) => ({ p, n: `${pick(FIRST)} ${pick(LAST)}`, cl, r: Math.round(clamp(norm(H.tr - 6 + cl * 3, 3), 45, 78)) });
+  function hsRosterNew(H) {
+    const out = [{ p: "TE", n: "Fred Loosky", cl: 1, r: 60, size: "6'2\", 230 lbs", fred: true }];
+    for (const pos of Object.keys(HSDEPTH)) while (out.filter((x) => x.p === pos).length < HSDEPTH[pos]) out.push(hsKid(pos, ri(1, 4), H));
+    for (const x of out) if ((x.p === "QB" || x.p === "RB") && !x.fred) { x.cl = Math.max(x.cl, 3); x.r = Math.max(x.r, 62); }   // freshman year: upperclassmen ahead of the boys
+    return out;
+  }
+  function hsRosterAge(H) {                            // a new season: everyone moves up a class and gets better, seniors graduate, freshmen fill in
+    const R = (H.roster || []).filter((x) => x.cl < 4).map((x) => Object.assign({}, x, { cl: x.cl + 1, r: Math.min(85, x.r + ri(2, 5)) }));
+    for (const pos of Object.keys(HSDEPTH)) while (R.filter((x) => x.p === pos).length < HSDEPTH[pos]) R.push(hsKid(pos, 1, H));
+    H.roster = R;
+  }
+  function hsRoster() {                                // older story saves: build it once, then give the other boy the same one
+    const H = C.hs;
+    if (!H.roster) { H.roster = hsRosterNew(H); const m = duo(); if (m && m.hs) m.hs.roster = JSON.parse(JSON.stringify(H.roster)); }
+    return H.roster;
+  }
+  function hsTeamTab() {
+    const H = C.hs, R = hsRoster(), m = duo(), CL = ["", "FR", "SO", "JR", "SR"], fr = hsYr() === 1;
+    const boys = [C, m].filter(Boolean).map((X) => ({ p: X.me.pos, n: X.me.name, r: X.me.rating, cl: hsYr(), you: X === C, boy: true }));
+    let h = `<div class="cr-card cc-school"><div class="cc-school-top"><div><b>${esc(H.name)}</b><span>${hsYear()} · Team rating ${Math.round(H.tr)}</span></div></div>
+      <p class="in-note">${fr ? "Freshman year: Tyrese and Thomas are behind the upperclassmen on the depth chart." : "Tyrese and Thomas are the starters."} Both boys see this same roster.</p></div>
+      <h2 class="fr-h2">Roster</h2><div class="cc-roster">${Object.keys(HSDEPTH).map((pos) => {
+        const list = R.filter((x) => x.p === pos).slice().sort((a, b) => b.r - a.r), mine = boys.filter((b) => b.p === pos);
+        for (const b of mine) list.splice(fr ? list.length : 0, 0, b);
+        return `<div><h3 class="cc-rh">${pos}</h3><ol class="cr-div">${list.map((x) => `<li class="${x.boy ? "me" : ""}"><b>${esc(x.n)}${x.you ? " (you)" : ""} <small>${CL[Math.min(4, x.cl)]}${x.size ? ` · ${esc(x.size)}` : ""}</small></b><em>${x.r}</em></li>`).join("")}</ol></div>`;
+      }).join("")}</div>`;
+    return h;
+  }
   function nextHSYear() {
     const H = C.hs;
     H.yr = hsYr() + 1; H.wk = 0; H.w = 0; H.l = 0; H.sea = blank(); H.po = []; H.title = false; H.aw = []; H.done = false;
     H.tr = clamp(H.tr + rnd(-2, 3), 58, 72); H.games = hsSchedule(H.name.split(" ")[0]); C.last = null;
+    if (STORY) { if (!H.roster) H.roster = hsRosterNew(H); hsRosterAge(H); }
   }
   function hsGame(g) {
     const me = C.me, H = C.hs, mate = duo(), T = H.tr + (mate ? ((me.rating - 62) + (mate.me.rating - 62)) * 0.32 : (me.rating - 62) * 0.45);
@@ -1182,7 +1214,7 @@
   }
 
   function header() {
-    const me = C.me, hs = inHS(), tabs = hs ? [["home", "Home"], ["stats", "Stats"], ["player", "Player"]] : [["home", "Home"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
+    const me = C.me, hs = inHS(), tabs = hs ? (STORY ? [["home", "Home"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]] : [["home", "Home"], ["stats", "Stats"], ["player", "Player"]]) : [["home", "Home"], ["league", "League"], ["stats", "Stats"], ["team", "Team"], ["player", "Player"]];
     if (hs && !tabs.some((x) => x[0] === ui.tab)) ui.tab = "home";
     return `<div class="fh cr-h">
       <div class="fh-top">${jersey(46)}
@@ -1450,6 +1482,7 @@
     return out;
   }
   function teamTab() {
+    if (inHS()) return STORY ? hsTeamTab() : "";
     const me = C.me, s = C.season, t = me.school, dc = s && s.dc;
     let h = `<div class="cr-card cc-school"><div class="cc-school-top">${badge(t, true)}<div><b>${esc(NAME(t))}</b><span>${esc(CONF(t))} · ${stars(PR(t))}</span></div></div>
         <p class="in-note">${s ? `${s.year}: ${s.w}-${s.l}` : ""} · You're ${starter() ? "the starter" : dc ? `the backup behind ${esc(dc.n)} (${dc.r})` : `a backup (starters here are ${Math.ceil(startLine(t))}+ overall)`}.</p></div>`;
@@ -1588,8 +1621,8 @@
       nextHSYear(); C.phase = "hs"; ui.tab = "home";
       const m = duo();
       if (m && m.phase === "hsoff") {                // the other boy starts the same season: same schedule
-        const H = C.hs, keep = { tr: H.tr, games: H.games.map((g) => ({ o: g.o, r: g.r, home: g.home, res: null })) };
-        swapDuo(); nextHSYear(); C.phase = "hs"; C.hs.tr = keep.tr; C.hs.games = keep.games; swapDuo();
+        const H = C.hs, keep = { tr: H.tr, games: H.games.map((g) => ({ o: g.o, r: g.r, home: g.home, res: null })), roster: JSON.parse(JSON.stringify(H.roster || null)) };
+        swapDuo(); nextHSYear(); C.phase = "hs"; C.hs.tr = keep.tr; C.hs.games = keep.games; if (keep.roster) C.hs.roster = keep.roster; swapDuo();
       }
       saveAll(); return draw(true);
     }
@@ -1628,7 +1661,7 @@
       };
       const [P1, P2] = STORY.players;
       const B = make(P2), A = make(P1);
-      A.hs = makeHS(); A.phase = "hs";
+      A.hs = makeHS(); A.hs.tr = 64; A.hs.roster = hsRosterNew(A.hs); A.phase = "hs";
       B.hs = JSON.parse(JSON.stringify(A.hs)); B.phase = "hs";    // same school, same schedule
       A.flash = `🏈 Freshman year at ${STORY.school}. ${STORY.coach} gave you number ${P1.num}.`;
       B.flash = `🏈 Freshman year at ${STORY.school}. Number ${P2.num}, quarterback.`;
