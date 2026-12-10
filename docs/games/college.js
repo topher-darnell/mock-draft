@@ -1117,7 +1117,7 @@
     return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * ART.w / ART.h)}" height="${size}">`;
   }
   function jersey(size, mood, full) {
-    if (STORY) { const P = STORY.who(C.me); return full ? `<img class="st-av" src="${P.avatar}" alt="" width="${Math.round(size * 0.62)}" height="${size}">`
+    if (STORY) { const P = STORY.art(C); return full ? `<img class="st-av" src="${P.avatar}" alt="" width="${Math.round(size * 0.62)}" height="${size}">`
       : `<span class="cr-head st-head" style="width:${size}px;height:${size}px"><img src="${P.head}" alt="" width="${size}" height="${size}"></span>`; }
     const me = C.me, img = me.look && avatar(me.look, mood || "neutral", full ? size * 1.45 : size, !full);
     if (img) return full ? img : `<span class="cr-head" style="width:${size}px;height:${size}px">${img}</span>`;
@@ -1253,7 +1253,8 @@
   }
   function storySignView() {
     const vt = SCHOOLS.findIndex((x) => x[0] === "Virginia Tech"), uva = SCHOOLS.findIndex((x) => x[0] === "Virginia");
-    const T = STORY.players[0], Q = STORY.players[1];
+    const pair = [C, duo()].filter(Boolean), boy = (k) => { const X = pair.find((X) => X.me.who === k); return Object.assign({}, STORY.players.find((P) => P.key === k), X ? STORY.art(X) : {}); };
+    const T = boy("tyrese"), Q = boy("thomas");
     return `<div class="st-sign"><p class="st-eye">SIGNING DAY · ${esc(STORY.school.toUpperCase())}</p>
       <h2 class="st-name">Where to next?</h2>
       <div class="st-offer"><div class="st-offh">${badge(vt)}<div><b>Virginia Tech</b><span>Coach Janklin · scholarship offer to both</span></div></div>

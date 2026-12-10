@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "15";
+  const V = "16";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -260,14 +260,18 @@
   const PLAYERS = [
     { key: "tyrese", name: "Tyrese Omah", pos: "RB", arch: "elusive", num: "25", label: "Elusive back", behind: 10,
       ht: [63, 69], wt: [100, 195], avatar: `story/tyrese.webp?v=${V}`, head: `story/tyrese-head.webp?v=${V}`,
+      avatar2: `story/tyrese2.webp?v=${V}`, head2: `story/tyrese2-head.webp?v=${V}`,   // his look after Chapter 2
       blurb: "Small, quiet and fast. His dad Kenny wore 25 for Pohama. Elite speed, acceleration and elusiveness. Not much power yet.",
       look: { skin: 2, top: 0, eyes: 0, brows: 0, mouth: 3, beard: 0, glasses: 0, outfit: 4 } },
     { key: "thomas", name: "Thomas Robinson", pos: "QB", arch: "fg", num: "6", label: "Strong-arm field general", behind: 7,
       ht: [69, 76], wt: [130, 225], avatar: `story/thomas.webp?v=${V}`, head: `story/thomas-head.webp?v=${V}`,
+      avatar2: `story/thomas2.webp?v=${V}`, head2: `story/thomas2-head.webp?v=${V}`,
       blurb: "Tall, skinny and calm. Reads defenses like he reads books. Elite arm and football IQ. Doesn't run much.",
       look: { skin: 0, top: 8, eyes: 0, brows: 0, mouth: 0, beard: 0, glasses: 1, outfit: 4 } },
   ];
   const who = (me) => PLAYERS.find((P) => P.key === (me && me.who)) || PLAYERS[0];
+  // the pictures for one boy's save: the new look once Chapter 2 has played
+  const art = (X) => { const P = who(X && X.me), n = X && X.story && X.story.s2; return { avatar: n ? P.avatar2 : P.avatar, head: n ? P.head2 : P.head }; };
   // they grow up: freshman to senior in high school, then filling out in college
   function size(me, C) {
     const P = who(me), hs = C.hs && ["hs", "hsoff", "hsdone"].includes(C.phase);
@@ -277,7 +281,7 @@
     return `${Math.floor(ht / 12)}'${ht % 12}", ${wt} lbs`;
   }
   function switcher(C, other) {
-    const me = C.me, o = other.me, P = who(me), Q = who(o);
+    const me = C.me, o = other.me, P = Object.assign({}, who(me), art(C)), Q = Object.assign({}, who(o), art(other));
     return `<div class="st-switch" role="group" aria-label="Who you're playing as">
       <span class="on"><img src="${P.head}" alt="" width="28" height="28">${esc(P.name.split(" ")[0])} <b>${me.rating}</b></span>
       <button data-act="swap"><img src="${Q.head}" alt="" width="28" height="28">${esc(Q.name.split(" ")[0])} <b>${o.rating}</b>${o.sp ? `<i>⭐${o.sp}</i>` : ""}</button></div>`;
@@ -295,7 +299,7 @@
   }
 
   window.BHG_STORY = {
-    soon: SOON, teaser,
+    soon: SOON, teaser, art,
     name: "Tyrese Omah", num: "25", school: "Pohama High", town: "Pohama", state: "", coach: "Coach Robinson",
     avatar: PLAYERS[0].avatar, head: PLAYERS[0].head, look: PLAYERS[0].look,
     players: PLAYERS, who, size, switcher, has: (n) => CHAPTERS.some((c) => c.n === n),
