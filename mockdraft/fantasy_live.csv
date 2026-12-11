@@ -1,22 +1,22 @@
 name,pos,team,opp,week,cmp,att,pass_yds,pass_td,int,car,rush_yds,rush_td,tgt,rec,rec_yds,rec_td,tgt_share
-Aaron Jones Sr.,RB,MIN,NE,14,0,0,0,0,0,10,34,0,4,3,33,0,0.1081
-Ben Yurosek,TE,MIN,NE,14,0,0,0,0,0,0,0,0,3,3,28,0,0.0811
-Cameron Latu,TE,NE,MIN,14,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Cody White,WR,MIN,NE,14,0,0,0,0,0,0,0,0,1,0,0,0,0.027
-Corey Kiner,RB,NE,MIN,14,0,0,0,0,0,5,11,0,0,0,0,0,0.0
+Aaron Jones,RB,MIN,NE,14,0,0,0,0,0,10,34,0,4,3,33,0,0.108108108108108
+Ben Yurosek,TE,MIN,NE,14,0,0,0,0,0,0,0,0,3,3,28,0,0.0810810810810811
+Cameron Latu,TE,NE,MIN,14,0,0,0,0,0,0,0,0,0,0,0,0,0
+Cody White,WR,MIN,NE,14,0,0,0,0,0,0,0,0,1,0,0,0,0.027027027027027
+Corey Kiner,RB,NE,MIN,14,0,0,0,0,0,5,11,0,0,0,0,0,0
 DeMario Douglas,WR,NE,MIN,14,0,0,0,0,0,0,0,0,4,3,51,0,0.125
-DeeJay Dallas,RB,MIN,NE,14,0,0,0,0,0,0,0,0,1,1,12,0,0.027
-Efton Chism III,WR,NE,MIN,14,0,0,0,0,0,0,0,0,1,0,0,0,0.0312
+DeeJay Dallas,RB,MIN,NE,14,0,0,0,0,0,0,0,0,1,1,12,0,0.027027027027027
+Efton Chism III,WR,NE,MIN,14,0,0,0,0,0,0,0,0,1,0,0,0,0.03125
 Hunter Henry,TE,NE,MIN,14,0,0,0,0,0,0,0,0,6,3,43,0,0.1875
-Jordan Addison,WR,MIN,NE,14,0,0,0,0,0,1,0,0,5,4,60,0,0.1351
-Jordan Mason,RB,MIN,NE,14,0,0,0,0,0,12,38,1,1,1,2,0,0.027
-Justin Jefferson,WR,MIN,NE,14,0,0,0,0,0,0,0,0,14,7,83,0,0.3784
-Kirk Cousins,QB,MIN,NE,14,24,38,266,0,2,2,-1,0,0,0,0,0,0.0
-Lan Larison,RB,NE,MIN,14,0,0,0,0,0,2,6,0,0,0,0,0,0.0
-Mack Hollins,WR,NE,MIN,14,0,0,0,0,0,0,0,0,9,2,14,0,0.2812
-Reggie Gilliam,RB,NE,MIN,14,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Rhamondre Stevenson,RB,NE,MIN,14,0,0,0,0,0,13,34,0,5,4,1,0,0.1562
-Romeo Doubs,WR,NE,MIN,14,0,0,0,0,0,0,0,0,7,4,54,0,0.2188
-T.J. Hockenson,TE,MIN,NE,14,0,0,0,0,0,0,0,0,8,5,48,0,0.2162
-Tai Felton,WR,MIN,NE,14,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Tommy DeVito,QB,NE,MIN,14,16,33,163,0,2,3,3,0,0,0,0,0,0.0
+Jordan Addison,WR,MIN,NE,14,0,0,0,0,0,1,0,0,5,4,60,0,0.135135135135135
+Jordan Mason,RB,MIN,NE,14,0,0,0,0,0,12,38,1,1,1,2,0,0.027027027027027
+Justin Jefferson,WR,MIN,NE,14,0,0,0,0,0,0,0,0,14,7,83,0,0.378378378378378
+Kirk Cousins,QB,MIN,NE,14,24,38,266,0,2,2,-1,0,0,0,0,0,0
+Lan Larison,RB,NE,MIN,14,0,0,0,0,0,2,6,0,0,0,0,0,0
+Mack Hollins,WR,NE,MIN,14,0,0,0,0,0,0,0,0,9,2,14,0,0.28125
+Reggie Gilliam,RB,NE,MIN,14,0,0,0,0,0,0,0,0,0,0,0,0,0
+Rhamondre Stevenson,RB,NE,MIN,14,0,0,0,0,0,13,34,0,5,4,1,0,0.15625
+Romeo Doubs,WR,NE,MIN,14,0,0,0,0,0,0,0,0,7,4,54,0,0.21875
+T.J. Hockenson,TE,MIN,NE,14,0,0,0,0,0,0,0,0,8,5,48,0,0.216216216216216
+Tai Felton,WR,MIN,NE,14,0,0,0,0,0,0,0,0,0,0,0,0,0
+Tommy DeVito,QB,NE,MIN,14,16,33,163,0,2,3,3,0,0,0,0,0,0
