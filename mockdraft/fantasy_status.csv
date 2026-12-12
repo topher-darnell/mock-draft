@@ -106,7 +106,6 @@ week,name,team,roster,report,injury,final,number
 13,Gardner Minshew,ARI,RES,,,,15
 14,Scott Miller,CHI,DEV,,,,82
 14,David Sills,TB,DEV,,,,80
-14,Lil'Jordan Humphrey,DEN,ACT,,,,5
 14,Greg Dortch,BUF,ACT,,,,19
 14,Ty Johnson,BUF,ACT,,,,26
 14,Tom Kennedy,DET,RES,,,,85
@@ -132,6 +131,7 @@ week,name,team,roster,report,injury,final,number
 14,Juwan Johnson,NO,ACT,,,,83
 14,Rico Dowdle,PIT,ACT,,Concussion,,13
 14,J.K. Dobbins,JAX,ACT,,,,27
+14,Nick Westbrook-Ikhine,IND,DEV,,,,12
 14,Reggie Gilliam,NE,ACT,,Knee,1,44
 14,Jonathan Taylor,IND,ACT,,,,28
 14,Colby Parkinson,LAR,ACT,,,,84
@@ -324,6 +324,7 @@ week,name,team,roster,report,injury,final,number
 14,Charlie Jones,NYG,DEV,,,,89
 14,Aidan O'Connell,LV,ACT,,,,12
 14,Josh Whyle,GB,RES,,,,81
+14,Justin Shorter,PHI,TRC,,,,88
 14,Chase Brown,CIN,ACT,,,,30
 14,Parker Washington,JAX,ACT,,Shoulder,,11
 14,Kayshon Boutte,HOU,ACT,,Hip,,14
