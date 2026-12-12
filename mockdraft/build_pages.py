@@ -27,6 +27,7 @@ import os
 import re
 
 import consensus
+import expert_signal
 import fantasy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2373,8 +2374,13 @@ def se_matchup(m):
     return "g2" if m >= 1.1 else "g1" if m >= 1.04 else "n" if m > 0.96 else "r1" if m > 0.9 else "r2"
 
 
-def se_card(r, call, depth=""):
+def se_card(r, call, depth="", meter=False):
     why = "".join(f"<li>{esc(w)}</li>" for w in r["why"])
+    if meter:                                   # home page: this week's projection against his usual, as a bar
+        top = max(r["proj"], r["avg"], 1) * 1.25
+        d = r["proj"] - r["avg"]
+        why = (f'<li class="se-meter" aria-hidden="true"><span class="se-m-track"><i class="se-m-fill" style="--p:{r["proj"] / top * 100:.0f}%"></i>'
+               f'<i class="se-m-usual" style="left:{r["avg"] / top * 100:.0f}%"></i></span><b class="{"up" if d >= 0 else "down"}">{d:+.1f}</b></li>') + why
     return (f'<li class="se-card se-{call}"><div class="se-top"><span class="ss-tag {"ss-go" if call == "start" else "ss-no"}">{call.upper()}</span>'
             f'<span class="fd-pos {r["p"].lower()}">{r["p"]}</span>'
             f'<span class="fd-who"><b><a href="{depth}fantasy/{slug(r["n"])}.html">{esc(r["n"])}</a></b><span>{esc(FF_TEAM.get(r["t"], r["t"]))}</span></span>'
@@ -2547,7 +2553,7 @@ def home_scores():
     cur = fantasy.scores()
     if not cur:
         return ""
-    games = [g for g in cur["games"] if g["final"]][::-1][:3]
+    games = [g for g in cur["games"] if g["final"]][::-1][:4]
     if not games:
         return ""
     have = {r["n"] for r in fantasy.leaders()}
@@ -2558,8 +2564,8 @@ def home_scores():
         best = max(g["away_top"] + g["home_top"], key=lambda r: r["pts"], default=None)
         star = (f'<p class="sc-star">Top: {esc(best["n"])} {best["pts"]:.1f} pts</p>' if best else "")
         items += (f'<li class="sc-game"><p class="sc-when">{sc_when(g)}</p>'
-                  f'<div class="sc-row{" win" if sa > sh else ""}"><span>{esc(FF_TEAM.get(a, a))}</span><b>{sa}</b></div>'
-                  f'<div class="sc-row{" win" if sh > sa else ""}"><span>@ {esc(FF_TEAM.get(h, h))}</span><b>{sh}</b></div>{star}</li>')
+                  f'<div class="sc-row{" win" if sa > sh else ""}"><span>{esc(FF_TEAM.get(a, a))}</span><b data-count="{sa}">{sa}</b></div>'
+                  f'<div class="sc-row{" win" if sh > sa else ""}"><span>@ {esc(FF_TEAM.get(h, h))}</span><b data-count="{sh}">{sh}</b></div>{star}</li>')
     return f"""
         <div class="home-h2-row"><h2 class="home-h2">Scores</h2><a class="section-note nw-all" href="scores.html">All Week {cur["week"]} scores →</a></div>
         <ol class="sc-list sc-home">{items}</ol>"""
@@ -2626,11 +2632,11 @@ def home_startem():
     return f"""
         <div class="home-h2-row hf-head">
           <h2 class="home-h2">Week {p["week"]} start 'em, sit 'em</h2>
-          <span class="section-note">{esc(when) + " · " if when else ""}PPR · new every Tuesday</span>
+          <span class="section-note"><span class="tc-lbl">PROJECTION MODEL</span>{esc(when) + " · " if when else ""}PPR · new every Tuesday</span>
         </div>
         <div class="se-cols se-home">
-          <div><h3 class="tr-h up">Start 'em</h3><ol class="se-list">{"".join(se_card(r, "start") for r in st)}</ol></div>
-          <div><h3 class="tr-h down">Sit 'em</h3><ol class="se-list">{"".join(se_card(r, "sit") for r in si)}</ol></div>
+          <div><h3 class="tr-h up">Start 'em</h3><ol class="se-list">{"".join(se_card(r, "start", meter=True) for r in st)}</ol></div>
+          <div><h3 class="tr-h down">Sit 'em</h3><ol class="se-list">{"".join(se_card(r, "sit", meter=True) for r in si)}</ol></div>
         </div>
         <a class="pg-go" href="fantasy-start-em-sit-em.html">All Week {p["week"]} picks →</a>"""
 
@@ -3121,9 +3127,16 @@ def home_mock():
         elif s_.get("sent"):
             frm = f' <i>via {esc(short(s_["sent"]["from"]))} (trade)</i>'
         nm = f'<a class="hm-name" href="players/{pl["slug"]}.html">{esc(pl["name"])}</a>' if pl.get("slug") else f'<b class="hm-name">{esc(pl["name"])}</b>'
+        share = round(next((pct for n_, _, pct in s_.get("top", []) if n_ == pl["name"]), 0))
+        ex = expert_signal.EXPERT.get(pl["name"])
+        meta = " · ".join(x for x in (f'#{pl["rank"]} board' if pl.get("rank") else "", f'EXP {ex["avg"]:g}' if ex else "") if x)
+        tip = (f"Taken here in {share}% of our {SIMS} simulated drafts" if share else
+               "Picked here by trade or by team need, so it isn't one of this pick's most common simulated choices")
+        data = (f'<span class="hm-data" title="{esc(tip)}"><span class="hm-sim"><i class="hm-bar" style="--p:{min(share, 100)}%"></i>'
+                f'<b>{f"{share}%" if share else "—"}</b></span><small>{esc(meta)}</small></span>')
         out += (f'<li data-round="{s_["round"]}" data-team="{esc(t)}"{"" if s_["round"] == 1 else " hidden"}><span class="hm-pick">{s_["pick"]}</span>'
                 f'<a class="hm-team" href="teams/{slug(t)}.html" style="--tint:{tint}">{esc(short(t))}</a>'
-                f'<span class="hm-text">{nm}<span>{esc(pl["position"])} · {esc(pl["college"])}{frm}</span></span></li>')
+                f'<span class="hm-text">{nm}<span>{esc(pl["position"])} · {esc(pl["college"])}{frm}</span></span>{data}</li>')
     return out
 
 
@@ -3444,6 +3457,65 @@ def home_feature():
     </section>
     <!-- home-feature:end -->"""
 
+def home_sparks(names, weeks=6):
+    """tiny SVG trend lines: each player's PPR points over the last few weeks (a gap = didn't play)"""
+    rows = fantasy.read("fantasy_weekly.csv")
+    if not rows:
+        return {}
+    last = max(int(r["week"]) for r in rows)
+    wk = list(range(last - weeks + 1, last + 1))
+    pts = {}
+    for r in rows:
+        if r["name"] in names and int(r["week"]) in wk:
+            pts.setdefault(r["name"], {})[int(r["week"])] = fantasy.points(r, "ppr")
+    out = {}
+    for n, d in pts.items():
+        vals = [d.get(w) for w in wk]
+        hi = max([v for v in vals if v is not None] + [10])
+        xy = [(i * 64 / (weeks - 1), 22 - (v / hi) * 18) for i, v in enumerate(vals) if v is not None]
+        if len(xy) < 2:
+            continue
+        line = " ".join(f"{x:.1f},{y:.1f}" for x, y in xy)
+        lx, ly = xy[-1]
+        tip = ", ".join(f"Wk {w}: {'—' if v is None else f'{v:.1f}'}" for w, v in zip(wk, vals))
+        out[n] = (f'<svg class="hf-spark" viewBox="-2 0 70 26" width="70" height="26" role="img" aria-label="PPR points, {tip}">'
+                  f'<polyline pathLength="100" points="{line}"/><circle cx="{lx:.1f}" cy="{ly:.1f}" r="2.4"/></svg>')
+    return out
+
+
+def home_pulse():
+    """home page: a live ticker and a strip of animated numbers above the mock draft"""
+    cur = fantasy.scores()
+    games = cur["games"] if cur else []
+    done = [g for g in games if g["final"]]
+    items = []
+    for g in done[::-1][:8]:
+        a, h = g["away"], g["home"]
+        sa, sh = g["score"]
+        items.append(f'<span class="tk-i"><em class="tk-k">FINAL</em>{esc(FF_TEAM.get(a, a))} <b>{sa}</b> · {esc(FF_TEAM.get(h, h))} <b>{sh}</b></span>')
+    for s_, pl in MOCK_LIST[:3]:
+        items.append(f'<span class="tk-i"><em class="tk-k mk">MOCK</em>#{s_["pick"]} {esc(short(s_["team"]))}: <b>{esc(pl["name"])}</b> {esc(pl["position"])}</span>')
+    for r in news_items()[:5]:
+        t = r["text"] if len(r["text"]) <= 96 else r["text"][:93].rsplit(" ", 1)[0] + "…"
+        items.append(f'<span class="tk-i"><em class="tk-k {esc(r["kind"])}">{esc(NEWS_TAG.get(r["kind"], "News").upper())}</em>{esc(t)}</span>')
+    lead = fantasy.leaders()
+    if lead:
+        top = max((r for r in lead if r["g"] >= 4), key=lambda r: r["s"]["ppr"] / r["g"])
+        items.append(f'<span class="tk-i"><em class="tk-k ff">PPG LEADER</em>{esc(top["n"])} <b>{top["s"]["ppr"] / top["g"]:.1f}</b></span>')
+    strip = "".join(items)
+    mocks = len({(r["analyst"], r["date"]) for r in read_csv("expert_mocks.csv")})
+    nums = [(sims["sims"], "simulated drafts"), (mocks, "expert mocks tracked"), (len(players), "prospects on the board"),
+            (len(lead), "fantasy players tracked")]
+    if games:
+        nums.insert(3, (len(done), f"of {len(games)} Week {cur['week']} games final"))
+    cells = "".join(f'<li><b data-count="{v}">{v:,}</b><span>{esc(t)}</span></li>' for v, t in nums)
+    return f"""<div class="hd-pulse">
+          <div class="tk" aria-label="Latest scores, picks and news"><span class="tk-live"><i class="tc-dot" aria-hidden="true"></i>LIVE</span>
+            <div class="tk-view"><div class="tk-run">{strip}<span aria-hidden="true" class="tk-dup">{strip}</span></div></div></div>
+          <ul class="hd-nums">{cells}</ul>
+        </div>"""
+
+
 def home_blocks():
     lead = fantasy.leaders()
     MIN_GP = 4
@@ -3457,12 +3529,13 @@ def home_blocks():
         for i, r in enumerate(sorted([x for x in lead if x["p"] == pos], key=lambda x: -x["s"]["ppr"]), 1):
             prank[r["n"]] = i
     full = {FF_TEAM[a]: next(t for t in team_names if t.endswith(FF_TEAM[a])) for a in FF_TEAM}
+    spark = home_sparks({r["n"] for r in keep})
     rows = "".join(
         f'<li data-pos="{r["p"]}" data-team="{esc(full.get(FF_TEAM.get(r["t"], ""), r["t"]))}" data-posrank="{prank[r["n"]]}" '
         f'data-ppg="{ppg(r):.1f}" data-pts="{r["s"]["ppr"]:.1f}" data-gp="{r["g"]}" data-half="{r["s"]["half"]:.1f}" '
         f'data-std="{r["s"]["std"]:.1f}" data-line="{esc(r["line"])}"><span class="hf-rk">{i}</span><span class="hf-name"><a class="hf-link" href="fantasy/{slug(r["n"])}.html">{esc(r["n"])}</a>'
-        f'<span>{r["p"]} · {esc(FF_TEAM.get(r["t"], r["t"]))} · {r["s"]["ppr"]:.1f} pts · {r["g"]} GP</span></span>'
-        f'<span class="hf-ppg"><b>{ppg(r):.1f}</b><span>PPG</span></span></li>'
+        f'<span><em class="hf-prk">{r["p"]}{prank[r["n"]]}</em> {esc(FF_TEAM.get(r["t"], r["t"]))} · {r["s"]["ppr"]:.1f} pts · {r["g"]} GP</span></span>'
+        f'{spark.get(r["n"], "")}<span class="hf-ppg"><b>{ppg(r):.1f}</b><span>PPG</span></span></li>'
         for i, r in enumerate(keep, 1))
     chips = "".join(f'<button class="filter{" active" if p_ == "All" else ""}" data-pos="{p_}" aria-pressed="{"true" if p_ == "All" else "false"}">{p_}</button>'
                     for p_ in ("All", "QB", "RB", "WR", "TE"))
@@ -3471,6 +3544,7 @@ def home_blocks():
       <div class="wrap">
         <div class="gd-home">{lineup_card()}{gd_tools()}
         </div>
+        {home_pulse()}
         <div class="hd-blk hd-news">{home_news()}
         {home_scores()}</div>
 
@@ -3519,7 +3593,7 @@ def home_blocks():
         <div class="hd-blk hd-mock">
         <div class="home-h2-row hf-head">
           <h2 class="home-h2">2027 mock draft</h2>
-          <span class="section-note">All 7 rounds · from {SIMS} simulations</span>
+          <span class="section-note"><span class="tc-lbl">SIM ENGINE</span>All 7 rounds · from {SIMS} simulations</span>
         </div>
         <div class="hf-card hf-wide">
           <a class="hd-cta" href="?start=1">
@@ -3535,6 +3609,7 @@ def home_blocks():
           <div class="in-chips hf-chips" id="hm-rounds" aria-label="Round">{"".join(f'<button class="filter{" active" if r_ == 1 else ""}" data-round="{r_}" aria-pressed="{"true" if r_ == 1 else "false"}" aria-label="Round {r_}">R{r_}</button>' for r_ in range(1, 8))}</div>
           <label class="hm-team-pick"><span class="hm-team-label">Or pick a team to see its full 7-round mock</span>
             <select id="hm-team"><option value="">🏈 Choose a team</option>{"".join(f'<option value="{esc(t)}">{esc(t)}</option>' for t in team_names)}</select></label>
+          <div class="hm-head" aria-hidden="true"><span>Pick</span><span>Player</span><span>Sims · board · exp</span></div>
           <ol class="hf-list hf-scroll hm-list" id="hm-list">{home_mock()}</ol>
           <p class="hf-foot">At each pick: the player that team takes most often in our simulations who's still on the board.</p>
           <a class="pg-go" href="?start=1">Think you can do better? Run your own mock →</a>
@@ -3570,7 +3645,7 @@ def home_blocks():
         <div class="hd-blk hd-leaders">
         <div class="home-h2-row hf-head">
           <h2 class="home-h2">Fantasy leaders</h2>
-          <span class="section-note">PPR · {esc(fantasy.STATS_AS_OF.replace(" of the 2026 season", ""))}</span>
+          <span class="section-note"><span class="tc-lbl">LAST 6 WEEKS</span>PPR · {esc(fantasy.STATS_AS_OF.replace(" of the 2026 season", ""))}</span>
         </div>
         <div class="hf-card hf-wide">
           <div class="in-chips hf-chips" id="hf-pos" aria-label="Position">{chips}</div>
@@ -3584,6 +3659,28 @@ def home_blocks():
           <div id="pop-body"></div>
         </dialog>
         <script src="home-pop.js?v=1" defer></script>
+        <script>
+          (function () {{
+            var root = document.querySelector(".home-daily"); if (!root) return;
+            var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            function count(el) {{
+              var end = +el.getAttribute("data-count"), t0 = null, fmt = function (v) {{ return Math.round(v).toLocaleString(); }};
+              if (still || !end) {{ el.textContent = fmt(end); return; }}
+              function step(t) {{ t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100); el.textContent = fmt(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }}
+              el.textContent = "0"; requestAnimationFrame(step);
+            }}
+            var els = root.querySelectorAll(".hd-pulse, .hf-card, .hd-news, .se-home, .sc-game");
+            if (!("IntersectionObserver" in window)) {{ els.forEach(function (e) {{ e.classList.add("tc-in"); }}); return; }}
+            var io = new IntersectionObserver(function (es) {{
+              es.forEach(function (e) {{
+                if (!e.isIntersecting) return;
+                e.target.classList.add("tc-in"); io.unobserve(e.target);
+                e.target.querySelectorAll("[data-count]").forEach(count);
+              }});
+            }}, {{ threshold: 0.15 }});
+            els.forEach(function (e) {{ e.classList.add("tc-wait"); io.observe(e); }});
+          }})();
+        </script>
         <script>
           (function () {{
             var list = document.getElementById("hf-list"), chips = document.querySelectorAll("#hf-pos .filter");
