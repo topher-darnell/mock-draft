@@ -52,9 +52,12 @@ def mock_trades(sims):
                  "player": r.get("player", "").strip(), "why": r.get("why", "").strip()}
             out.append(t)
             used |= {t["to"], owner.get(t["pick"], ""), t["pick"], *t["gave"], "p:" + t["player"]}
+    locks = _locks()
     for t in (sims.get("trades") or {}).get("top", []):
         if t["round"] != 1 or t["pct"] < MIN_TRADE_PCT or len(out) >= MAX_MOCK_TRADES:
             continue
+        if any(locks.get(p_, t["player"]) != t["player"] for p_ in (t["pick"], *t["gave"])):
+            continue                           # a locked pick stays with its team and its locked player
         picks = {t["pick"], *t["gave"]}
         if t["to"] in used or t["from"] in used or picks & used or ("p:" + t["player"]) in used:
             continue
@@ -62,6 +65,13 @@ def mock_trades(sims):
         out.append({"pick": t["pick"], "to": t["to"], "gave": t["gave"], "player": t["player"],
                     "why": f"This trade happens in {t['pct']:.0f}% of our {sims['sims']:,} simulated drafts."})
     return out
+
+
+def _locks():
+    """our own calls: mock_locks.csv (pick,player,why) puts that player at that pick, whoever holds it"""
+    if not os.path.exists(os.path.join(HERE, "mock_locks.csv")):
+        return {}
+    return {int(r["pick"]): r["player"].strip() for r in _read_csv("mock_locks.csv") if r.get("pick", "").strip()}
 
 
 def build():
@@ -90,7 +100,7 @@ def build():
     pool = sorted(players, key=where)
     taken, took = set(), {}
     out = []
-    locks = {int(r["pick"]): r["player"].strip() for r in _read_csv("mock_locks.csv")} if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock_locks.csv")) else {}
+    locks = _locks()
     for s in sims["slots"]:
         team, pick = s["team"], s["pick"]
         scale = max(1.0, pick / 32)
