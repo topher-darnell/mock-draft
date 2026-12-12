@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "22";
+  const V = "23";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -132,8 +132,10 @@
     document.addEventListener("keydown", key);
   }
   // picture number for slide i: text cards (fx "card") have no picture, so they don't count
-  const picNo = (ch, i) => ch.slides.slice(0, i + 1).filter((s) => s[1] !== "card" && s[1] !== "text").length;
-  const src = (ch, i) => `${ch.dir}${String(picNo(ch, i)).padStart(2, "0")}.webp?v=${V}`;
+  // Pictures are numbered in order (01, 02...). A "between" picture like 4.1 or 5.2 names its own file as a third item,
+  // ["", "", "04.1"], shows with no caption, and doesn't shift the numbers of the pictures after it.
+  const picNo = (ch, i) => ch.slides.slice(0, i + 1).filter((s) => s[1] !== "card" && s[1] !== "text" && !s[2]).length;
+  const src = (ch, i) => `${ch.dir}${ch.slides[i][2] || String(picNo(ch, i)).padStart(2, "0")}.webp?v=${V}`;
   function key(e) {
     if (!P) return;
     if (e.key === "Escape") finish();
