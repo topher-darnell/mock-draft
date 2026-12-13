@@ -33,6 +33,15 @@ def short(team):
     return team.split()[-1] if team else ""
 
 
+APP_STORE = "https://apps.apple.com/app/big-head-gm/id6835944276"
+
+
+def x_len(text):
+    """characters as X counts them: every link (bigheadgm.com included) is 23"""
+    import re
+    return len(re.sub(r"(https?://\S+|\b[\w-]+\.(?:com|net|org|app)\b\S*)", "x" * 23, text))
+
+
 def n_mocks():
     with open(os.path.join(HERE, "expert_mocks.csv"), newline="", encoding="utf-8") as f:
         return len({(r["analyst"], r["date"]) for r in csv.DictReader(f)})
@@ -531,16 +540,17 @@ if __name__ == "__main__":
     slides, txt, reply, sl = THEMES[name]()
     base = os.path.join(OUT, f"{datetime.date.today():%Y-%m-%d}-{sl}")
     files = render(slides, base)
-    txt = txt.replace(" 🧵", "")                      # X: one post with images 1-4 (no thread)
+    social = txt                                      # TikTok / Instagram / YouTube caption starts from this
+    txt = txt.replace(" 🧵", "") + "\n📱 Big Head GM is on the App Store: " + APP_STORE   # X: one post with images 1-4
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(txt + "\n")
     print("\n".join(files)); print("POST:", txt)
-    for label, t in (("post", txt),):
-        print(f"{label}: {len(t)} characters" + ("  (over X's 280 limit!)" if len(t) > 280 else ""))
+    n = x_len(txt)
+    print(f"post: {n} characters as X counts them" + ("  (over X's 280 limit!)" if n > 280 else ""))
     vid = None
     if "--video" in sys.argv:
         vid, has_sound = make_video(files, base + ".mp4", TITLES[name])
-        cap = txt.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
+        cap = social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
         with open(base + "-caption.txt", "w", encoding="utf-8") as f:
             f.write(cap + "\n")
         print("VIDEO:", vid, "(with sound)" if has_sound else "(no sound file in social_sound/, silent)")
