@@ -558,19 +558,25 @@ def make_video(files, out, theme_title, audio=None):
         bg = Image.new("RGB", (W, H), (14, 11, 11))
         d = ImageDraw.Draw(bg)
         d.rectangle([0, 0, W, 12], fill=(242, 169, 59))
-        d.text((W // 2, 96), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
-        d.text((W // 2, 160), theme_title, font=anton, fill=(255, 244, 226), anchor="mm")
-        seg = (W - 120 - 4 * 12) / 5
+        # keep everything inside the area YouTube Shorts leaves clear: its top bar covers y < ~250,
+        # the Like/Comment/Share buttons cover x > ~900 from mid-screen down, channel name + title cover y > ~1700
+        L, R = 60, 880; cx = (L + R) // 2
+        d.text((cx, 300), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
+        tf = anton
+        while tf.getlength(theme_title) > R - L and tf.size > 40:
+            tf = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", tf.size - 4)
+        d.text((cx, 368), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
+        seg = (R - L - 4 * 12) / 5
         for k in range(5):                                     # progress: which slide of 5
-            x = 60 + k * (seg + 12)
-            d.rounded_rectangle([x, 222, x + seg, 232], 5, fill=(242, 169, 59) if k <= i else (60, 50, 44))
-        sl = Image.open(f).convert("RGB").resize((1000, 1250), Image.LANCZOS)
+            x = L + k * (seg + 12)
+            d.rounded_rectangle([x, 430, x + seg, 440], 5, fill=(242, 169, 59) if k <= i else (60, 50, 44))
+        sl = Image.open(f).convert("RGB").resize((R - L, (R - L) * 5 // 4), Image.LANCZOS)
         frame = os.path.join(tmpdir, f"f{i}.png"); bg.save(frame)
         slide = os.path.join(tmpdir, f"s{i}.png"); sl.save(slide)
         clip = os.path.join(tmpdir, f"c{i}.mp4")
         # slide flies in from the right over 0.25 s, then holds
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", frame, "-loop", "1", "-framerate", "30", "-i", slide,
-                        "-filter_complex", f"[0:v][1:v]overlay=x='if(lt(t,0.25),40+1100*(1-t/0.25)*(1-t/0.25),40)':y=270,format=yuv420p[v]",
+                        "-filter_complex", f"[0:v][1:v]overlay=x='if(lt(t,0.25),60+1100*(1-t/0.25)*(1-t/0.25),60)':y=470,format=yuv420p[v]",
                         "-map", "[v]", "-t", str(SECS), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", clip], check=True)
         clips.append(clip)
     lst = os.path.join(tmpdir, "list.txt")
