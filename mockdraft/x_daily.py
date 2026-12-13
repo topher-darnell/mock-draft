@@ -469,7 +469,7 @@ def publish(files):
 
 
 # ---------------- vertical video for TikTok / Instagram Reels / YouTube Shorts ----------------
-SOUND_DIR = os.path.normpath(os.path.join(HERE, "..", "social_sound"))   # not committed (the sound may be someone else's music)
+SOUND_DIR = os.path.normpath(os.path.join(HERE, "..", "social_sound"))   # Big Head GM's own beat (make_beat.py); only original audio goes here
 SECS = 5.0                                                                 # per slide
 
 
