@@ -1,4 +1,4 @@
-"""Daily data posts: a pack of 5 data-heavy images (1200x1500, 4:5) plus the post text, from the site's own data.
+"""Daily data posts: a pack of 5 data-heavy images (1080x1350, 4:5) plus the post text, from the site's own data.
 X gets images 1-4 in one post; TikTok and Instagram get all 5; YouTube gets a video of all 5 (--video).
 
     python3 x_daily.py                 today's theme (by weekday): ../x_posts/<date>-<theme>-1..5.jpg and .txt
@@ -501,7 +501,7 @@ def render(htmls, base):
     out = []
     with sync_playwright() as pw:
         b = pw.chromium.launch()
-        pg = b.new_page(viewport={"width": 1200, "height": 1500}, device_scale_factor=1)
+        pg = b.new_page(viewport={"width": 1200, "height": 1500}, device_scale_factor=0.9)  # saves 1080x1350: TikTok allows max 1080 px
         for i, h in enumerate(htmls, 1):
             tmp = f"{base}-{i}.html"
             with open(tmp, "w", encoding="utf-8") as f:
