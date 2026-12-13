@@ -5,7 +5,7 @@ X allows 4 images per post, so images 1-4 go in the post and image 5 in a reply 
     python3 x_daily.py simvsexperts    a specific theme
     python3 x_daily.py --publish       also copy the images to docs/x/ (served at bigheadgm.com/x/, last 7 days kept)
 
-Themes (weekday): Mon fantasy_weekend · Tue draft_order · Wed positions · Thu trades · Fri team_targets · Sat startsit · Sun simvsexperts.
+Themes (weekday): Mon positions · Tue fantasy_weekend · Wed draft_order · Thu trades · Fri team_targets · Sat startsit · Sun simvsexperts.
 Every number comes from the site's data files (docs/data/*.json, mockdraft/*.csv), so a post is only as fresh as the last update.
 """
 import csv
@@ -417,7 +417,8 @@ def th_startsit():
 
 THEMES = {"fantasy_weekend": th_fantasy_weekend, "draft_order": th_draft_order, "positions": th_positions, "trades": th_trades,
           "team_targets": th_team_targets, "startsit": th_startsit, "simvsexperts": th_simvsexperts}
-BY_DAY = {0: "fantasy_weekend", 1: "draft_order", 2: "positions", 3: "trades", 4: "team_targets", 5: "startsit", 6: "simvsexperts"}
+# made at 5 AM ET: fantasy weekend on Tuesday (Monday's score update is in), draft order on Wednesday (Tuesday's weekly update is in)
+BY_DAY = {0: "positions", 1: "fantasy_weekend", 2: "draft_order", 3: "trades", 4: "team_targets", 5: "startsit", 6: "simvsexperts"}
 
 EXTRA_CSS = """
 .bl { font: 600 15px Mont; color: #A8998A; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
