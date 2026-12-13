@@ -124,7 +124,7 @@ def simvsexperts():
     big = max((p for p in ps if (p.get("expert") or {}).get("avg")), key=lambda p: abs(p["expert"]["avg"] - p["adp"]["avg"]))
     gap = big["expert"]["avg"] - big["adp"]["avg"]
     lock = max(ps, key=lambda p: p["adp"].get("teamPct", 0))
-    txt = (f"Our 1,000 simulated drafts vs the experts: where the top 12 prospects on our board actually go.\n\n"
+    txt = (f"1,000 simulated drafts vs the experts: where the top 12 on our board really go.\n\n"
            f"🔒 Biggest lock: {lock['name']} to the {short(lock['adp']['team'])} in {lock['adp']['teamPct']:.0f}% of sims\n"
            f"⚖️ Biggest disagreement: {big['name']}, sims say pick {big['adp']['avg']:.1f}, experts say {big['expert']['avg']:.1f} "
            f"({'we have him higher' if gap > 0 else 'experts are higher'})\n\n"
@@ -160,4 +160,4 @@ if __name__ == "__main__":
     render(h, base + ".png")
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(txt + "\n")
-    print(base + ".png"); print(txt); print(len(txt), "characters")
+    print(base + ".png"); print(txt); print(len(txt), "characters" + ("  (over X's 280 limit!)" if len(txt) > 280 else ""))
