@@ -1,5 +1,5 @@
-"""Daily data posts for X: a pack of 5 data-heavy images (1200x1500, 4:5) plus the post text, from the site's own data.
-X allows 4 images per post, so images 1-4 go in the post and image 5 in a reply under it (a 2-post thread).
+"""Daily data posts: a pack of 5 data-heavy images (1200x1500, 4:5) plus the post text, from the site's own data.
+X gets images 1-4 in one post; TikTok and Instagram get all 5; YouTube gets a video of all 5 (--video).
 
     python3 x_daily.py                 today's theme (by weekday): ../x_posts/<date>-<theme>-1..5.jpg and .txt
     python3 x_daily.py simvsexperts    a specific theme
@@ -531,10 +531,11 @@ if __name__ == "__main__":
     slides, txt, reply, sl = THEMES[name]()
     base = os.path.join(OUT, f"{datetime.date.today():%Y-%m-%d}-{sl}")
     files = render(slides, base)
+    txt = txt.replace(" 🧵", "")                      # X: one post with images 1-4 (no thread)
     with open(base + ".txt", "w", encoding="utf-8") as f:
-        f.write(txt + "\n\n--- reply (image 5) ---\n" + reply + "\n")
-    print("\n".join(files)); print("POST:", txt); print("REPLY:", reply)
-    for label, t in (("post", txt), ("reply", reply)):
+        f.write(txt + "\n")
+    print("\n".join(files)); print("POST:", txt)
+    for label, t in (("post", txt),):
         print(f"{label}: {len(t)} characters" + ("  (over X's 280 limit!)" if len(t) > 280 else ""))
     vid = None
     if "--video" in sys.argv:
