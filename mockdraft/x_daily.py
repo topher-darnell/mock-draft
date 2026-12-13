@@ -415,6 +415,10 @@ def th_startsit():
     return slides, txt[:280], reply, "startsit"
 
 
+TITLES = {"fantasy_weekend": "FANTASY WEEKEND", "draft_order": "THE DRAFT ORDER", "positions": "POSITION RUNS", "trades": "THE TRADE MACHINE",
+          "team_targets": "WHO EVERY TEAM TAKES", "startsit": "START / SIT", "simvsexperts": "SIMS VS. EXPERTS"}
+TAGS = {"fantasy_weekend": "#fantasyfootball #NFL #fantasy", "startsit": "#fantasyfootball #startsit #NFL"}
+
 THEMES = {"fantasy_weekend": th_fantasy_weekend, "draft_order": th_draft_order, "positions": th_positions, "trades": th_trades,
           "team_targets": th_team_targets, "startsit": th_startsit, "simvsexperts": th_simvsexperts}
 # made at 5 AM ET: fantasy weekend on Tuesday (Monday's score update is in), draft order on Wednesday (Tuesday's weekly update is in)
@@ -454,7 +458,7 @@ def publish(files):
     dst = os.path.join(DOCS, "x")
     os.makedirs(dst, exist_ok=True)
     cutoff = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    for f in glob.glob(os.path.join(dst, "*.jpg")):
+    for f in glob.glob(os.path.join(dst, "*.jpg")) + glob.glob(os.path.join(dst, "*.mp4")):
         if os.path.basename(f)[:10] < cutoff:
             os.remove(f)
     urls = []
@@ -462,6 +466,62 @@ def publish(files):
         shutil.copy(f, dst)
         urls.append("https://bigheadgm.com/x/" + os.path.basename(f))
     return urls
+
+
+# ---------------- vertical video for TikTok / Instagram Reels / YouTube Shorts ----------------
+SOUND_DIR = os.path.normpath(os.path.join(HERE, "..", "social_sound"))   # not committed (the sound may be someone else's music)
+SECS = 5.0                                                                 # per slide
+
+
+def make_video(files, out, theme_title, audio=None):
+    """5 slides -> 1080x1920 slideshow (5 s each, quick slide-in), the owner's sound under it if there is one"""
+    import glob
+    import subprocess
+    from PIL import Image, ImageDraw, ImageFont
+    if audio is None:
+        found = sorted(glob.glob(os.path.join(SOUND_DIR, "*")))
+        audio = found[0] if found else None
+    W, H = 1080, 1920
+    anton = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", 74)
+    mont = ImageFont.truetype(f"{FONTS}/montserrat/Montserrat[wght].ttf", 34)
+    try: mont.set_variation_by_axes([800])
+    except Exception: pass
+    tmpdir = out + ".parts"; os.makedirs(tmpdir, exist_ok=True)
+    clips = []
+    for i, f in enumerate(files):
+        bg = Image.new("RGB", (W, H), (14, 11, 11))
+        d = ImageDraw.Draw(bg)
+        d.rectangle([0, 0, W, 12], fill=(242, 169, 59))
+        d.text((W // 2, 96), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
+        d.text((W // 2, 160), theme_title, font=anton, fill=(255, 244, 226), anchor="mm")
+        seg = (W - 120 - 4 * 12) / 5
+        for k in range(5):                                     # progress: which slide of 5
+            x = 60 + k * (seg + 12)
+            d.rounded_rectangle([x, 222, x + seg, 232], 5, fill=(242, 169, 59) if k <= i else (60, 50, 44))
+        sl = Image.open(f).convert("RGB").resize((1000, 1250), Image.LANCZOS)
+        frame = os.path.join(tmpdir, f"f{i}.png"); bg.save(frame)
+        slide = os.path.join(tmpdir, f"s{i}.png"); sl.save(slide)
+        clip = os.path.join(tmpdir, f"c{i}.mp4")
+        # slide flies in from the right over 0.25 s, then holds
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", frame, "-loop", "1", "-framerate", "30", "-i", slide,
+                        "-filter_complex", f"[0:v][1:v]overlay=x='if(lt(t,0.25),40+1100*(1-t/0.25)*(1-t/0.25),40)':y=270,format=yuv420p[v]",
+                        "-map", "[v]", "-t", str(SECS), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", clip], check=True)
+        clips.append(clip)
+    lst = os.path.join(tmpdir, "list.txt")
+    with open(lst, "w") as fl:
+        fl.writelines(f"file '{c}'\n" for c in clips)
+    silent = os.path.join(tmpdir, "joined.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", silent], check=True)
+    total = SECS * len(files)
+    if audio:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-stream_loop", "-1", "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-af", f"afade=t=in:d=0.3,afade=t=out:st={total - 1.5}:d=1.5", "-c:a", "aac", "-b:a", "192k", "-t", str(total), "-movflags", "+faststart", out], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-c:v", "copy", "-c:a", "aac",
+                        "-t", str(total), "-movflags", "+faststart", out], check=True)
+    import shutil
+    shutil.rmtree(tmpdir)
+    return out, bool(audio)
 
 
 if __name__ == "__main__":
@@ -476,5 +536,12 @@ if __name__ == "__main__":
     print("\n".join(files)); print("POST:", txt); print("REPLY:", reply)
     for label, t in (("post", txt), ("reply", reply)):
         print(f"{label}: {len(t)} characters" + ("  (over X's 280 limit!)" if len(t) > 280 else ""))
+    vid = None
+    if "--video" in sys.argv:
+        vid, has_sound = make_video(files, base + ".mp4", TITLES[name])
+        cap = txt.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
+        with open(base + "-caption.txt", "w", encoding="utf-8") as f:
+            f.write(cap + "\n")
+        print("VIDEO:", vid, "(with sound)" if has_sound else "(no sound file in social_sound/, silent)")
     if "--publish" in sys.argv:
-        print("URLS:", " ".join(publish(files)))
+        print("URLS:", " ".join(publish(files + ([vid] if vid else []))))
