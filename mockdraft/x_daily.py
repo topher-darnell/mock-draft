@@ -458,7 +458,7 @@ def publish(files):
     dst = os.path.join(DOCS, "x")
     os.makedirs(dst, exist_ok=True)
     cutoff = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    for f in glob.glob(os.path.join(dst, "*.jpg")) + glob.glob(os.path.join(dst, "*.mp4")):
+    for f in glob.glob(os.path.join(dst, "*.jpg")) + glob.glob(os.path.join(dst, "*.mp4")) + glob.glob(os.path.join(dst, "*.txt")):
         if os.path.basename(f)[:10] < cutoff:
             os.remove(f)
     urls = []
@@ -544,4 +544,4 @@ if __name__ == "__main__":
             f.write(cap + "\n")
         print("VIDEO:", vid, "(with sound)" if has_sound else "(no sound file in social_sound/, silent)")
     if "--publish" in sys.argv:
-        print("URLS:", " ".join(publish(files + ([vid] if vid else []))))
+        print("URLS:", " ".join(publish(files + ([vid] if vid else []) + [base + ".txt"])))
