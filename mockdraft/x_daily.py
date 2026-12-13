@@ -424,12 +424,69 @@ def th_startsit():
     return slides, txt[:280], reply, "startsit"
 
 
+def th_sunday_fantasy():
+    """Sunday-morning fantasy cheat sheet for TikTok: today's projections, matchups, sleepers, injuries (PPR)"""
+    import fantasy
+    ros = fantasy.rest_of_season()
+    wk = ros["from"]
+    played = fantasy.week_points(wk)[1]
+    rows = []
+    for r in ros["players"]:
+        w, opp, m, a, q = r["sched"][0]
+        if w != wk or not opp or r["g"] < 4 or r["t"] in played or r["p"] not in ("QB", "RB", "WR", "TE"):
+            continue
+        if a == 0 or r["out"]:
+            continue
+        rows.append(dict(r, opp=opp, m=m, proj=r["ppg"]["ppr"] * m * a * q, avg=r["ppg"]["ppr"]))
+    for pos in ("QB", "RB", "WR", "TE"):
+        for i, r in enumerate(sorted((x for x in rows if x["p"] == pos), key=lambda x: -x["avg"]), 1):
+            r["rank"] = i
+    STARTER = {"QB": 14, "RB": 30, "WR": 36, "TE": 12}
+    note = f"PPR projections · Week {wk} · check inactives before kickoff · {today()}"
+    def prow(i, r, extra=None):
+        mt = (r["m"] - 1) * 100
+        return (c_rk(i + 1) + c_who(r["n"], f'{r["p"]}{r["rank"]} · {FF.get(r["t"], r["t"])} vs {FF.get(r["opp"], r["opp"])}') +
+                c_bar(min(r["proj"], 32) / 32, extra or f"matchup {mt:+.0f}% vs average", 260) + c_num(f'{r["proj"]:.1f}') + c_num(f'{r["avg"]:.1f}'))
+    heads = ["#", "Player", "Today", ">Proj", ">Usual"]
+    top = sorted(rows, key=lambda r: -r["proj"])[:12]
+    s1 = page(f"Fantasy · Week {wk} · 1/5", f"SUNDAY <em>TOP 12</em>", "The highest PPR projections for today's games, every position.", table(heads, [prow(i, r) for i, r in enumerate(top)]), note)
+    starters = [r for r in rows if r["rank"] <= STARTER[r["p"]]]
+    smash = sorted(starters, key=lambda r: -r["m"])[:10]
+    s2 = page(f"Fantasy · Week {wk} · 2/5", "SMASH <em>SPOTS</em>", "Starters with the softest matchups today: how many more fantasy points the defense gives up than average.",
+              table(heads, [prow(i, r) for i, r in enumerate(smash)]), note)
+    tough = sorted(starters, key=lambda r: r["m"])[:10]
+    s3 = page(f"Fantasy · Week {wk} · 3/5", "TOUGH <em>SPOTS</em>", "Starters facing the stingiest defenses today. Lower the expectations, not always the lineup.",
+              table(heads, [prow(i, r) for i, r in enumerate(tough)]), note)
+    sleep = sorted([r for r in rows if r["rank"] > STARTER[r["p"]] and r["m"] >= 1.0], key=lambda r: -r["proj"])[:10]
+    s4 = page(f"Fantasy · Week {wk} · 4/5", "SUNDAY <em>SLEEPERS</em>", "Not usual starters, but today's matchup puts them on the radar for deep leagues and bye-week holes.",
+              table(heads, [prow(i, r) for i, r in enumerate(sleep)]), note)
+    games = {}
+    for r in rows:
+        k = tuple(sorted((r["t"], r["opp"])))
+        games.setdefault(k, []).append(r)
+    gl = sorted(games.items(), key=lambda kv: -sum(x["proj"] for x in sorted(kv[1], key=lambda x: -x["proj"])[:8]))[:8]
+    hi = max([sum(x["proj"] for x in sorted(v, key=lambda x: -x["proj"])[:8]) for _, v in gl] + [1])
+    grow = []
+    for i, ((a, b), v) in enumerate(gl):
+        best = sorted(v, key=lambda x: -x["proj"])
+        tot = sum(x["proj"] for x in best[:8])
+        grow.append(c_rk(i + 1) + c_who(f"{FF.get(a, a)} vs {FF.get(b, b)}", " · ".join(f'{x["n"].split()[-1]} {x["proj"]:.0f}' for x in best[:3])) +
+                    c_bar(tot / hi, "", 280) + c_num(f"{tot:.0f}"))
+    s5 = page(f"Fantasy · Week {wk} · 5/5", "BEST <em>FANTASY GAMES</em>", "Today's games ranked by the projected PPR points of the top 8 fantasy players in each one, with the 3 best.",
+              table(["#", "Game", "Fantasy firepower", ">Points"], grow), note)
+    t, sm = top[0], smash[0]
+    txt = (f"Week {wk} Sunday cheat sheet 🏈\n\n🔥 Top projection: {t['n']} ({t['proj']:.1f} PPR)\n🎯 Smash spot: {sm['n']} vs the {FF.get(sm['opp'], sm['opp'])}\n"
+           f"💤 Sleeper: {sleep[0]['n'] if sleep else '—'}\n\nbigheadgm.com")
+    return [s1, s2, s3, s4, s5], txt, "", "sunday_fantasy"
+
+
 TITLES = {"fantasy_weekend": "FANTASY WEEKEND", "draft_order": "THE DRAFT ORDER", "positions": "POSITION RUNS", "trades": "THE TRADE MACHINE",
-          "team_targets": "WHO EVERY TEAM TAKES", "startsit": "START / SIT", "simvsexperts": "SIMS VS. EXPERTS"}
-TAGS = {"fantasy_weekend": "#fantasyfootball #NFL #fantasy", "startsit": "#fantasyfootball #startsit #NFL"}
+          "team_targets": "WHO EVERY TEAM TAKES", "startsit": "START / SIT", "simvsexperts": "SIMS VS. EXPERTS", "sunday_fantasy": "SUNDAY CHEAT SHEET"}
+TAGS = {"fantasy_weekend": "#fantasyfootball #NFL #fantasy", "sunday_fantasy": "#fantasyfootball #fantasyfootballadvice #NFL #NFLSunday", "startsit": "#fantasyfootball #startsit #NFL"}
 
 THEMES = {"fantasy_weekend": th_fantasy_weekend, "draft_order": th_draft_order, "positions": th_positions, "trades": th_trades,
-          "team_targets": th_team_targets, "startsit": th_startsit, "simvsexperts": th_simvsexperts}
+          "team_targets": th_team_targets, "startsit": th_startsit, "simvsexperts": th_simvsexperts,
+          "sunday_fantasy": th_sunday_fantasy}
 # made at 5 AM ET: fantasy weekend on Tuesday (Monday's score update is in), draft order on Wednesday (Tuesday's weekly update is in)
 BY_DAY = {0: "positions", 1: "fantasy_weekend", 2: "draft_order", 3: "trades", 4: "team_targets", 5: "startsit", 6: "simvsexperts"}
 
