@@ -1,7 +1,9 @@
-"""Daily data posts for X: one data-heavy image (1200x1500, 4:5) plus the post text, from the site's own data.
+"""Daily data posts for X: a pack of 5 data-heavy images (1200x1500, 4:5) plus the post text, from the site's own data.
+X allows 4 images per post, so images 1-4 go in the post and image 5 in a reply under it (a 2-post thread).
 
-    python3 x_daily.py                 today's theme (by weekday), saved to ../x_posts/<date>-<theme>.png and .txt
+    python3 x_daily.py                 today's theme (by weekday): ../x_posts/<date>-<theme>-1..5.jpg and .txt
     python3 x_daily.py simvsexperts    a specific theme
+    python3 x_daily.py --publish       also copy the images to docs/x/ (served at bigheadgm.com/x/, last 7 days kept)
 
 Themes (weekday): Mon fantasy_weekend · Tue draft_order · Wed positions · Thu trades · Fri team_targets · Sat startsit · Sun simvsexperts.
 Every number comes from the site's data files (docs/data/*.json, mockdraft/*.csv), so a post is only as fresh as the last update.
@@ -92,72 +94,386 @@ def page(kicker, title, dek, body, note):
 </div></body></html>"""
 
 
-# ---------------- themes: each returns (html, post text, slug) ----------------
+# ---------------- building blocks ----------------
+FF = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bills", "CAR": "Panthers", "CHI": "Bears", "CIN": "Bengals", "CLE": "Browns",
+      "DAL": "Cowboys", "DEN": "Broncos", "DET": "Lions", "GB": "Packers", "HOU": "Texans", "IND": "Colts", "JAX": "Jaguars", "KC": "Chiefs",
+      "LV": "Raiders", "LAC": "Chargers", "LAR": "Rams", "MIA": "Dolphins", "MIN": "Vikings", "NE": "Patriots", "NO": "Saints", "NYG": "Giants",
+      "NYJ": "Jets", "PHI": "Eagles", "PIT": "Steelers", "SF": "49ers", "SEA": "Seahawks", "TB": "Buccaneers", "TEN": "Titans", "WAS": "Commanders"}
+TINT = tints()
 
-def simvsexperts():
-    """top 15 on the big board: where they go in 1,000 simulated drafts (range + average) vs the expert average"""
+
+def tint_of(team):
+    t = FF.get(team, team)
+    return TINT.get(team) or next((v for k, v in TINT.items() if k.endswith(" " + t)), "#333")
+
+
+def c_rk(x):
+    return f'<td class="rk">{esc(str(x))}</td>'
+
+
+def c_who(name, sub=""):
+    return f'<td class="nm"><b>{esc(name)}</b><span>{esc(sub)}</span></td>'
+
+
+def c_bar(frac, label="", width=300, color=None):
+    f = max(0.0, min(1.0, frac))
+    bg = color or "linear-gradient(90deg, rgba(242,169,59,.45), #F2A93B)"
+    return (f'<td><div class="rng" style="width:{width}px"><div class="axis"></div><div class="bar" style="left:0;width:{f * 100:.1f}%;background:{bg}"></div></div>'
+            + (f'<div class="bl">{esc(label)}</div>' if label else "") + "</td>")
+
+
+def c_num(txt, cls=""):
+    return f'<td class="num {cls}">{txt}</td>'
+
+
+def c_team(team, pct=None):
+    nm = FF.get(team, short(team))
+    return (f'<td><span class="team" style="background:{tint_of(team)}">{esc(nm)}</span>'
+            + (f' <span class="num" style="font-size:18px">{pct:.0f}%</span>' if pct is not None else "") + "</td>")
+
+
+def table(heads, rows):
+    right = ' style="text-align:right"'
+    th = "".join(f'<th{right if h.startswith(">") else ""}>{esc(h.lstrip(">"))}</th>' for h in heads)
+    return f'<table><tr>{th}</tr>{"".join("<tr>" + r + "</tr>" for r in rows)}</table>'
+
+
+def cards(items):
+    return '<div class="cards">' + "".join(f'<div class="card"><b>{esc(str(v))}</b><span>{esc(t)}</span></div>' for v, t in items) + "</div>"
+
+
+def today():
+    return f"{datetime.date.today():%b %-d, %Y}"
+
+
+def sims_note():
+    return f"{data('sims.json')['sims']:,} simulated drafts · {n_mocks()} expert mocks · {today()}"
+
+
+# ---------------- themes: each returns (kicker, [5 slide htmls], post text, reply text, slug) ----------------
+
+def th_simvsexperts():
     sims = data("sims.json")["sims"]
-    tint = tints()
-    ps = [p for p in data("players.json") if p.get("adp")][:12]
-    top = 32.0
-    hi = max(min(p["adp"]["max"], top) for p in ps)
-    scale = int(max(hi, 16))
-    rows = ""
+    allp = [p for p in data("players.json") if (p.get("adp") or {}).get("avg") is not None]
+    ps = allp[:12]
+    scale = 32
+    rows = []
     for p in ps:
         a, e = p["adp"], p.get("expert") or {}
         x = lambda v: f"{min(v, scale) / scale * 100:.1f}%"
-        mn, mx = a["min"], min(a["max"], scale)
         gap = (e.get("avg") - a["avg"]) if e.get("avg") else None
-        gtxt = "—" if gap is None else f'<span class="{"hot" if abs(gap) >= 2 else "dim"}">{gap:+.1f}</span>'
-        rows += (f'<tr><td class="rk">{p["rank"]}</td>'
-                 f'<td class="nm"><b>{esc(p["name"])}</b><span>{esc(p["position"])} · {esc(p["college"])}</span></td>'
-                 f'<td><div class="rng"><div class="axis"></div><div class="bar" style="left:{x(mn)};width:calc({x(mx)} - {x(mn)})"></div>'
-                 f'<div class="avg" style="left:{x(a["avg"])}"></div>'
-                 + (f'<div class="exp" style="left:{x(e["avg"])}"></div>' if e.get("avg") else "") +
-                 f'</div></td><td class="num">{a["avg"]:.1f}</td><td class="num">{e.get("avg", "—")}</td><td class="num">{gtxt}</td>'
-                 f'<td><span class="team" style="background:{tint.get(a.get("team"), "#333")}">{esc(short(a.get("team", "")))}</span>'
-                 f' <span class="num" style="font-size:18px">{a.get("teamPct", 0):.0f}%</span></td></tr>')
-    body = (f'<div class="legend"><span><i class="lg-bar"></i>Range in {sims:,} sims (picks 1–{scale})</span><span><i class="lg-avg"></i>Sim average</span>'
-            f'<span><i class="lg-exp"></i>Expert average</span><span class="hot">Orange gap = 2+ picks apart</span></div>'
-            f'<table><tr><th>#</th><th>Prospect</th><th>Where he goes</th><th style="text-align:right">Sims</th><th style="text-align:right">Exp</th>'
-            f'<th style="text-align:right">Exp−Sim</th><th>Most likely</th></tr>{rows}</table>')
-    big = max((p for p in ps if (p.get("expert") or {}).get("avg")), key=lambda p: abs(p["expert"]["avg"] - p["adp"]["avg"]))
-    gap = big["expert"]["avg"] - big["adp"]["avg"]
-    lock = max(ps, key=lambda p: p["adp"].get("teamPct", 0))
-    txt = (f"1,000 simulated drafts vs the experts: where the top 12 on our board really go.\n\n"
-           f"🔒 Biggest lock: {lock['name']} to the {short(lock['adp']['team'])} in {lock['adp']['teamPct']:.0f}% of sims\n"
-           f"⚖️ Biggest disagreement: {big['name']}, sims say pick {big['adp']['avg']:.1f}, experts say {big['expert']['avg']:.1f} "
-           f"({'we have him higher' if gap > 0 else 'experts are higher'})\n\n"
-           f"Run your own mock: bigheadgm.com")
-    note = f"{sims:,} simulated drafts · {n_mocks()} expert mocks · {datetime.date.today():%b %-d, %Y}"
-    return page("2027 NFL Draft · Data", "SIMS VS. <em>EXPERTS</em>", "The top 12 on our big board: every pick they landed at in 1,000 simulated drafts, "
-                "our average, and where the experts' mocks have them.", body, note), txt, "simvsexperts"
+        g = "—" if gap is None else f'<span class="{"hot" if abs(gap) >= 2 else "dim"}">{gap:+.1f}</span>'
+        rows.append(c_rk(p["rank"]) + c_who(p["name"], f'{p["position"]} · {p["college"]}') +
+                    f'<td><div class="rng" style="width:330px"><div class="axis"></div><div class="bar" style="left:{x(a["min"])};width:calc({x(min(a["max"], scale))} - {x(a["min"])})"></div>'
+                    f'<div class="avg" style="left:{x(a["avg"])}"></div>' + (f'<div class="exp" style="left:{x(e["avg"])}"></div>' if e.get("avg") else "") + '</div></td>'
+                    + c_num(f'{a["avg"]:.1f}') + c_num(str(e.get("avg", "—"))) + c_num(g) + c_team(a.get("team", ""), a.get("teamPct", 0)))
+    legend = (f'<div class="legend"><span><i class="lg-bar"></i>Range in {sims:,} sims (picks 1–{scale})</span><span><i class="lg-avg"></i>Sim average</span>'
+              f'<span><i class="lg-exp"></i>Expert average</span><span class="hot">Orange = 2+ picks apart</span></div>')
+    s1 = page("2027 NFL Draft · Data · 1/5", "SIMS VS. <em>EXPERTS</em>", "The top 12 on our big board: every pick they landed at in 1,000 simulated drafts, our average, and the experts' average.",
+              legend + table(["#", "Prospect", "Where he goes", ">Sims", ">Exp", ">Exp−Sim", "Most likely"], rows), sims_note())
+    both = [p for p in allp if (p.get("expert") or {}).get("avg") and p["expert"].get("n", 0) >= 3 and p["adp"]["avg"] <= 40]
+    def gap_rows(lst):
+        hi = max(abs(p["expert"]["avg"] - p["adp"]["avg"]) for p in lst) or 1
+        return [c_rk(i + 1) + c_who(p["name"], f'{p["position"]} · {p["college"]}') +
+                c_bar(abs(p["expert"]["avg"] - p["adp"]["avg"]) / hi, f'{abs(p["expert"]["avg"] - p["adp"]["avg"]):.1f} picks', 260) +
+                c_num(f'{p["adp"]["avg"]:.1f}') + c_num(f'{p["expert"]["avg"]:.1f}') for i, p in enumerate(lst)]
+    hi_us = sorted(both, key=lambda p: p["adp"]["avg"] - p["expert"]["avg"])[:10]
+    hi_ex = sorted(both, key=lambda p: p["expert"]["avg"] - p["adp"]["avg"])[:10]
+    s2 = page("Sims vs. Experts · 2/5", "WE'RE <em>HIGHER</em>", "Prospects our 1,000 sims take earlier than the experts' mocks do (3+ expert mocks, sim average inside the top 40).",
+              table(["#", "Prospect", "Gap", ">Sims", ">Exp"], gap_rows(hi_us)), sims_note())
+    s3 = page("Sims vs. Experts · 3/5", "EXPERTS ARE <em>HIGHER</em>", "Prospects the experts' mocks take earlier than our 1,000 sims do.",
+              table(["#", "Prospect", "Gap", ">Sims", ">Exp"], gap_rows(hi_ex)), sims_note())
+    locks = sorted([p for p in allp if p["adp"].get("teamPct")], key=lambda p: -p["adp"]["teamPct"])[:10]
+    s4 = page("Sims vs. Experts · 4/5", "THE <em>LOCKS</em>", "The most predictable player-to-team matches: how often the same team takes him in 1,000 simulated drafts.",
+              table(["#", "Prospect", "How often", "Team"], [c_rk(i + 1) + c_who(p["name"], f'{p["position"]} · {p["college"]} · avg pick {p["adp"]["avg"]:.1f}') +
+                    c_bar(p["adp"]["teamPct"] / 100, f'{p["adp"]["teamPct"]:.0f}% of sims', 300) + c_team(p["adp"]["team"]) for i, p in enumerate(locks)]), sims_note())
+    wild = sorted([p for p in allp if p["adp"]["avg"] <= 32], key=lambda p: -(p["adp"]["max"] - p["adp"]["min"]))[:10]
+    s5 = page("Sims vs. Experts · 5/5", "THE <em>WILD CARDS</em>", "First-round talents with the widest landing range: earliest and latest pick across 1,000 simulated drafts.",
+              table(["#", "Prospect", "Range", ">Earliest", ">Latest"], [c_rk(i + 1) + c_who(p["name"], f'{p["position"]} · {p["college"]} · avg {p["adp"]["avg"]:.1f}') +
+                    c_bar((p["adp"]["max"] - p["adp"]["min"]) / 60, f'{p["adp"]["max"] - p["adp"]["min"]} picks wide', 280) + c_num(str(p["adp"]["min"])) + c_num(str(p["adp"]["max"]))
+                    for i, p in enumerate(wild)]), sims_note())
+    lock, big = locks[0], max(both, key=lambda p: abs(p["expert"]["avg"] - p["adp"]["avg"]))
+    txt = (f"Sims vs. Experts: 1,000 simulated drafts against {n_mocks()} expert mocks 🧵\n\n"
+           f"🔒 {lock['name']} to the {short(lock['adp']['team'])} in {lock['adp']['teamPct']:.0f}% of sims\n"
+           f"⚖️ {big['name']}: sims {big['adp']['avg']:.1f}, experts {big['expert']['avg']:.1f}\n\nbigheadgm.com")
+    reply = f"5/5: the wild cards. {wild[0]['name']} has gone anywhere from pick {wild[0]['adp']['min']} to {wild[0]['adp']['max']}. Run your own mock at bigheadgm.com"
+    return [s1, s2, s3, s4, s5], txt, reply, "simvsexperts"
 
 
-THEMES = {"simvsexperts": simvsexperts}
-BY_DAY = {6: "simvsexperts"}
+def th_fantasy_weekend():
+    import fantasy
+    sc = fantasy.scores()
+    wk = sc["week"]
+    ps = []
+    for g in sc["games"]:
+        if not g["final"]:
+            continue
+        for side in ("away", "home"):
+            for r in g.get(side + "_all", []):
+                if r["p"] in ("QB", "RB", "WR", "TE"):
+                    ps.append(dict(r, t=g[side], o=g["home" if side == "away" else "away"]))
+    ps.sort(key=lambda r: -r["pts"])
+    done = sum(g["final"] for g in sc["games"])
+    note = f"PPR scoring · Week {wk} · {done} of {len(sc['games'])} games final · {today()}"
+    def rows(lst):
+        hi = lst[0]["pts"] if lst else 1
+        return [c_rk(i + 1) + c_who(r["n"], f'{r["p"]} · {FF.get(r["t"], r["t"])} vs {FF.get(r["o"], r["o"])}') + c_bar(r["pts"] / hi, r["line"], 330) + c_num(f'{r["pts"]:.1f}')
+                for i, r in enumerate(lst)]
+    heads = ["#", "Player", "Stat line", ">PPR"]
+    slides = [page(f"Fantasy · Week {wk} · 1/5", f"WEEK {wk} <em>TOP 12</em>", "The best PPR fantasy days of the week, every position.", table(heads, rows(ps[:12])), note)]
+    for k, (pos, nm) in enumerate((("QB", "QUARTERBACKS"), ("RB", "RUNNING BACKS"), ("WR", "RECEIVERS"), ("TE", "TIGHT ENDS")), 2):
+        slides.append(page(f"Fantasy · Week {wk} · {k}/5", f"TOP <em>{nm}</em>", f"Week {wk}'s best fantasy days at {pos}.",
+                           table(heads, rows([r for r in ps if r["p"] == pos][:10])), note))
+    t = ps[0]
+    txt = (f"Week {wk} fantasy, by the numbers 🧵\n\n🏆 {t['n']}: {t['pts']:.1f} PPR ({t['line']})\n"
+           f"Top 12 overall + the best QB, RB and WR days inside.\n\nbigheadgm.com")
+    te = [r for r in ps if r["p"] == "TE"]
+    reply = f"5/5: tight ends. {te[0]['n']} led the way with {te[0]['pts']:.1f}. Full scores and every player's line at bigheadgm.com" if te else "5/5: tight ends. bigheadgm.com"
+    return slides, txt[:280], reply, "fantasy_weekend"
 
 
-def render(html_text, png):
+def th_draft_order():
+    import subprocess
+    def order(text):
+        rows = list(csv.DictReader(text.splitlines()))
+        return [r for r in rows if r["round"] == "1"]
+    cur = order(open(os.path.join(HERE, "draft_order.csv"), encoding="utf-8").read())
+    prev_pos = {}
+    try:
+        h = subprocess.run(["git", "log", "-2", "--format=%H", "--", "mockdraft/draft_order.csv"], cwd=os.path.dirname(HERE), capture_output=True, text=True).stdout.split()
+        if len(h) == 2:
+            old = subprocess.run(["git", "show", f"{h[1]}:mockdraft/draft_order.csv"], cwd=os.path.dirname(HERE), capture_output=True, text=True).stdout
+            prev_pos = {(r["team"], r["from"]): int(r["pick"]) for r in order(old)}
+    except Exception:
+        pass
+    import consensus
+    mock = {s["pick"]: p for s, p in consensus.build() if s["round"] == 1}
+    def mv(r):
+        o = prev_pos.get((r["team"], r["from"]))
+        if o is None:
+            return "—", 0
+        d = o - int(r["pick"])
+        return (f'<span class="up">▲{d}</span>' if d > 0 else f'<span class="down">▼{-d}</span>' if d < 0 else '<span class="dim">—</span>'), d
+    def rows(lst):
+        out = []
+        for r in lst:
+            pl = mock.get(int(r["pick"]))
+            out.append(c_rk(r["pick"]) + c_team(r["team"]) + c_who(pl["name"] if pl else "", (f'{pl["position"]} · {pl["college"]}' if pl else "") + (f' · via {short(r["from"])}' if r["from"] else ""))
+                       + c_num(mv(r)[0]))
+        return out
+    note = f"Current draft order · our mock's pick in each slot · {today()}"
+    heads = ["Pick", "Team", "Our mock's pick", ">Move"]
+    s1 = page("2027 NFL Draft · Order · 1/5", "THE <em>ORDER</em>: 1–11", "Where every first-round pick sits right now, and who we have them taking.", table(heads, rows(cur[:11])), note)
+    s2 = page("2027 NFL Draft · Order · 2/5", "PICKS <em>12–22</em>", "The middle of round 1.", table(heads, rows(cur[11:22])), note)
+    s3 = page("2027 NFL Draft · Order · 3/5", "PICKS <em>23–32</em>", "Playoff teams go here, in the order they'd go out.", table(heads, rows(cur[22:32])), note)
+    moved = sorted(cur, key=lambda r: -mv(r)[1])
+    risers = [r for r in moved if mv(r)[1] > 0][:10]
+    fallers = [r for r in moved[::-1] if mv(r)[1] < 0][:10]
+    def mrows(lst):
+        hi = max([abs(mv(r)[1]) for r in lst] + [1])
+        return [c_rk(r["pick"]) + c_team(r["team"]) + c_bar(abs(mv(r)[1]) / hi, f'from #{prev_pos.get((r["team"], r["from"]))}', 300,
+                None if mv(r)[1] > 0 else "linear-gradient(90deg, rgba(255,122,107,.4), #FF7A6B)") + c_num(mv(r)[0]) for r in lst]
+    s4 = page("2027 NFL Draft · Order · 4/5", "<em>RISERS</em>", "Teams that climbed the most since last week (a climb = a worse record than the teams around them).",
+              table(["Pick", "Team", "Last week", ">Move"], mrows(risers)) if risers else cards([("0", "teams moved up this week")]), note)
+    s5 = page("2027 NFL Draft · Order · 5/5", "<em>FALLERS</em>", "Teams that dropped the most since last week, mostly by winning.",
+              table(["Pick", "Team", "Last week", ">Move"], mrows(fallers)) if fallers else cards([("0", "teams moved down this week")]), note)
+    top = cur[0]; pl = mock.get(1)
+    txt = (f"The 2027 draft order, updated 🧵\n\n1️⃣ {short(top['team'])} on the clock" + (f": we have them taking {pl['name']}" if pl else "") +
+           (f"\n📈 Biggest riser: {short(risers[0]['team'])} (▲{mv(risers[0])[1]})" if risers else "") + "\n\nFull order + our mock: bigheadgm.com")
+    reply = (f"5/5: the fallers. {short(fallers[0]['team'])} slid {-mv(fallers[0])[1]} spots. Mock it yourself at bigheadgm.com" if fallers else "5/5. Mock it yourself at bigheadgm.com")
+    return [s1, s2, s3, s4, s5], txt[:280], reply, "draft_order"
+
+
+def th_positions():
+    sims = data("sims.json")
+    pos = sims["positions"]
+    allp = [p for p in data("players.json") if (p.get("adp") or {}).get("avg") is not None]
+    r1 = sorted(pos, key=lambda x: -x["rounds"][0])
+    hi = r1[0]["rounds"][0]
+    s1 = page("2027 NFL Draft · Positions · 1/5", "ROUND 1 <em>BY POSITION</em>", f"How many players at each position go in round 1, averaged over {sims['sims']:,} simulated drafts.",
+              table(["#", "Position", "Per draft", ">Round 1", ">Round 2"], [c_rk(i + 1) + c_who(x["pos"], f'first one off: pick {x["off"][0]}–{x["off"][2]}, avg {x["off"][1]}') +
+                    c_bar(x["rounds"][0] / hi, "", 300) + c_num(f'{x["rounds"][0]:.1f}') + c_num(f'{x["rounds"][1]:.1f}') for i, x in enumerate(r1[:12])]), sims_note())
+    first = sorted(pos, key=lambda x: x["off"][1])[:12]
+    s2 = page("2027 NFL Draft · Positions · 2/5", "FIRST <em>OFF THE BOARD</em>", "The average pick where the first player at each position goes, with the earliest and latest it happened.",
+              table(["#", "Position", "Average first pick", ">Earliest", ">Latest"], [c_rk(i + 1) + c_who(x["pos"], "") + c_bar(1 - min(x["off"][1], 64) / 64, f'pick {x["off"][1]}', 300) +
+                    c_num(str(x["off"][0])) + c_num(str(x["off"][2])) for i, x in enumerate(first)]), sims_note())
+    def pos_slide(k, title, posset, dek):
+        lst = sorted([p for p in allp if p["position"] in posset], key=lambda p: p["adp"]["avg"])[:10]
+        return page(f"2027 NFL Draft · Positions · {k}/5", title, dek,
+                    table(["#", "Prospect", "Sim average", ">Avg", ">Board", "Most likely"], [c_rk(i + 1) + c_who(p["name"], f'{p["position"]} · {p["college"]}') +
+                          c_bar(1 - min(p["adp"]["avg"], 100) / 100, "", 240) + c_num(f'{p["adp"]["avg"]:.1f}') + c_num(f'#{p["rank"]}') + c_team(p["adp"].get("team", ""), p["adp"].get("teamPct", 0))
+                          for i, p in enumerate(lst)]), sims_note())
+    s3 = pos_slide(3, "THE <em>QB</em> CLASS", {"QB"}, "Every quarterback in order of where he goes in our sims.")
+    s4 = pos_slide(4, "THE <em>PASS CATCHERS</em>", {"WR", "TE"}, "Receivers and tight ends, in order of where they go in our sims.")
+    s5 = pos_slide(5, "THE <em>TRENCHES</em>", {"OT", "IOL", "EDGE", "IDL", "DL"}, "Linemen on both sides, in order of where they go in our sims.")
+    qb = next(x for x in pos if x["pos"] == "QB")
+    txt = (f"Position runs in the 2027 draft, from 1,000 simulated drafts 🧵\n\n🏈 {r1[0]['pos']} leads round 1: {r1[0]['rounds'][0]:.1f} a draft\n"
+           f"🎯 QBs in round 1: {qb['rounds'][0]:.1f}, first one off at pick {qb['off'][1]} on average\n\nbigheadgm.com")
+    reply = "5/5: the trenches. Every lineman's landing spot in our sims. Mock it yourself at bigheadgm.com"
+    return [s1, s2, s3, s4, s5], txt[:280], reply, "positions"
+
+
+def th_trades():
+    sims = data("sims.json")
+    T = sims["trades"]
+    top = T["top"]
+    r1 = [t for t in top if t["round"] == 1]
+    hi = max([t["pct"] for t in top] + [1])
+    def trow(i, t):
+        return (c_rk(i + 1) + c_team(t["to"]) + c_who(f'#{t["pick"]} from {short(t["from"])}', f'gives {", ".join("#" + str(g) for g in t["gave"])} · takes {t["player"]} ({t["pos"]})') +
+                c_bar(t["pct"] / hi, "", 200) + c_num(f'{t["pct"]:.0f}%'))
+    s1 = page("2027 NFL Draft · Trades · 1/5", "THE <em>TRADE MACHINE</em>", f"The most common trade-ups in {sims['sims']:,} simulated drafts.",
+              cards([(f"{T['per_draft']:.1f}", "trades per draft"), (f"{T['r1']:.1f}", "round 1 trades per draft"), (len({t['to'] for t in top}), "teams trading up")]) +
+              table(["#", "Moves up", "Deal", "How often", ">"], [trow(i, t) for i, t in enumerate(r1[:8])]), sims_note())
+    def agg(key):
+        d = {}
+        for t in top:
+            d[t[key]] = d.get(t[key], 0) + t["pct"]
+        return sorted(d.items(), key=lambda x: -x[1])[:10]
+    def arows(lst, lab):
+        h = lst[0][1] if lst else 1
+        return [c_rk(i + 1) + c_team(k) + c_bar(v / h, "", 340) + c_num(f'{v:.0f}') for i, (k, v) in enumerate(lst)]
+    s2 = page("2027 NFL Draft · Trades · 2/5", "MOST LIKELY TO <em>TRADE UP</em>", "Teams ranked by how often they move up in our sims (sum of each trade's % of drafts).",
+              table(["#", "Team", "Trade-up score", ">Score"], arows(agg("to"), "")), sims_note())
+    s3 = page("2027 NFL Draft · Trades · 3/5", "MOST LIKELY TO <em>TRADE DOWN</em>", "Teams that most often sell their pick for extra picks in our sims.",
+              table(["#", "Team", "Trade-down score", ">Score"], arows(agg("from"), "")), sims_note())
+    pl = agg("player")
+    h = pl[0][1] if pl else 1
+    s4 = page("2027 NFL Draft · Trades · 4/5", "WORTH <em>MOVING UP</em> FOR", "The prospects teams trade up for most often in our sims.",
+              table(["#", "Prospect", "Trade-up score", ">Score"], [c_rk(i + 1) + c_who(k, next((f'{t["pos"]}' for t in top if t["player"] == k), "")) + c_bar(v / h, "", 340) + c_num(f'{v:.0f}')
+                                                                     for i, (k, v) in enumerate(pl)]), sims_note())
+    later = [t for t in top if t["round"] != 1][:8] or r1[8:16]
+    s5 = page("2027 NFL Draft · Trades · 5/5", "<em>DAY 2</em> DEALS", "More of the most common trades in our sims, beyond the top of round 1.",
+              table(["#", "Moves up", "Deal", "How often", ">"], [trow(i, t) for i, t in enumerate(later)]), sims_note())
+    t0 = r1[0] if r1 else top[0]
+    txt = (f"The trade machine: what 1,000 simulated drafts say about trades 🧵\n\n🔁 {T['per_draft']:.1f} trades per draft, {T['r1']:.1f} in round 1\n"
+           f"📈 Most common: {short(t0['to'])} up to #{t0['pick']} for {t0['player']} ({t0['pct']:.0f}%)\n\nbigheadgm.com")
+    reply = "5/5: more deals from the sims. Try trading up yourself in a mock at bigheadgm.com"
+    return [s1, s2, s3, s4, s5], txt[:280], reply, "trades"
+
+
+def th_team_targets():
+    sims = data("sims.json")
+    seen, firsts = set(), []
+    for s in sims["slots"]:
+        if s["round"] == 1 and s["team"] not in seen:
+            seen.add(s["team"]); firsts.append(s)
+    def rows(lst):
+        out = []
+        for s in lst:
+            tp = s["top"][:3]
+            a = tp[0] if tp else ["—", "", 0]
+            rest = " · ".join(f"{n} {p:.0f}%" for n, _, p in tp[1:])
+            out.append(c_rk(s["pick"]) + c_team(s["team"]) + c_who(f"{a[0]} ({a[1]})", rest) + c_bar(a[2] / 100, "", 180) + c_num(f"{a[2]:.0f}%"))
+        return out
+    heads = ["Pick", "Team", "Most likely pick · next two", "How often", ">"]
+    slides = []
+    chunks = [firsts[i:i + 8] for i in range(0, min(len(firsts), 32), 8)]
+    for k, ch in enumerate(chunks[:4], 1):
+        slides.append(page(f"2027 NFL Draft · Team targets · {k}/5", f"WHO EVERY TEAM <em>TAKES</em>", f"Each team's first pick: who they take most often in {sims['sims']:,} simulated drafts, and the next two.",
+                           table(heads, rows(ch)), sims_note()))
+    sure = sorted(firsts, key=lambda s: -(s["top"][0][2] if s["top"] else 0))[:10]
+    slides.append(page("2027 NFL Draft · Team targets · 5/5", "THE <em>SURE THINGS</em>", "The first-round picks our sims are most certain about.", table(heads, rows(sure)), sims_note()))
+    while len(slides) < 5:
+        slides.insert(-1, slides[0])
+    s0 = sure[0]
+    txt = (f"Who every team takes in round 1, from 1,000 simulated drafts 🧵\n\n🔒 Surest pick: {short(s0['team'])} → {s0['top'][0][0]} ({s0['top'][0][2]:.0f}%)\n"
+           f"Find your team inside 👇\n\nbigheadgm.com")
+    reply = f"5/5: the sure things. Disagree? Run your own mock at bigheadgm.com"
+    return slides, txt[:280], reply, "team_targets"
+
+
+def th_startsit():
+    import fantasy
+    p = fantasy.weekly_picks()
+    wk = p["week"]
+    note = f"PPR projections · Week {wk} · {today()}"
+    def rows(lst, call):
+        out = []
+        for r in lst:
+            d = r["proj"] - r["avg"]
+            m = (r["m"] - 1) * 100
+            out.append(f'<td><span class="team" style="background:{"#1E7A4A" if call == "start" else "#8A2F27"}">{call.upper()}</span></td>' +
+                       c_who(r["n"], f'{r["p"]} · {FF.get(r["t"], r["t"])} vs {FF.get(r["opp"], r["opp"])}') +
+                       c_bar(min(r["proj"], 30) / 30, f'matchup {m:+.0f}%', 240, "linear-gradient(90deg,#1E9E5A,#3DDC84)" if call == "start" else "linear-gradient(90deg,#B8463A,#FF7A6B)") +
+                       c_num(f'{r["proj"]:.1f}') + c_num(f'{r["avg"]:.1f}') + c_num(f'<span class="{"up" if d >= 0 else "down"}">{d:+.1f}</span>'))
+        return out
+    heads = ["", "Player", "Projection", ">Proj", ">Usual", ">Diff"]
+    slides = []
+    for k, (pos, nm) in enumerate((("QB", "QBS"), ("RB", "RBS"), ("WR", "WRS"), ("TE", "TES")), 1):
+        st, si = p["start"].get(pos, [])[:5], p["sit"].get(pos, [])[:5]
+        slides.append(page(f"Fantasy · Week {wk} · {k}/5", f"START/SIT: <em>{nm}</em>", f"Week {wk} at {pos}: who our projections like above their usual, and who they don't.",
+                           table(heads, rows(st, "start") + rows(si, "sit")), note))
+    allr = [(r, "start") for v in p["start"].values() for r in v] + [(r, "sit") for v in p["sit"].values() for r in v]
+    jumps = sorted(allr, key=lambda x: -abs(x[0]["proj"] - x[0]["avg"]))[:10]
+    slides.append(page(f"Fantasy · Week {wk} · 5/5", "BIGGEST <em>SWINGS</em>", "The biggest gaps between this week's projection and a player's usual output.",
+                       table(heads, [rows([r], c)[0] for r, c in jumps]), note))
+    j = jumps[0][0]
+    txt = (f"Week {wk} start/sit, by the numbers 🧵\n\n📈 Biggest swing: {j['n']}, projected {j['proj']:.1f} vs his usual {j['avg']:.1f}\n"
+           f"QBs, RBs, WRs and TEs inside.\n\nbigheadgm.com")
+    reply = f"5/5: the biggest swings of Week {wk}. Every projection, every scoring format at bigheadgm.com"
+    return slides, txt[:280], reply, "startsit"
+
+
+THEMES = {"fantasy_weekend": th_fantasy_weekend, "draft_order": th_draft_order, "positions": th_positions, "trades": th_trades,
+          "team_targets": th_team_targets, "startsit": th_startsit, "simvsexperts": th_simvsexperts}
+BY_DAY = {0: "fantasy_weekend", 1: "draft_order", 2: "positions", 3: "trades", 4: "team_targets", 5: "startsit", 6: "simvsexperts"}
+
+EXTRA_CSS = """
+.bl { font: 600 15px Mont; color: #A8998A; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+.cards { grid-template-columns: repeat(3, 1fr); }
+"""
+
+
+def render(htmls, base):
     from playwright.sync_api import sync_playwright
-    tmp = png.replace(".png", ".html")
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(html_text)
+    out = []
     with sync_playwright() as pw:
         b = pw.chromium.launch()
-        pg = b.new_page(viewport={"width": 1200, "height": 1500}, device_scale_factor=1.5)
-        pg.goto("file://" + tmp); pg.wait_for_timeout(300)
-        pg.screenshot(path=png)
+        pg = b.new_page(viewport={"width": 1200, "height": 1500}, device_scale_factor=1)
+        for i, h in enumerate(htmls, 1):
+            tmp = f"{base}-{i}.html"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(h.replace("</style>", EXTRA_CSS + "</style>", 1))
+            pg.goto("file://" + tmp); pg.wait_for_timeout(250)
+            over = pg.evaluate("document.querySelector('.foot').getBoundingClientRect().bottom > 1500 || document.querySelector('table, .cards') && document.querySelector('.foot').getBoundingClientRect().top < [...document.querySelectorAll('table, .cards')].pop().getBoundingClientRect().bottom")
+            if over:
+                print(f"WARNING: slide {i} runs into the footer")
+            jpg = f"{base}-{i}.jpg"
+            pg.screenshot(path=jpg, type="jpeg", quality=86)
+            os.remove(tmp); out.append(jpg)
         b.close()
-    os.remove(tmp)
+    return out
+
+
+def publish(files):
+    """copy to docs/x/ so they're public at bigheadgm.com/x/<name>; keep the last 7 days there"""
+    import glob
+    import shutil
+    dst = os.path.join(DOCS, "x")
+    os.makedirs(dst, exist_ok=True)
+    cutoff = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    for f in glob.glob(os.path.join(dst, "*.jpg")):
+        if os.path.basename(f)[:10] < cutoff:
+            os.remove(f)
+    urls = []
+    for f in files:
+        shutil.copy(f, dst)
+        urls.append("https://bigheadgm.com/x/" + os.path.basename(f))
+    return urls
 
 
 if __name__ == "__main__":
-    name = sys.argv[1] if len(sys.argv) > 1 else BY_DAY.get(datetime.date.today().weekday(), "simvsexperts")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    name = args[0] if args else BY_DAY[datetime.date.today().weekday()]
     os.makedirs(OUT, exist_ok=True)
-    h, txt, sl = THEMES[name]()
+    slides, txt, reply, sl = THEMES[name]()
     base = os.path.join(OUT, f"{datetime.date.today():%Y-%m-%d}-{sl}")
-    render(h, base + ".png")
+    files = render(slides, base)
     with open(base + ".txt", "w", encoding="utf-8") as f:
-        f.write(txt + "\n")
-    print(base + ".png"); print(txt); print(len(txt), "characters" + ("  (over X's 280 limit!)" if len(txt) > 280 else ""))
+        f.write(txt + "\n\n--- reply (image 5) ---\n" + reply + "\n")
+    print("\n".join(files)); print("POST:", txt); print("REPLY:", reply)
+    for label, t in (("post", txt), ("reply", reply)):
+        print(f"{label}: {len(t)} characters" + ("  (over X's 280 limit!)" if len(t) > 280 else ""))
+    if "--publish" in sys.argv:
+        print("URLS:", " ".join(publish(files)))
