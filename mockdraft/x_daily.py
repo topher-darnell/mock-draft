@@ -183,8 +183,8 @@ def th_simvsexperts():
               table(["#", "Prospect", "Gap", ">Sims", ">Exp"], gap_rows(hi_us)), sims_note())
     s3 = page("Sims vs. Experts · 3/5", "EXPERTS ARE <em>HIGHER</em>", "Prospects the experts' mocks take earlier than our 1,000 sims do.",
               table(["#", "Prospect", "Gap", ">Sims", ">Exp"], gap_rows(hi_ex)), sims_note())
-    locks = sorted([p for p in allp if p["adp"].get("teamPct")], key=lambda p: -p["adp"]["teamPct"])[:10]
-    s4 = page("Sims vs. Experts · 4/5", "THE <em>LOCKS</em>", "The most predictable player-to-team matches: how often the same team takes him in 1,000 simulated drafts.",
+    locks = sorted([p for p in allp if p["adp"].get("teamPct") and p["adp"]["avg"] <= 40], key=lambda p: -p["adp"]["teamPct"])[:10]
+    s4 = page("Sims vs. Experts · 4/5", "THE <em>LOCKS</em>", "The most predictable first-round matches: how often the same team takes him in 1,000 simulated drafts.",
               table(["#", "Prospect", "How often", "Team"], [c_rk(i + 1) + c_who(p["name"], f'{p["position"]} · {p["college"]} · avg pick {p["adp"]["avg"]:.1f}') +
                     c_bar(p["adp"]["teamPct"] / 100, f'{p["adp"]["teamPct"]:.0f}% of sims', 300) + c_team(p["adp"]["team"]) for i, p in enumerate(locks)]), sims_note())
     wild = sorted([p for p in allp if p["adp"]["avg"] <= 32], key=lambda p: -(p["adp"]["max"] - p["adp"]["min"]))[:10]
