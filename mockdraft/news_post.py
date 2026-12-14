@@ -13,7 +13,7 @@ story.json (written by the breaking-news scheduled task, after the story is conf
     "sources": ["ESPN", "The Athletic"]          the outlets that confirmed it (at least two)
   }
 
-Writes x_posts/<date>-news-<key>-1..N.jpg, .mp4 and -caption.txt; --publish copies them to docs/x/ and logs the key in
+Writes x_posts/<date>-news-<key>-1..N.jpg, .mp4, -caption.txt and -x.txt (the X post); --publish copies them to docs/x/ and logs the key in
 news_log.json (one line per post: date, key, headline). Never posts betting content, real photos or logos: the slides
 are text and our own numbers only.
 """
@@ -163,6 +163,14 @@ if __name__ == "__main__":
         f.write(cap + "\n")
     print("\n".join(files)); print("VIDEO:", vid); print("CAPTION:", cap)
     print("TITLE:", (head[:90] + " #shorts"))
+    summ = story.get("summary", "").strip()                      # X: one post, up to 4 pictures, under 280 characters
+    xt = f"🚨 {head}\n\n{summ}\n\nMore at bigheadgm.com"
+    while X.x_len(xt) > 280 and summ:
+        summ = summ.rsplit(" ", 1)[0] if " " in summ else ""
+        xt = f"🚨 {head}\n\n{summ}…\n\nMore at bigheadgm.com" if summ else f"🚨 {head}\n\nMore at bigheadgm.com"
+    with open(base + "-x.txt", "w", encoding="utf-8") as f:
+        f.write(xt + "\n")
+    print("XTEXT:", xt.replace("\n", "\\n"))
     if "--publish" in sys.argv:
         print("URLS:", " ".join(X.publish(files + [vid])))
         log = logged()
