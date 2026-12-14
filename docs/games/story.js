@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "24";
+  const V = "25";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -51,17 +51,20 @@
       n: 2, title: "Kick It to 25", dir: "story/ch2/",
       slides: [
         // third person; the 14-years-earlier flashback sits between the walk-out and the kickoff
-        ["Thomas and Tyrese were bored sitting on the sideline in the championship game."],
-        ["Sitting out most of the season was tough. They both put in the work in practices and coach noticed."],
-        ["After Socia County scored to make it 28-6 before halftime, coach thought he should make a change."],
-        ["Their starting QB threw his third interception on the last play of the half, and the other one was injured."],
-        ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "text"],
-        ["When Tyrese stepped out onto the field, Socia County’s kids were a lot bigger than he imagined.", "text"],
-        ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "text"],
-        ["Tyrese put his head down and looked at his number 25.", "text"],
-        ["When he searched the crowd, a tear dropped from his eye. He wished his parents were there.", "text"],
-        ["Coach saw Tyrese was surprisingly upright and had his head down looking at his number. Not stiff nor bent.", "text"],
-        ["Coach could see it in his eyes. Just like when Kenny was on the field, but this time was different.", "text"],
+        ["Thomas and Tyrese were bored sitting on the sideline in the championship game.", "", "01"],
+        ["Sitting out most of the season was tough. They both put in the work in practices and coach noticed.", "", "02"],
+        ["After Socia County scored to make it 28-6 before halftime, coach thought he should make a change.", "", "03"],
+        ["Their starting QB threw his third interception on the last play of the half, and the other one was injured.", "", "04"],
+        ["", "", "04.1"],
+        ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "", "05"],
+        ["", "", "05.1"],
+        ["When Tyrese stepped out onto the field, Socia County’s kids were a lot bigger than he imagined.", "", "06"],
+        ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "", "06"],
+        ["", "", "07.1"],
+        ["Tyrese put his head down and looked at his number 25.", "", "08"],
+        ["When he searched the crowd, a tear dropped from his eye. He wished his parents were there.", "", "09"],
+        ["Coach saw Tyrese was surprisingly upright and had his head down looking at his number. Not stiff nor bent.", "", "10"],
+        ["Coach could see it in his eyes. Just like when Kenny was on the field, but this time was different.", "", "11"],
         ["14 YEARS EARLIER", "card"],
         ["“TOUCHDOWN FOLES!”", "text"],
         ["“AHHHH!” Dale yelled quietly as the phone rang. “All he needed to do was look. That’s all he needed to do.”", "text"],
