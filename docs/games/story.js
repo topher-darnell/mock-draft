@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "27";
+  const V = "28";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -66,21 +66,17 @@
         ["Coach saw Tyrese was surprisingly upright and had his head down looking at his number. Not stiff nor bent.", "", "10"],
         ["Coach could see it in his eyes. Just like when Kenny was on the field, but this time was different.", "", "11"],
         ["14 YEARS EARLIER", "card"],
-        ["“TOUCHDOWN FOLES!”", "text"],
-        ["“AHHHH!” Dale yelled quietly as the phone rang. “All he needed to do was look. That’s all he needed to do.”", "text"],
-        ["Melissa picked up the phone. “It’s for you, honey,” she said.", "text"],
-        ["“Hello, this is Dale.”", "text"],
-        ["“Mr. Robinson?” she said.", "text"],
-        ["“Yes? Who is this?”", "text"],
-        ["“This is Sandra. You coached Kenny Omah,” she spoke.", "text"],
-        ["“Yes, of course. Kenny. Is everything okay?” he asked.", "text"],
+        // the dialogue is drawn in speech bubbles, so these pictures carry no caption under them
+        ["", "", "12"],
+        ["", "", "12.1"],
+        ["", "", "13"],
+        ["", "", "14"],
+        ["", "", "15-17"],
+        ["", "", "18-19"],
         ["It was silent for what seemed like a while.", "text"],
-        ["“He’s gone.”", "text"],
-        ["DING DONG.", "text"],
-        // 23-24: pictures with no captions (Dale looking at the door, then answering it and seeing baby Thomas).
-        // Until the pictures come, these two show the scene as text.
-        ["Dale looked at the door.", "text"],
-        ["Dale answered the door and saw a baby sitting at his doorstep.", "text"],
+        ["", "", "20-22"],
+        ["", "", "23"],
+        ["", "", "24"],
         ["“KICK IT TO 25! KICK IT TO 25!”", "text"],
         ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "text"],
         ["Tyrese caught it. He ran to the 20 running behind two blockers.", "text"],
