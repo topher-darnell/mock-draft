@@ -554,6 +554,81 @@ def sfx_hit():
     return reverb(b, 0.35, 1.4)
 
 
+# ---------------- career screens (Story Mode, between chapters) ----------------
+def b808(m, dur, vel=1.0):
+    t = t_(dur)
+    f = hz(m) * (1 + 0.5 * np.exp(-t * 40))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR)
+    return np.tanh(y * 1.8) * np.exp(-t * 1.2) * np.clip((dur - t) / 0.05, 0, 1) * 0.55 * vel
+
+
+def cue_career_hs():
+    """Friday-night high school: a warm hip-hop beat in F minor, piano and bell melody, 808, two sections."""
+    bpm = 86
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [([53, 56, 60, 63], 41), ([49, 53, 56, 60], 37), ([46, 49, 53, 56], 34), ([48, 52, 55, 58], 36)]   # Fm7 Dbmaj7 Bbm7 C7
+    hook = [(72, 0), (75, 1), (77, 1.5), (75, 2.5), (72, 3), (70, 4), (68, 5), (70, 5.5), (72, 6.5)]
+    nb = 24
+    b = buf(nb * bar + 2)
+    for k in range(nb):
+        b0 = k * bar
+        c, root = prog[k % 4]
+        sec = 0 if k < 8 else (1 if k < 16 else 2)
+        place(b, pad(c, bar + 0.4, 0.55, a=0.4, r=0.6, bright=1200), b0)
+        for j, m in enumerate(c):                                         # soft piano chord, a little rolled
+            place(b, piano(m, bar, 0.45), b0 + j * 0.025, 1, -0.2 + 0.13 * j)
+        if sec >= 1:                                                   # 808 bass + drums come in
+            place(b, b808(root - 12, beat * 1.5, 0.9), b0)
+            place(b, b808(root - 12, beat * 0.9, 0.7), b0 + 2.5 * beat)
+            for j in range(4):
+                if j in (0,):
+                    place(b, kickdrum(0.8), b0 + j * beat)
+                if j in (1, 3):
+                    place(b, snare(0.45, 0.18), b0 + j * beat, 1, 0.05)
+            place(b, kickdrum(0.55), b0 + 2.5 * beat)
+            for j in range(8 if sec == 1 else 16):
+                step = beat / 2 if sec == 1 else beat / 4
+                place(b, hat(0.7 if j % 2 == 0 else 0.45), b0 + j * step, 1, 0.3)
+        if sec == 2 or (sec == 1 and k % 2 == 1):                      # the bell hook
+            for m, at in hook:
+                place(b, bell(hz(m), 1.2, 0.35), b0 + at * beat / 2 + (bar / 2 if k % 2 else 0) * 0, 1, 0.25)
+    return fade_loop(reverb(b, 0.22, 0.9), 1.5)
+
+
+def cue_career_col():
+    """College Saturdays: a big anthem in Bb major, drums, brass stabs, strings, choir."""
+    bpm = 96
+    beat = 60 / bpm
+    bar = 4 * beat
+    prog = [([46, 53, 58, 62], 34), ([43, 50, 55, 58], 31), ([39, 46, 51, 55], 39), ([41, 48, 53, 57], 41)]   # Bb Gm Eb F
+    theme = [(70, 0, 1.5), (72, 1.5, 0.5), (74, 2, 2), (77, 4, 1.5), (74, 5.5, 0.5), (72, 6, 2)]
+    nb = 24
+    b = buf(nb * bar + 3)
+    for k in range(nb):
+        b0 = k * bar
+        c, root = prog[k % 4]
+        sec = 0 if k < 4 else (1 if k < 16 else 2)
+        place(b, pad(c, bar + 0.5, 0.6, a=0.5, r=0.7, bright=1600), b0, 1, -0.1)
+        place(b, choir([c[1] + 12, c[2] + 12], bar + 0.4, 0.45), b0, 1, 0.15)
+        for j in range(8):
+            m = c[1 + (j // 2) % 3] + 12 if j % 2 == 0 else c[0] + 12
+            place(b, spic(m, beat * 0.5, 0.55 + 0.2 * (sec > 0)), b0 + j * beat / 2, 1, 0.35 if j % 2 else -0.35)
+        if sec >= 1:
+            place(b, b808(root - 12, bar * 0.9, 0.6), b0)
+            for j in range(4):
+                place(b, kickdrum(0.75), b0 + j * beat) if j in (0, 2) else place(b, snare(0.55, 0.2), b0 + j * beat, 1, 0.05)
+                place(b, hat(0.5), b0 + j * beat + beat / 2, 1, 0.3)
+            place(b, brass(c, beat * 0.45, 0.55, attack=0.01, bright=2400), b0 + 3.5 * beat, 1, -0.2)
+        if sec == 2 and k % 2 == 0:
+            for m, at, d in theme:
+                place(b, brass([m, m - 12], d * beat * 0.95, 0.75, attack=0.03, bright=3000), b0 + at * beat, 1, 0.2)
+        if k in (4, 16):
+            place(b, cymbal(3.0, 0.9), b0)
+            place(b, timpani(root + 12, 2.0, 0.9), b0)
+    return fade_loop(reverb(b, 0.28, 1.2), 2.0)
+
+
 if __name__ == "__main__":
     import sys
     only = set(sys.argv[1:])
@@ -563,7 +638,8 @@ if __name__ == "__main__":
         if not only or name in only:
             _write(name, b, kind)
     for name, fn in (("night", cue_night), ("dread", cue_dread), ("grief", cue_grief), ("home", cue_home),
-                     ("snowgame", cue_snowgame), ("flashback", cue_flashback), ("kickoff", cue_kickoff), ("summer", cue_summer)):
+                     ("snowgame", cue_snowgame), ("flashback", cue_flashback), ("kickoff", cue_kickoff), ("summer", cue_summer),
+                     ("career_hs", cue_career_hs), ("career_col", cue_career_col)):
         write(name, fn(), "music")
     write("street", amb_street(), "amb")
     write("stadium", amb_stadium(), "amb")

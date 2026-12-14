@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "31";
+  const V = "32";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -133,9 +133,9 @@
     for (let k = i; k >= 0; k--) { const c = cueOf(ch, k); if (key in c) return c[key]; }
     return "";
   }
-  const VOL = { m: 0.55, a: 0.35, s: 0.95 };
+  const VOL = { m: 0.55, a: 0.35, s: 0.95, b: 0.4 };
   const SND = {
-    ctx: null, out: null, buf: {}, wait: {}, slot: { m: null, a: null }, fx: [], muted: false,
+    ctx: null, out: null, buf: {}, wait: {}, slot: { m: null, a: null, b: null }, fx: [], muted: false,
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -241,7 +241,27 @@
     on: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
     off: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   };
-  document.addEventListener("visibilitychange", () => { if (P && document.hidden && !P.paused) pause(true); });
+  document.addEventListener("visibilitychange", () => {
+    if (P) { if (document.hidden && !P.paused) pause(true); return; }
+    if (SND.ctx && BG.want) { if (document.hidden) SND.ctx.suspend().catch(() => {}); else SND.ctx.resume().catch(() => {}); }
+  });
+
+  // ---------- music on the career screens between chapters (College Career calls bgm() each time it draws) ----------
+  const BG = { want: "", btn: null };
+  function bgm(name) {
+    BG.want = name || "";
+    if (!BG.btn && BG.want) {
+      BG.btn = document.createElement("button");
+      BG.btn.type = "button"; BG.btn.className = "st-music";
+      BG.btn.addEventListener("click", (e) => { e.stopPropagation(); SND.init(); SND.mute(!SND.muted); musicIcon(); });
+      document.body.appendChild(BG.btn);
+    }
+    if (BG.btn) { BG.btn.hidden = !BG.want; musicIcon(); }
+    SND.init();
+    if (!P) SND.scene("b", BG.want);
+  }
+  function musicIcon() { if (BG.btn) { BG.btn.innerHTML = SND.muted ? ICON.off : ICON.on; BG.btn.setAttribute("aria-label", SND.muted ? "Turn music on" : "Turn music off"); } }
+  ["click", "touchend"].forEach((ev) => document.addEventListener(ev, () => { if (BG.want && SND.ctx && SND.ctx.state === "suspended" && !document.hidden) SND.ctx.resume().catch(() => {}); }, { capture: true, passive: true }));
 
   // ---------- the chapter player ----------
   let P = null;
@@ -259,6 +279,7 @@
     document.body.classList.add("st-open");
     P = { ch, el, i: -1, typing: null, done, t0: 0, timer: 0, paused: false };
     SND.init();
+    SND.scene("b", "");                                          // the career music steps aside for the movie
     el.querySelector(".st-snd").innerHTML = SND.muted ? ICON.off : ICON.on;
     [...new Set(ch.slides.flatMap((x) => { const c = x[3] || {}; return [c.m, c.a].concat(c.s ? [].concat(c.s).map((v) => v.split("@")[0]) : []); }).filter(Boolean))].forEach((n) => SND.load(n));
     // preload the first pictures
@@ -399,6 +420,8 @@
     document.removeEventListener("keydown", key);
     P.el.remove(); P = null;
     document.body.classList.remove("st-open");
+    musicIcon();
+    if (BG.want) setTimeout(() => { if (!P) SND.scene("b", BG.want); }, 700);
   }
   function buzz(s) { try { const C = window.Capacitor && Capacitor.Plugins; C && C.Haptics && C.Haptics.impact({ style: s || "HEAVY" }); } catch (e) { /* ignore */ } }
 
@@ -467,7 +490,7 @@
   }
 
   window.BHG_STORY = {
-    soon: SOON, teaser, art, sound: SND,
+    soon: SOON, teaser, art, sound: SND, bgm,
     name: "Tyrese Omah", num: "25", school: "Pohama High", town: "Pohama", state: "", coach: "Coach Robinson",
     avatar: PLAYERS[0].avatar, head: PLAYERS[0].head, look: PLAYERS[0].look,
     players: PLAYERS, who, size, switcher, has: (n) => CHAPTERS.some((c) => c.n === n),

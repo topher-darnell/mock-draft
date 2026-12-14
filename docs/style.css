@@ -5339,3 +5339,8 @@ body.st-open { overflow: hidden; }
 .st-player.paused .st-img, .st-player.paused .st-img img, .st-player.paused .st-title, .st-player.paused .st-title b { animation-play-state: paused !important; }
 .st-player.paused .st-stage::after { content: "PAUSED"; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,.6); color: #F2B35E; font: 800 12px/1 Inter, sans-serif; letter-spacing: .2em; pointer-events: none; z-index: 3; }
 @media (max-width: 420px) { .st-bar { gap: 8px; padding-left: 10px; padding-right: 10px; } .st-skip { padding: 8px 9px; } }
+/* Story Mode: music on/off on the career screens */
+.st-music { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 900; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid rgba(232,160,74,.55); background: rgba(20,12,13,.85); color: #F2B35E; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.st-music:hover { background: #2E1C1E; }
+body.st-open .st-music { display: none; }
+@media (max-width: 899px) { .st-music { bottom: calc(150px + env(safe-area-inset-bottom)); right: 12px; width: 40px; height: 40px; } }

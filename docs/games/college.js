@@ -1636,6 +1636,7 @@
       toast(msg());
     }
     if (toTop) top(); else window.scrollTo(0, y);
+    if (STORY && STORY.bgm) STORY.bgm(C && !ui.menu && !ui.load && !ui.create && C.phase !== "offers" && !inHS() ? "career_col" : "career_hs");   // Story Mode: music between chapters
   }
 
   // ---------- taps ----------
