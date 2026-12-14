@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "25";
+  const V = "26";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -76,9 +76,8 @@
         ["“Yes, of course. Kenny. Is everything okay?” he asked.", "text"],
         ["It was silent for what seemed like a while.", "text"],
         ["“He’s gone.”", "text"],
-        ["DING DING DING.", "text"],
+        ["DING DONG.", "text"],
         ["“Kenny? He’s gone?!”", "text"],
-        ["DING DING DING.", "text"],
         ["“Melissa, can you get the door?” “Sandra, what happened?”", "text"],
         ["As Melissa answered the door, the cold breeze came into the house with no one there.", "text"],
         ["As she got ready to close the door, she looked down and saw a baby seat sitting at the doorstep.", "text"],
