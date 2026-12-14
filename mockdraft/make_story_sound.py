@@ -465,21 +465,66 @@ def sfx_doorbell():
     return reverb(b, 0.35, 1.0)
 
 
-def cry(dur, f0, f1):
+def resonate(x, fcs, bws, block=256):
+    """Formant filter bank whose centre frequencies move over time (one 2-pole resonator per formant, block by block)."""
+    out = np.zeros_like(x)
+    for fc, bw in zip(fcs, bws):
+        zi = np.zeros(2)
+        y = np.zeros_like(x)
+        for i in range(0, len(x), block):
+            f = float(fc[min(i, len(fc) - 1)])
+            r = np.exp(-np.pi * bw / SR)
+            a = [1, -2 * r * np.cos(2 * np.pi * f / SR), r * r]
+            g = (1 - r * r) * 0.5
+            y[i:i + block], zi = lfilter([g, 0, -g], a, x[i:i + block], zi=zi)
+        out += y
+    return out
+
+
+def cry(dur, peak=540, start=360, end=410):
+    """One infant cry ("wah-aaah"): a strained, jittery voice around 450-550 Hz, the mouth opening from "w" to "aa"."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rise = 1 - np.exp(-t / 0.07)
+    fall = np.clip((t - dur * 0.7) / (dur * 0.3), 0, 1)
+    f0 = start + (peak - start) * rise - (peak - end) * fall ** 1.5
+    walk = np.cumsum(rng.standard_normal(n)) / np.sqrt(SR) * 0.9
+    walk -= np.linspace(walk[0], walk[-1], n)
+    f0 = f0 * (1 + 0.03 * walk + 0.012 * np.sin(2 * np.pi * 6.2 * t))          # jitter + the wobble of a crying voice
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    src = 0
+    for k in range(1, 22):                                                     # bright, buzzy voice: harmonics up to ~10 kHz
+        src = src + np.sin(k * ph) / k ** 0.75 * (k * f0 < 10000)
+    sub = np.sin(ph / 2) * 0.25 * (rng.random() < 0.6) * np.clip(np.sin(2 * np.pi * 1.3 * t), 0, 1)   # a rough, cracking edge
+    src = src + sub + rng.standard_normal(n) * 0.06
+    open_ = 1 - np.exp(-t / 0.09)                                              # w -> aa
+    F1 = 450 + 700 * open_
+    F2 = 1500 + 900 * open_
+    F3 = np.full(n, 3900.0)
+    F4 = np.full(n, 5600.0)
+    y = resonate(src, [F1, F2, F3, F4], [140, 260, 420, 600])
+    y = y * np.array([1.0])
+    env = np.minimum(1, t / 0.05) * np.clip((dur - t) / 0.18, 0, 1) * (0.85 + 0.15 * np.sin(2 * np.pi * 4 * t + 1))
+    return np.tanh(filt(y, 250, "high") * env * 3.5) * 0.55
+
+
+def gasp(dur=0.28):
+    """The sharp breath in between cries."""
     t = t_(dur)
-    f = f0 + (f1 - f0) * np.sin(np.pi * np.minimum(1, t / dur)) + 18 * np.sin(2 * np.pi * 6.5 * t)
-    s = 2 * ((np.cumsum(f) / SR) % 1) - 1
-    y = filt(s, (900, 1300), "band", 2) * 1.0 + filt(s, (1900, 2600), "band", 2) * 0.6 + filt(s, (3200, 4200), "band", 2) * 0.25
-    e = np.minimum(1, t / 0.08) * np.clip((dur - t) / 0.2, 0, 1) * (0.8 + 0.2 * np.sin(2 * np.pi * 3 * t))
-    return np.tanh(y * e * 3) * 0.5
+    x = rng.standard_normal(len(t))
+    y = resonate(x, [np.linspace(1800, 3200, len(t)), np.full(len(t), 4500.0)], [500, 800]) * 2.5
+    return y * np.sin(np.pi * t / dur) ** 2 * 0.25
 
 
 def sfx_baby():
-    b = buf(4.4)
-    for at, d, f0, f1 in ((0.0, 1.1, 420, 520), (1.45, 0.9, 450, 560), (2.65, 1.5, 400, 540)):
-        place(b, cry(d, f0, f1), at)
-        place(b, filt(noise(int(0.25 * SR)), (2000, 5000), "band") * 0.004, at + d + 0.02)    # the breath in between
-    return reverb(b, 0.2, 0.7)
+    b = buf(4.8)
+    at = 0.0
+    for d, pk, st, en in ((1.15, 560, 380, 430), (0.75, 600, 420, 460), (1.55, 580, 390, 360)):
+        place(b, cry(d, pk, st, en), at)
+        at += d + 0.05
+        place(b, gasp(), at)
+        at += 0.3
+    return reverb(b, 0.18, 0.6)
 
 
 def sfx_whistle():

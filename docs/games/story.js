@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "32";
+  const V = "33";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -56,7 +56,7 @@
         ["After Socia County scored to make it 28-6 before halftime, coach thought he should make a change.", "", "03"],
         ["Their starting QB threw his third interception on the last play of the half, and the other one was injured.", "", "04"],
         ["", "", "04.1"],
-        ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "", "05"],
+        ["Before they walked out on the field, coach told Thomas he was going to start the opening drive and told Tyrese he was going to return the kickoff.", "art", "05"],
         ["", "", "05.1"],
         ["When Tyrese stepped out onto the field, Socia County’s kids were a lot bigger than he imagined.", "", "06"],
         ["One of their players is a top 50 safety in the country and he looked like a linebacker on the field.", "", "06"],
@@ -67,17 +67,17 @@
         ["Coach could see it in his eyes. Just like when Kenny was on the field, but this time was different.", "", "11"],
         ["14 YEARS EARLIER", "card"],
         // the dialogue is drawn in speech bubbles, so these pictures carry no caption under them
-        ["", "", "12"],
-        ["", "", "12.1"],
-        ["", "", "13"],
-        ["", "", "14"],
-        ["", "", "15-17"],
-        ["", "", "18-19"],
+        ["", "art", "12"],
+        ["", "art", "12.1"],
+        ["", "art", "13"],
+        ["", "art", "14"],
+        ["", "art", "15-17"],
+        ["", "art", "18-19"],
         ["It was silent for what seemed like a while.", "text"],
-        ["", "", "20-22"],
-        ["", "", "23"],
-        ["", "", "24"],
-        ["", "", "25"],
+        ["", "art", "20-22"],
+        ["", "art", "23"],
+        ["", "art", "24"],
+        ["", "art", "25"],
         ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "", "26"],
         ["Tyrese caught it. He ran to the 20 running behind two blockers.", "", "27"],
         ["5 defenders were coming straight towards him. With 2 blocked.", "", "28"],
@@ -372,6 +372,11 @@
     img.className = `st-img ${fx === "cut" ? "cut" : fx === "art" ? `comic ${i % 2 ? "cb" : "ca"}` : i % 2 ? "kb-b" : "kb-a"}`;
     img.innerHTML = `<img class="st-bg" src="${src(ch, i)}" alt="" aria-hidden="true"><img class="st-fg" src="${src(ch, i)}" alt="" decoding="async">`;
     if (stage.querySelector(".st-trans")) stage.innerHTML = "";
+    const fg = img.querySelector(".st-fg"), fit = () => {           // a picture whose shape doesn't match the screen is shown whole
+      const r = fg.naturalWidth / fg.naturalHeight, R = stage.clientWidth / Math.max(1, stage.clientHeight);
+      if (r && R > 4 / 3 && Math.abs(r / R - 1) > 0.1) img.classList.add("fit");
+    };
+    if (fg.complete) fit(); else fg.addEventListener("load", fit, { once: true });
     if (fx === "cut" && !again) { stage.innerHTML = ""; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); stage.appendChild(img); buzz(); }
     else if (fx === "art") {                                       // comic panels: slam in, the old panel slides away, then hold still
       stage.querySelector(".st-title") && stage.querySelector(".st-title").remove();

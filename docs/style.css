@@ -5336,7 +5336,7 @@ body.st-open { overflow: hidden; }
 /* Story Mode movie: pause and sound buttons, paused state */
 .st-pp, .st-snd { flex: none; display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.45); color: #F6E3C8; cursor: pointer; }
 .st-pp:hover, .st-snd:hover, .st-back:hover, .st-skip:hover { border-color: rgba(232,160,74,.7); }
-.st-player.paused .st-img, .st-player.paused .st-img img, .st-player.paused .st-title, .st-player.paused .st-title b { animation-play-state: paused !important; }
+.st-player.paused .st-img img.st-fg { animation-play-state: paused !important; }
 .st-player.paused .st-stage::after { content: "PAUSED"; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,.6); color: #F2B35E; font: 800 12px/1 Inter, sans-serif; letter-spacing: .2em; pointer-events: none; z-index: 3; }
 @media (max-width: 420px) { .st-bar { gap: 8px; padding-left: 10px; padding-right: 10px; } .st-skip { padding: 8px 9px; } }
 /* Story Mode: music on/off on the career screens */
@@ -5344,3 +5344,13 @@ body.st-open { overflow: hidden; }
 .st-music:hover { background: #2E1C1E; }
 body.st-open .st-music { display: none; }
 @media (max-width: 899px) { .st-music { bottom: calc(150px + env(safe-area-inset-bottom)); right: 12px; width: 40px; height: 40px; } }
+/* Story Mode: a picture whose shape doesn't match a wide screen shows whole, over a blurred copy, with a gentler camera move */
+@media (min-aspect-ratio: 4/3) {
+  .st-img.fit .st-fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; box-shadow: none; filter: drop-shadow(0 24px 40px rgba(0,0,0,.6)); }
+  .st-img.fit .st-bg { display: block; }
+  .st-img.fit.kb-a img.st-fg { animation-name: kbA2; }
+  .st-img.fit.kb-b img.st-fg { animation-name: kbB2; }
+}
+@keyframes kbA2 { from { transform: scale(1); } to { transform: scale(1.035); } }
+@keyframes kbB2 { from { transform: scale(1.035); } to { transform: scale(1); } }
+@media (max-aspect-ratio: 4/3) { .st-img.kb-a img.st-fg { animation-name: kbA2; } .st-img.kb-b img.st-fg { animation-name: kbB2; } }
