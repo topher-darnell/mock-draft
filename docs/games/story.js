@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "33";
+  const V = "34";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -73,7 +73,6 @@
         ["", "art", "14"],
         ["", "art", "15-17"],
         ["", "art", "18-19"],
-        ["It was silent for what seemed like a while.", "text"],
         ["", "art", "20-22"],
         ["", "art", "23"],
         ["", "art", "24"],
@@ -119,7 +118,7 @@
       ["3 YEARS LATER", { m: "home", a: "", s: "whoosh" }]],
     2: [["01", { m: "snowgame", a: "stadium" }], ["05", { s: "hit" }],
       ["14 YEARS EARLIER", { m: "flashback", a: "", s: "whoosh" }], ["12", { s: "tvcheer@0.2", d: 4 }], ["12.1", { d: 5.2 }], ["13", { s: "ring@0.3", d: 5 }],
-      ["14", { d: 4 }], ["15-17", { d: 6.5 }], ["18-19", { d: 6 }], ["It was silent", { m: "" }], ["20-22", { s: "doorbell@1.8", d: 5.5 }],
+      ["14", { d: 4 }], ["15-17", { d: 6.5 }], ["18-19", { d: 6 }], ["20-22", { m: "", s: "doorbell@1.8", d: 5.5 }],
       ["23", { d: 3.4 }], ["24", { s: "baby@0.3", d: 4.8 }], ["25", { m: "kickoff", a: "stadium", d: 3.6 }], ["26", { s: ["whistle", "kick@1.4"] }],
       ["30", { s: "cheer@0.4" }]],
     3: [["Virginia Tech Football scouts", { m: "summer" }], ["Dale got a knock", { s: "knock@0.7" }]],
