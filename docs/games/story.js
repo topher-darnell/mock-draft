@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "30";
+  const V = "31";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -109,6 +109,140 @@
     },
   ];
 
+  // ---------- the movie: sound cues per scene ----------
+  // Each cue is matched to a slide by its picture file (third item) or the start of its caption.
+  // m = music (keeps playing until another m; "" = silence), a = ambience (same), s = sound effect(s) ("name@seconds" delays it),
+  // d = how long the picture stays up (seconds) when the movie plays by itself, cut = stop the music at once.
+  const CUES = {
+    1: [["It’s 9:47 PM", { m: "night", a: "street" }], ["It was a man in all black", { m: "dread" }], ["“GIMME YOUR PURSE!”", { s: "hit" }],
+      ["BANG!", { m: "", a: "", s: "gunshot", cut: 1 }], ["The man grabbed the purse", { m: "grief", a: "street" }],
+      ["3 YEARS LATER", { m: "home", a: "", s: "whoosh" }]],
+    2: [["01", { m: "snowgame", a: "stadium" }], ["05", { s: "hit" }],
+      ["14 YEARS EARLIER", { m: "flashback", a: "", s: "whoosh" }], ["12", { s: "tvcheer@0.2", d: 4 }], ["12.1", { d: 5.2 }], ["13", { s: "ring@0.3", d: 5 }],
+      ["14", { d: 4 }], ["15-17", { d: 6.5 }], ["18-19", { d: 6 }], ["It was silent", { m: "" }], ["20-22", { s: "doorbell@1.8", d: 5.5 }],
+      ["23", { d: 3.4 }], ["24", { s: "baby@0.3", d: 4.8 }], ["25", { m: "kickoff", a: "stadium", d: 3.6 }], ["26", { s: ["whistle", "kick@1.4"] }],
+      ["30", { s: "cheer@0.4" }]],
+    3: [["Virginia Tech Football scouts", { m: "summer" }], ["Dale got a knock", { s: "knock@0.7" }]],
+  };
+  CHAPTERS.forEach((ch) => (CUES[ch.n] || []).forEach(([k, cue]) => {
+    const s = ch.slides.find((x) => x[2] === k) || ch.slides.find((x) => !x[2] && x[0] && x[0].startsWith(k));   // a picture file first, then a caption
+    if (s) { while (s.length < 3) s.push(""); s[3] = cue; }
+  }));
+  const cueOf = (ch, i) => (ch.slides[i] && ch.slides[i][3]) || {};
+  function sceneAt(ch, i, key) {                                   // the music or ambience that should be playing at slide i
+    for (let k = i; k >= 0; k--) { const c = cueOf(ch, k); if (key in c) return c[key]; }
+    return "";
+  }
+  const VOL = { m: 0.55, a: 0.35, s: 0.95 };
+  const SND = {
+    ctx: null, out: null, buf: {}, wait: {}, slot: { m: null, a: null }, fx: [], muted: false,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.connect(this.ctx.destination);
+        try { this.muted = localStorage.getItem("bhg-story-mute") === "1"; } catch (e) { /* ignore */ }
+        this.out.gain.value = this.muted ? 0 : 1;
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    },
+    load(n) {
+      if (!this.ctx || !n) return Promise.resolve(null);
+      if (this.buf[n]) return Promise.resolve(this.buf[n]);
+      return this.wait[n] || (this.wait[n] = fetch(`story/sound/${n}.mp3?v=${V}`).then((r) => r.arrayBuffer())
+        .then((a) => new Promise((ok, no) => this.ctx.decodeAudioData(a, ok, no))).then((b) => (this.buf[n] = b)).catch(() => { delete this.wait[n]; return null; }));
+    },
+    scene(key, name, fast) {                                       // key "m" (music) or "a" (ambience); crossfades to name
+      if (!this.ctx) return;
+      const cur = this.slot[key];
+      if ((cur ? cur.name : "") === (name || "")) return;
+      if (cur) this.fade(cur, fast ? 0.06 : 1.4);
+      this.slot[key] = null;
+      if (!name) return;
+      const e = { name }; this.slot[key] = e;
+      this.load(name).then((b) => {
+        if (!b || this.slot[key] !== e) return;
+        const t = this.ctx.currentTime, g = this.ctx.createGain(), src = this.ctx.createBufferSource();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(VOL[key], t + 1.6);
+        src.buffer = b; src.loop = true; src.connect(g); g.connect(this.out); src.start();
+        e.src = src; e.g = g;
+      });
+    },
+    fade(e, sec) {
+      if (!e.g) return;
+      const t = this.ctx.currentTime;
+      e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + sec);
+      try { e.src.stop(t + sec + 0.05); } catch (x) { /* ignore */ }
+    },
+    hit(list) {                                                    // one-shot sound effects
+      if (!this.ctx || !list) return;
+      [].concat(list).forEach((spec) => {
+        const [n, at] = spec.split("@"), when = this.ctx.currentTime + (+at || 0);
+        this.load(n).then((b) => {
+          if (!b || !P) return;
+          const g = this.ctx.createGain(), src = this.ctx.createBufferSource();
+          g.gain.value = VOL.s; src.buffer = b; src.connect(g); g.connect(this.out);
+          src.start(Math.max(when, this.ctx.currentTime));
+          const f = { src, g }; this.fx.push(f); src.onended = () => { this.fx = this.fx.filter((x) => x !== f); };
+        });
+      });
+    },
+    hush() { this.fx.forEach((f) => this.fade(f, 0.15)); this.fx = []; },
+    stop(sec) { ["m", "a"].forEach((k) => { if (this.slot[k]) this.fade(this.slot[k], sec || 0.8); this.slot[k] = null; }); this.hush(); },
+    mute(on) {
+      this.muted = on;
+      try { localStorage.setItem("bhg-story-mute", on ? "1" : "0"); } catch (e) { /* ignore */ }
+      if (this.out) { const t = this.ctx.currentTime; this.out.gain.cancelScheduledValues(t); this.out.gain.setTargetAtTime(on ? 0 : 1, t, 0.05); }
+    },
+  };
+  function sound(i, again) {                                       // bring the sound in line with slide i
+    const ch = P.ch, c = cueOf(ch, i);
+    SND.scene("m", sceneAt(ch, i, "m"), c.cut);
+    SND.scene("a", sceneAt(ch, i, "a"), c.cut);
+    if (!again && c.s) SND.hit(c.s);
+  }
+  // how long a slide stays up when the movie plays by itself
+  function hold(i) {
+    const [cap, fx] = P.ch.slides[i], c = cueOf(P.ch, i), n = (cap || "").length;
+    if (c.d) return c.d * 1000;
+    if (fx === "card") return 3200;
+    if (fx === "text") return 1700 + n * 45;
+    if (fx === "cut") return 2600;
+    if (!cap) return 3600;
+    if (fx === "art") return 2600 + n * 45;
+    return Math.max(3600, 1900 + n * 42);
+  }
+  function roll(ms) {                                              // schedule the next slide
+    if (!P) return;
+    clearTimeout(P.timer);
+    if (P.paused) return;
+    P.timer = setTimeout(() => {
+      if (!P || P.paused) return;
+      if (P.typing) { clearInterval(P.typing); P.typing = null; if (P.capEl) P.capEl.textContent = P.full; }
+      if (P.state === "title") show(0);
+      else if (P.i + 1 >= P.ch.slides.length) endCard();
+      else show(P.i + 1);
+    }, ms);
+  }
+  function pause(on) {
+    if (!P) return;
+    P.paused = on;
+    P.el.classList.toggle("paused", on);
+    const b = P.el.querySelector(".st-pp");
+    b.innerHTML = on ? ICON.play : ICON.pause; b.setAttribute("aria-label", on ? "Play" : "Pause");
+    if (SND.ctx) { if (on) SND.ctx.suspend().catch(() => {}); else SND.ctx.resume().catch(() => {}); }
+    if (on) clearTimeout(P.timer);
+    else if (P.state === "title") roll(1500);
+    else if (P.state === "slide") roll(Math.max(1200, hold(P.i) - (Date.now() - P.t0)));
+  }
+  const ICON = {
+    pause: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+    on: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    off: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  document.addEventListener("visibilitychange", () => { if (P && document.hidden && !P.paused) pause(true); });
+
   // ---------- the chapter player ----------
   let P = null;
   function play(n, done) {
@@ -119,16 +253,22 @@
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", `Chapter ${ch.n}: ${ch.title}`);
     el.innerHTML = `<div class="st-stage"></div>
-      <div class="st-bar"><button class="st-back" type="button" aria-label="Previous picture">‹</button><span class="st-prog">${ch.slides.map((s, k) => `<i data-go="${k}" title="Go to ${k + 1}"></i>`).join("")}</span><button class="st-skip" type="button">Skip ›</button></div>
-      <div class="st-cap" aria-live="polite"></div><p class="st-hint">Tap or swipe · tap the left side to go back</p>`;
+      <div class="st-bar"><button class="st-back" type="button" aria-label="Previous picture">‹</button><span class="st-prog">${ch.slides.map((s, k) => `<i data-go="${k}" title="Go to ${k + 1}"></i>`).join("")}</span><button class="st-pp" type="button" aria-label="Pause">${ICON.pause}</button><button class="st-snd" type="button" aria-label="Sound">${SND.muted ? ICON.off : ICON.on}</button><button class="st-skip" type="button">Skip ›</button></div>
+      <div class="st-cap" aria-live="polite"></div><p class="st-hint">Plays by itself · tap to skip ahead · tap the left side to go back</p>`;
     document.body.appendChild(el);
     document.body.classList.add("st-open");
-    P = { ch, el, i: -1, typing: null, done, t0: 0 };
+    P = { ch, el, i: -1, typing: null, done, t0: 0, timer: 0, paused: false };
+    SND.init();
+    el.querySelector(".st-snd").innerHTML = SND.muted ? ICON.off : ICON.on;
+    [...new Set(ch.slides.flatMap((x) => { const c = x[3] || {}; return [c.m, c.a].concat(c.s ? [].concat(c.s).map((v) => v.split("@")[0]) : []); }).filter(Boolean))].forEach((n) => SND.load(n));
     // preload the first pictures
     ch.slides.slice(0, 3).forEach((s, i) => { if (!["card", "text"].includes(s[1])) { const im = new Image(); im.src = src(ch, i); } });
     title();
     el.addEventListener("click", (e) => {
       if (e.target.closest(".st-skip")) return finish();
+      SND.init();
+      if (e.target.closest(".st-pp")) return pause(!P.paused);
+      if (e.target.closest(".st-snd")) { SND.mute(!SND.muted); e.target.closest(".st-snd").innerHTML = SND.muted ? ICON.off : ICON.on; return; }
       if (e.target.closest(".st-back")) return back();
       const d = e.target.closest("[data-go]");
       if (d) return jump(+d.dataset.go);
@@ -156,6 +296,8 @@
     if (e.key === "Escape") finish();
     else if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+    else if (e.key === "p" || e.key === "k") pause(!P.paused);
+    else if (e.key === "m") { SND.mute(!SND.muted); P.el.querySelector(".st-snd").innerHTML = SND.muted ? ICON.off : ICON.on; }
   }
   function title() {
     const { ch, el } = P;
@@ -163,6 +305,8 @@
     el.querySelector(".st-stage").innerHTML = `<div class="st-title"><span>CHAPTER ${ch.n}</span><b>${esc(ch.title)}</b></div>`;
     el.querySelector(".st-cap").innerHTML = "";
     P.t0 = Date.now();
+    SND.scene("m", sceneAt(ch, 0, "m")); SND.scene("a", sceneAt(ch, 0, "a"));
+    roll(3200);
   }
   function back() {
     if (!P) return;
@@ -183,6 +327,9 @@
   function show(i, again) {
     const { ch, el } = P, [cap, fx] = ch.slides[i];
     P.i = i; P.state = "slide"; P.t0 = Date.now();
+    if (again) SND.hush();
+    sound(i, again);
+    roll(hold(i));
     const stage = el.querySelector(".st-stage");
     el.querySelectorAll(".st-prog i").forEach((d, k) => d.classList.toggle("on", k <= i));
     el.classList.remove("art");
@@ -232,7 +379,8 @@
   }
   function endCard() {
     const { ch, el } = P;
-    P.state = "end"; P.t0 = Date.now();
+    P.state = "end"; P.t0 = Date.now(); clearTimeout(P.timer);
+    SND.stop(4);
     el.querySelector(".st-stage").innerHTML = `<div class="st-title end"><span>END OF CHAPTER ${ch.n}</span><b>${esc(ch.title)}</b><em>Tap to continue</em></div>`;
     el.querySelector(".st-cap").innerHTML = "";
   }
@@ -245,6 +393,9 @@
   function close() {
     if (!P) return;
     if (P.typing) clearInterval(P.typing);
+    clearTimeout(P.timer);
+    SND.stop(0.6);
+    if (SND.ctx && SND.ctx.state === "suspended") SND.ctx.resume().catch(() => {});
     document.removeEventListener("keydown", key);
     P.el.remove(); P = null;
     document.body.classList.remove("st-open");
@@ -316,7 +467,7 @@
   }
 
   window.BHG_STORY = {
-    soon: SOON, teaser, art,
+    soon: SOON, teaser, art, sound: SND,
     name: "Tyrese Omah", num: "25", school: "Pohama High", town: "Pohama", state: "", coach: "Coach Robinson",
     avatar: PLAYERS[0].avatar, head: PLAYERS[0].head, look: PLAYERS[0].look,
     players: PLAYERS, who, size, switcher, has: (n) => CHAPTERS.some((c) => c.n === n),
