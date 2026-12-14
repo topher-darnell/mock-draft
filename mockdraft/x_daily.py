@@ -539,62 +539,153 @@ SOUND_DIR = os.path.normpath(os.path.join(HERE, "..", "social_sound"))   # Big H
 SECS = 5.0                                                                 # per slide
 
 
-def make_video(files, out, theme_title, audio=None):
-    """5 slides -> 1080x1920 slideshow (5 s each, quick slide-in), the owner's sound under it if there is one"""
+# The Short is drawn for a phone screen, not shrunk from the X picture: each slide is re-laid out at 820 px wide
+# (the part of a 1080x1920 frame that YouTube, TikTok and Reels leave clear), big text, only the columns and rows
+# that fit, and the rows slide in one by one.
+VW, VH = 820, 1220                       # the clear area: x 60-880, y 470-1690 of the 1080x1920 frame
+VERT_CSS = """
+body { width: 820px !important; height: 1220px !important; background: transparent !important; }
+body::before, body::after { display: none !important; }
+.wrap { padding: 0 !important; }
+.kick { font-size: 21px !important; }
+h1 { font-size: 86px !important; line-height: .98 !important; margin: 10px 0 10px !important; }
+.dek { font-size: 25px !important; line-height: 1.32 !important; }
+table { margin-top: 18px !important; border-spacing: 0 9px !important; }
+th { font-size: 15px !important; }
+td { padding: 14px 12px !important; font-size: 26px !important; }
+.rk { font-size: 42px !important; width: 58px !important; }
+.nm b { font-size: 31px !important; white-space: normal !important; line-height: 1.12 !important; }
+.nm span { font-size: 19px !important; line-height: 1.3 !important; display: block; margin-top: 3px; }
+.num { font-size: 31px !important; }
+.team { font-size: 20px !important; padding: 6px 11px !important; }
+.legend, .bl { display: none !important; }
+.cards { grid-template-columns: 1fr 1fr !important; }
+.card b { font-size: 64px !important; } .card span { font-size: 22px !important; }
+.foot { height: 64px !important; font-size: 18px !important; } .foot > span { display: none; }
+.foot b { font-size: 30px !important; margin-left: auto; }
+.vr { opacity: 0; }
+"""
+FIT_JS = """() => {
+  const t = document.querySelector('table'), lim = document.querySelector('.foot').getBoundingClientRect().top - 6;
+  let items = [];
+  if (t) {
+    const rows = [...t.rows], n = rows[0].cells.length;
+    const hide = (i) => rows.forEach((r) => { if (r.cells[i]) r.cells[i].style.display = 'none'; });
+    for (let i = n - 1; i >= 0; i--) if (rows.slice(1).some((r) => r.cells[i] && r.cells[i].querySelector('.rng'))) hide(i);
+    for (let i = n - 1; t.scrollWidth > 822 && i > 2; i--) hide(i);
+    let cut = false;
+    rows.slice(1).forEach((r, k) => { if (cut || k >= 8 || r.getBoundingClientRect().bottom > lim) { r.style.display = 'none'; cut = true; } });
+    items = rows.slice(1).filter((r) => r.style.display !== 'none');
+  } else items = [...document.querySelectorAll('.card')];
+  items.forEach((el, k) => { el.classList.add('vr'); el.dataset.vr = k; });
+  return items.length;
+}"""
+STEP_JS = """([k, s]) => {
+  document.querySelectorAll('[data-vr]').forEach((el) => {
+    const i = +el.dataset.vr, p = i < k ? 1 : i === k ? s : 0;
+    el.style.opacity = p; el.style.transform = `translateX(${(1 - p) * (1 - p) * 90}px)`;
+  });
+}"""
+
+
+def vertical_frames(htmls, base):
+    """For each slide: the PNG frames of its rows sliding in, one by one (3 frames a row), at 820x1220."""
+    from playwright.sync_api import sync_playwright
+    out = []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page(viewport={"width": VW, "height": VH})
+        for i, h in enumerate(htmls, 1):
+            tmp = f"{base}-v{i}.html"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(h.replace("</style>", EXTRA_CSS + VERT_CSS + "</style>", 1))
+            pg.goto("file://" + tmp); pg.wait_for_timeout(250)
+            n = pg.evaluate(FIT_JS)
+            frames = []
+            for k in range(n + 1):
+                for s in ((0.35, 0.7, 1.0) if k < n else (1.0,)):
+                    pg.evaluate(STEP_JS, [k if k < n else n, s])
+                    fp = f"{base}-v{i}-{len(frames):03d}.png"
+                    pg.screenshot(path=fp, omit_background=True)
+                    frames.append(fp)
+            os.remove(tmp)
+            out.append(frames)
+        b.close()
+    return out
+
+
+def make_video(htmls, base, out, theme_title, audio=None):
+    """5 slides -> a 1080x1920 video: big header, a progress bar that fills, each slide's rows sliding in, then a hold"""
     import glob
+    import shutil
     import subprocess
     from PIL import Image, ImageDraw, ImageFont
     if audio is None:
         found = sorted(glob.glob(os.path.join(SOUND_DIR, "*")))
         audio = found[0] if found else None
     W, H = 1080, 1920
-    anton = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", 74)
+    L, R = 60, 880
+    cx = (L + R) // 2
+    anton = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", 84)
     mont = ImageFont.truetype(f"{FONTS}/montserrat/Montserrat[wght].ttf", 34)
-    try: mont.set_variation_by_axes([800])
-    except Exception: pass
-    tmpdir = out + ".parts"; os.makedirs(tmpdir, exist_ok=True)
+    try:
+        mont.set_variation_by_axes([800])
+    except Exception:
+        pass
+    tmpdir = out + ".parts"
+    os.makedirs(tmpdir, exist_ok=True)
+    frames = vertical_frames(htmls, os.path.join(tmpdir, "s"))
+    seg = (R - L - 4 * 12) / 5
     clips = []
-    for i, f in enumerate(files):
+    for i, fr in enumerate(frames):
         bg = Image.new("RGB", (W, H), (14, 11, 11))
         d = ImageDraw.Draw(bg)
+        for y in range(0, H, 40):                                          # the faint grid of the site
+            d.line([(0, y), (W, y)], fill=(26, 20, 18))
+        for x in range(0, W, 40):
+            d.line([(x, 0), (x, H)], fill=(26, 20, 18))
         d.rectangle([0, 0, W, 12], fill=(242, 169, 59))
-        # keep everything inside the area YouTube Shorts leaves clear: its top bar covers y < ~250,
-        # the Like/Comment/Share buttons cover x > ~900 from mid-screen down, channel name + title cover y > ~1700
-        L, R = 60, 880; cx = (L + R) // 2
-        d.text((cx, 300), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
+        d.text((cx, 292), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
         tf = anton
         while tf.getlength(theme_title) > R - L and tf.size > 40:
             tf = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", tf.size - 4)
-        d.text((cx, 368), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
-        seg = (R - L - 4 * 12) / 5
-        for k in range(5):                                     # progress: which slide of 5
+        d.text((cx, 364), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
+        for k in range(5):
             x = L + k * (seg + 12)
-            d.rounded_rectangle([x, 430, x + seg, 440], 5, fill=(242, 169, 59) if k <= i else (60, 50, 44))
-        sl = Image.open(f).convert("RGB").resize((R - L, (R - L) * 5 // 4), Image.LANCZOS)
-        frame = os.path.join(tmpdir, f"f{i}.png"); bg.save(frame)
-        slide = os.path.join(tmpdir, f"s{i}.png"); sl.save(slide)
+            d.rounded_rectangle([x, 430, x + seg, 440], 5, fill=(242, 169, 59) if k < i else (60, 50, 44))
+        bgp = os.path.join(tmpdir, f"bg{i}.png")
+        bg.save(bgp)
+        lst = os.path.join(tmpdir, f"l{i}.txt")                            # 0.35 s of the header alone, rows at 30 fps, then the hold
+        used = 0.35 + (len(fr) - 1) / 30
+        with open(lst, "w") as fl:
+            fl.write(f"file '{fr[0]}'\nduration 0.35\n")
+            for f in fr[1:-1]:
+                fl.write(f"file '{f}'\nduration {1 / 30:.5f}\n")
+            fl.write(f"file '{fr[-1]}'\nduration {max(1.0, SECS - used):.3f}\nfile '{fr[-1]}'\n")
+        x0 = L + i * (seg + 12)
         clip = os.path.join(tmpdir, f"c{i}.mp4")
-        # slide flies in from the right over 0.25 s, then holds
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", frame, "-loop", "1", "-framerate", "30", "-i", slide,
-                        "-filter_complex", f"[0:v][1:v]overlay=x='if(lt(t,0.25),60+1100*(1-t/0.25)*(1-t/0.25),60)':y=470,format=yuv420p[v]",
-                        "-map", "[v]", "-t", str(SECS), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", clip], check=True)
+        tmpc = clip + ".tmp.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-loop", "1", "-i", bgp, "-f", "concat", "-safe", "0", "-i", lst,
+                        "-filter_complex",
+                        f"[1:v]fps=30,format=rgba[s];[0:v][s]overlay=x={L}:y=470:shortest=0,"
+                        f"drawbox=x={x0:.0f}:y=430:w='max(2,{seg:.0f}*min(1,t/{SECS}))':h=10:color=0xF2A93B:t=fill,format=yuv420p[v]",
+                        "-map", "[v]", "-t", str(SECS), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", tmpc], check=True)
+        os.replace(tmpc, clip)
         clips.append(clip)
     lst = os.path.join(tmpdir, "list.txt")
     with open(lst, "w") as fl:
         fl.writelines(f"file '{c}'\n" for c in clips)
     silent = os.path.join(tmpdir, "joined.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", silent], check=True)
-    total = SECS * len(files)
+    total = SECS * len(clips)
     if audio:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-stream_loop", "-1", "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-af", f"afade=t=in:d=0.3,afade=t=out:st={total - 1.5}:d=1.5", "-c:a", "aac", "-b:a", "192k", "-t", str(total), "-movflags", "+faststart", out], check=True)
     else:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-c:v", "copy", "-c:a", "aac",
                         "-t", str(total), "-movflags", "+faststart", out], check=True)
-    import shutil
     shutil.rmtree(tmpdir)
     return out, bool(audio)
-
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -612,7 +703,7 @@ if __name__ == "__main__":
     print(f"post: {n} characters as X counts them" + ("  (over X's 280 limit!)" if n > 280 else ""))
     vid = None
     if "--video" in sys.argv:
-        vid, has_sound = make_video(files, base + ".mp4", TITLES[name])
+        vid, has_sound = make_video(slides, base, base + ".mp4", TITLES[name])
         cap = social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
         with open(base + "-caption.txt", "w", encoding="utf-8") as f:
             f.write(cap + "\n")
