@@ -539,30 +539,29 @@ SOUND_DIR = os.path.normpath(os.path.join(HERE, "..", "social_sound"))   # Big H
 SECS = 5.0                                                                 # per slide
 
 
-# The Short is drawn for a phone screen, not shrunk from the X picture: each slide is re-laid out at 820 px wide
-# (the part of a 1080x1920 frame that YouTube, TikTok and Reels leave clear), big text, only the columns and rows
-# that fit, and the rows slide in one by one.
-VW, VH = 820, 1220                       # the clear area: x 60-880, y 470-1690 of the 1080x1920 frame
+# The Short is drawn for a phone screen, not shrunk from the X picture: each slide is re-laid out across the full
+# TikTok-size frame (1080x1920), big text, only the columns and rows that fit, and the rows slide in one by one.
+VW, VH = 1000, 1540                      # the slide area: x 40-1040, y 330-1870 of the 1080x1920 frame
 VERT_CSS = """
-body { width: 820px !important; height: 1220px !important; background: transparent !important; }
+body { width: 1000px !important; height: 1540px !important; background: transparent !important; }
 body::before, body::after { display: none !important; }
 .wrap { padding: 0 !important; }
-.kick { font-size: 21px !important; }
-h1 { font-size: 86px !important; line-height: .98 !important; margin: 10px 0 10px !important; }
-.dek { font-size: 25px !important; line-height: 1.32 !important; }
+.kick { font-size: 24px !important; }
+h1 { font-size: 100px !important; line-height: .98 !important; margin: 10px 0 10px !important; }
+.dek { font-size: 29px !important; line-height: 1.32 !important; }
 table { margin-top: 18px !important; border-spacing: 0 9px !important; }
-th { font-size: 15px !important; }
-td { padding: 14px 12px !important; font-size: 26px !important; }
-.rk { font-size: 42px !important; width: 58px !important; }
-.nm b { font-size: 31px !important; white-space: normal !important; line-height: 1.12 !important; }
-.nm span { font-size: 19px !important; line-height: 1.3 !important; display: block; margin-top: 3px; }
-.num { font-size: 31px !important; }
-.team { font-size: 20px !important; padding: 6px 11px !important; }
+th { font-size: 17px !important; }
+td { padding: 17px 14px !important; font-size: 30px !important; }
+.rk { font-size: 48px !important; width: 66px !important; }
+.nm b { font-size: 36px !important; white-space: normal !important; line-height: 1.12 !important; }
+.nm span { font-size: 22px !important; line-height: 1.3 !important; display: block; margin-top: 3px; }
+.num { font-size: 36px !important; }
+.team { font-size: 23px !important; padding: 7px 12px !important; }
 .legend, .bl { display: none !important; }
 .cards { grid-template-columns: 1fr 1fr !important; }
 .card b { font-size: 64px !important; } .card span { font-size: 22px !important; }
-.foot { height: 64px !important; font-size: 18px !important; } .foot > span { display: none; }
-.foot b { font-size: 30px !important; margin-left: auto; }
+.foot { height: 76px !important; font-size: 20px !important; } .foot > span { display: none; }
+.foot b { font-size: 36px !important; margin-left: auto; }
 .vr { opacity: 0; }
 """
 FIT_JS = """() => {
@@ -572,9 +571,9 @@ FIT_JS = """() => {
     const rows = [...t.rows], n = rows[0].cells.length;
     const hide = (i) => rows.forEach((r) => { if (r.cells[i]) r.cells[i].style.display = 'none'; });
     for (let i = n - 1; i >= 0; i--) if (rows.slice(1).some((r) => r.cells[i] && r.cells[i].querySelector('.rng'))) hide(i);
-    for (let i = n - 1; t.scrollWidth > 822 && i > 2; i--) hide(i);
+    for (let i = n - 1; t.scrollWidth > 1002 && i > 2; i--) hide(i);
     let cut = false;
-    rows.slice(1).forEach((r, k) => { if (cut || k >= 8 || r.getBoundingClientRect().bottom > lim) { r.style.display = 'none'; cut = true; } });
+    rows.slice(1).forEach((r, k) => { if (cut || k >= 9 || r.getBoundingClientRect().bottom > lim) { r.style.display = 'none'; cut = true; } });
     items = rows.slice(1).filter((r) => r.style.display !== 'none');
   } else items = [...document.querySelectorAll('.card')];
   items.forEach((el, k) => { el.classList.add('vr'); el.dataset.vr = k; });
@@ -615,7 +614,7 @@ def vertical_frames(htmls, base):
 
 
 def make_video(htmls, base, out, theme_title, audio=None):
-    """5 slides -> a 1080x1920 video: big header, a progress bar that fills, each slide's rows sliding in, then a hold"""
+    """5 slides -> a full-frame 1080x1920 video: header, a progress bar that fills, each slide's rows sliding in, then a hold"""
     import glob
     import shutil
     import subprocess
@@ -624,10 +623,10 @@ def make_video(htmls, base, out, theme_title, audio=None):
         found = sorted(glob.glob(os.path.join(SOUND_DIR, "*")))
         audio = found[0] if found else None
     W, H = 1080, 1920
-    L, R = 60, 880
+    L, R = 40, 1040
     cx = (L + R) // 2
-    anton = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", 84)
-    mont = ImageFont.truetype(f"{FONTS}/montserrat/Montserrat[wght].ttf", 34)
+    anton = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", 96)
+    mont = ImageFont.truetype(f"{FONTS}/montserrat/Montserrat[wght].ttf", 38)
     try:
         mont.set_variation_by_axes([800])
     except Exception:
@@ -645,14 +644,14 @@ def make_video(htmls, base, out, theme_title, audio=None):
         for x in range(0, W, 40):
             d.line([(x, 0), (x, H)], fill=(26, 20, 18))
         d.rectangle([0, 0, W, 12], fill=(242, 169, 59))
-        d.text((cx, 292), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
+        d.text((cx, 120), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
         tf = anton
         while tf.getlength(theme_title) > R - L and tf.size > 40:
             tf = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", tf.size - 4)
-        d.text((cx, 364), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
+        d.text((cx, 200), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
         for k in range(5):
             x = L + k * (seg + 12)
-            d.rounded_rectangle([x, 430, x + seg, 440], 5, fill=(242, 169, 59) if k < i else (60, 50, 44))
+            d.rounded_rectangle([x, 278, x + seg, 290], 6, fill=(242, 169, 59) if k < i else (60, 50, 44))
         bgp = os.path.join(tmpdir, f"bg{i}.png")
         bg.save(bgp)
         lst = os.path.join(tmpdir, f"l{i}.txt")                            # 0.35 s of the header alone, rows at 30 fps, then the hold
@@ -667,8 +666,8 @@ def make_video(htmls, base, out, theme_title, audio=None):
         tmpc = clip + ".tmp.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-loop", "1", "-i", bgp, "-f", "concat", "-safe", "0", "-i", lst,
                         "-filter_complex",
-                        f"[1:v]fps=30,format=rgba[s];[0:v][s]overlay=x={L}:y=470:shortest=0,"
-                        f"drawbox=x={x0:.0f}:y=430:w='max(2,{seg:.0f}*min(1,t/{SECS}))':h=10:color=0xF2A93B:t=fill,format=yuv420p[v]",
+                        f"[1:v]fps=30,format=rgba[s];[0:v][s]overlay=x={L}:y=330:shortest=0,"
+                        f"drawbox=x={x0:.0f}:y=278:w='max(2,{seg:.0f}*min(1,t/{SECS}))':h=12:color=0xF2A93B:t=fill,format=yuv420p[v]",
                         "-map", "[v]", "-t", str(SECS), "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", tmpc], check=True)
         os.replace(tmpc, clip)
         clips.append(clip)
