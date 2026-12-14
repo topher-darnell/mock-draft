@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "28";
+  const V = "29";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -77,12 +77,12 @@
         ["", "", "20-22"],
         ["", "", "23"],
         ["", "", "24"],
-        ["“KICK IT TO 25! KICK IT TO 25!”", "text"],
-        ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "text"],
-        ["Tyrese caught it. He ran to the 20 running behind two blockers.", "text"],
-        ["5 defenders were coming straight towards him. With 2 blocked.", "text"],
-        ["Tyrese spun one and got the other two defenders dancing to the ground.", "text"],
-        ["Before they knew it, Tyrese was at the 50, the 40, the 30, 20, 10…", "text"],
+        ["", "", "25"],
+        ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "", "26"],
+        ["Tyrese caught it. He ran to the 20 running behind two blockers.", "", "27"],
+        ["5 defenders were coming straight towards him. With 2 blocked.", "", "28"],
+        ["Tyrese spun one and got the other two defenders dancing to the ground.", "", "29"],
+        ["Before they knew it, Tyrese was at the 50, the 40, the 30, 20, 10…", "", "30"],
       ],
     },
     {
