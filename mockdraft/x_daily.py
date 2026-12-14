@@ -575,7 +575,7 @@ FIT_JS = """() => {
     let cut = false;
     rows.slice(1).forEach((r, k) => { if (cut || k >= 9 || r.getBoundingClientRect().bottom > lim) { r.style.display = 'none'; cut = true; } });
     items = rows.slice(1).filter((r) => r.style.display !== 'none');
-  } else items = [...document.querySelectorAll('.card')];
+  } else items = [...document.querySelectorAll('.card, .means li')];
   items.forEach((el, k) => { el.classList.add('vr'); el.dataset.vr = k; });
   return items.length;
 }"""
@@ -613,7 +613,7 @@ def vertical_frames(htmls, base):
     return out
 
 
-def make_video(htmls, base, out, theme_title, audio=None):
+def make_video(htmls, base, out, theme_title, audio=None, kicker="DAILY DATA", kcolor=(242, 169, 59)):
     """5 slides -> a full-frame 1080x1920 video: header, a progress bar that fills, each slide's rows sliding in, then a hold"""
     import glob
     import shutil
@@ -634,7 +634,8 @@ def make_video(htmls, base, out, theme_title, audio=None):
     tmpdir = out + ".parts"
     os.makedirs(tmpdir, exist_ok=True)
     frames = vertical_frames(htmls, os.path.join(tmpdir, "s"))
-    seg = (R - L - 4 * 12) / 5
+    N = len(frames)
+    seg = (R - L - (N - 1) * 12) / N
     clips = []
     for i, fr in enumerate(frames):
         bg = Image.new("RGB", (W, H), (14, 11, 11))
@@ -644,12 +645,12 @@ def make_video(htmls, base, out, theme_title, audio=None):
         for x in range(0, W, 40):
             d.line([(x, 0), (x, H)], fill=(26, 20, 18))
         d.rectangle([0, 0, W, 12], fill=(242, 169, 59))
-        d.text((cx, 120), "DAILY DATA", font=mont, fill=(242, 169, 59), anchor="mm")
+        d.text((cx, 120), kicker, font=mont, fill=kcolor, anchor="mm")
         tf = anton
         while tf.getlength(theme_title) > R - L and tf.size > 40:
             tf = ImageFont.truetype(f"{FONTS}/anton/Anton-Regular.ttf", tf.size - 4)
         d.text((cx, 200), theme_title, font=tf, fill=(255, 244, 226), anchor="mm")
-        for k in range(5):
+        for k in range(N):
             x = L + k * (seg + 12)
             d.rounded_rectangle([x, 278, x + seg, 290], 6, fill=(242, 169, 59) if k < i else (60, 50, 44))
         bgp = os.path.join(tmpdir, f"bg{i}.png")
