@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "26";
+  const V = "27";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -77,12 +77,10 @@
         ["It was silent for what seemed like a while.", "text"],
         ["“He’s gone.”", "text"],
         ["DING DONG.", "text"],
-        ["“Kenny? He’s gone?!”", "text"],
-        ["“Melissa, can you get the door?” “Sandra, what happened?”", "text"],
-        ["As Melissa answered the door, the cold breeze came into the house with no one there.", "text"],
-        ["As she got ready to close the door, she looked down and saw a baby seat sitting at the doorstep.", "text"],
-        ["“DALE! DALE!”", "text"],
-        ["Dale ran to the door and saw a baby, nearly 4 months old, sitting at his doorstep.", "text"],
+        // 23-24: pictures with no captions (Dale looking at the door, then answering it and seeing baby Thomas).
+        // Until the pictures come, these two show the scene as text.
+        ["Dale looked at the door.", "text"],
+        ["Dale answered the door and saw a baby sitting at his doorstep.", "text"],
         ["“KICK IT TO 25! KICK IT TO 25!”", "text"],
         ["The kicker stood up, poised. The whistle blew and the ball sailed in the air.", "text"],
         ["Tyrese caught it. He ran to the 20 running behind two blockers.", "text"],
