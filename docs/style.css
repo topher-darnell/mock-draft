@@ -5357,3 +5357,6 @@ body.st-open .st-music { display: none; }
 /* Story Mode NFL: the boys' own drawings in place of the cartoon */
 .cr-av.story { object-fit: cover; border-radius: 14px; }
 .cr-av.story.head { border-radius: 50%; }
+
+/* the iPhone app and home-screen app: the bottom bar already has Draft, so no Start draft button up top */
+.in-app .header-cta { display: none !important; }

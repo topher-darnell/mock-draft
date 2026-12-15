@@ -255,7 +255,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
   <link rel="stylesheet" href="{root}style.css?v={CSS_V}">
   {ld}
-  <script>try{{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro\b/.test(location.search);if(a&&!sessionStorage.getItem("bhg-intro")){{document.documentElement.classList.add("intro-pending");setTimeout(function(){{document.documentElement.classList.remove("intro-pending")}},4000)}}}}catch(e){{}}</script>
+  <script>try{{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro\b/.test(location.search);if(a)document.documentElement.classList.add("in-app");if(a&&!sessionStorage.getItem("bhg-intro")){{document.documentElement.classList.add("intro-pending");setTimeout(function(){{document.documentElement.classList.remove("intro-pending")}},4000)}}}}catch(e){{}}</script>
 </head>
 <body class="{body_class}">
 
