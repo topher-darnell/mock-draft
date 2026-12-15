@@ -5354,3 +5354,6 @@ body.st-open .st-music { display: none; }
 @keyframes kbA2 { from { transform: scale(1); } to { transform: scale(1.035); } }
 @keyframes kbB2 { from { transform: scale(1.035); } to { transform: scale(1); } }
 @media (max-aspect-ratio: 4/3) { .st-img.kb-a img.st-fg { animation-name: kbA2; } .st-img.kb-b img.st-fg { animation-name: kbB2; } }
+/* Story Mode NFL: the boys' own drawings in place of the cartoon */
+.cr-av.story { object-fit: cover; border-radius: 14px; }
+.cr-av.story.head { border-radius: 50%; }

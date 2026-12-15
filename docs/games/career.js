@@ -1355,7 +1355,21 @@
     return (ART.cache[key] = c.toDataURL("image/png"));
   }
   // head: a square head-and-shoulders crop; otherwise the whole body
+  // Story Mode: Tyrese and Thomas wear their own drawings: his NFL team's jersey, else his college look
+  const STORY_NFL = ["BUF", "MIA", "NE", "NYJ", "BAL", "CIN", "CLE", "PIT", "HOU", "IND", "JAX", "TEN", "DEN", "KC", "LV", "LAC"];   // teams drawn so far
+  function storyPic(head) {
+    const m = S && S.me, who = S && S.storyKey;
+    if (!who || !m) return null;
+    let f;
+    if (m.team && STORY_NFL.includes(m.team)) f = `story/nfl/${who}-${m.team}`;
+    else if (m.college === "Virginia Tech") f = `story/${who}-vt`;
+    else if (m.college === "Virginia" && who === "tyrese") f = "story/tyrese-uva";
+    else f = `story/${who}3`;
+    return `${f}${head ? "-head" : ""}.webp?v=1`;
+  }
   function avatar(look, mood, size, head, fallback) {
+    const sp = S && S.storyKey && look === S.me.look ? storyPic(head) : null;
+    if (sp) return `<img class="cr-av story${head ? " head" : ""}" src="${sp}" alt="" width="${head ? size : Math.round(size * 420 / 474)}" height="${size}">`;
     const u = look && avatarURL(look, mood, head);
     if (!u) return fallback || "";
     return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * ART.w / ART.h)}" height="${size}">`;
