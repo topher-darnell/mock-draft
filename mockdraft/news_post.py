@@ -44,12 +44,19 @@ NEWS_CSS = """
 .news .card { padding: 28px 28px; }
 .news .card b { font-size: 92px; } .news .card span { font-size: 25px; }
 .kick.red { color: #FF6B5B; } .kick.red i { background: #FF3B30; box-shadow: 0 0 0 6px rgba(255,59,48,.22); }
-@media (max-width: 1100px) {          /* the phone-video version */
-  .news h1 { font-size: 132px !important; margin-top: 90px !important; }
-  .news .dek { font-size: 38px !important; }
-  .news .means li { font-size: 41px !important; padding: 34px 28px !important; }
-  .news .card b { font-size: 104px !important; } .news .card span { font-size: 29px !important; }
-  .bk { font-size: 84px; }
+@media (max-width: 1100px) {          /* the phone-video version: centred in its panel */
+  .wrap.news { justify-content: center; }
+  .news .foot { margin-top: 56px !important; }
+  .news h1 { font-size: 92px !important; margin-top: 0 !important; line-height: .96 !important; }
+  .news .dek { font-size: 29px !important; }
+  .news .src { font-size: 21px; }
+  .news .means { gap: 16px; margin-top: 26px; }
+  .news .means li { font-size: 28px !important; padding: 24px 20px !important; grid-template-columns: 56px 1fr; }
+  .news .means li b { font-size: 50px; }
+  .news .cards { gap: 14px; }
+  .news .card { padding: 22px 20px !important; }
+  .news .card b { font-size: 70px !important; } .news .card span { font-size: 20px !important; }
+  .bk { font-size: 56px; margin-bottom: 22px; }
 }
 """
 
