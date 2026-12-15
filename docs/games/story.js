@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "34";
+  const V = "35";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -97,7 +97,7 @@
         ["When Dale answered the door, there stood the Head Coach of Virginia Tech Football.", "text"],
         ["Tyrese and Thomas were very well known in the area, but they were still 3-star recruits.", "text"],
         ["“Is this the house of Head Coach Dale Robinson?”, said Coach Janklin.", "text"],
-        ["“How you know?”, said Dale.", "text"],
+        ["“Yes sir,” said Dale.", "text"],
         ["“This is Coach Janklin of Vir…”", "text"],
         ["“I know damn well who you are coach.” Dale interrupted.", "text"],
         ["“Sorry for the surprise show, but I would like to invite Tyrese and Thomas to try out for the Virginia Tech football team after their senior year of school of course.”", "text"],
