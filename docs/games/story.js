@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "37";
+  const V = "38";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -88,20 +88,19 @@
       // Chapter 3: the summer after junior year. Text only until the pictures come in (fx "text": words on a dark screen).
       n: 3, title: "The Knock", dir: "story/ch3/",
       slides: [
-        ["Virginia Tech Football scouts went to go watch Tyrese Omah play at Pohama HS championship after seeing his stellar speed on film.", "text"],
-        ["When they watched him play, Tyrese Omah didn’t just blow them away, but so did Thomas Robinson.", "text"],
-        ["Dale got a knock on the door in the summer after the kids’ junior year.", "text"],
-        ["It was very sunny and hot day with the sun melting Tyrese as he mowed the backyard.", "text"],
-        ["Thomas was helping Dale fix the table legs that broke the night before.", "text"],
-        ["“I’ll get it…” said Dale, “Tyrese probably locked himself out again.”", "text"],
-        ["When Dale answered the door, there stood the Head Coach of Virginia Tech Football.", "text"],
-        ["Tyrese and Thomas were very well known in the area, but they were still 3-star recruits.", "text"],
-        ["“Is this the house of Head Coach Dale Robinson?”, said Coach Janklin.", "text"],
-        ["“Yes sir,” said Dale.", "text"],
-        ["“This is Coach Janklin of Vir…”", "text"],
-        ["“I know very well who you are coach.” Dale interrupted.", "text"],
-        ["“Sorry for the surprise show, but I would like to invite Tyrese and Thomas to try out for the Virginia Tech football team after their senior year of school of course.”", "text"],
-        ["“I will also be hosting a workout this weekend. I will leave my card with you.”", "text"],
+        // pictures with speech bubbles or drawn captions carry no caption under them ("art")
+        ["Virginia Tech Football scouts went to go watch Tyrese Omah play at Pohama HS championship after seeing his stellar speed on film.", "", "01"],
+        ["When they watched him play, Tyrese Omah didn’t just blow them away, but so did Thomas Robinson.", "", "02"],
+        ["Dale got a knock on the door in the summer after the kids’ junior year.", "", "03-05"],
+        ["It was very sunny and hot day with the sun melting Tyrese as he mowed the backyard.", "", "03-05"],
+        ["Thomas was helping Dale fix the table legs that broke the night before.", "", "03-05"],
+        ["", "art", "06"],
+        ["", "art", "07"],
+        ["", "art", "08"],
+        ["", "art", "09-10"],
+        ["", "art", "11-12"],
+        ["", "art", "13"],
+        ["", "art", "14"],
       ],
     },
   ];
@@ -119,7 +118,8 @@
       ["14", { d: 4 }], ["15-17", { d: 6.5 }], ["18-19", { d: 6 }], ["20-22", { m: "", s: "doorbell@1.8", d: 5.5 }],
       ["23", { d: 3.4 }], ["24", { s: "baby@0.3", d: 4.8 }], ["25", { m: "kickoff", a: "stadium", d: 3.6 }], ["26", { s: ["whistle", "kick@1.4"] }],
       ["30", { s: "cheer@0.4" }]],
-    3: [["Virginia Tech Football scouts", { m: "summer" }], ["Dale got a knock", { s: "knock@0.7" }]],
+    3: [["01", { m: "snowgame", a: "stadium" }], ["03-05", { m: "summer", a: "", s: "knock@0.7" }], ["07", { s: "hit" }],
+      ["08", { stats: 1, d: 6 }], ["09-10", { d: 5 }], ["11-12", { d: 5 }], ["13", { d: 6.5 }], ["14", { d: 5.5 }]],
   };
   CHAPTERS.forEach((ch) => (CUES[ch.n] || []).forEach(([k, cue]) => {
     const s = ch.slides.find((x) => x[2] === k) || ch.slides.find((x) => !x[2] && x[0] && x[0].startsWith(k));   // a picture file first, then a caption
@@ -260,9 +260,42 @@
   function musicIcon() { if (BG.btn) { BG.btn.innerHTML = SND.muted ? ICON.off : ICON.on; BG.btn.setAttribute("aria-label", SND.muted ? "Turn music on" : "Turn music off"); } }
   ["click", "touchend"].forEach((ev) => document.addEventListener(ev, () => { if (BG.want && SND.ctx && SND.ctx.state === "suspended" && !document.hidden) SND.ctx.resume().catch(() => {}); }, { capture: true, passive: true }));
 
+  // Chapter 3, picture 8: write each boy's real junior-year numbers into the empty stat boxes of the picture
+  function statCard(img, st) {
+    const fg = img.querySelector(".st-fg"), bg = img.querySelector(".st-bg"), pic = new Image();
+    pic.onload = () => {
+      const W = pic.naturalWidth, H = pic.naturalHeight, cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const g = cv.getContext("2d");
+      g.drawImage(pic, 0, 0);
+      const n = (v) => Math.round(v || 0).toLocaleString("en-US");
+      const boxes = [
+        [0.067, 0.448, st.tyrese && [[n(st.tyrese.ry), "RUSH YDS"], [n(st.tyrese.rtd), "TD"], [st.tyrese.car ? (st.tyrese.ry / st.tyrese.car).toFixed(1) : "0.0", "YDS/CARRY"]]],
+        [0.506, 0.887, st.thomas && [[n(st.thomas.py), "PASS YDS"], [n(st.thomas.ptd), "TD"], [st.thomas.att ? Math.round(st.thomas.cmp / st.thomas.att * 100) + "%" : "0%", "COMPLETION"]]],
+      ];
+      for (const [x0, x1, cells] of boxes) {
+        if (!cells) continue;
+        const w = (x1 - x0) * W / 3;
+        cells.forEach(([v, lab], k) => {
+          const cx = x0 * W + w * (k + 0.5);
+          g.textAlign = "center"; g.fillStyle = "#fff";
+          g.font = `italic 800 ${Math.round(H * 0.075)}px Inter, "Arial Narrow", Arial, sans-serif`;
+          g.fillText(v, cx, H * 0.81, w * 0.92);
+          g.fillStyle = "#F28A2E";
+          g.font = `italic 800 ${Math.round(H * 0.026)}px Inter, Arial, sans-serif`;
+          g.fillText(lab, cx, H * 0.865, w * 0.92);
+          if (k) { g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x0 * W + w * k - 1, H * 0.74, 2, H * 0.14); }
+        });
+      }
+      const url = cv.toDataURL("image/jpeg", 0.9);
+      fg.src = url; if (bg) bg.src = url;
+    };
+    pic.src = fg.src;
+  }
+
   // ---------- the chapter player ----------
   let P = null;
-  function play(n, done) {
+  function play(n, done, info) {
     const ch = CHAPTERS.find((c) => c.n === n) || CHAPTERS[0];
     close();
     const el = document.createElement("div");
@@ -274,7 +307,7 @@
       <div class="st-cap" aria-live="polite"></div><p class="st-hint">Plays by itself · tap to skip ahead · tap the left side to go back</p>`;
     document.body.appendChild(el);
     document.body.classList.add("st-open");
-    P = { ch, el, i: -1, typing: null, done, t0: 0, timer: 0, paused: false };
+    P = { ch, el, i: -1, typing: null, done, t0: 0, timer: 0, paused: false, info: info || {} };
     SND.init();
     SND.scene("b", "");                                          // the career music steps aside for the movie
     el.querySelector(".st-snd").innerHTML = SND.muted ? ICON.off : ICON.on;
@@ -369,6 +402,7 @@
     img.className = `st-img ${fx === "cut" ? "cut" : fx === "art" ? `comic ${i % 2 ? "cb" : "ca"}` : i % 2 ? "kb-b" : "kb-a"}`;
     img.innerHTML = `<img class="st-bg" src="${src(ch, i)}" alt="" aria-hidden="true"><img class="st-fg" src="${src(ch, i)}" alt="" decoding="async">`;
     if (stage.querySelector(".st-trans")) stage.innerHTML = "";
+    if (cueOf(P.ch, i).stats && P.info.stats) statCard(img, P.info.stats);
     const fg = img.querySelector(".st-fg"), fit = () => {           // a picture whose shape doesn't match the screen is shown whole
       const r = fg.naturalWidth / fg.naturalHeight, R = stage.clientWidth / Math.max(1, stage.clientHeight);
       if (r && R > 4 / 3 && Math.abs(r / R - 1) > 0.1) img.classList.add("fit");

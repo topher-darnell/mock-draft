@@ -892,6 +892,12 @@
     const soc = STORY && hsYr() === 1 && i === 1;                 // Story Mode: the freshman final is against Socia County
     H.po.push(poNext({ o: soc ? "Socia County" : `${pick(TOWNS)} ${pick(MASCOTS)}`, r: soc ? 72 : 66 + i * 3 + rnd(0, 5), home: i === 0, kind: rounds[i + 1], res: null }));
   }
+  // Story Mode: numbers a chapter shows (Chapter 3's stat cards use each boy's junior season)
+  function storyInfo() {
+    const stats = {};
+    [C, duo()].filter(Boolean).forEach((X) => { const j = ((X.hs && X.hs.hist) || []).find((h) => h.yr === 3); if (j && X.me.who) stats[X.me.who] = j.sea; });
+    return { stats };
+  }
   // Story Mode Chapter 2 plays right before the freshman state final, then the game picks up at halftime
   const needCh2 = () => STORY && C && C.phase === "hs" && hsYr() === 1 && !(C.story && C.story.s2) && STORY.has(2) && (hsNext() || {}).kind === "State championship";
   function playCh2() {
@@ -1695,7 +1701,7 @@
       mark(C); if (duo()) mark(duo());
       C.flash = "📇 Coach Janklin left his card: Virginia Tech wants you both.";
       saveAll();
-      return STORY.play(3, () => { const nb = document.createElement("button"); nb.dataset.act = "hsnext"; app.appendChild(nb); nb.click(); nb.remove(); });
+      return STORY.play(3, () => { const nb = document.createElement("button"); nb.dataset.act = "hsnext"; app.appendChild(nb); nb.click(); nb.remove(); }, storyInfo());
     }
     if (act === "hsnext" && C.phase === "hsoff") {
       nextHSYear(); C.phase = "hs"; ui.tab = "home";
@@ -1750,7 +1756,7 @@
       C = A; C.duo = { other: B };
       ui = freshUi(); saveAll(); count("story-start", "Story Mode: new story"); return draw(true);
     }
-    if (act === "chapter") { STORY.play(+d.ch || 1, () => draw(true)); return; }
+    if (act === "chapter") { STORY.play(+d.ch || 1, () => draw(true), storyInfo()); return; }
     if (act === "offers") {
       keep();
       const f = ui.f;
