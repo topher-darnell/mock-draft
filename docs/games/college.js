@@ -1523,8 +1523,7 @@
       ${chCard()}
       <button class="cr-menub" data-act="pro">🏈 Go pro: start your NFL career</button>
       <p class="in-note">Your player goes to the combine and the draft in the pro Career with his look, name, ${me.pos2 ? `main position (${esc(me.pos)}), ` : "position, "}style, school and college resume.</p>
-      <button class="cr-menub alt" data-act="legacy">👶 Hang it up and start his son's career</button>
-      <p class="in-note">Legacy mode: his son starts high school with the family name, his number and a head start. Or go pro first, and start the son when the NFL career ends.</p>`;
+      <p class="in-note">When his NFL career ends, you can start his son's career (Legacy mode).</p>`;
   }
   function statsTab() {
     const me = C.me, v = ui.stv;
