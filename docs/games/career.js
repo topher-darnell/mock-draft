@@ -156,6 +156,7 @@
     if (!S.id) S.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode or full */ }
     const l = idx().filter((x) => x.id !== S.id); l.unshift(summary()); setIdx(l);
+    ledSave();
   }
   // put the career you're playing on the shelf (it stays in your list). Resolves true when it's safely stored.
   function shelve() {
@@ -228,6 +229,46 @@
   }
   function load() { try { const s = JSON.parse(localStorage.getItem(SAVE) || "null"); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
 
+  // ---------- Story Mode: Tyrese and Thomas play in ONE league ----------
+  // Their NFL careers are separate saves, but every game score, playoff seeding and season roster is written to a ledger
+  // shared by the two boys (one per story). Whichever boy plays a week first writes it; the other replays it exactly.
+  // Each boy's own team, draft pick, stats, contracts and awards stay his own.
+  let LED = null, LEDK = null, LEDDIRTY = false;
+  function led() {
+    const k = S && S.storyRun ? "bhg-story-nfl-" + S.storyRun : null;
+    if (!k) return null;
+    if (LEDK !== k) {
+      try { LED = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { LED = null; }
+      LED = LED || { g: {}, R: {}, seeds: {}, picks: {}, yr: {} }; LEDK = k; LEDDIRTY = false;
+    }
+    return LED;
+  }
+  const ledFresh = () => { if (!LEDDIRTY) LEDK = null; };          // re-read it before an action (the other boy may have played since)
+  function ledSave() {
+    const L = led(); if (!L) return;
+    if (S.storyKey && L.yr[S.storyKey] !== S.year) { L.yr[S.storyKey] = S.year; LEDDIRTY = true; }
+    if (!LEDDIRTY) return;
+    const ys = Object.values(L.yr);
+    if (ys.length >= 2) {                                           // both boys are in the league: drop seasons they've both finished
+      const lo = Math.min(...ys);
+      for (const y of Object.keys(L.R)) if (+y < lo) delete L.R[y];
+      for (const k of Object.keys(L.g)) if (parseInt(k, 10) < lo) delete L.g[k];
+    }
+    const ry = Object.keys(L.R).sort();                             // rosters are ~100 KB a season: keep the newest 8
+    while (ry.length > 8) delete L.R[ry.shift()];
+    try { localStorage.setItem(LEDK, JSON.stringify(L)); LEDDIRTY = false; } catch (e) { /* storage full: play on */ }
+  }
+  function gameKey(a, h) {
+    if (S.phase === "playoffs" && S.po) return `${S.year}p${S.po.round}|${a}|${h}`;
+    return `${S.year}w${S.week}|${a}|${h}`;
+  }
+  function seeded(seed, fn) {                                       // the same random numbers in both boys' careers
+    let x = 0; for (const ch of seed) x = (Math.imul(x ^ ch.charCodeAt(0), 2654435761) + 0x9e3779b9) >>> 0;
+    const real = Math.random;
+    Math.random = () => { x = (x + 0x6D2B79F5) >>> 0; let t = x; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = real; }
+  }
+
   // ---------- the league ----------
   function freshLeague() {
     const R = {};
@@ -277,6 +318,13 @@
     return 7 * pois(mean * 0.72 / 7) + 3 * pois(mean * 0.28 / 3);
   }
   function playGame(a, h, neutral) {
+    const L = led(), k = L && gameKey(a, h);
+    if (k && L.g[k]) return L.g[k].slice();
+    const r = playGame0(a, h, neutral);
+    if (k) { L.g[k] = r.slice(); LEDDIRTY = true; }
+    return r;
+  }
+  function playGame0(a, h, neutral) {
     const A = teamStrength(a), H = teamStrength(h);
     if (S.me && villT(4) && S.me.inj === 0) { if (a === S.me.team) H.off -= 2; else if (h === S.me.team) A.off -= 2; }   // Most Feared
     let as = score(A.off, H.def, neutral ? 0 : -1.3), hs = score(H.off, A.def, neutral ? 0 : 1.3);
@@ -756,6 +804,9 @@
     S.rec = {}; for (const t of TEAMS) S.rec[t] = [0, 0, 0, 0];
     S.week = 1; S.log = []; S.me.sea = blank(); S.po = null; S.fillIn = 0; S.extOffered = false; S.last = null; S.ev = null;
     S.phase = "season"; S.lg = {};
+    ledFresh();
+    const L = led();
+    if (L) { if (L.R[S.year]) S.R = JSON.parse(JSON.stringify(L.R[S.year])); else { L.R[S.year] = JSON.parse(JSON.stringify(S.R)); LEDDIRTY = true; } }
     if (S.rival && !S.rival.retired) S.rival.sea = blank();
     makeGoals();
     storySeasonStart();
@@ -763,6 +814,7 @@
   const myGame = (wk) => S.sched.find((g) => g[0] === wk && (g[1] === S.me.team || g[2] === S.me.team));
 
   function playWeek(focus) {
+    ledFresh();
     const m = S.me, wk = S.week, g = myGame(wk);
     ui.up = 0;
     // training
@@ -835,6 +887,13 @@
 
   // ---------- playoffs ----------
   function seeds(conf) {
+    const L = led(), k = L && `${S.year}${conf}`;
+    if (k && L.seeds[k]) return L.seeds[k].slice();
+    const out = seeds0(conf);
+    if (k) { L.seeds[k] = out.slice(); LEDDIRTY = true; }
+    return out;
+  }
+  function seeds0(conf) {
     const divs = Object.keys(DIVS).filter((d) => d.startsWith(conf));
     const key = (t) => S.rec[t][0] * 1000 + (S.rec[t][2] - S.rec[t][3]) + Math.random() * 0.1;
     const winners = divs.map((d) => DIVS[d].slice().sort((a, b) => key(b) - key(a))[0]).sort((a, b) => key(b) - key(a));
@@ -853,6 +912,7 @@
   }
   const ROUNDS = ["Wild Card", "Divisional", "Conference Championship", "Super Bowl"];
   function playPlayoffRound(focus) {
+    ledFresh();
     const po = S.po, m = S.me, myConf = DIV_OF[m.team].slice(0, 3);
     ui.up = 0;
     focus = "none"; m.xp += 2;
@@ -1061,7 +1121,7 @@
     S.diff = DIFF[f.diff] ? f.diff : "pro";
     if (f.rating) S.me.rating = f.rating;                       // came up through College Career
     if (f.stock) S.stock = f.stock;
-    if (f.storyKey) { S.storyKey = f.storyKey; S.avoid = f.avoid || []; }   // Story Mode: the other boy's draft pick is off limits
+    if (f.storyKey) { S.storyKey = f.storyKey; S.avoid = f.avoid || []; S.storyRun = f.storyRun || null; }   // Story Mode: the other boy's draft pick is off limits
     if (f.colAwards) S.me.colAwards = f.colAwards;
     if (f.fam && f.fam.length) S.me.fam = f.fam;
     if (f.colLine) S.me.colLine = f.colLine;
@@ -1080,6 +1140,7 @@
     const stock = m.rating + 6 + (S.stock || 0) + bump + rnd(-3, 3);
     let n = Math.round((79 - stock) / 13 * 224) + 1;
     n = clamp(n, 1, 262);
+    if (S.storyRun) { ledFresh(); const L = led(); S.avoid = [...new Set([...(S.avoid || []), ...Object.entries(L.picks).filter(([k]) => k !== S.storyKey).map(([, v]) => v)])]; }
     while (S.avoid && S.avoid.includes(n)) n++;      // Story Mode: never the same pick as the other boy
     const undrafted = n > 257;
     const need = TEAMS.map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r + rnd(0, 6)]).sort((a, b) => a[1] - b[1]);
@@ -1095,6 +1156,7 @@
     m.team = team;
     m.draft = undrafted ? { year: S.year, round: 0, pick: 0, team } : { year: S.year, round: Math.ceil(n / 32), pick: n, team };
     m.sal = undrafted ? 0.9 : rookiePay(n); m.yrs = undrafted ? 3 : 4;
+    if (S.storyRun && !undrafted) { led().picks[S.storyKey] = n; LEDDIRTY = true; }
     if (S.storyKey && !undrafted) { try { const t = JSON.parse(localStorage.getItem("bhg-story-picks") || "{}"); t[S.storyKey] = n; localStorage.setItem("bhg-story-picks", JSON.stringify(t)); } catch (e) { /* ignore */ } }
     m.rating = undrafted ? 72 : clamp(Math.round(80 - (n - 1) / 257 * 8 + rnd(-0.6, 0.6)), 72, 80);
     initSkills(m);
@@ -1340,6 +1402,10 @@
   }
   // everybody who starts at your position, on every team, gets a box score too (League -> Leaders)
   function leagueWeek(wk) {
+    if (S.storyRun) return seeded(`${S.storyRun}|${S.year}|${wk}`, () => leagueWeek0(wk));
+    return leagueWeek0(wk);
+  }
+  function leagueWeek0(wk) {
     const m = S.me; S.lg = S.lg || {};
     for (const g of S.sched) {
       if (g[0] !== wk || g[3] == null) continue;

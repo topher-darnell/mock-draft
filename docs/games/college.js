@@ -723,6 +723,9 @@
     };
     if (STORY) {                                       // Story Mode: never the same draft pick as the other boy
       let taken = {}; try { taken = JSON.parse(localStorage.getItem("bhg-story-picks") || "{}"); } catch (e) { /* ignore */ }
+      const run = (C.story && C.story.run) || (duo() && duo().story && duo().story.run) || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      C.story = Object.assign(C.story || {}, { run }); if (duo()) duo().story = Object.assign(duo().story || {}, { run });   // one NFL league per story
+      f.storyRun = run;
       f.storyKey = me.who; f.avoid = Object.keys(taken).filter((k) => k !== me.who).map((k) => taken[k]).filter(Boolean);
     }
     try { localStorage.setItem(HANDOFF, JSON.stringify(f)); } catch (e) { /* ignore */ }
@@ -1748,7 +1751,8 @@
         return C;
       };
       const [P1, P2] = STORY.players;
-      const B = make(P2), A = make(P1);
+      const B = make(P2), A = make(P1), run = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      A.story.run = B.story.run = run;                                 // their NFL careers will share one league
       try { localStorage.removeItem("bhg-story-picks"); } catch (e) { /* ignore */ }   // a new story: no draft picks taken yet
       A.hs = makeHS(); A.hs.tr = 64; A.hs.roster = hsRosterNew(A.hs); A.phase = "hs";
       B.hs = JSON.parse(JSON.stringify(A.hs)); B.phase = "hs";    // same school, same schedule
