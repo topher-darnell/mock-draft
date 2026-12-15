@@ -1356,7 +1356,8 @@
   }
   // head: a square head-and-shoulders crop; otherwise the whole body
   // Story Mode: Tyrese and Thomas wear their own drawings: his NFL team's jersey, else his college look
-  const STORY_NFL = ["BUF", "MIA", "NE", "NYJ", "BAL", "CIN", "CLE", "PIT", "HOU", "IND", "JAX", "TEN", "DEN", "KC", "LV", "LAC"];   // teams drawn so far
+  const STORY_NFL = ["BUF", "MIA", "NE", "NYJ", "BAL", "CIN", "CLE", "PIT", "HOU", "IND", "JAX", "TEN", "DEN", "KC", "LV", "LAC",
+    "DAL", "NYG", "PHI", "WAS"];   // teams drawn so far
   function storyPic(head) {
     const m = S && S.me, who = S && S.storyKey;
     if (!who || !m) return null;
