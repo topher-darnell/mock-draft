@@ -29,20 +29,21 @@
    "pct": 100,
    "avg": 1,
    "min": 1,
-   "max": 7,
-   "team": "Los Angeles Chargers",
-   "teamPct": 99.3
+   "max": 1,
+   "team": "Miami Dolphins",
+   "teamPct": 100
   },
   "born": "2005-11-29",
   "age": 21.4,
   "expert": {
    "avg": 1.1,
-   "n": 9,
+   "n": 10,
    "teams": {
-    "Los Angeles Chargers": 6,
+    "Los Angeles Chargers": 7,
     "Tennessee Titans": 3
    }
-  }
+  },
+  "lock": 1
  },
  {
   "rank": 2,
@@ -63,22 +64,23 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 4.1,
+   "avg": 4.8,
    "min": 2,
-   "max": 10,
-   "team": "Tennessee Titans",
-   "teamPct": 48.4
+   "max": 12,
+   "team": "New Orleans Saints",
+   "teamPct": 35.7
   },
   "expert": {
    "avg": 5.0,
-   "n": 9,
+   "n": 10,
    "teams": {
     "Tennessee Titans": 2,
     "Washington Commanders": 1,
     "Philadelphia Eagles": 1,
     "Miami Dolphins": 2,
     "New York Jets": 2,
-    "Los Angeles Chargers": 1
+    "Los Angeles Chargers": 1,
+    "New Orleans Saints": 1
    }
   }
  },
@@ -101,20 +103,20 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 2.5,
+   "avg": 2.8,
    "min": 2,
-   "max": 10,
-   "team": "Miami Dolphins",
-   "teamPct": 68.6
+   "max": 13,
+   "team": "Tennessee Titans",
+   "teamPct": 78.6
   },
   "born": "2006-01-08",
   "age": 21.3,
   "expert": {
    "avg": 3.1,
-   "n": 9,
+   "n": 10,
    "teams": {
     "Philadelphia Eagles": 1,
-    "Tennessee Titans": 5,
+    "Tennessee Titans": 6,
     "Miami Dolphins": 3
    }
   }
@@ -138,22 +140,23 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 6.2,
+   "avg": 6.4,
    "min": 2,
-   "max": 10,
-   "team": "Arizona Cardinals",
-   "teamPct": 33.6
+   "max": 13,
+   "team": "Philadelphia Eagles",
+   "teamPct": 37
   },
   "born": "2005-09-14",
   "age": 21.6,
   "expert": {
-   "avg": 5.6,
-   "n": 7,
+   "avg": 6.0,
+   "n": 8,
    "teams": {
     "New York Jets": 2,
     "Philadelphia Eagles": 3,
     "Atlanta Falcons": 1,
-    "Arizona Cardinals": 1
+    "Arizona Cardinals": 1,
+    "Tampa Bay Buccaneers": 1
    }
   }
  },
@@ -167,24 +170,25 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 5.9,
-   "min": 3,
-   "max": 12,
+   "avg": 5.3,
+   "min": 2,
+   "max": 11,
    "team": "Atlanta Falcons",
-   "teamPct": 70
+   "teamPct": 82.8
   },
   "born": "2005-06-19",
   "age": 21.9,
   "expert": {
-   "avg": 9.1,
-   "n": 8,
+   "avg": 9.0,
+   "n": 9,
    "teams": {
     "Atlanta Falcons": 3,
     "Miami Dolphins": 1,
     "Houston Texans": 1,
     "Arizona Cardinals": 1,
     "Washington Commanders": 1,
-    "Philadelphia Eagles": 1
+    "Philadelphia Eagles": 1,
+    "Baltimore Ravens": 1
    }
   }
  },
@@ -216,20 +220,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 7.9,
-   "min": 1,
+   "avg": 4.7,
+   "min": 3,
    "max": 14,
-   "team": "Arizona Cardinals",
-   "teamPct": 45.2
+   "team": "Los Angeles Chargers",
+   "teamPct": 73.5
   },
   "expert": {
-   "avg": 8.6,
-   "n": 8,
+   "avg": 9.2,
+   "n": 9,
    "teams": {
     "Tampa Bay Buccaneers": 3,
     "Seattle Seahawks": 1,
     "Washington Commanders": 2,
-    "Los Angeles Chargers": 2
+    "Los Angeles Chargers": 2,
+    "Las Vegas Raiders": 1
    }
   }
  },
@@ -249,11 +254,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 6.9,
-   "min": 3,
-   "max": 15,
+   "avg": 7.3,
+   "min": 4,
+   "max": 20,
    "team": "New Orleans Saints",
-   "teamPct": 47.3
+   "teamPct": 38.2
   },
   "born": "2006-08-07",
   "age": 20.7,
@@ -304,19 +309,19 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 3.7,
-   "min": 2,
-   "max": 15,
+   "avg": 6.4,
+   "min": 4,
+   "max": 14,
    "team": "New York Jets",
-   "teamPct": 71.1
+   "teamPct": 91.2
   },
   "born": "2006-01",
   "age": 21.3,
   "expert": {
-   "avg": 3.0,
-   "n": 9,
+   "avg": 2.9,
+   "n": 10,
    "teams": {
-    "Miami Dolphins": 2,
+    "Miami Dolphins": 3,
     "New York Jets": 6,
     "Cleveland Browns": 1
    }
@@ -351,11 +356,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 15.7,
-   "min": 7,
-   "max": 27,
+   "avg": 14.5,
+   "min": 10,
+   "max": 28,
    "team": "Las Vegas Raiders",
-   "teamPct": 38.9
+   "teamPct": 33
   },
   "born": "2006-08-14",
   "age": 20.7,
@@ -390,21 +395,22 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 8.6,
-   "min": 5,
-   "max": 19,
+   "avg": 8.8,
+   "min": 4,
+   "max": 22,
    "team": "Baltimore Ravens",
-   "teamPct": 81.3
+   "teamPct": 65.2
   },
   "expert": {
    "avg": 14.4,
-   "n": 8,
+   "n": 9,
    "teams": {
     "Baltimore Ravens": 4,
     "New York Jets": 1,
     "Carolina Panthers": 1,
     "New Orleans Saints": 1,
-    "Cincinnati Bengals": 1
+    "Cincinnati Bengals": 1,
+    "Washington Commanders": 1
    }
   }
  },
@@ -438,18 +444,18 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 19.2,
+   "avg": 21,
    "min": 10,
    "max": 35,
    "team": "Houston Texans",
-   "teamPct": 34.6
+   "teamPct": 19.4
   },
   "expert": {
-   "avg": 19.4,
-   "n": 7,
+   "avg": 20.5,
+   "n": 8,
    "teams": {
     "New England Patriots": 2,
-    "Minnesota Vikings": 1,
+    "Minnesota Vikings": 2,
     "Tennessee Titans": 1,
     "Houston Texans": 1,
     "Baltimore Ravens": 1,
@@ -476,21 +482,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 10.8,
-   "min": 3,
-   "max": 20,
+   "avg": 10.5,
+   "min": 4,
+   "max": 22,
    "team": "New York Jets",
-   "teamPct": 52.9
+   "teamPct": 61.4
   },
   "expert": {
-   "avg": 11.5,
-   "n": 8,
+   "avg": 11.6,
+   "n": 9,
    "teams": {
     "Houston Texans": 1,
     "Tampa Bay Buccaneers": 2,
     "Las Vegas Raiders": 1,
     "Cleveland Browns": 1,
-    "New York Jets": 2,
+    "New York Jets": 3,
     "Tennessee Titans": 1
    }
   }
@@ -514,24 +520,25 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 11.8,
-   "min": 5,
-   "max": 21,
-   "team": "Philadelphia Eagles",
-   "teamPct": 28.3
+   "avg": 13.6,
+   "min": 4,
+   "max": 26,
+   "team": "Washington Commanders",
+   "teamPct": 31.8
   },
   "born": "2006-01-09",
   "age": 21.3,
   "expert": {
-   "avg": 13.9,
-   "n": 7,
+   "avg": 14.9,
+   "n": 8,
    "teams": {
     "Washington Commanders": 1,
     "Baltimore Ravens": 1,
     "Detroit Lions": 1,
     "New Orleans Saints": 2,
     "Los Angeles Chargers": 1,
-    "Las Vegas Raiders": 1
+    "Las Vegas Raiders": 1,
+    "New York Giants": 1
    }
   }
  },
@@ -554,21 +561,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 13.5,
-   "min": 5,
-   "max": 29,
+   "avg": 13.6,
+   "min": 8,
+   "max": 31,
    "team": "New York Jets",
-   "teamPct": 49.9
+   "teamPct": 41.3
   },
   "born": "2005-10-03",
   "age": 21.6,
   "expert": {
-   "avg": 13.0,
-   "n": 8,
+   "avg": 12.8,
+   "n": 9,
    "teams": {
     "New Orleans Saints": 2,
     "New England Patriots": 1,
-    "New York Jets": 1,
+    "New York Jets": 2,
     "Tampa Bay Buccaneers": 2,
     "Houston Texans": 1,
     "Dallas Cowboys": 1
@@ -603,11 +610,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 25.7,
-   "min": 15,
+   "avg": 25.1,
+   "min": 18,
    "max": 40,
-   "team": "Detroit Lions",
-   "teamPct": 28.2
+   "team": "Denver Broncos",
+   "teamPct": 32.5
   },
   "expert": {
    "avg": 26.3,
@@ -631,17 +638,17 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 19.4,
-   "min": 9,
-   "max": 33,
-   "team": "Cleveland Browns",
-   "teamPct": 24.5
+   "avg": 19.8,
+   "min": 8,
+   "max": 34,
+   "team": "Carolina Panthers",
+   "teamPct": 30.6
   },
   "expert": {
-   "avg": 19.8,
-   "n": 5,
+   "avg": 19.7,
+   "n": 6,
    "teams": {
-    "Carolina Panthers": 2,
+    "Carolina Panthers": 3,
     "Las Vegas Raiders": 1,
     "Cleveland Browns": 1,
     "Philadelphia Eagles": 1
@@ -683,20 +690,20 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 23.1,
-   "min": 11,
-   "max": 40,
+   "avg": 23.5,
+   "min": 17,
+   "max": 46,
    "team": "Minnesota Vikings",
-   "teamPct": 39.9
+   "teamPct": 50
   },
   "born": "2002-08-24",
   "age": 24.7,
   "expert": {
-   "avg": 21.3,
-   "n": 3,
+   "avg": 22.0,
+   "n": 4,
    "teams": {
     "Minnesota Vikings": 1,
-    "Pittsburgh Steelers": 1,
+    "Pittsburgh Steelers": 2,
     "Tampa Bay Buccaneers": 1
    }
   }
@@ -736,19 +743,19 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 17,
-   "min": 7,
-   "max": 37,
+   "avg": 13.6,
+   "min": 9,
+   "max": 34,
    "team": "Pittsburgh Steelers",
-   "teamPct": 54.3
+   "teamPct": 54.1
   },
   "born": "2004-04-27",
   "age": 23,
   "expert": {
-   "avg": 12.0,
-   "n": 2,
+   "avg": 10.3,
+   "n": 3,
    "teams": {
-    "Arizona Cardinals": 1,
+    "Arizona Cardinals": 2,
     "Cleveland Browns": 1
    }
   }
@@ -772,11 +779,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 21.9,
-   "min": 10,
-   "max": 41,
+   "avg": 22.5,
+   "min": 12,
+   "max": 40,
    "team": "Detroit Lions",
-   "teamPct": 16.2
+   "teamPct": 18
   },
   "born": "2004-03-11",
   "age": 23.1,
@@ -801,21 +808,22 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 13.8,
-   "min": 6,
-   "max": 34,
+   "avg": 16.6,
+   "min": 5,
+   "max": 36,
    "team": "Houston Texans",
-   "teamPct": 45.2
+   "teamPct": 41.4
   },
   "born": "2005-05-14",
   "age": 22,
   "expert": {
-   "avg": 13.5,
-   "n": 4,
+   "avg": 16.8,
+   "n": 5,
    "teams": {
     "Houston Texans": 2,
     "Jacksonville Jaguars": 1,
-    "Atlanta Falcons": 1
+    "Atlanta Falcons": 1,
+    "Tennessee Titans": 1
    }
   }
  },
@@ -838,11 +846,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 23.9,
-   "min": 11,
-   "max": 40,
+   "avg": 23.7,
+   "min": 10,
+   "max": 39,
    "team": "New York Giants",
-   "teamPct": 38.2
+   "teamPct": 31.9
   },
   "born": "2005-11-20",
   "age": 21.4,
@@ -892,19 +900,19 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 17,
-   "min": 4,
-   "max": 37,
+   "avg": 17.2,
+   "min": 6,
+   "max": 40,
    "team": "Cleveland Browns",
-   "teamPct": 28
+   "teamPct": 28.2
   },
   "born": "2005-05-26",
   "age": 21.9,
   "expert": {
-   "avg": 10.4,
-   "n": 7,
+   "avg": 9.6,
+   "n": 8,
    "teams": {
-    "New York Jets": 2,
+    "New York Jets": 3,
     "Cleveland Browns": 1,
     "Atlanta Falcons": 1,
     "Minnesota Vikings": 1,
@@ -932,23 +940,24 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 23.2,
-   "min": 14,
-   "max": 41,
+   "avg": 24.8,
+   "min": 13,
+   "max": 42,
    "team": "Cleveland Browns",
-   "teamPct": 34.5
+   "teamPct": 32.3
   },
   "born": "2004-10-13",
   "age": 22.5,
   "expert": {
-   "avg": 23.0,
-   "n": 5,
+   "avg": 23.7,
+   "n": 6,
    "teams": {
     "Seattle Seahawks": 1,
     "Cleveland Browns": 1,
     "San Francisco 49ers": 1,
     "Dallas Cowboys": 1,
-    "Philadelphia Eagles": 1
+    "Philadelphia Eagles": 1,
+    "Detroit Lions": 1
    }
   }
  },
@@ -971,20 +980,20 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 28.5,
+   "avg": 28.4,
    "min": 16,
-   "max": 44,
+   "max": 46,
    "team": "Cincinnati Bengals",
-   "teamPct": 34.1
+   "teamPct": 44
   },
   "born": "2006-02-18",
   "age": 21.2,
   "expert": {
-   "avg": 24.5,
-   "n": 4,
+   "avg": 24.2,
+   "n": 5,
    "teams": {
     "Dallas Cowboys": 1,
-    "Cincinnati Bengals": 2,
+    "Cincinnati Bengals": 3,
     "Minnesota Vikings": 1
    }
   }
@@ -1024,11 +1033,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 25.7,
-   "min": 11,
-   "max": 48,
+   "avg": 24.8,
+   "min": 10,
+   "max": 54,
    "team": "Cleveland Browns",
-   "teamPct": 29.3
+   "teamPct": 28.4
   },
   "born": "2005-05-24",
   "age": 21.9,
@@ -1071,21 +1080,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 22.5,
-   "min": 14,
-   "max": 41,
-   "team": "Dallas Cowboys",
-   "teamPct": 19.5
+   "avg": 21.8,
+   "min": 13,
+   "max": 44,
+   "team": "New England Patriots",
+   "teamPct": 17.7
   },
   "born": "2006-10-01",
   "age": 20.6,
   "expert": {
-   "avg": 18.8,
-   "n": 6,
+   "avg": 19.1,
+   "n": 7,
    "teams": {
     "Las Vegas Raiders": 1,
     "San Francisco 49ers": 1,
-    "New England Patriots": 3,
+    "New England Patriots": 4,
     "Baltimore Ravens": 1
    }
   }
@@ -1109,11 +1118,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 30.9,
+   "avg": 31.1,
    "min": 15,
-   "max": 48,
+   "max": 47,
    "team": "Tennessee Titans",
-   "teamPct": 28.6
+   "teamPct": 31.4
   },
   "expert": {
    "avg": 24.5,
@@ -1134,18 +1143,19 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 23.5,
+   "avg": 21.9,
    "min": 13,
-   "max": 44,
-   "team": "Washington Commanders",
-   "teamPct": 17.1
+   "max": 43,
+   "team": "Dallas Cowboys",
+   "teamPct": 16.3
   },
   "expert": {
-   "avg": 12.5,
-   "n": 2,
+   "avg": 17.0,
+   "n": 3,
    "teams": {
     "Washington Commanders": 1,
-    "Las Vegas Raiders": 1
+    "Las Vegas Raiders": 1,
+    "Kansas City Chiefs": 1
    }
   }
  },
@@ -1185,23 +1195,24 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 23.7,
-   "min": 6,
-   "max": 42,
+   "avg": 22.4,
+   "min": 9,
+   "max": 45,
    "team": "Miami Dolphins",
-   "teamPct": 24.1
+   "teamPct": 26.8
   },
   "born": "2005-01-25",
   "age": 22.3,
   "expert": {
-   "avg": 11.9,
-   "n": 8,
+   "avg": 12.4,
+   "n": 9,
    "teams": {
     "Arizona Cardinals": 3,
     "Atlanta Falcons": 1,
     "New York Jets": 1,
     "Minnesota Vikings": 2,
-    "Philadelphia Eagles": 1
+    "Philadelphia Eagles": 1,
+    "Cleveland Browns": 1
    }
   }
  },
@@ -1224,11 +1235,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 35.1,
-   "min": 20,
-   "max": 52,
+   "avg": 35.9,
+   "min": 21,
+   "max": 53,
    "team": "Buffalo Bills",
-   "teamPct": 17.6
+   "teamPct": 17.9
   },
   "expert": {
    "avg": 25.0,
@@ -1248,11 +1259,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 28.9,
-   "min": 17,
-   "max": 45,
+   "avg": 28.8,
+   "min": 16,
+   "max": 47,
    "team": "New England Patriots",
-   "teamPct": 17.3
+   "teamPct": 17.4
   },
   "born": "2005-02-18",
   "age": 22.2,
@@ -1286,20 +1297,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 34.8,
-   "min": 17,
-   "max": 53,
+   "avg": 33.3,
+   "min": 18,
+   "max": 52,
    "team": "Denver Broncos",
-   "teamPct": 13.5
+   "teamPct": 12.7
   },
   "born": "2006-03-16",
   "age": 21.1,
   "expert": {
-   "avg": 22.7,
-   "n": 3,
+   "avg": 22.0,
+   "n": 4,
    "teams": {
     "Denver Broncos": 2,
-    "Las Vegas Raiders": 1
+    "Las Vegas Raiders": 1,
+    "Dallas Cowboys": 1
    }
   }
  },
@@ -1313,21 +1325,22 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 30.8,
+   "avg": 31,
    "min": 19,
-   "max": 50,
+   "max": 49,
    "team": "Tennessee Titans",
-   "teamPct": 27.4
+   "teamPct": 29.8
   },
   "born": "2004-10-13",
   "age": 22.5,
   "expert": {
-   "avg": 22.8,
-   "n": 4,
+   "avg": 24.6,
+   "n": 5,
    "teams": {
     "Tennessee Titans": 2,
     "New Orleans Saints": 1,
-    "Kansas City Chiefs": 1
+    "Kansas City Chiefs": 1,
+    "San Francisco 49ers": 1
    }
   }
  },
@@ -1341,11 +1354,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 37.6,
-   "min": 22,
-   "max": 53,
-   "team": "Philadelphia Eagles",
-   "teamPct": 12.6
+   "avg": 38.3,
+   "min": 24,
+   "max": 55,
+   "team": "New York Jets",
+   "teamPct": 12.8
   },
   "born": "2004-04-15",
   "age": 23,
@@ -1390,14 +1403,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 46.7,
-   "min": 33,
-   "max": 75,
-   "team": "Arizona Cardinals",
-   "teamPct": 39.3
+   "avg": 39.5,
+   "min": 21,
+   "max": 68,
+   "team": "Indianapolis Colts",
+   "teamPct": 46.7
   },
   "born": "2005-11-08",
-  "age": 21.5
+  "age": 21.5,
+  "expert": {
+   "avg": 6.0,
+   "n": 1,
+   "teams": {
+    "Atlanta Falcons": 1
+   }
+  }
  },
  {
   "rank": 36,
@@ -1416,11 +1436,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 42.6,
+   "avg": 42.9,
    "min": 28,
-   "max": 60,
-   "team": "Baltimore Ravens",
-   "teamPct": 15.2
+   "max": 62,
+   "team": "Tennessee Titans",
+   "teamPct": 12
   },
   "born": "2004-04-22",
   "age": 23
@@ -1435,23 +1455,24 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 29.2,
-   "min": 19,
-   "max": 51,
-   "team": "Carolina Panthers",
-   "teamPct": 21.8
+   "avg": 28.1,
+   "min": 18,
+   "max": 50,
+   "team": "Philadelphia Eagles",
+   "teamPct": 22.4
   },
   "born": "2004-09-27",
   "age": 22.6,
   "expert": {
-   "avg": 20.2,
-   "n": 6,
+   "avg": 19.1,
+   "n": 7,
    "teams": {
     "Philadelphia Eagles": 2,
     "Baltimore Ravens": 1,
     "Los Angeles Chargers": 1,
     "New York Giants": 1,
-    "Carolina Panthers": 1
+    "Carolina Panthers": 1,
+    "Houston Texans": 1
    }
   }
  },
@@ -1485,11 +1506,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 45.3,
-   "min": 31,
-   "max": 61,
-   "team": "Tennessee Titans",
-   "teamPct": 12.4
+   "avg": 46.4,
+   "min": 30,
+   "max": 62,
+   "team": "Green Bay Packers",
+   "teamPct": 9.8
   },
   "born": "2006-07-06",
   "age": 20.8
@@ -1524,11 +1545,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 47.2,
-   "min": 30,
-   "max": 62,
-   "team": "Cleveland Browns",
-   "teamPct": 9.3
+   "avg": 47.5,
+   "min": 31,
+   "max": 67,
+   "team": "New England Patriots",
+   "teamPct": 18
   }
  },
  {
@@ -1541,11 +1562,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 41.8,
+   "avg": 42,
    "min": 28,
-   "max": 58,
-   "team": "San Francisco 49ers",
-   "teamPct": 10.4
+   "max": 60,
+   "team": "New York Jets",
+   "teamPct": 10.2
   },
   "born": "2004-11-15",
   "age": 22.5,
@@ -1578,10 +1599,10 @@
   "adp": {
    "pct": 100,
    "avg": 47.5,
-   "min": 34,
-   "max": 65,
-   "team": "Baltimore Ravens",
-   "teamPct": 11.1
+   "min": 33,
+   "max": 68,
+   "team": "Las Vegas Raiders",
+   "teamPct": 10.8
   },
   "born": "2006-01-31",
   "age": 21.2
@@ -1614,21 +1635,22 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 34.2,
-   "min": 21,
-   "max": 53,
+   "avg": 35.5,
+   "min": 24,
+   "max": 54,
    "team": "Detroit Lions",
-   "teamPct": 18
+   "teamPct": 17.5
   },
   "expert": {
-   "avg": 21.8,
-   "n": 5,
+   "avg": 23.0,
+   "n": 6,
    "teams": {
     "Dallas Cowboys": 1,
     "New York Giants": 1,
     "New England Patriots": 1,
     "Kansas City Chiefs": 1,
-    "Detroit Lions": 1
+    "Detroit Lions": 1,
+    "Denver Broncos": 1
    }
   }
  },
@@ -1653,11 +1675,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 39.4,
-   "min": 25,
-   "max": 62,
+   "avg": 40.6,
+   "min": 26,
+   "max": 58,
    "team": "Arizona Cardinals",
-   "teamPct": 8.8
+   "teamPct": 13.8
   },
   "born": "2007-02-09",
   "age": 20.2,
@@ -1699,11 +1721,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 45.8,
-   "min": 32,
+   "avg": 45.5,
+   "min": 33,
    "max": 62,
-   "team": "Los Angeles Rams",
-   "teamPct": 12.7
+   "team": "Arizona Cardinals",
+   "teamPct": 16.8
   },
   "born": "2005-12-06",
   "age": 21.4,
@@ -1725,21 +1747,22 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 34.1,
-   "min": 23,
-   "max": 55,
-   "team": "Tennessee Titans",
-   "teamPct": 15.4
+   "avg": 33,
+   "min": 22,
+   "max": 52,
+   "team": "Philadelphia Eagles",
+   "teamPct": 16.8
   },
   "expert": {
-   "avg": 21.6,
-   "n": 5,
+   "avg": 19.7,
+   "n": 6,
    "teams": {
     "Cincinnati Bengals": 1,
     "Carolina Panthers": 1,
     "Houston Texans": 1,
     "Denver Broncos": 1,
-    "San Francisco 49ers": 1
+    "San Francisco 49ers": 1,
+    "Philadelphia Eagles": 1
    }
   }
  },
@@ -1773,11 +1796,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 50.3,
+   "avg": 51.1,
    "min": 37,
-   "max": 69,
-   "team": "Seattle Seahawks",
-   "teamPct": 10.5
+   "max": 70,
+   "team": "Arizona Cardinals",
+   "teamPct": 10.4
   },
   "born": "2005-07-02",
   "age": 21.8
@@ -1810,19 +1833,20 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 36,
-   "min": 24,
-   "max": 59,
-   "team": "Kansas City Chiefs",
-   "teamPct": 14.8
+   "avg": 38.1,
+   "min": 25,
+   "max": 53,
+   "team": "Arizona Cardinals",
+   "teamPct": 12.1
   },
   "expert": {
-   "avg": 21.2,
-   "n": 4,
+   "avg": 20.6,
+   "n": 5,
    "teams": {
     "Kansas City Chiefs": 1,
     "Pittsburgh Steelers": 2,
-    "Las Vegas Raiders": 1
+    "Las Vegas Raiders": 1,
+    "Seattle Seahawks": 1
    }
   }
  },
@@ -1845,11 +1869,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 47.7,
-   "min": 36,
-   "max": 62,
-   "team": "Cleveland Browns",
-   "teamPct": 9.7
+   "avg": 47.8,
+   "min": 37,
+   "max": 66,
+   "team": "Dallas Cowboys",
+   "teamPct": 10.2
   },
   "born": "2006-03-01",
   "age": 21.2,
@@ -1876,11 +1900,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 53.2,
+   "avg": 53.5,
    "min": 38,
-   "max": 70,
+   "max": 73,
    "team": "Seattle Seahawks",
-   "teamPct": 8.4
+   "teamPct": 8.8
   }
  },
  {
@@ -1902,11 +1926,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 46.5,
+   "avg": 46.1,
    "min": 35,
    "max": 67,
    "team": "Baltimore Ravens",
-   "teamPct": 12.2
+   "teamPct": 11.5
   },
   "expert": {
    "avg": 24.0,
@@ -1936,11 +1960,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 56.8,
+   "avg": 56.9,
    "min": 42,
-   "max": 76,
-   "team": "New England Patriots",
-   "teamPct": 15.2
+   "max": 74,
+   "team": "Cincinnati Bengals",
+   "teamPct": 11.4
   },
   "born": "2005-09-29",
   "age": 21.6
@@ -1955,11 +1979,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 41.9,
+   "avg": 42.3,
    "min": 32,
-   "max": 60,
+   "max": 64,
    "team": "New York Jets",
-   "teamPct": 10.5
+   "teamPct": 11
   },
   "expert": {
    "avg": 25.0,
@@ -1991,11 +2015,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 57.9,
+   "avg": 57.5,
    "min": 42,
-   "max": 85,
-   "team": "New York Giants",
-   "teamPct": 9.9
+   "max": 86,
+   "team": "Kansas City Chiefs",
+   "teamPct": 9
   }
  },
  {
@@ -2026,11 +2050,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 59.7,
-   "min": 43,
-   "max": 79,
+   "avg": 60,
+   "min": 45,
+   "max": 82,
    "team": "Tennessee Titans",
-   "teamPct": 16.3
+   "teamPct": 18.9
   },
   "born": "2005-12-19",
   "age": 21.4
@@ -2054,11 +2078,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 51.8,
+   "avg": 52,
    "min": 39,
-   "max": 72,
-   "team": "Seattle Seahawks",
-   "teamPct": 9.4
+   "max": 76,
+   "team": "Arizona Cardinals",
+   "teamPct": 10.5
   },
   "expert": {
    "avg": 17.0,
@@ -2087,11 +2111,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 61,
-   "min": 44,
-   "max": 84,
-   "team": "Los Angeles Chargers",
-   "teamPct": 9.3
+   "avg": 62,
+   "min": 45,
+   "max": 87,
+   "team": "Tennessee Titans",
+   "teamPct": 10.3
   }
  },
  {
@@ -2113,11 +2137,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 60.1,
+   "avg": 60.2,
    "min": 45,
    "max": 79,
    "team": "Chicago Bears",
-   "teamPct": 8.8
+   "teamPct": 9.1
   },
   "born": "2004-12-01",
   "age": 22.4
@@ -2158,9 +2182,9 @@
    "pct": 100,
    "avg": 63,
    "min": 46,
-   "max": 87,
+   "max": 85,
    "team": "Tennessee Titans",
-   "teamPct": 9.1
+   "teamPct": 9.4
   }
  },
  {
@@ -2182,11 +2206,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 62.1,
+   "avg": 62.6,
    "min": 47,
-   "max": 87,
-   "team": "Atlanta Falcons",
-   "teamPct": 9.5
+   "max": 92,
+   "team": "Minnesota Vikings",
+   "teamPct": 12.3
   },
   "born": "2006-06-24",
   "age": 20.8
@@ -2210,19 +2234,19 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 40.8,
+   "avg": 41.6,
    "min": 34,
-   "max": 65,
-   "team": "Los Angeles Chargers",
-   "teamPct": 16.6
+   "max": 58,
+   "team": "Atlanta Falcons",
+   "teamPct": 12.2
   },
   "born": "2004-10-24",
   "age": 22.5,
   "expert": {
-   "avg": 23.4,
-   "n": 5,
+   "avg": 22.2,
+   "n": 6,
    "teams": {
-    "Cleveland Browns": 2,
+    "Cleveland Browns": 3,
     "Buffalo Bills": 1,
     "San Francisco 49ers": 1,
     "Houston Texans": 1
@@ -2257,11 +2281,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 66,
+   "avg": 65.7,
    "min": 49,
-   "max": 93,
+   "max": 96,
    "team": "Tennessee Titans",
-   "teamPct": 10.6
+   "teamPct": 10.1
   },
   "born": "2005-07-27",
   "age": 21.8
@@ -2284,11 +2308,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 51.7,
+   "avg": 52.2,
    "min": 40,
-   "max": 74,
-   "team": "Baltimore Ravens",
-   "teamPct": 8.4
+   "max": 73,
+   "team": "Las Vegas Raiders",
+   "teamPct": 8.9
   },
   "born": "2003-11-07",
   "age": 23.5,
@@ -2311,11 +2335,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 65.5,
+   "avg": 65.7,
    "min": 51,
-   "max": 85,
+   "max": 90,
    "team": "Kansas City Chiefs",
-   "teamPct": 8.7
+   "teamPct": 9.4
   },
   "born": "2004-10-10",
   "age": 22.6
@@ -2339,11 +2363,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 67.1,
+   "avg": 66.8,
    "min": 53,
-   "max": 92,
-   "team": "Tennessee Titans",
-   "teamPct": 11.2
+   "max": 95,
+   "team": "Minnesota Vikings",
+   "teamPct": 9.8
   },
   "born": "2005-09-26",
   "age": 21.6
@@ -2367,11 +2391,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 61.9,
+   "avg": 61.8,
    "min": 48,
-   "max": 83,
-   "team": "Tennessee Titans",
-   "teamPct": 10
+   "max": 86,
+   "team": "Atlanta Falcons",
+   "teamPct": 10.2
   },
   "expert": {
    "avg": 31.0,
@@ -2409,11 +2433,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 70.8,
+   "avg": 71.4,
    "min": 55,
-   "max": 99,
+   "max": 97,
    "team": "Indianapolis Colts",
-   "teamPct": 9.7
+   "teamPct": 9.3
   },
   "born": "2006-02-15",
   "age": 21.2
@@ -2428,11 +2452,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 62.4,
+   "avg": 62,
    "min": 50,
-   "max": 84,
-   "team": "Tennessee Titans",
-   "teamPct": 9
+   "max": 87,
+   "team": "Atlanta Falcons",
+   "teamPct": 8.5
   },
   "expert": {
    "avg": 30.0,
@@ -2462,11 +2486,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 70.4,
+   "avg": 70.6,
    "min": 56,
-   "max": 96,
-   "team": "Tennessee Titans",
-   "teamPct": 10.5
+   "max": 100,
+   "team": "Los Angeles Chargers",
+   "teamPct": 6.9
   },
   "born": "2005-02-13",
   "age": 22.2
@@ -2501,11 +2525,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 69.3,
-   "min": 57,
-   "max": 93,
+   "avg": 70.1,
+   "min": 58,
+   "max": 95,
    "team": "Tennessee Titans",
-   "teamPct": 8.5
+   "teamPct": 15.7
   }
  },
  {
@@ -2518,11 +2542,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 71.3,
-   "min": 58,
-   "max": 104,
-   "team": "Los Angeles Chargers",
-   "teamPct": 8.1
+   "avg": 72.9,
+   "min": 59,
+   "max": 101,
+   "team": "Indianapolis Colts",
+   "teamPct": 8.2
   }
  },
  {
@@ -2560,9 +2584,9 @@
    "pct": 100,
    "avg": 63.6,
    "min": 52,
-   "max": 85,
+   "max": 83,
    "team": "Tennessee Titans",
-   "teamPct": 9.7
+   "teamPct": 12
   },
   "expert": {
    "avg": 19.0,
@@ -2591,11 +2615,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 72.9,
-   "min": 59,
-   "max": 102,
-   "team": "Houston Texans",
-   "teamPct": 7.7
+   "avg": 72.5,
+   "min": 60,
+   "max": 100,
+   "team": "Tennessee Titans",
+   "teamPct": 12.3
   },
   "born": "2005-03-28",
   "age": 22.1
@@ -2610,11 +2634,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 64.6,
+   "avg": 65.2,
    "min": 54,
-   "max": 85,
+   "max": 87,
    "team": "Tennessee Titans",
-   "teamPct": 13.4
+   "teamPct": 12.9
   },
   "born": "2004-10-12",
   "age": 22.5,
@@ -2645,11 +2669,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 76.1,
-   "min": 60,
-   "max": 98,
+   "avg": 76.7,
+   "min": 61,
+   "max": 104,
    "team": "Kansas City Chiefs",
-   "teamPct": 9.3
+   "teamPct": 8
   }
  },
  {
@@ -2662,11 +2686,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 76.4,
-   "min": 61,
-   "max": 107,
-   "team": "Baltimore Ravens",
-   "teamPct": 8.8
+   "avg": 76.6,
+   "min": 62,
+   "max": 113,
+   "team": "Indianapolis Colts",
+   "teamPct": 7.4
   }
  },
  {
@@ -2699,11 +2723,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 76.4,
-   "min": 62,
-   "max": 101,
+   "avg": 76.6,
+   "min": 63,
+   "max": 102,
    "team": "Las Vegas Raiders",
-   "teamPct": 9.2
+   "teamPct": 7.7
   }
  },
  {
@@ -2739,11 +2763,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 81.8,
-   "min": 63,
-   "max": 116,
-   "team": "Indianapolis Colts",
-   "teamPct": 5.9
+   "avg": 81.1,
+   "min": 64,
+   "max": 114,
+   "team": "Washington Commanders",
+   "teamPct": 6.9
   },
   "born": "2005-09-22",
   "age": 21.6
@@ -2764,11 +2788,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 79.5,
-   "min": 64,
-   "max": 109,
+   "avg": 79.7,
+   "min": 65,
+   "max": 106,
    "team": "Pittsburgh Steelers",
-   "teamPct": 9
+   "teamPct": 9.6
   },
   "born": "2005-02-14",
   "age": 22.2
@@ -2792,11 +2816,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 78.7,
-   "min": 65,
-   "max": 110,
-   "team": "Las Vegas Raiders",
-   "teamPct": 8.4
+   "avg": 79.3,
+   "min": 66,
+   "max": 108,
+   "team": "Pittsburgh Steelers",
+   "teamPct": 8.5
   }
  },
  {
@@ -2818,11 +2842,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 81.5,
-   "min": 66,
-   "max": 115,
+   "avg": 81.7,
+   "min": 67,
+   "max": 113,
    "team": "Indianapolis Colts",
-   "teamPct": 8.6
+   "teamPct": 8.4
   },
   "born": "2006-03-10",
   "age": 21.1
@@ -2846,11 +2870,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 82.3,
+   "avg": 82.8,
    "min": 68,
-   "max": 111,
-   "team": "Las Vegas Raiders",
-   "teamPct": 8.7
+   "max": 118,
+   "team": "Indianapolis Colts",
+   "teamPct": 9.3
   },
   "born": "2002-11-28",
   "age": 24.4
@@ -2886,11 +2910,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 82,
+   "avg": 82.9,
    "min": 70,
-   "max": 106,
+   "max": 114,
    "team": "Las Vegas Raiders",
-   "teamPct": 9.9
+   "teamPct": 7.4
   },
   "born": "2004-02-09",
   "age": 23.2
@@ -2923,11 +2947,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 87.6,
+   "avg": 86.4,
    "min": 71,
-   "max": 116,
-   "team": "Green Bay Packers",
-   "teamPct": 6.4
+   "max": 121,
+   "team": "Indianapolis Colts",
+   "teamPct": 7
   },
   "born": "2006-01-09",
   "age": 21.3
@@ -2942,11 +2966,11 @@
   "year": "",
   "adp": {
    "pct": 100,
-   "avg": 85.6,
+   "avg": 86.9,
    "min": 72,
-   "max": 115,
+   "max": 117,
    "team": "Pittsburgh Steelers",
-   "teamPct": 9.1
+   "teamPct": 10.1
   }
  },
  {
@@ -2968,11 +2992,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 85.2,
+   "avg": 86.1,
    "min": 73,
-   "max": 114,
-   "team": "Cincinnati Bengals",
-   "teamPct": 7.8
+   "max": 119,
+   "team": "Pittsburgh Steelers",
+   "teamPct": 7.9
   },
   "born": "2003-09-22",
   "age": 23.6
@@ -2998,11 +3022,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 87.8,
+   "avg": 88.8,
    "min": 74,
-   "max": 122,
-   "team": "Las Vegas Raiders",
-   "teamPct": 10.1
+   "max": 121,
+   "team": "Kansas City Chiefs",
+   "teamPct": 9.9
   }
  },
  {
@@ -3026,9 +3050,9 @@
    "pct": 100,
    "avg": 89.5,
    "min": 75,
-   "max": 121,
+   "max": 117,
    "team": "Pittsburgh Steelers",
-   "teamPct": 9
+   "teamPct": 8.5
   },
   "born": "2004-11-05",
   "age": 22.5
@@ -3062,11 +3086,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 93.8,
+   "avg": 93.2,
    "min": 76,
-   "max": 127,
-   "team": "Green Bay Packers",
-   "teamPct": 7.7
+   "max": 128,
+   "team": "Cincinnati Bengals",
+   "teamPct": 7
   },
   "born": "2004-12-20",
   "age": 22.4
@@ -3081,11 +3105,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 91.5,
+   "avg": 91.2,
    "min": 77,
-   "max": 122,
-   "team": "Kansas City Chiefs",
-   "teamPct": 8.1
+   "max": 123,
+   "team": "Pittsburgh Steelers",
+   "teamPct": 9.4
   }
  },
  {
@@ -3114,11 +3138,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 98.3,
+   "avg": 98.8,
    "min": 69,
-   "max": 148,
-   "team": "Seattle Seahawks",
-   "teamPct": 22.8
+   "max": 152,
+   "team": "Las Vegas Raiders",
+   "teamPct": 23.2
   },
   "expert": {
    "avg": 30.0,
@@ -3156,11 +3180,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 92.2,
+   "avg": 92.6,
    "min": 79,
    "max": 121,
-   "team": "Kansas City Chiefs",
-   "teamPct": 10.1
+   "team": "Cincinnati Bengals",
+   "teamPct": 11
   }
  },
  {
@@ -3173,11 +3197,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 92,
+   "avg": 92.7,
    "min": 81,
-   "max": 125,
+   "max": 121,
    "team": "Green Bay Packers",
-   "teamPct": 11.1
+   "teamPct": 8.8
   },
   "born": "2004-06-25",
   "age": 22.8
@@ -3192,11 +3216,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 93,
+   "avg": 94,
    "min": 82,
-   "max": 128,
-   "team": "Green Bay Packers",
-   "teamPct": 11.8
+   "max": 126,
+   "team": "Kansas City Chiefs",
+   "teamPct": 10.1
   }
  },
  {
@@ -3209,11 +3233,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 95.2,
+   "avg": 96,
    "min": 83,
    "max": 125,
    "team": "Cincinnati Bengals",
-   "teamPct": 12.5
+   "teamPct": 11.5
   }
  },
  {
@@ -3244,11 +3268,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 100.9,
+   "avg": 102,
    "min": 84,
-   "max": 135,
-   "team": "Philadelphia Eagles",
-   "teamPct": 7.7
+   "max": 131,
+   "team": "Seattle Seahawks",
+   "teamPct": 7.5
   },
   "born": "2005-06-24",
   "age": 21.8
@@ -3285,9 +3309,9 @@
    "pct": 100,
    "avg": 97.6,
    "min": 85,
-   "max": 123,
+   "max": 131,
    "team": "Cincinnati Bengals",
-   "teamPct": 10.4
+   "teamPct": 9.6
   },
   "born": "2005-09-26",
   "age": 21.6
@@ -3302,11 +3326,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 100.9,
+   "avg": 101.2,
    "min": 86,
-   "max": 136,
-   "team": "Los Angeles Chargers",
-   "teamPct": 7.6
+   "max": 132,
+   "team": "Miami Dolphins",
+   "teamPct": 7.8
   }
  },
  {
@@ -3328,11 +3352,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 97.8,
+   "avg": 98.4,
    "min": 87,
    "max": 133,
    "team": "Cincinnati Bengals",
-   "teamPct": 13.1
+   "teamPct": 13.8
   }
  },
  {
@@ -3355,11 +3379,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 102.6,
+   "avg": 103.3,
    "min": 88,
-   "max": 147,
-   "team": "Cincinnati Bengals",
-   "teamPct": 8.2
+   "max": 134,
+   "team": "Las Vegas Raiders",
+   "teamPct": 7.1
   }
  },
  {
@@ -3377,11 +3401,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 101.1,
+   "avg": 101.7,
    "min": 89,
-   "max": 133,
-   "team": "Kansas City Chiefs",
-   "teamPct": 10.4
+   "max": 138,
+   "team": "Cincinnati Bengals",
+   "teamPct": 11.1
   },
   "born": "2004-02-28",
   "age": 23.2
@@ -3414,11 +3438,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 92.6,
+   "avg": 92.1,
    "min": 78,
-   "max": 132,
+   "max": 127,
    "team": "Green Bay Packers",
-   "teamPct": 8.8
+   "teamPct": 7.1
   },
   "born": "2005-11-18",
   "age": 21.4,
@@ -3440,11 +3464,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 101.5,
+   "avg": 102.3,
    "min": 90,
-   "max": 128,
+   "max": 130,
    "team": "Los Angeles Chargers",
-   "teamPct": 12.1
+   "teamPct": 10.4
   },
   "born": "2005-02-09",
   "age": 22.2
@@ -3475,11 +3499,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 125.3,
-   "min": 95,
-   "max": 186,
-   "team": "Tampa Bay Buccaneers",
-   "teamPct": 16.6
+   "avg": 126.4,
+   "min": 92,
+   "max": 182,
+   "team": "New Orleans Saints",
+   "teamPct": 15.4
   }
  },
  {
@@ -3492,11 +3516,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 104.7,
+   "avg": 104.6,
    "min": 92,
-   "max": 135,
-   "team": "Los Angeles Chargers",
-   "teamPct": 11.6
+   "max": 137,
+   "team": "Green Bay Packers",
+   "teamPct": 9.5
   }
  },
  {
@@ -3517,11 +3541,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 106.2,
+   "avg": 106.8,
    "min": 93,
-   "max": 141,
+   "max": 132,
    "team": "Los Angeles Chargers",
-   "teamPct": 17.3
+   "teamPct": 15.1
   },
   "born": "2004-04-01",
   "age": 23.1
@@ -3552,18 +3576,19 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 88.5,
-   "min": 68,
+   "avg": 75.2,
+   "min": 57,
    "max": 143,
-   "team": "Las Vegas Raiders",
-   "teamPct": 21.6
+   "team": "Atlanta Falcons",
+   "teamPct": 30
   },
   "expert": {
-   "avg": 20.0,
-   "n": 2,
+   "avg": 21.7,
+   "n": 3,
    "teams": {
     "Pittsburgh Steelers": 1,
-    "Cleveland Browns": 1
+    "Cleveland Browns": 1,
+    "Philadelphia Eagles": 1
    }
   }
  },
@@ -3588,11 +3613,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 106.9,
-   "min": 94,
+   "avg": 108.2,
+   "min": 95,
    "max": 144,
    "team": "Los Angeles Chargers",
-   "teamPct": 12.6
+   "teamPct": 10.1
   }
  },
  {
@@ -3616,11 +3641,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 107.9,
-   "min": 95,
-   "max": 135,
+   "avg": 108.3,
+   "min": 96,
+   "max": 134,
    "team": "Los Angeles Chargers",
-   "teamPct": 11.8
+   "teamPct": 10.6
   }
  },
  {
@@ -3633,11 +3658,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 109.2,
-   "min": 96,
-   "max": 142,
+   "avg": 110.1,
+   "min": 97,
+   "max": 136,
    "team": "Los Angeles Chargers",
-   "teamPct": 11.8
+   "teamPct": 10.7
   }
  },
  {
@@ -3659,11 +3684,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 113.5,
-   "min": 97,
-   "max": 157,
+   "avg": 113.6,
+   "min": 98,
+   "max": 147,
    "team": "Green Bay Packers",
-   "teamPct": 9.2
+   "teamPct": 8.2
   }
  },
  {
@@ -3685,11 +3710,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 111.4,
-   "min": 98,
-   "max": 142,
+   "avg": 112.3,
+   "min": 99,
+   "max": 137,
    "team": "Los Angeles Chargers",
-   "teamPct": 15.6
+   "teamPct": 11.8
   },
   "born": "2004-03-19",
   "age": 23.1
@@ -3722,11 +3747,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 117.3,
-   "min": 99,
-   "max": 158,
-   "team": "Cleveland Browns",
-   "teamPct": 12.5
+   "avg": 117.9,
+   "min": 100,
+   "max": 160,
+   "team": "Green Bay Packers",
+   "teamPct": 10
   },
   "born": "2006-04-14",
   "age": 21
@@ -3741,11 +3766,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 112.1,
-   "min": 100,
-   "max": 141,
+   "avg": 113.7,
+   "min": 101,
+   "max": 140,
    "team": "Arizona Cardinals",
-   "teamPct": 15.2
+   "teamPct": 16.3
   }
  },
  {
@@ -3758,11 +3783,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 112.9,
-   "min": 101,
-   "max": 145,
-   "team": "Los Angeles Chargers",
-   "teamPct": 11.6
+   "avg": 113.7,
+   "min": 102,
+   "max": 144,
+   "team": "Arizona Cardinals",
+   "teamPct": 10.4
   }
  },
  {
@@ -3775,11 +3800,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 113.8,
-   "min": 102,
-   "max": 139,
-   "team": "Cleveland Browns",
-   "teamPct": 8.6
+   "avg": 114.3,
+   "min": 103,
+   "max": 144,
+   "team": "Green Bay Packers",
+   "teamPct": 10.2
   }
  },
  {
@@ -3792,11 +3817,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 114.9,
-   "min": 103,
-   "max": 148,
+   "avg": 115.2,
+   "min": 104,
+   "max": 144,
    "team": "Green Bay Packers",
-   "teamPct": 8.5
+   "teamPct": 9
   }
  },
  {
@@ -3820,11 +3845,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 115.5,
-   "min": 104,
-   "max": 143,
+   "avg": 116.8,
+   "min": 105,
+   "max": 144,
    "team": "Cleveland Browns",
-   "teamPct": 11.7
+   "teamPct": 10.1
   }
  },
  {
@@ -3837,11 +3862,11 @@
   "year": "",
   "adp": {
    "pct": 100,
-   "avg": 121.1,
-   "min": 105,
-   "max": 169,
+   "avg": 122.1,
+   "min": 106,
+   "max": 160,
    "team": "Indianapolis Colts",
-   "teamPct": 8
+   "teamPct": 9.3
   }
  },
  {
@@ -3863,14 +3888,21 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 118.8,
-   "min": 106,
-   "max": 145,
-   "team": "Cleveland Browns",
-   "teamPct": 11.6
+   "avg": 104.2,
+   "min": 94,
+   "max": 131,
+   "team": "Los Angeles Chargers",
+   "teamPct": 12.9
   },
   "born": "2004-09-17",
-  "age": 22.6
+  "age": 22.6,
+  "expert": {
+   "avg": 31.0,
+   "n": 1,
+   "teams": {
+    "Buffalo Bills": 1
+   }
+  }
  },
  {
   "rank": 120,
@@ -3882,11 +3914,11 @@
   "year": "",
   "adp": {
    "pct": 100,
-   "avg": 123.3,
+   "avg": 123,
    "min": 107,
-   "max": 158,
-   "team": "Buffalo Bills",
-   "teamPct": 6.6
+   "max": 155,
+   "team": "Indianapolis Colts",
+   "teamPct": 9.9
   }
  },
  {
@@ -3907,11 +3939,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 120,
+   "avg": 120.6,
    "min": 108,
-   "max": 152,
+   "max": 160,
    "team": "Cleveland Browns",
-   "teamPct": 15.9
+   "teamPct": 15.7
   }
  },
  {
@@ -3935,11 +3967,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 119.7,
+   "avg": 120.3,
    "min": 109,
-   "max": 152,
+   "max": 144,
    "team": "Cleveland Browns",
-   "teamPct": 17.7
+   "teamPct": 14.4
   }
  },
  {
@@ -3963,11 +3995,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 128.1,
+   "avg": 127.5,
    "min": 110,
-   "max": 167,
+   "max": 168,
    "team": "Cleveland Browns",
-   "teamPct": 12.4
+   "teamPct": 12.5
   }
  },
  {
@@ -3980,11 +4012,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 122,
+   "avg": 122.1,
    "min": 111,
-   "max": 152,
+   "max": 151,
    "team": "Cleveland Browns",
-   "teamPct": 14.7
+   "teamPct": 15.5
   }
  },
  {
@@ -3997,11 +4029,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 125,
+   "avg": 124.9,
    "min": 112,
-   "max": 161,
+   "max": 163,
    "team": "Cleveland Browns",
-   "teamPct": 14.4
+   "teamPct": 16
   }
  },
  {
@@ -4014,11 +4046,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 124.6,
+   "avg": 125.8,
    "min": 113,
-   "max": 156,
+   "max": 154,
    "team": "Cleveland Browns",
-   "teamPct": 16.7
+   "teamPct": 16.5
   }
  },
  {
@@ -4031,11 +4063,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 130,
+   "avg": 129.8,
    "min": 114,
-   "max": 164,
+   "max": 166,
    "team": "Buffalo Bills",
-   "teamPct": 9.4
+   "teamPct": 11.1
   }
  },
  {
@@ -4048,11 +4080,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 127,
+   "avg": 127.4,
    "min": 115,
-   "max": 159,
+   "max": 164,
    "team": "Cleveland Browns",
-   "teamPct": 15.3
+   "teamPct": 15.4
   }
  },
  {
@@ -4065,11 +4097,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 128,
+   "avg": 128.4,
    "min": 116,
-   "max": 160,
+   "max": 163,
    "team": "Cleveland Browns",
-   "teamPct": 17.4
+   "teamPct": 16.4
   }
  },
  {
@@ -4098,11 +4130,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 160.1,
+   "avg": 160.3,
    "min": 118,
-   "max": 202,
+   "max": 205,
    "team": "Los Angeles Rams",
-   "teamPct": 12.5
+   "teamPct": 12.3
   }
  },
  {
@@ -4126,11 +4158,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 134.5,
+   "avg": 134.8,
    "min": 118,
-   "max": 171,
+   "max": 184,
    "team": "Cleveland Browns",
-   "teamPct": 13.4
+   "teamPct": 12.6
   }
  },
  {
@@ -4162,11 +4194,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 136.5,
+   "avg": 135.9,
    "min": 119,
-   "max": 186,
-   "team": "Buffalo Bills",
-   "teamPct": 10.9
+   "max": 177,
+   "team": "Cleveland Browns",
+   "teamPct": 12.1
   },
   "born": "2003-01-12",
   "age": 24.3
@@ -4181,11 +4213,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 131.2,
+   "avg": 131.3,
    "min": 120,
-   "max": 161,
-   "team": "Los Angeles Chargers",
-   "teamPct": 11.6
+   "max": 164,
+   "team": "Cleveland Browns",
+   "teamPct": 16.8
   }
  },
  {
@@ -4209,11 +4241,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 130.1,
+   "avg": 130,
    "min": 121,
-   "max": 167,
-   "team": "Carolina Panthers",
-   "teamPct": 15
+   "max": 157,
+   "team": "Cleveland Browns",
+   "teamPct": 22.5
   }
  },
  {
@@ -4228,9 +4260,9 @@
    "pct": 100,
    "avg": 133.1,
    "min": 122,
-   "max": 174,
-   "team": "Buffalo Bills",
-   "teamPct": 11.8
+   "max": 166,
+   "team": "Cleveland Browns",
+   "teamPct": 14.9
   }
  },
  {
@@ -4256,11 +4288,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 164,
-   "min": 124,
-   "max": 203,
+   "avg": 164.2,
+   "min": 125,
+   "max": 208,
    "team": "New Orleans Saints",
-   "teamPct": 11.8
+   "teamPct": 10.4
   },
   "born": "2004-01-20",
   "age": 23.3
@@ -4286,11 +4318,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 134.2,
+   "avg": 135.2,
    "min": 124,
-   "max": 161,
-   "team": "Indianapolis Colts",
-   "teamPct": 12.4
+   "max": 172,
+   "team": "Buffalo Bills",
+   "teamPct": 10.5
   }
  },
  {
@@ -4316,9 +4348,9 @@
    "pct": 100,
    "avg": 142.1,
    "min": 125,
-   "max": 186,
+   "max": 181,
    "team": "Buffalo Bills",
-   "teamPct": 10.5
+   "teamPct": 11.3
   }
  },
  {
@@ -4331,11 +4363,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 137.1,
+   "avg": 137.2,
    "min": 126,
-   "max": 174,
-   "team": "Indianapolis Colts",
-   "teamPct": 12.6
+   "max": 168,
+   "team": "Buffalo Bills",
+   "teamPct": 11.8
   }
  },
  {
@@ -4359,11 +4391,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 137.7,
+   "avg": 138.1,
    "min": 127,
    "max": 168,
-   "team": "Indianapolis Colts",
-   "teamPct": 12.7
+   "team": "Buffalo Bills",
+   "teamPct": 11.2
   }
  },
  {
@@ -4378,9 +4410,9 @@
    "pct": 100,
    "avg": 137.6,
    "min": 128,
-   "max": 194,
+   "max": 183,
    "team": "Buffalo Bills",
-   "teamPct": 17.7
+   "teamPct": 18.2
   }
  },
  {
@@ -4404,11 +4436,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 137.6,
+   "avg": 137.2,
    "min": 129,
    "max": 166,
-   "team": "Indianapolis Colts",
-   "teamPct": 14.5
+   "team": "Buffalo Bills",
+   "teamPct": 12.9
   }
  },
  {
@@ -4437,11 +4469,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 170.1,
-   "min": 134,
+   "avg": 171.2,
+   "min": 133,
    "max": 207,
-   "team": "Tennessee Titans",
-   "teamPct": 10.1
+   "team": "New England Patriots",
+   "teamPct": 9.7
   }
  },
  {
@@ -4473,11 +4505,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 141.5,
+   "avg": 141.2,
    "min": 131,
-   "max": 175,
+   "max": 168,
    "team": "Buffalo Bills",
-   "teamPct": 13.9
+   "teamPct": 14
   },
   "born": "2003-08-02",
   "age": 23.7
@@ -4492,11 +4524,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 146.3,
+   "avg": 146.4,
    "min": 132,
-   "max": 188,
+   "max": 192,
    "team": "Buffalo Bills",
-   "teamPct": 15.8
+   "teamPct": 14.5
   }
  },
  {
@@ -4520,11 +4552,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 151.4,
+   "avg": 150.7,
    "min": 133,
-   "max": 200,
+   "max": 207,
    "team": "Philadelphia Eagles",
-   "teamPct": 11.2
+   "teamPct": 12.1
   }
  },
  {
@@ -4537,11 +4569,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 84.3,
+   "avg": 84.6,
    "min": 80,
-   "max": 110,
-   "team": "Cleveland Browns",
-   "teamPct": 17.4
+   "max": 108,
+   "team": "Green Bay Packers",
+   "teamPct": 19.8
   },
   "expert": {
    "avg": 23.0,
@@ -4563,11 +4595,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 145.3,
+   "avg": 144.7,
    "min": 134,
-   "max": 179,
+   "max": 176,
    "team": "Philadelphia Eagles",
-   "teamPct": 10.5
+   "teamPct": 12.7
   }
  },
  {
@@ -4580,11 +4612,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 145.4,
+   "avg": 145.6,
    "min": 135,
-   "max": 180,
+   "max": 178,
    "team": "Buffalo Bills",
-   "teamPct": 11.6
+   "teamPct": 12.2
   }
  },
  {
@@ -4608,11 +4640,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 145.3,
+   "avg": 145.2,
    "min": 136,
-   "max": 176,
+   "max": 175,
    "team": "Buffalo Bills",
-   "teamPct": 10.4
+   "teamPct": 12.4
   }
  },
  {
@@ -4625,11 +4657,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 147.9,
+   "avg": 147.7,
    "min": 137,
-   "max": 187,
+   "max": 183,
    "team": "Philadelphia Eagles",
-   "teamPct": 12.6
+   "teamPct": 12.4
   }
  },
  {
@@ -4642,11 +4674,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 153,
+   "avg": 152.8,
    "min": 138,
-   "max": 197,
-   "team": "Philadelphia Eagles",
-   "teamPct": 12.6
+   "max": 199,
+   "team": "Miami Dolphins",
+   "teamPct": 8.8
   }
  },
  {
@@ -4659,11 +4691,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 150.5,
+   "avg": 150.6,
    "min": 139,
-   "max": 183,
+   "max": 195,
    "team": "Philadelphia Eagles",
-   "teamPct": 11.3
+   "teamPct": 13.6
   }
  },
  {
@@ -4687,11 +4719,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 148.7,
+   "avg": 149,
    "min": 140,
-   "max": 182,
+   "max": 179,
    "team": "Philadelphia Eagles",
-   "teamPct": 13.1
+   "teamPct": 14.8
   }
  },
  {
@@ -4715,11 +4747,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 151.2,
+   "avg": 151.5,
    "min": 141,
-   "max": 181,
+   "max": 187,
    "team": "Philadelphia Eagles",
-   "teamPct": 13.9
+   "teamPct": 15
   }
  },
  {
@@ -4732,11 +4764,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 152.1,
+   "avg": 152.3,
    "min": 142,
-   "max": 188,
+   "max": 186,
    "team": "Indianapolis Colts",
-   "teamPct": 10.9
+   "teamPct": 12.1
   }
  },
  {
@@ -4751,9 +4783,9 @@
    "pct": 100,
    "avg": 152.6,
    "min": 143,
-   "max": 187,
-   "team": "Cleveland Browns",
-   "teamPct": 12.2
+   "max": 183,
+   "team": "New York Jets",
+   "teamPct": 10.1
   }
  },
  {
@@ -4766,11 +4798,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 158.7,
+   "avg": 157.6,
    "min": 144,
-   "max": 223,
-   "team": "Indianapolis Colts",
-   "teamPct": 9.6
+   "max": 218,
+   "team": "Philadelphia Eagles",
+   "teamPct": 11
   }
  },
  {
@@ -4799,11 +4831,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 183.1,
-   "min": 145,
-   "max": 224,
+   "avg": 183.5,
+   "min": 146,
+   "max": 219,
    "team": "New England Patriots",
-   "teamPct": 15
+   "teamPct": 15.8
   }
  },
  {
@@ -4816,11 +4848,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 160.9,
+   "avg": 159.6,
    "min": 146,
-   "max": 214,
-   "team": "Minnesota Vikings",
-   "teamPct": 9.9
+   "max": 221,
+   "team": "Philadelphia Eagles",
+   "teamPct": 11.5
   }
  },
  {
@@ -4844,11 +4876,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 154.8,
+   "avg": 155,
    "min": 147,
-   "max": 180,
+   "max": 187,
    "team": "Philadelphia Eagles",
-   "teamPct": 19.9
+   "teamPct": 23.8
   }
  },
  {
@@ -4861,11 +4893,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 158.8,
+   "avg": 158.6,
    "min": 148,
-   "max": 191,
+   "max": 202,
    "team": "Philadelphia Eagles",
-   "teamPct": 14.6
+   "teamPct": 12.7
   }
  },
  {
@@ -4880,9 +4912,9 @@
    "pct": 100,
    "avg": 163.3,
    "min": 149,
-   "max": 208,
+   "max": 217,
    "team": "Minnesota Vikings",
-   "teamPct": 12
+   "teamPct": 11.7
   }
  },
  {
@@ -4897,9 +4929,9 @@
    "pct": 100,
    "avg": 161.3,
    "min": 150,
-   "max": 207,
+   "max": 206,
    "team": "Cleveland Browns",
-   "teamPct": 13.8
+   "teamPct": 12.7
   }
  },
  {
@@ -4912,11 +4944,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 161.1,
+   "avg": 161.7,
    "min": 151,
-   "max": 195,
+   "max": 200,
    "team": "Minnesota Vikings",
-   "teamPct": 14.5
+   "teamPct": 12.7
   }
  },
  {
@@ -4938,11 +4970,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 166,
+   "avg": 166.5,
    "min": 152,
-   "max": 217,
+   "max": 218,
    "team": "Minnesota Vikings",
-   "teamPct": 10
+   "teamPct": 11.4
   },
   "born": "2003-03-11",
   "age": 24.1
@@ -4968,11 +5000,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 162.6,
+   "avg": 163.3,
    "min": 153,
-   "max": 196,
+   "max": 207,
    "team": "Minnesota Vikings",
-   "teamPct": 16
+   "teamPct": 19.7
   }
  },
  {
@@ -4985,11 +5017,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 168.5,
+   "avg": 168,
    "min": 154,
-   "max": 215,
+   "max": 218,
    "team": "Minnesota Vikings",
-   "teamPct": 12.2
+   "teamPct": 11.3
   }
  },
  {
@@ -5004,9 +5036,9 @@
    "pct": 100,
    "avg": 165.4,
    "min": 155,
-   "max": 204,
+   "max": 210,
    "team": "Minnesota Vikings",
-   "teamPct": 11.1
+   "teamPct": 14.2
   }
  },
  {
@@ -5019,11 +5051,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 172.1,
+   "avg": 171.6,
    "min": 156,
-   "max": 233,
+   "max": 217,
    "team": "Minnesota Vikings",
-   "teamPct": 19
+   "teamPct": 15.5
   }
  },
  {
@@ -5036,11 +5068,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 171.5,
+   "avg": 170.5,
    "min": 157,
-   "max": 232,
+   "max": 221,
    "team": "Minnesota Vikings",
-   "teamPct": 11.6
+   "teamPct": 11.8
   }
  },
  {
@@ -5053,11 +5085,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 173.3,
+   "avg": 172.3,
    "min": 158,
-   "max": 215,
+   "max": 236,
    "team": "Minnesota Vikings",
-   "teamPct": 15.9
+   "teamPct": 16.4
   }
  },
  {
@@ -5070,11 +5102,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 167.7,
+   "avg": 167.3,
    "min": 159,
-   "max": 192,
-   "team": "Green Bay Packers",
-   "teamPct": 17.9
+   "max": 203,
+   "team": "Minnesota Vikings",
+   "teamPct": 11.4
   }
  },
  {
@@ -5087,11 +5119,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 169.2,
+   "avg": 169.1,
    "min": 160,
-   "max": 209,
-   "team": "Indianapolis Colts",
-   "teamPct": 13.3
+   "max": 212,
+   "team": "Seattle Seahawks",
+   "teamPct": 14.5
   }
  },
  {
@@ -5120,11 +5152,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 193.7,
-   "min": 162,
-   "max": 244,
+   "avg": 194.1,
+   "min": 161,
+   "max": 251,
    "team": "New England Patriots",
-   "teamPct": 18.4
+   "teamPct": 17.6
   }
  },
  {
@@ -5137,11 +5169,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 175.4,
+   "avg": 176.4,
    "min": 162,
-   "max": 230,
-   "team": "Indianapolis Colts",
-   "teamPct": 10.6
+   "max": 219,
+   "team": "New England Patriots",
+   "teamPct": 9.8
   }
  },
  {
@@ -5154,11 +5186,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 171.2,
+   "avg": 171,
    "min": 163,
-   "max": 205,
+   "max": 204,
    "team": "Indianapolis Colts",
-   "teamPct": 15.1
+   "teamPct": 16.2
   }
  },
  {
@@ -5171,11 +5203,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 173.8,
+   "avg": 173.7,
    "min": 164,
-   "max": 213,
+   "max": 215,
    "team": "Green Bay Packers",
-   "teamPct": 12.6
+   "teamPct": 13.5
   }
  },
  {
@@ -5188,11 +5220,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 174.4,
+   "avg": 174.6,
    "min": 165,
-   "max": 208,
-   "team": "Green Bay Packers",
-   "teamPct": 12.4
+   "max": 210,
+   "team": "Indianapolis Colts",
+   "teamPct": 13.6
   }
  },
  {
@@ -5205,11 +5237,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 180.7,
+   "avg": 181.1,
    "min": 166,
-   "max": 227,
-   "team": "New England Patriots",
-   "teamPct": 10.1
+   "max": 238,
+   "team": "Buffalo Bills",
+   "teamPct": 9.2
   }
  },
  {
@@ -5222,11 +5254,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 176.6,
+   "avg": 177.1,
    "min": 167,
-   "max": 225,
-   "team": "Seattle Seahawks",
-   "teamPct": 11.7
+   "max": 213,
+   "team": "Baltimore Ravens",
+   "teamPct": 10.4
   }
  },
  {
@@ -5239,11 +5271,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 177.6,
+   "avg": 177.9,
    "min": 168,
-   "max": 216,
-   "team": "Baltimore Ravens",
-   "teamPct": 12
+   "max": 229,
+   "team": "Seattle Seahawks",
+   "teamPct": 11.7
   }
  },
  {
@@ -5256,11 +5288,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 178.5,
+   "avg": 178.8,
    "min": 169,
-   "max": 219,
-   "team": "Baltimore Ravens",
-   "teamPct": 14.2
+   "max": 217,
+   "team": "Seattle Seahawks",
+   "teamPct": 13.1
   }
  },
  {
@@ -5284,11 +5316,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 186.2,
+   "avg": 186.9,
    "min": 170,
-   "max": 249,
-   "team": "New England Patriots",
-   "teamPct": 12.8
+   "max": 252,
+   "team": "Baltimore Ravens",
+   "teamPct": 9.6
   }
  },
  {
@@ -5317,11 +5349,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 198.2,
+   "avg": 198.3,
    "min": 172,
-   "max": 236,
+   "max": 248,
    "team": "New England Patriots",
-   "teamPct": 16.4
+   "teamPct": 17.3
   }
  },
  {
@@ -5345,11 +5377,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 189.1,
+   "avg": 187.3,
    "min": 172,
-   "max": 247,
+   "max": 251,
    "team": "Green Bay Packers",
-   "teamPct": 13.7
+   "teamPct": 16.5
   }
  },
  {
@@ -5364,9 +5396,9 @@
    "pct": 100,
    "avg": 181.8,
    "min": 173,
-   "max": 223,
+   "max": 218,
    "team": "Seattle Seahawks",
-   "teamPct": 16.3
+   "teamPct": 15.5
   }
  },
  {
@@ -5379,11 +5411,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 191,
+   "avg": 191.1,
    "min": 174,
-   "max": 248,
-   "team": "New England Patriots",
-   "teamPct": 8.2
+   "max": 254,
+   "team": "Indianapolis Colts",
+   "teamPct": 8.6
   }
  },
  {
@@ -5398,9 +5430,9 @@
    "pct": 100,
    "avg": 185.4,
    "min": 175,
-   "max": 230,
+   "max": 221,
    "team": "Seattle Seahawks",
-   "teamPct": 19.4
+   "teamPct": 18.7
   }
  },
  {
@@ -5423,12 +5455,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 100,
-   "avg": 193.7,
+   "pct": 99.9,
+   "avg": 193.9,
    "min": 176,
-   "max": 251,
+   "max": 254,
    "team": "Baltimore Ravens",
-   "teamPct": 16.6
+   "teamPct": 13.9
   }
  },
  {
@@ -5441,11 +5473,11 @@
   "year": "Senior",
   "adp": {
    "pct": 99.9,
-   "avg": 193.6,
+   "avg": 192.6,
    "min": 177,
-   "max": 249,
-   "team": "New England Patriots",
-   "teamPct": 10.2
+   "max": 243,
+   "team": "Baltimore Ravens",
+   "teamPct": 13
   }
  },
  {
@@ -5458,11 +5490,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 195.8,
+   "avg": 194.9,
    "min": 178,
-   "max": 251,
+   "max": 254,
    "team": "New England Patriots",
-   "teamPct": 12.4
+   "teamPct": 11.2
   }
  },
  {
@@ -5475,11 +5507,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 190.7,
+   "avg": 190.9,
    "min": 179,
-   "max": 233,
+   "max": 234,
    "team": "New England Patriots",
-   "teamPct": 11.5
+   "teamPct": 14.4
   }
  },
  {
@@ -5492,11 +5524,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 190.4,
+   "avg": 190.5,
    "min": 180,
-   "max": 243,
+   "max": 227,
    "team": "Miami Dolphins",
-   "teamPct": 10.7
+   "teamPct": 10.8
   }
  },
  {
@@ -5509,11 +5541,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 190.6,
+   "avg": 189.9,
    "min": 181,
-   "max": 238,
+   "max": 225,
    "team": "New England Patriots",
-   "teamPct": 14.7
+   "teamPct": 13.1
   }
  },
  {
@@ -5526,11 +5558,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 193.6,
+   "avg": 193.7,
    "min": 182,
-   "max": 233,
-   "team": "Houston Texans",
-   "teamPct": 9.5
+   "max": 240,
+   "team": "New England Patriots",
+   "teamPct": 10.2
   }
  },
  {
@@ -5543,11 +5575,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 194.9,
+   "avg": 194.2,
    "min": 183,
-   "max": 242,
-   "team": "Houston Texans",
-   "teamPct": 8.4
+   "max": 236,
+   "team": "New England Patriots",
+   "teamPct": 10.4
   }
  },
  {
@@ -5560,11 +5592,11 @@
   "year": "Senior",
   "adp": {
    "pct": 100,
-   "avg": 195,
+   "avg": 195.3,
    "min": 184,
-   "max": 249,
-   "team": "New England Patriots",
-   "teamPct": 13.9
+   "max": 239,
+   "team": "New York Jets",
+   "teamPct": 12.8
   }
  },
  {
@@ -5587,12 +5619,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 99.9,
-   "avg": 205,
+   "pct": 99.7,
+   "avg": 203.9,
    "min": 185,
-   "max": 255,
+   "max": 257,
    "team": "New England Patriots",
-   "teamPct": 12.3
+   "teamPct": 10.1
   }
  },
  {
@@ -5605,11 +5637,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 198.1,
+   "avg": 198.4,
    "min": 186,
-   "max": 238,
+   "max": 242,
    "team": "New England Patriots",
-   "teamPct": 12.1
+   "teamPct": 12.9
   }
  },
  {
@@ -5632,12 +5664,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 99.3,
-   "avg": 207.9,
+   "pct": 99.8,
+   "avg": 206.7,
    "min": 187,
-   "max": 256,
-   "team": "Minnesota Vikings",
-   "teamPct": 10.4
+   "max": 254,
+   "team": "Pittsburgh Steelers",
+   "teamPct": 9.5
   }
  },
  {
@@ -5650,11 +5682,11 @@
   "year": "Junior",
   "adp": {
    "pct": 100,
-   "avg": 198.2,
+   "avg": 198.6,
    "min": 188,
-   "max": 253,
-   "team": "New York Jets",
-   "teamPct": 12
+   "max": 246,
+   "team": "New York Giants",
+   "teamPct": 11.1
   }
  },
  {
@@ -5667,11 +5699,11 @@
   "year": "RS Junior",
   "adp": {
    "pct": 100,
-   "avg": 197.5,
+   "avg": 197.9,
    "min": 189,
-   "max": 244,
+   "max": 243,
    "team": "New England Patriots",
-   "teamPct": 15.4
+   "teamPct": 16
   }
  },
  {
@@ -5683,12 +5715,12 @@
   "weight": "185",
   "year": "Junior",
   "adp": {
-   "pct": 99.8,
-   "avg": 208.4,
+   "pct": 99.6,
+   "avg": 208.5,
    "min": 190,
-   "max": 257,
+   "max": 256,
    "team": "New England Patriots",
-   "teamPct": 9.5
+   "teamPct": 10.1
   }
  },
  {
@@ -5700,12 +5732,12 @@
   "weight": "200",
   "year": "Senior",
   "adp": {
-   "pct": 99.7,
-   "avg": 208.3,
+   "pct": 99.9,
+   "avg": 209,
    "min": 191,
-   "max": 257,
-   "team": "New England Patriots",
-   "teamPct": 9.8
+   "max": 256,
+   "team": "Atlanta Falcons",
+   "teamPct": 10.5
   }
  },
  {
@@ -5729,11 +5761,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 201.2,
+   "avg": 200.9,
    "min": 192,
-   "max": 235,
+   "max": 237,
    "team": "New England Patriots",
-   "teamPct": 22.6
+   "teamPct": 22.7
   }
  },
  {
@@ -5745,12 +5777,12 @@
   "weight": "203",
   "year": "RS Senior",
   "adp": {
-   "pct": 99.7,
-   "avg": 210.2,
+   "pct": 99.9,
+   "avg": 211,
    "min": 193,
-   "max": 257,
-   "team": "New England Patriots",
-   "teamPct": 11
+   "max": 255,
+   "team": "Atlanta Falcons",
+   "teamPct": 12.1
   }
  },
  {
@@ -5762,12 +5794,12 @@
   "weight": "200",
   "year": "Senior",
   "adp": {
-   "pct": 100,
-   "avg": 206.5,
+   "pct": 99.9,
+   "avg": 205.9,
    "min": 194,
-   "max": 253,
+   "max": 251,
    "team": "Green Bay Packers",
-   "teamPct": 10.5
+   "teamPct": 11.3
   }
  },
  {
@@ -5779,12 +5811,12 @@
   "weight": "305",
   "year": "Senior",
   "adp": {
-   "pct": 99.9,
-   "avg": 207.3,
+   "pct": 100,
+   "avg": 206.9,
    "min": 195,
-   "max": 247,
+   "max": 245,
    "team": "New England Patriots",
-   "teamPct": 10.8
+   "teamPct": 11
   }
  },
  {
@@ -5797,11 +5829,11 @@
   "year": "RS Senior",
   "adp": {
    "pct": 100,
-   "avg": 205.3,
+   "avg": 205.2,
    "min": 196,
-   "max": 248,
-   "team": "New England Patriots",
-   "teamPct": 15.4
+   "max": 246,
+   "team": "Los Angeles Chargers",
+   "teamPct": 10.9
   }
  },
  {
@@ -5813,12 +5845,12 @@
   "weight": "215",
   "year": "Junior",
   "adp": {
-   "pct": 100,
-   "avg": 209.5,
+   "pct": 99.9,
+   "avg": 210.1,
    "min": 197,
-   "max": 250,
-   "team": "Green Bay Packers",
-   "teamPct": 11.7
+   "max": 253,
+   "team": "New York Giants",
+   "teamPct": 7.9
   }
  },
  {
@@ -5841,12 +5873,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 97.4,
+   "pct": 97.8,
    "avg": 218.4,
    "min": 198,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 9.8
+   "teamPct": 10
   }
  },
  {
@@ -5858,12 +5890,12 @@
   "weight": "228",
   "year": "Junior",
   "adp": {
-   "pct": 99.9,
-   "avg": 211.2,
+   "pct": 100,
+   "avg": 211,
    "min": 199,
-   "max": 256,
+   "max": 254,
    "team": "New York Giants",
-   "teamPct": 12.8
+   "teamPct": 12
   }
  },
  {
@@ -5875,12 +5907,12 @@
   "weight": "327",
   "year": "Junior",
   "adp": {
-   "pct": 99.9,
-   "avg": 210.7,
+   "pct": 99.8,
+   "avg": 211.3,
    "min": 200,
-   "max": 254,
+   "max": 257,
    "team": "New York Giants",
-   "teamPct": 17.4
+   "teamPct": 8.8
   }
  },
  {
@@ -5892,12 +5924,12 @@
   "weight": "216",
   "year": "Junior",
   "adp": {
-   "pct": 99.9,
-   "avg": 214.1,
+   "pct": 99.5,
+   "avg": 213.7,
    "min": 201,
-   "max": 257,
-   "team": "New York Giants",
-   "teamPct": 9
+   "max": 255,
+   "team": "New York Jets",
+   "teamPct": 8.2
   }
  },
  {
@@ -5920,8 +5952,8 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 94.7,
-   "avg": 222.1,
+   "pct": 96.5,
+   "avg": 221.7,
    "min": 202,
    "max": 257,
    "team": "Atlanta Falcons",
@@ -5937,12 +5969,12 @@
   "weight": "245",
   "year": "Senior",
   "adp": {
-   "pct": 96.4,
-   "avg": 220.8,
+   "pct": 97.1,
+   "avg": 222.2,
    "min": 203,
    "max": 257,
-   "team": "Pittsburgh Steelers",
-   "teamPct": 11.2
+   "team": "Detroit Lions",
+   "teamPct": 10
   }
  },
  {
@@ -5965,12 +5997,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 95.7,
-   "avg": 224.4,
+   "pct": 94.7,
+   "avg": 223.7,
    "min": 204,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 12.5
+   "teamPct": 12.1
   }
  },
  {
@@ -5982,12 +6014,12 @@
   "weight": "240",
   "year": "Senior",
   "adp": {
-   "pct": 100,
-   "avg": 216.7,
+   "pct": 99.7,
+   "avg": 216.1,
    "min": 205,
-   "max": 253,
+   "max": 254,
    "team": "Detroit Lions",
-   "teamPct": 12.9
+   "teamPct": 15
   }
  },
  {
@@ -5999,12 +6031,12 @@
   "weight": "210",
   "year": "Senior",
   "adp": {
-   "pct": 99.9,
-   "avg": 218.1,
+   "pct": 99.5,
+   "avg": 218.4,
    "min": 206,
-   "max": 255,
+   "max": 257,
    "team": "Seattle Seahawks",
-   "teamPct": 9.4
+   "teamPct": 11.2
   }
  },
  {
@@ -6016,12 +6048,12 @@
   "weight": "270",
   "year": "Junior",
   "adp": {
-   "pct": 94.6,
-   "avg": 227.1,
+   "pct": 95.1,
+   "avg": 227,
    "min": 207,
    "max": 257,
-   "team": "Denver Broncos",
-   "teamPct": 10.3
+   "team": "Detroit Lions",
+   "teamPct": 12
   }
  },
  {
@@ -6033,12 +6065,12 @@
   "weight": "249",
   "year": "Senior",
   "adp": {
-   "pct": 94.4,
-   "avg": 228,
+   "pct": 93.3,
+   "avg": 227.9,
    "min": 208,
    "max": 257,
    "team": "Jacksonville Jaguars",
-   "teamPct": 9.7
+   "teamPct": 8.4
   }
  },
  {
@@ -6050,12 +6082,12 @@
   "weight": "313",
   "year": "RS Junior",
   "adp": {
-   "pct": 100,
-   "avg": 219.3,
+   "pct": 99.7,
+   "avg": 218.8,
    "min": 209,
-   "max": 256,
-   "team": "Seattle Seahawks",
-   "teamPct": 13.5
+   "max": 253,
+   "team": "Buffalo Bills",
+   "teamPct": 17.7
   }
  },
  {
@@ -6079,11 +6111,11 @@
   },
   "adp": {
    "pct": 100,
-   "avg": 216.5,
+   "avg": 217.2,
    "min": 210,
-   "max": 250,
-   "team": "Buffalo Bills",
-   "teamPct": 13.1
+   "max": 247,
+   "team": "Seattle Seahawks",
+   "teamPct": 15
   }
  },
  {
@@ -6106,12 +6138,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 99.7,
-   "avg": 219.5,
+   "pct": 99.9,
+   "avg": 219.9,
    "min": 211,
-   "max": 256,
+   "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 11.9
+   "teamPct": 12
   }
  },
  {
@@ -6139,12 +6171,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 95.9,
-   "avg": 228.9,
+   "pct": 95.4,
+   "avg": 229.8,
    "min": 214,
    "max": 257,
-   "team": "Atlanta Falcons",
-   "teamPct": 13.3
+   "team": "Detroit Lions",
+   "teamPct": 14.4
   }
  },
  {
@@ -6157,11 +6189,11 @@
   "year": "Senior",
   "adp": {
    "pct": 98.4,
-   "avg": 227.1,
+   "avg": 227.2,
    "min": 213,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 15.4
+   "teamPct": 12.2
   }
  },
  {
@@ -6173,12 +6205,12 @@
   "weight": "294",
   "year": "Senior",
   "adp": {
-   "pct": 97.6,
-   "avg": 227.8,
+   "pct": 98.5,
+   "avg": 228.2,
    "min": 214,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 15.5
+   "teamPct": 12.3
   }
  },
  {
@@ -6191,11 +6223,11 @@
   "year": "Senior",
   "adp": {
    "pct": 99.5,
-   "avg": 226.3,
+   "avg": 226.9,
    "min": 215,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 13
+   "teamPct": 14.5
   }
  },
  {
@@ -6207,12 +6239,12 @@
   "weight": "302",
   "year": "RS Sophomore",
   "adp": {
-   "pct": 99.6,
-   "avg": 227,
+   "pct": 99.5,
+   "avg": 227.1,
    "min": 216,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 15.8
+   "teamPct": 14.2
   }
  },
  {
@@ -6224,8 +6256,8 @@
   "weight": "316",
   "year": "Senior",
   "adp": {
-   "pct": 96.3,
-   "avg": 230.4,
+   "pct": 97,
+   "avg": 230.5,
    "min": 217,
    "max": 257,
    "team": "Atlanta Falcons",
@@ -6241,12 +6273,12 @@
   "weight": "300",
   "year": "Senior",
   "adp": {
-   "pct": 95.9,
-   "avg": 230.8,
+   "pct": 95.4,
+   "avg": 231.5,
    "min": 218,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 9.7
+   "teamPct": 10.1
   }
  },
  {
@@ -6269,12 +6301,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 99.8,
-   "avg": 225.7,
+   "pct": 99.9,
+   "avg": 225.5,
    "min": 219,
-   "max": 253,
+   "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 16.9
+   "teamPct": 18.6
   }
  },
  {
@@ -6297,12 +6329,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 99.7,
-   "avg": 228.3,
+   "pct": 99.4,
+   "avg": 228.7,
    "min": 220,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 15.9
+   "teamPct": 16.7
   }
  },
  {
@@ -6330,12 +6362,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 87.2,
-   "avg": 234.4,
+   "pct": 88.5,
+   "avg": 234.9,
    "min": 221,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 12.5
+   "teamPct": 14.8
   }
  },
  {
@@ -6347,11 +6379,11 @@
   "weight": "208",
   "year": "Senior",
   "adp": {
-   "pct": 94.9,
-   "avg": 233.7,
+   "pct": 94,
+   "avg": 233.4,
    "min": 222,
    "max": 257,
-   "team": "Arizona Cardinals",
+   "team": "Baltimore Ravens",
    "teamPct": 10
   }
  },
@@ -6364,12 +6396,12 @@
   "weight": "210",
   "year": "Senior",
   "adp": {
-   "pct": 82.9,
-   "avg": 238.2,
+   "pct": 84.9,
+   "avg": 237.7,
    "min": 223,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 10.9
+   "teamPct": 11.5
   }
  },
  {
@@ -6381,12 +6413,12 @@
   "weight": "304",
   "year": "RS Senior",
   "adp": {
-   "pct": 92.5,
-   "avg": 235.3,
+   "pct": 93.7,
+   "avg": 236.5,
    "min": 224,
    "max": 257,
-   "team": "Carolina Panthers",
-   "teamPct": 8.9
+   "team": "Kansas City Chiefs",
+   "teamPct": 10
   }
  },
  {
@@ -6398,12 +6430,12 @@
   "weight": "320",
   "year": "Senior",
   "adp": {
-   "pct": 96.7,
-   "avg": 235.2,
+   "pct": 96.6,
+   "avg": 235.4,
    "min": 225,
    "max": 257,
    "team": "Atlanta Falcons",
-   "teamPct": 10.4
+   "teamPct": 12.8
   }
  },
  {
@@ -6431,12 +6463,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 83.2,
-   "avg": 238.9,
+   "pct": 81.4,
+   "avg": 238.5,
    "min": 226,
    "max": 257,
-   "team": "Philadelphia Eagles",
-   "teamPct": 10.5
+   "team": "Carolina Panthers",
+   "teamPct": 11.1
   }
  },
  {
@@ -6448,12 +6480,12 @@
   "weight": "320",
   "year": "Senior",
   "adp": {
-   "pct": 96.9,
-   "avg": 236.6,
+   "pct": 97.2,
+   "avg": 236.5,
    "min": 227,
    "max": 257,
    "team": "Cleveland Browns",
-   "teamPct": 14.1
+   "teamPct": 9.6
   }
  },
  {
@@ -6465,12 +6497,12 @@
   "weight": "306",
   "year": "Senior",
   "adp": {
-   "pct": 95.1,
-   "avg": 239.6,
+   "pct": 95.4,
+   "avg": 239,
    "min": 228,
    "max": 257,
    "team": "Carolina Panthers",
-   "teamPct": 10.3
+   "teamPct": 8.5
   }
  },
  {
@@ -6482,12 +6514,12 @@
   "weight": "209",
   "year": "Junior",
   "adp": {
-   "pct": 69.9,
-   "avg": 244,
+   "pct": 73.9,
+   "avg": 242.3,
    "min": 229,
    "max": 257,
-   "team": "Carolina Panthers",
-   "teamPct": 8.3
+   "team": "Arizona Cardinals",
+   "teamPct": 12.3
   }
  },
  {
@@ -6515,12 +6547,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 98.3,
-   "avg": 237.6,
+   "pct": 98.4,
+   "avg": 237.5,
    "min": 230,
    "max": 257,
-   "team": "Cleveland Browns",
-   "teamPct": 12.7
+   "team": "Arizona Cardinals",
+   "teamPct": 13.2
   }
  },
  {
@@ -6532,12 +6564,12 @@
   "weight": "194",
   "year": "RS Senior",
   "adp": {
-   "pct": 85.3,
-   "avg": 240.3,
+   "pct": 83.8,
+   "avg": 241.1,
    "min": 231,
    "max": 257,
-   "team": "Baltimore Ravens",
-   "teamPct": 11.5
+   "team": "Cleveland Browns",
+   "teamPct": 13.1
   }
  },
  {
@@ -6560,12 +6592,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 98.3,
-   "avg": 238.9,
+   "pct": 97.8,
+   "avg": 239.4,
    "min": 232,
    "max": 257,
-   "team": "Cleveland Browns",
-   "teamPct": 15.1
+   "team": "Green Bay Packers",
+   "teamPct": 12.1
   }
  },
  {
@@ -6577,12 +6609,12 @@
   "weight": "265",
   "year": "Senior",
   "adp": {
-   "pct": 88.8,
-   "avg": 243.4,
+   "pct": 89.3,
+   "avg": 242.8,
    "min": 233,
    "max": 257,
-   "team": "Detroit Lions",
-   "teamPct": 9.2
+   "team": "Cleveland Browns",
+   "teamPct": 10.3
   }
  },
  {
@@ -6594,12 +6626,12 @@
   "weight": "228",
   "year": "Junior",
   "adp": {
-   "pct": 90,
-   "avg": 242.9,
+   "pct": 90.4,
+   "avg": 243.1,
    "min": 234,
    "max": 257,
    "team": "Cleveland Browns",
-   "teamPct": 12.2
+   "teamPct": 11.8
   }
  },
  {
@@ -6622,12 +6654,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 49.6,
-   "avg": 246.5,
+   "pct": 47.1,
+   "avg": 246,
    "min": 235,
    "max": 257,
-   "team": "Miami Dolphins",
-   "teamPct": 15.3
+   "team": "Detroit Lions",
+   "teamPct": 9.1
   }
  },
  {
@@ -6650,12 +6682,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 89.6,
+   "pct": 90.1,
    "avg": 244.5,
    "min": 236,
    "max": 257,
-   "team": "Cleveland Browns",
-   "teamPct": 8.8
+   "team": "Miami Dolphins",
+   "teamPct": 9.5
   }
  },
  {
@@ -6678,12 +6710,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 88.3,
+   "pct": 88.8,
    "avg": 245,
    "min": 237,
    "max": 257,
-   "team": "Cleveland Browns",
-   "teamPct": 10.8
+   "team": "Miami Dolphins",
+   "teamPct": 11.9
   }
  },
  {
@@ -6706,12 +6738,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 44.2,
-   "avg": 247.6,
+   "pct": 39.6,
+   "avg": 247.7,
    "min": 238,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 12.7
+   "teamPct": 10.4
   }
  },
  {
@@ -6734,12 +6766,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 91.8,
-   "avg": 244.8,
+   "pct": 92.7,
+   "avg": 246,
    "min": 239,
    "max": 257,
-   "team": "Seattle Seahawks",
-   "teamPct": 17.4
+   "team": "Miami Dolphins",
+   "teamPct": 10.7
   }
  },
  {
@@ -6751,12 +6783,12 @@
   "weight": "205",
   "year": "Senior",
   "adp": {
-   "pct": 65.9,
-   "avg": 247.9,
+   "pct": 67,
+   "avg": 247.5,
    "min": 240,
    "max": 257,
    "team": "Miami Dolphins",
-   "teamPct": 14.7
+   "teamPct": 14
   }
  },
  {
@@ -6768,12 +6800,12 @@
   "weight": "300",
   "year": "Senior",
   "adp": {
-   "pct": 61.2,
-   "avg": 248.4,
+   "pct": 65.1,
+   "avg": 248.6,
    "min": 241,
    "max": 257,
    "team": "Miami Dolphins",
-   "teamPct": 13.9
+   "teamPct": 15.8
   }
  },
  {
@@ -6785,12 +6817,12 @@
   "weight": "329",
   "year": "Senior",
   "adp": {
-   "pct": 59.7,
-   "avg": 248.5,
+   "pct": 60.1,
+   "avg": 249.3,
    "min": 242,
    "max": 257,
-   "team": "Miami Dolphins",
-   "teamPct": 16.6
+   "team": "Minnesota Vikings",
+   "teamPct": 10.5
   }
  },
  {
@@ -6813,12 +6845,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 87,
-   "avg": 248.8,
+   "pct": 88.4,
+   "avg": 248.3,
    "min": 243,
    "max": 257,
-   "team": "Miami Dolphins",
-   "teamPct": 14
+   "team": "Seattle Seahawks",
+   "teamPct": 16.1
   }
  },
  {
@@ -6841,12 +6873,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 75.4,
+   "pct": 71.8,
    "avg": 249.9,
    "min": 244,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 13.8
+   "teamPct": 18.1
   }
  },
  {
@@ -6858,12 +6890,12 @@
   "weight": "170",
   "year": "Junior",
   "adp": {
-   "pct": 26.2,
-   "avg": 251,
+   "pct": 23.5,
+   "avg": 250.5,
    "min": 245,
    "max": 257,
-   "team": "San Francisco 49ers",
-   "teamPct": 15.3
+   "team": "New England Patriots",
+   "teamPct": 15.7
   }
  },
  {
@@ -6875,12 +6907,12 @@
   "weight": "293",
   "year": "Senior",
   "adp": {
-   "pct": 67.9,
+   "pct": 67,
    "avg": 251,
    "min": 246,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 21.6
+   "teamPct": 23.4
   }
  },
  {
@@ -6903,12 +6935,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 22.1,
-   "avg": 251.7,
+   "pct": 21.8,
+   "avg": 251.5,
    "min": 247,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 17.2
+   "teamPct": 22.5
   }
  },
  {
@@ -6920,12 +6952,12 @@
   "weight": "220",
   "year": "Senior",
   "adp": {
-   "pct": 43.2,
-   "avg": 252.4,
+   "pct": 38.3,
+   "avg": 252.6,
    "min": 248,
    "max": 257,
-   "team": "Indianapolis Colts",
-   "teamPct": 17.6
+   "team": "Arizona Cardinals",
+   "teamPct": 17.5
   }
  },
  {
@@ -6937,12 +6969,12 @@
   "weight": "190",
   "year": "RS Senior",
   "adp": {
-   "pct": 28.5,
-   "avg": 253,
+   "pct": 28,
+   "avg": 253.1,
    "min": 249,
    "max": 257,
-   "team": "Arizona Cardinals",
-   "teamPct": 17.5
+   "team": "Chicago Bears",
+   "teamPct": 18.9
   }
  },
  {
@@ -6954,12 +6986,12 @@
   "weight": "346",
   "year": "RS Senior",
   "adp": {
-   "pct": 47.9,
-   "avg": 253.2,
+   "pct": 55.1,
+   "avg": 253,
    "min": 250,
    "max": 257,
-   "team": "Detroit Lions",
-   "teamPct": 28.8
+   "team": "Miami Dolphins",
+   "teamPct": 17.2
   }
  },
  {
@@ -6971,12 +7003,12 @@
   "weight": "318",
   "year": "Senior",
   "adp": {
-   "pct": 26.9,
-   "avg": 254,
+   "pct": 30.2,
+   "avg": 253.8,
    "min": 251,
    "max": 257,
-   "team": "Chicago Bears",
-   "teamPct": 19.7
+   "team": "Kansas City Chiefs",
+   "teamPct": 18.9
   }
  },
  {
@@ -6999,12 +7031,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 45.4,
-   "avg": 254.7,
+   "pct": 47,
+   "avg": 254.6,
    "min": 252,
    "max": 257,
-   "team": "New England Patriots",
-   "teamPct": 21.4
+   "team": "Miami Dolphins",
+   "teamPct": 18.9
   }
  },
  {
@@ -7016,12 +7048,12 @@
   "weight": "200",
   "year": "Senior",
   "adp": {
-   "pct": 16.7,
-   "avg": 255,
+   "pct": 18.2,
+   "avg": 254.9,
    "min": 253,
    "max": 257,
    "team": "Arizona Cardinals",
-   "teamPct": 27.5
+   "teamPct": 23.6
   }
  },
  {
@@ -7049,12 +7081,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 21.8,
-   "avg": 255.2,
+   "pct": 17.3,
+   "avg": 255,
    "min": 254,
    "max": 257,
    "team": "Detroit Lions",
-   "teamPct": 50.5
+   "teamPct": 55.5
   }
  },
  {
@@ -7066,12 +7098,12 @@
   "weight": "200",
   "year": "RS Senior",
   "adp": {
-   "pct": 13.6,
-   "avg": 255.7,
+   "pct": 12.7,
+   "avg": 255.8,
    "min": 255,
    "max": 257,
    "team": "Miami Dolphins",
-   "teamPct": 52.2
+   "teamPct": 49.6
   }
  },
  {
@@ -7099,12 +7131,12 @@
    "note": "so far"
   },
   "adp": {
-   "pct": 10.4,
+   "pct": 8.6,
    "avg": 256.3,
    "min": 256,
    "max": 257,
    "team": "Kansas City Chiefs",
-   "teamPct": 72.1
+   "teamPct": 66.3
   }
  },
  {
@@ -7116,7 +7148,7 @@
   "weight": "301",
   "year": "Senior",
   "adp": {
-   "pct": 3.3,
+   "pct": 2.2,
    "avg": 257,
    "min": 257,
    "max": 257,

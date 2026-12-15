@@ -1,17 +1,15 @@
-# 2027 draft order after Week 13 (Dec 7, 2026, incl. MNF SEA 36-10 DAL). Records from nflverse final scores, match NFL.com (entering Week 14). Ties broken by full-schedule strength of schedule (same convention as last week), which matches NFL Draft Buzz for the 4-8 group; NFL.com uses opponents played so far and lists BAL NYJ PHI TB there. Playoff teams (if the season ended today) go after non-playoff teams, in the order NFL.com and NFL Draft Buzz list them.
-LAC MIA
-TEN
-IND NO ATL
-ARI
-BAL TB PHI NYJ
-DAL
-HOU LV
+# 2027 draft order after Week 14 (Dec 14, 2026, incl. MNF JAX 27-9 PIT). Records from nflverse final scores, match NFL.com and CBS Sports (entering Week 15). Ties broken by full-schedule strength of schedule (same convention as before), which matches CBS Sports and Athlon exactly for picks 1-32; NFL.com uses opponents played so far and lists LAC before TEN, BAL IND PHI NYJ ARI and DAL HOU LV TB. GB and LAR are tied on full SOS (120/221); CBS, Athlon and NFL.com all list GB first. Playoff teams (if the season ended today) go after non-playoff teams, in the order CBS Sports and Athlon list them.
+MIA
+TEN LAC
+NO ATL
+IND BAL PHI NYJ ARI
+HOU DAL TB LV
 WAS
-CLE LAR SEA
+GB LAR NE
 CAR
-GB NE
 NYG
-CIN PIT JAX
-KC DET MIN DEN
-BUF CHI
+CLE PIT SEA
+KC CIN JAX
+DET MIN DEN
+CHI BUF
 SF
