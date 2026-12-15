@@ -46,7 +46,6 @@ NEWS_CSS = """
 .kick.red { color: #FF6B5B; } .kick.red i { background: #FF3B30; box-shadow: 0 0 0 6px rgba(255,59,48,.22); }
 @media (max-width: 1100px) {          /* the phone-video version: centred in its panel */
   .wrap.news { justify-content: center; }
-  .news .foot { margin-top: 56px !important; }
   .news h1 { font-size: 92px !important; margin-top: 0 !important; line-height: .96 !important; }
   .news .dek { font-size: 29px !important; }
   .news .src { font-size: 21px; }

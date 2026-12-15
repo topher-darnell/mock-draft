@@ -541,14 +541,15 @@ SECS = 5.0                                                                 # per
 
 # The Short is drawn for a phone screen, not shrunk from the X picture. Phones are taller than 9:16, so TikTok,
 # Reels and Shorts fill the height and cut ~120 px off each side; their buttons sit on the right and the account name
-# at the bottom. So the slide lives in a centred panel (x 110-850, y 400-1500) with big text, only the columns and rows
+# at the bottom. So the slide lives in a panel centred in the frame (x 170-910, y 400-1500) with big text, only the columns and rows
 # that fit, and the rows slide in one by one.
 VW, VH = 740, 1100
-VX, VY = 110, 400
+VX, VY = (1080 - 740) // 2, 400            # centred in the frame
 VERT_CSS = """
 body { width: 740px !important; height: 1100px !important; background: transparent !important; }
 body::before, body::after { display: none !important; }
-.wrap { padding: 34px 30px 26px !important; }
+.wrap { padding: 34px 30px 26px !important; justify-content: center !important; }
+.foot { margin-top: 40px !important; }
 .kick { font-size: 19px !important; }
 h1 { font-size: 74px !important; line-height: .98 !important; margin: 10px 0 10px !important; }
 .dek { font-size: 23px !important; line-height: 1.32 !important; }
