@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "35";
+  const V = "36";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -99,7 +99,7 @@
         ["“Is this the house of Head Coach Dale Robinson?”, said Coach Janklin.", "text"],
         ["“Yes sir,” said Dale.", "text"],
         ["“This is Coach Janklin of Vir…”", "text"],
-        ["“I know damn well who you are coach.” Dale interrupted.", "text"],
+        ["“I know very well who you are coach.” Dale interrupted.", "text"],
         ["“Sorry for the surprise show, but I would like to invite Tyrese and Thomas to try out for the Virginia Tech football team after their senior year of school of course.”", "text"],
         ["“I will also be hosting a workout this weekend. I will leave my card with you.”", "text"],
         ["Coach Janklin hands Dale his card and details for both Tyrese and Thomas.", "text"],
