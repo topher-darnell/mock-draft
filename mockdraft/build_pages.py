@@ -3833,8 +3833,8 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "7"
-COLLEGE_V = "36"
-STORY_V = "40"
+COLLEGE_V = "37"
+STORY_V = "41"
 
 
 def my_gm_page():
