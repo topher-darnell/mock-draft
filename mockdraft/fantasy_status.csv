@@ -131,7 +131,7 @@ week,name,team,roster,report,injury,final,number
 14,Salvon Ahmed,CHI,ACT,,,1,36
 14,Juwan Johnson,NO,ACT,,,1,83
 14,Rico Dowdle,PIT,ACT,Questionable,Concussion,1,13
-14,J.K. Dobbins,JAX,ACT,,,1,27
+14,J.K. Dobbins,JAX,ACT,,,1,17
 14,Nick Westbrook-Ikhine,IND,DEV,,,1,12
 14,Reggie Gilliam,NE,ACT,,Knee,1,44
 14,Jonathan Taylor,IND,ACT,,,1,28
@@ -176,7 +176,7 @@ week,name,team,roster,report,injury,final,number
 14,Brock Wright,DET,ACT,,,1,89
 14,Brandon Smith,PIT,DEV,,,1,87
 14,Feleipe Franks,CAR,ACT,Questionable,Wrist,1,81
-14,Austin Trammell,JAX,DEV,,,1,81
+14,Austin Trammell,JAX,ACT,,,1,81
 14,Kene Nwangwu,NYJ,ACT,,,1,3
 14,Tutu Atwell,LAR,ACT,,Illness,1,8
 14,Ben Skowronek,PIT,RES,,,1,15
@@ -326,9 +326,9 @@ week,name,team,roster,report,injury,final,number
 14,Aidan O'Connell,LV,ACT,,,1,12
 14,Josh Whyle,GB,RES,,,1,81
 14,Chase Brown,CIN,ACT,,,,30
-14,Parker Washington,JAX,ACT,Out,Shoulder,1,11
+14,Parker Washington,JAX,INA,Out,Shoulder,1,11
 14,Kayshon Boutte,HOU,INA,Out,Hip,1,14
-14,Chris Rodriguez Jr.,JAX,ACT,,,1,24
+14,Chris Rodriguez Jr.,JAX,INA,,,1,24
 14,Scott Matlock,LAC,ACT,,,1,44
 14,Xavier Hutchinson,HOU,ACT,,,1,19
 14,Andrei Iosivas,CIN,ACT,,,,80
@@ -685,7 +685,7 @@ week,name,team,roster,report,injury,final,number
 14,Barion Brown,NO,INA,Out,Knee,1,19
 14,Josh Cameron,JAX,ACT,,,1,19
 14,Demond Claiborne,MIN,RES,,,1,21
-14,C.J. Williams,JAX,ACT,,,1,18
+14,C.J. Williams,JAX,INA,,,1,18
 14,Jack Endries,CIN,ACT,,,,84
 14,Athan Kaliakmanis,WAS,INA,,,1,16
 14,Behren Morton,NE,ACT,,,1,15
@@ -739,7 +739,7 @@ week,name,team,roster,report,injury,final,number
 13,Harrison Wallace III,ARI,ACT,,,,83
 14,Evan Svoboda,NO,DEV,,,1,49
 14,Eli Raridon,NE,ACT,,,1,82
-14,Kaden Wetjen,PIT,ACT,,,1,10
+14,Kaden Wetjen,PIT,INA,,,1,10
 14,Riley Nowakowski,PIT,ACT,,,1,37
 14,CJ Daniels,LAR,ACT,,,1,6
 14,Matthew Caldwell,LAR,RES,,,1,16
@@ -755,7 +755,7 @@ week,name,team,roster,report,injury,final,number
 14,Marlin Klein,HOU,ACT,,,1,83
 14,Eli Stowers,PHI,ACT,,,1,87
 14,Germie Bernard,PIT,ACT,,,1,17
-14,Eli Heidenreich,PIT,ACT,,,1,29
+14,Eli Heidenreich,PIT,INA,,,1,29
 14,Jonah Coleman,DEN,ACT,,,1,20
 14,Nate Boerkircher,JAX,ACT,,,1,87
 14,Max Klare,LAR,ACT,,,1,86
@@ -770,7 +770,7 @@ week,name,team,roster,report,injury,final,number
 14,Sam Roush,CHI,ACT,,,1,87
 13,Carson Beck,ARI,INA,,,,19
 14,Fernando Mendoza,LV,ACT,,,1,15
-14,Drew Allar,PIT,ACT,,,1,16
+14,Drew Allar,PIT,INA,,,1,16
 14,Ty Simpson,LAR,INA,,,1,15
 14,Seydou Traore,MIA,RES,,,1,83
 14,Grant Finley,NYG,DEV,,,1,47
