@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const V = "38";
+  const V = "39";
 
   // ---------- the story ----------
   // each slide: [caption, effect]. effect: "" (slow drift), "hold" (no caption, linger), "cut" (hard cut, flash and shake)
@@ -488,17 +488,20 @@
     { key: "tyrese", name: "Tyrese Omah", pos: "RB", arch: "elusive", num: "25", label: "Elusive back", behind: 10,
       ht: [63, 69], wt: [100, 195], avatar: `story/tyrese.webp?v=${V}`, head: `story/tyrese-head.webp?v=${V}`,
       avatar2: `story/tyrese2.webp?v=${V}`, head2: `story/tyrese2-head.webp?v=${V}`,   // his look from freshman season on (Pohama jersey)
+      avatar3: `story/tyrese3.webp?v=${V}`, head3: `story/tyrese3-head.webp?v=${V}`,   // and from senior year on
       blurb: "Small, quiet and fast. His dad Kenny wore 25 for Pohama. Elite speed, acceleration and elusiveness. Not much power yet.",
       look: { skin: 2, top: 0, eyes: 0, brows: 0, mouth: 3, beard: 0, glasses: 0, outfit: 4 } },
     { key: "thomas", name: "Thomas Robinson", pos: "QB", arch: "fg", num: "6", label: "Strong-arm field general", behind: 7,
       ht: [71, 76], wt: [130, 225], avatar: `story/thomas.webp?v=${V}`, head: `story/thomas-head.webp?v=${V}`,
       avatar2: `story/thomas2.webp?v=${V}`, head2: `story/thomas2-head.webp?v=${V}`,
+      avatar3: `story/thomas3.webp?v=${V}`, head3: `story/thomas3-head.webp?v=${V}`,
       blurb: "Tall, skinny and calm. Reads defenses like he reads books. Elite arm and football IQ. Doesn't run much.",
       look: { skin: 0, top: 8, eyes: 0, brows: 0, mouth: 0, beard: 0, glasses: 1, outfit: 4 } },
   ];
   const who = (me) => PLAYERS.find((P) => P.key === (me && me.who)) || PLAYERS[0];
   // the pictures for one boy's save: the Pohama jersey look from the start of freshman season
-  const art = (X) => { const P = who(X && X.me); return { avatar: P.avatar2, head: P.head2 }; };
+  const senior = (X) => !!(X && X.phase && (!["hs", "hsoff", "hsdone"].includes(X.phase) || ((X.hs && X.hs.yr) || 1) >= 4));
+  const art = (X) => { const P = who(X && X.me), s = senior(X); return { avatar: s ? P.avatar3 : P.avatar2, head: s ? P.head3 : P.head2 }; };   // senior year on: the older look
   // they grow up: freshman to senior in high school, then filling out in college
   function size(me, C) {
     const P = who(me), hs = C.hs && ["hs", "hsoff", "hsdone"].includes(C.phase);
