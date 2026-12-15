@@ -710,9 +710,9 @@
   const projText = (n) => (n > 224 ? "Undrafted (you could still sign after the draft)" : `Round ${Math.ceil(n / 32)} (around pick ${n})`);
 
   // ---------- handing your player to the pro Career ----------
-  function goPro() {
+  function proFile() {
     const me = C.me;
-    const f = {
+    return {
       name: me.name, pos: me.pos, arch: me.arch, num: me.num, college: NAME(me.school), story: false, look: me.look,
       rating: clamp(Math.round(58 + (me.rating - 60) * 0.36), 60, 73),
       stock: clamp(Math.round(stockBonus() / 2), 0, 6),
@@ -721,14 +721,23 @@
       legend: me.awards.some((x) => x.a === "Heisman Trophy") ? "Heisman winner" : me.awards.some((x) => x.a === "National champion") ? "National champion" : "",
       fam: (C.legacy && C.legacy.fam) || [], colHi: collegeHi(me),
     };
+  }
+  function goPro() {
+    const me = C.me, f = proFile();
+    let hand = f;
     if (STORY) {                                       // Story Mode: never the same draft pick as the other boy
       let taken = {}; try { taken = JSON.parse(localStorage.getItem("bhg-story-picks") || "{}"); } catch (e) { /* ignore */ }
       const run = (C.story && C.story.run) || (duo() && duo().story && duo().story.run) || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       C.story = Object.assign(C.story || {}, { run }); if (duo()) duo().story = Object.assign(duo().story || {}, { run });   // one NFL league per story
       f.storyRun = run;
       f.storyKey = me.who; f.avoid = Object.keys(taken).filter((k) => k !== me.who).map((k) => taken[k]).filter(Boolean);
+      const o = duo();
+      if (o && o.phase === "done") {                  // both boys declared together: both go pro, same draft, same league
+        swapDuo(); const g = proFile(); g.storyRun = run; g.storyKey = C.me.who; g.avoid = []; C.phase = "pro"; swapDuo();
+        hand = [f, g];
+      }
     }
-    try { localStorage.setItem(HANDOFF, JSON.stringify(f)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(HANDOFF, JSON.stringify(hand)); } catch (e) { /* ignore */ }
     C.phase = "pro"; saveAll();
     location.href = "career.html?from=college";
   }
@@ -740,6 +749,7 @@
   // Story Mode follows two boys on the same team. C is the one you're playing as; C.duo.other is the other one.
   const duo = () => (STORY && C && C.duo && C.duo.other) || null;
   function swapDuo() { const o = C.duo.other; delete C.duo; o.duo = { other: C }; C = o; }
+  const pairOff = () => { const o = duo(); return o && o.me.school != null && o.phase === "off" && o.year === C.year ? o : null; };
   let FORCE = null, LASTRES = null, POQ = null;
   function poNext(x) {                               // playoff opponents: the same for both boys
     if (!POQ) return x;
@@ -1500,7 +1510,13 @@
   }
   function offseason() {
     const me = C.me, last = me.seasons[me.seasons.length - 1], n = projPick();
-    const canDeclare = me.seasons.length >= 3, mustDeclare = me.yr >= 4 && !last.rs, nextYr = last.rs ? me.yr : me.yr + 1;
+    let canDeclare = me.seasons.length >= 3, mustDeclare = me.yr >= 4 && !last.rs;
+    const nextYr = last.rs ? me.yr : me.yr + 1, o = pairOff();
+    if (o) {                                           // Story Mode: the boys declare for the same draft
+      const ol = o.me.seasons[o.me.seasons.length - 1];
+      mustDeclare = mustDeclare || (o.me.yr >= 4 && !(ol && ol.rs));
+      canDeclare = (canDeclare && o.me.seasons.length >= 3) || mustDeclare;
+    }
     return `<div class="cr-card"><p class="cr-eye">${last.y} SEASON · ${last.rs ? "REDSHIRT YEAR" : `${YR[last.yr].toUpperCase()} YEAR`}</p><b>${last.w}-${last.l} · ${esc(last.result)}</b>
         <p class="cr-line">${esc(seasonText(last.line))}${last.rs ? " (redshirt: you didn't play)" : last.st ? "" : " (mostly a backup)"}</p>
         ${last.heis === "finalist" ? `<p class="in-note">🎟 Heisman finalist! You were in New York, but someone else took it home.</p>` : ""}
@@ -1510,7 +1526,7 @@
       <div class="cr-card"><p class="cr-eye">NFL DRAFT PROJECTION</p><b>${projText(n)}</b><p class="in-note">Raise it with a higher overall and more awards.</p></div>
       <button class="cr-upb" data-tab="player">💰 You have ${money(me.cash || 0)} in NIL money. Spend it in the Player tab →</button>
       <div class="cc-offbtns">
-      ${canDeclare ? `<button class="cr-menub" data-act="declare">🎓 Declare for the ${last.y + 1} NFL Draft</button>` : ""}
+      ${canDeclare ? `<button class="cr-menub" data-act="declare">🎓 ${o ? "Declare together for" : "Declare for"} the ${last.y + 1} NFL Draft</button>${o ? `<p class="in-note">${esc(me.name.split(" ")[0])} and ${esc(o.me.name.split(" ")[0])} enter the same draft.${mustDeclare ? " One of them is out of college eligibility, so both go now." : ""}</p>` : ""}` : ""}
       ${mustDeclare ? "" : `<button class="${canDeclare ? "cr-menub alt" : "cr-menub"}" data-act="return">${canDeclare ? "Come back for another year" : `Start your ${(me.rsUsed ? "redshirt " : "") + YR[nextYr].toLowerCase()} season →`}</button>`}
       ${mustDeclare ? "" : `<button class="cr-menub alt" data-act="portal">🔁 Enter the transfer portal</button>`}</div>`;
   }
@@ -1521,7 +1537,7 @@
         <p class="cr-line">${esc(seasonText(me.car))}</p></div>
       <div class="cr-card"><p class="cr-eye">NFL DRAFT PROJECTION</p><b>${projText(projPick())}</b></div>
       ${chCard()}
-      <button class="cr-menub" data-act="pro">🏈 Go pro: start your NFL career</button>
+      <button class="cr-menub" data-act="pro">🏈 ${STORY && duo() && duo().phase === "done" ? "Go pro: start both NFL careers" : "Go pro: start your NFL career"}</button>
       <p class="in-note">Your player goes to the combine and the draft in the pro Career with his look, name, ${me.pos2 ? `main position (${esc(me.pos)}), ` : "position, "}style, school and college resume.</p>
       <p class="in-note">When his NFL career ends, you can start his son's career (Legacy mode).</p>`;
   }
@@ -1815,7 +1831,14 @@
       C.phase = "portal"; saveAll(); return draw(true);
     }
     if (act === "stay") { delete C.offers; if (!lastRS()) C.me.yr++; C.year++; newSeason(); C.last = null; saveAll(); return draw(true); }
-    if (act === "declare") { chCheckDeclare(); C.phase = "done"; saveAll(); return draw(true); }
+    if (act === "declare") {
+      const o = duo();
+      if (STORY && o && o.me.school != null && o.phase !== "done" && o.phase !== "pro") {   // Story Mode: both boys declare together
+        if (o.phase !== "off" || o.year !== C.year) { C.flash = `Finish ${o.me.name.split(" ")[0]}'s season first.`; return draw(); }
+        chCheckDeclare(); C.phase = "done"; swapDuo(); chCheckDeclare(); C.phase = "done"; swapDuo();
+      } else { chCheckDeclare(); C.phase = "done"; }
+      saveAll(); return draw(true);
+    }
     if (act === "legacy") return startLegacy();
     if (act === "pro") return goPro();
   });
@@ -1824,6 +1847,7 @@
   // ---------- start ----------
   C = load();
   if (C) { fixSave(C); if (!C.id || !idx().some((x) => x.id === C.id)) saveAll(); }
+  if (STORY && C && C.phase === "pro" && duo() && duo().phase !== "pro") { swapDuo(); saveAll(); }   // the other boy still has to go pro
   ui = freshUi({ menu: true });
   if (/[?&]cctest\b/.test(location.search)) window.__cc = { get C() { return C; }, draw };
   if (/[?&]legacy\b/.test(location.search) && famLoad(NEXT)) newCareer();      // a son from the pro Career

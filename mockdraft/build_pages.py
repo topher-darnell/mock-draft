@@ -37,7 +37,7 @@ DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "6", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "83"
+CAREER_V = "84"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "56"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
@@ -3833,7 +3833,7 @@ def sitemap(paths):
 # ---------- My GM (xp.js on every page) ----------
 XP_V = "3"
 PROCESS_V = "7"
-COLLEGE_V = "39"
+COLLEGE_V = "40"
 STORY_V = "42"
 
 

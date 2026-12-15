@@ -5360,3 +5360,7 @@ body.st-open .st-music { display: none; }
 
 /* the iPhone app and home-screen app: the bottom bar already has Draft, so no Start draft button up top */
 .in-app .header-cta { display: none !important; }
+
+/* Story Mode NFL: switch between Tyrese and Thomas */
+.cr-pair { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(242,169,59,.45); background: rgba(242,169,59,.1); color: #F2A93B; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; text-align: left; }
+.cr-pair small { color: var(--muted); font-weight: 700; font-size: 12.5px; }

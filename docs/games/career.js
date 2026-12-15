@@ -149,7 +149,13 @@
   function summary() {
     const m = S.me || {};
     return { id: S.id, name: m.name || "Your player", pos: m.pos || "", team: m.team || "", age: m.age || 0, year: S.year || 0, rating: m.rating || 0,
-      phase: S.phase, legP: S.legP || 0, legN: LEG_N, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now() };
+      phase: S.phase, legP: S.legP || 0, legN: LEG_N, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now(), run: S.storyRun || "" };
+  }
+  // Story Mode: the other boy's NFL career (same story, same league), so you can switch between them
+  function partner() { if (!S || !S.storyRun) return null; return idx().find((x) => x.id !== S.id && x.run === S.storyRun) || null; }
+  function pairBar() {
+    const p = partner(); if (!p) return "";
+    return `<button class="cr-pair" data-load="${esc(p.id)}">🔁 Switch to ${esc(p.name.split(" ")[0])}<small>${esc(p.team ? `${short(p.team)} · ${p.year}` : "Getting ready for the draft")}</small></button>`;
   }
   function save() {
     if (!S) return;
@@ -1144,12 +1150,13 @@
     while (S.avoid && S.avoid.includes(n)) n++;      // Story Mode: never the same pick as the other boy
     const undrafted = n > 257;
     const need = TEAMS.map((t) => [t, (atSlot(t)[D.slots[m.pos] - 1] || { r: 60 }).r + rnd(0, 6)]).sort((a, b) => a[1] - b[1]);
+    const needy = need.slice(0, 8).map((x) => x[0]);   // the 8 teams weakest at his position
     let team = need[ri(0, 5)][0];
     const order = draftOrder();
     let trade = null;
-    if (!undrafted) {                         // the team that holds the pick takes you, unless a team that needs you trades up
+    if (!undrafted) {                         // the team that holds the pick takes you only if it needs your position; if not, a team that does trades up
       const holder = order[n - 1];
-      if (holder && holder !== team && Math.random() < 0.65) team = holder;
+      if (holder && needy.includes(holder)) team = holder;
       else if (holder && holder !== team) trade = { to: team, from: holder };
       order[n - 1] = team;
     }
@@ -1168,7 +1175,7 @@
       R.team = pick(TEAMS.filter((t) => t !== team)); R.draft = { year: S.year, round: Math.ceil(rn / 32), pick: rn };
       R.rating = clamp(Math.round(80 - (rn - 1) / 257 * 8), 72, 80);
     }
-    S.dn = makeDraftNight(n, undrafted, order, trade, need.slice(0, 8).map((x) => x[0]));
+    S.dn = makeDraftNight(n, undrafted, order, trade, needy); S.dn.needy = needy;
     S.phase = "draft";
     save(); render(true);
   }
@@ -2432,13 +2439,13 @@
     if (ui.load) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${careersView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
-    if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
+    if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${pairBar()}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); if (toTop) top(toTop); dnSchedule(); return; }
     const y = window.scrollY;
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
     app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside>
-      <div class="cr-main">${header()}<div class="fh-body">${body}</div></div></div>${dock()}${reveal()}`;
+      <div class="cr-main">${header()}<div class="fh-body">${pairBar()}${body}</div></div></div>${dock()}${reveal()}`;
     document.body.classList.toggle("cr-docked", !!app.querySelector(".cr-dock"));
     if (ui.msg && app.querySelector(".cr-reveal")) ui.revealMsg = ui.msg;
     else if (ui.msg) toast(`<p class="fh-msg">${esc(ui.msg)}</p>`);
@@ -2619,10 +2626,15 @@
     if (/[?&]from=college\b/.test(location.search)) { try { hand = JSON.parse(localStorage.getItem("bhg-college-to-pro") || "null"); } catch (e) { hand = null; } }
     if (hand) {
       ui.menu = false; ui.choose = false;
-      (S ? shelve() : Promise.resolve(true)).then((ok) => {
-        if (!ok || idx().length >= MAX_CAREERS) { S = null; ui.load = true; ui.msg = `You have ${MAX_CAREERS} careers saved. Delete one, then reload this page to take your college player pro.`; render(true); return; }
+      const list = Array.isArray(hand) ? hand : [hand];     // Story Mode sends both boys at once
+      (S ? shelve() : Promise.resolve(true)).then(async (ok) => {
+        if (!ok || idx().length + list.length > MAX_CAREERS) { S = null; ui.load = true; ui.msg = `You have ${MAX_CAREERS} careers saved. Delete ${list.length > 1 ? "two" : "one"}, then reload this page to take your college ${list.length > 1 ? "players" : "player"} pro.`; render(true); return; }
         try { localStorage.removeItem("bhg-college-to-pro"); } catch (e) { /* ignore */ }
-        if (!hand.look) hand.look = randLook(); create(hand);
+        for (let i = list.length - 1; i >= 0; i--) {     // the second boy is made first and put on the shelf; you start as the first
+          const h = list[i]; if (!h.look) h.look = randLook(); create(h);
+          if (i > 0 && !(await shelve())) return;
+        }
+        if (list.length > 1) { ui.msg = `${list[0].name.split(" ")[0]} and ${list[1].name.split(" ")[0]} are both headed to the draft. Use Switch to play either one.`; render(true); }
       });
       loadArt();
       return;
