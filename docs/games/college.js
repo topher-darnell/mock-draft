@@ -720,6 +720,7 @@
       colLine: seasonText(me.car), colRec: me.seasons.reduce((a, x) => [a[0] + x.w, a[1] + x.l], [0, 0]),
       legend: me.awards.some((x) => x.a === "Heisman Trophy") ? "Heisman winner" : me.awards.some((x) => x.a === "National champion") ? "National champion" : "",
       fam: (C.legacy && C.legacy.fam) || [], colHi: collegeHi(me),
+      year: STORY && me.seasons.length ? me.seasons[me.seasons.length - 1].y + 1 : 0,   // Story Mode: the draft right after his last college season
     };
   }
   function goPro() {

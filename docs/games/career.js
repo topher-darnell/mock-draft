@@ -138,6 +138,16 @@
 
   let D = null;      // franchise-data.json
   let S = null;      // the save
+  // Story Mode: Tyrese and Thomas share ONE save, like in college. S is the boy on screen; S.duo.other is the other one.
+  let QUIET = false;                                  // while the other boy's week is played in the background: no saving or drawing
+  const duo = () => (S && S.duo && S.duo.other) || null;
+  function swapDuo() { const o = S.duo.other; delete S.duo; o.id = S.id; o.duo = { other: S }; S = o; }
+  function withOther(fn) {
+    if (!duo()) return undefined;
+    const u = ui, q = QUIET; ui = Object.assign({}, u); QUIET = true; swapDuo();
+    try { return fn(); } finally { swapDuo(); QUIET = q; ui = u; }
+  }
+  const first = (X) => X.me.name.split(" ")[0];
   // open on "College or Pro?" (career.html?pro skips it; college.html sends players here with ?from=college)
   let ui = { tab: "home", stv: "log", menu: true, choose: !/[?&](pro|from=college)\b/.test(location.search) };
 
@@ -148,17 +158,75 @@
   function setIdx(l) { try { localStorage.setItem(IDX, JSON.stringify(l)); } catch (e) { /* */ } }
   function summary() {
     const m = S.me || {};
-    return { id: S.id, name: m.name || "Your player", pos: m.pos || "", team: m.team || "", age: m.age || 0, year: S.year || 0, rating: m.rating || 0,
+    return { id: S.id, name: duo() ? `${first(S)} & ${first(duo())}` : (m.name || "Your player"), pos: m.pos || "", team: m.team || "", age: m.age || 0, year: S.year || 0, rating: m.rating || 0,
       phase: S.phase, legP: S.legP || 0, legN: LEG_N, hof: S.hof || "", seasons: (m.seasons || []).length, t: Date.now(), run: S.storyRun || "" };
   }
-  // Story Mode: the other boy's NFL career (same story, same league), so you can switch between them
-  function partner() { if (!S || !S.storyRun) return null; return idx().find((x) => x.id !== S.id && x.run === S.storyRun) || null; }
-  function pairBar() {
-    const p = partner(); if (!p) return "";
-    return `<button class="cr-pair" data-load="${esc(p.id)}">🔁 Switch to ${esc(p.name.split(" ")[0])}<small>${esc(p.team ? `${short(p.team)} · ${p.year}` : "Getting ready for the draft")}</small></button>`;
+  // the two boys side by side, like college: tap the other one to see his career
+  function duoSwitch() {
+    const o = duo(); if (!o || !o.me) return "";
+    const a = storyPic(true), b = withOther(() => storyPic(true));
+    return `<div class="st-switch cr-switch" role="group" aria-label="Who you're looking at">
+      <span class="on">${a ? `<img src="${a}" alt="" width="28" height="28">` : ""}${esc(first(S))} <b>${S.me.rating}</b></span>
+      <button data-swap>${b ? `<img src="${b}" alt="" width="28" height="28">` : ""}${esc(first(o))} <b>${o.me.rating}</b></button></div>`;
+  }
+  // what the other boy needs before the two can play on together ("" when they're in step)
+  const STAGE = { combine: 0, draft: 1, season: 2, playoffs: 3, offseason: 4 };
+  function pairNeed() {
+    const o = duo(); if (!o || !o.me || o.phase === "retired" || S.phase === "retired") return "";
+    const F = first(o);
+    if (o.phase === "combine" || o.phase === "draft") return `${F} still has to be drafted`;
+    if (o.year < S.year) return `${F} has to finish his ${o.year} season`;
+    if (o.year > S.year) return "";
+    if (STAGE[o.phase] < STAGE[S.phase]) return o.phase === "playoffs" ? `${F} is still in the playoffs` : `${F} has to finish his season`;
+    if (o.phase === S.phase && o.phase === "season" && o.week < S.week) return `${F} is behind: catch him up to week ${S.week}`;
+    if (o.phase === S.phase && o.phase === "playoffs" && o.po && S.po && o.po.round < S.po.round) return `${F} is behind in the playoffs`;
+    if ((o.phase === "season" || o.phase === "playoffs") && o.phase === S.phase && withOther(() => !!(curStory() || S.ev))) return `${F} needs your call`;
+    return "";
+  }
+  function pairCard() {
+    const n = pairNeed(); if (!n) return "";
+    return `<button class="cr-pair" data-swap><span>👥 ${esc(n)}</span><small>Go to ${esc(first(duo()))} →</small></button>`;
+  }
+  // play the other boy's same week (same league, same scores) right after yours
+  function duoWeek(wk) {
+    const o = duo();
+    if (!o || o.phase !== "season" || o.year !== S.year || o.week !== wk || withOther(() => !!(curStory() || S.ev))) return;
+    withOther(() => { payWeek(); playWeek("none"); });
+    ui.duoLast = o.last ? Object.assign({ who: first(o), pos: o.me.pos, team: o.me.team }, o.last) : null;
+  }
+  function duoRound(round) {
+    const o = duo();
+    if (!o || o.phase !== "playoffs" || o.year !== S.year || !o.po || o.po.round !== round || withOther(() => !!curStory())) return;
+    withOther(() => playPlayoffRound("none"));
+    ui.duoLast = o.last && o.last.po ? Object.assign({ who: first(o), pos: o.me.pos, team: o.me.team }, o.last) : null;
+  }
+  // older saves (separate careers for the two boys, or one boy who went pro later): put them in one save
+  const MATE = { tyrese: "Thomas Robinson", thomas: "Tyrese Omah" };
+  async function mergePair() {
+    if (!S || !S.storyKey || duo()) return false;
+    const mate = idx().find((x) => x.id !== S.id && ((S.storyRun && x.run === S.storyRun) || (!x.run && x.name === MATE[S.storyKey])));
+    if (!mate) return false;
+    let o = null;
+    try { o = JSON.parse((await window.BHGSaves.get(SLOT(mate.id))) || "null"); } catch (e) { o = null; }
+    if (!o || o.duo || !o.storyKey || o.storyKey === S.storyKey) return false;
+    await window.BHGSaves.del(SLOT(mate.id)); setIdx(idx().filter((x) => x.id !== mate.id));
+    S.storyRun = o.storyRun = S.storyRun || o.storyRun || Date.now().toString(36);
+    const pre = (X) => X.phase === "combine" || X.phase === "draft";
+    if (pre(S) && pre(o)) {                               // neither has played a game: a fresh joint draft in the right year
+      let yr = S.year;
+      try { const c = JSON.parse(localStorage.getItem("bhg-story-save") || "null"), X = c && c.me && c.me.seasons.length ? c : null; if (X) yr = X.me.seasons[X.me.seasons.length - 1].y + 1; } catch (e) { /* ignore */ }
+      for (const X of [S, o]) { X.phase = "combine"; X.dn = null; X.me.team = null; X.me.draft = null; X.combineNote = ""; }
+      if (yr > S.year) { const keep = S; S.year = yr; for (let i = 0; i < Math.min(12, yr - D.season); i++) ageLeague(); S = keep; }
+      o.year = S.year; o.R = JSON.parse(JSON.stringify(S.R));
+      const L = led(); if (L) { L.picks = {}; LEDDIRTY = true; }
+      try { localStorage.removeItem("bhg-story-picks"); } catch (e) { /* ignore */ }
+    } else if (pre(S) && !pre(o)) { S.year = o.year; S.R = JSON.parse(JSON.stringify(o.R)); }
+    else if (pre(o) && !pre(S)) { o.year = S.year; o.R = JSON.parse(JSON.stringify(S.R)); }
+    delete o.id; S.duo = { other: o };
+    save(); return true;
   }
   function save() {
-    if (!S) return;
+    if (!S || QUIET) return;
     if (!S.id) S.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode or full */ }
     const l = idx().filter((x) => x.id !== S.id); l.unshift(summary()); setIdx(l);
@@ -1047,7 +1115,8 @@
     if (weak.length) ui.msg = `Your front office went all in around you: upgrades at ${[...new Set(weak.map((p) => p.s))].join(", ")}.`;
   }
   function nextSeason() {
-    const m = S.me;
+    const m = S.me, o = duo();
+    if (o && o.phase !== "retired" && o.year === S.year && (o.phase === "season" || o.phase === "playoffs")) { ui.msg = `Finish ${first(o)}'s season first. Tap him at the top.`; render(); return; }
     if (m.age >= maxAge(m)) { retire(); ui.msg = `At ${m.age}, your body says it's time. That's a career.`; render(true); return; }
     m.age++; m.yearsPro++;
     m.inj = 0; m.injWhy = "";                         // a new season: you're healthy again
@@ -1128,6 +1197,7 @@
     if (f.rating) S.me.rating = f.rating;                       // came up through College Career
     if (f.stock) S.stock = f.stock;
     if (f.storyKey) { S.storyKey = f.storyKey; S.avoid = f.avoid || []; S.storyRun = f.storyRun || null; }   // Story Mode: the other boy's draft pick is off limits
+    if (f.year && f.year > S.year) { S.year = f.year; for (let i = 0; i < Math.min(12, f.year - D.season); i++) ageLeague(); }   // Story Mode: the draft is the year after his last college season
     if (f.colAwards) S.me.colAwards = f.colAwards;
     if (f.fam && f.fam.length) S.me.fam = f.fam;
     if (f.colLine) S.me.colLine = f.colLine;
@@ -1175,9 +1245,26 @@
       R.team = pick(TEAMS.filter((t) => t !== team)); R.draft = { year: S.year, round: Math.ceil(rn / 32), pick: rn };
       R.rating = clamp(Math.round(80 - (rn - 1) / 257 * 8), 72, 80);
     }
-    S.dn = makeDraftNight(n, undrafted, order, trade, needy); S.dn.needy = needy;
+    S.dn = makeDraftNight(n, undrafted, order, trade, needy); S.dn.needy = needy; S.dn.trade = trade;
     S.phase = "draft";
     save(); render(true);
+  }
+
+  // Story Mode: after one boy's combine, the other's; when both are done, one draft night for the two of them
+  function afterCombine() {
+    const o = duo(); if (!o) return;
+    if (o.phase === "combine") { swapDuo(); ui.msg = `Now ${first(S)}'s combine.`; save(); render(true); return; }
+    if (o.phase === "draft" && S.phase === "draft" && o.dn && S.dn && !S.dn.joint) { jointDraft(); save(); render(true); }
+  }
+  function jointDraft() {
+    if (duo().dn.n && (!S.dn.n || duo().dn.n < S.dn.n)) swapDuo();      // the boy picked first: draft night is on his screen
+    const A = S, B = duo(), order = draftOrder();
+    if (A.dn.n) order[A.dn.n - 1] = A.me.team;
+    if (B.dn.n) order[B.dn.n - 1] = B.me.team;
+    const keep = A.dn;
+    A.dn = makeDraftNight(A.dn.n || 0, !A.dn.n, order, keep.trade, keep.needy || [], { n: B.dn.n, name: B.me.name, pos: B.me.pos, college: B.me.college });
+    A.dn.needy = keep.needy; A.dn.joint = 1; A.dn.proj = keep.proj; A.dn.udfa = keep.udfa || A.dn.udfa;
+    B.dn = Object.assign({}, B.dn, { picks: A.dn.picks, stage: "wait", i: 0, joint: 1, seen: {}, ev: null });
   }
 
   // ---------- draft night: the real big board and draft order (../data), your pick, the phone call, the podium ----------
@@ -1198,12 +1285,14 @@
     return out;
   }
   const roundOf = (k) => (k <= 32 ? 1 : k <= 64 ? 2 : k <= 100 ? 3 : k <= 138 ? 4 : k <= 176 ? 5 : k <= 220 ? 6 : 7);
-  function makeDraftNight(n, undrafted, order, trade, needy) {
-    const m = S.me, R = S.rival, last = undrafted ? 257 : n;
-    const pool = (BOARD || []).filter((x) => x.name !== m.name && (!R || x.name !== R.name)).map((x) => [x.name, x.position, x.college]);
+  function makeDraftNight(n, undrafted, order, trade, needy, also) {
+    const m = S.me, R = S.rival, last = undrafted || (also && !also.n) ? 257 : Math.max(n, (also && also.n) || 0);
+    // Story Mode is years from now: the other prospects are made up, not this year's real board
+    const pool = S.storyKey ? [] : (BOARD || []).filter((x) => x.name !== m.name && (!R || x.name !== R.name)).map((x) => [x.name, x.position, x.college]);
     const picks = [];
     for (let k = 1; k <= last; k++) {
       if (k === n && !undrafted) { picks.push([order[k - 1], m.name, m.pos, m.college, "me"]); continue; }
+      if (also && k === also.n) { picks.push([order[k - 1], also.name, also.pos, also.college, "me"]); continue; }
       if (R && R.draft && R.draft.pick === k) { picks.push([R.team = order[k - 1], R.name, R.pos, R.college, "rival"]); continue; }
       let x;
       if (pool.length) {                       // mostly in board order, with some surprises
@@ -2357,9 +2446,11 @@
         <h2 class="dn-big">Tonight's the night</h2>
         <div class="dn-me">${jersey(120, "neutral")}<div><b>${esc(m.name)}</b><span>${m.pos} · ${esc(m.college)} · ${m.rating} OVR</span>
           <em>${S.combineNote ? esc(S.combineNote) : ""}</em></div></div>
-        <div class="dn-proj"><small>WHERE THE EXPERTS HAVE YOU</small><b>${dn.n || dn.udfa ? projText(dn.proj) : ""}</b></div>
+        ${dn.joint && duo() ? `<div class="dn-me">${withOther(() => jersey(120, "neutral"))}<div><b>${esc(duo().me.name)}</b><span>${duo().me.pos} · ${esc(duo().me.college)} · ${duo().me.rating} OVR</span><em>${duo().combineNote ? esc(duo().combineNote) : ""}</em></div></div>` : ""}
+        <div class="dn-proj"><small>${dn.joint && duo() ? `WHERE THE EXPERTS HAVE ${esc(first(S).toUpperCase())}` : "WHERE THE EXPERTS HAVE YOU"}</small><b>${dn.n || dn.udfa ? projText(dn.proj) : ""}</b></div>
+        ${dn.joint && duo() ? `<div class="dn-proj"><small>WHERE THE EXPERTS HAVE ${esc(first(duo()).toUpperCase())}</small><b>${duo().dn.n || duo().dn.udfa ? projText(duo().dn.proj) : ""}</b></div>` : ""}
         <p class="dn-room">${dn.room === "green" ? "🎟 You got the call: a seat in the <b>green room</b>, with the cameras on you." : "🏠 You're watching at home with family and friends. The phone's on the table."}</p>
-        <div class="dn-board"><small>TOP OF THE BOARD</small><ol>${(BOARD || []).slice(0, 5).map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.name)}</b><i>${esc(x.position)} · ${esc(x.college)}</i></li>`).join("")}</ol></div>
+        <div class="dn-board"><small>TOP OF THE BOARD</small><ol>${(S.storyKey ? dn.picks.filter((p) => p[4] !== "me").slice(0, 5).map((p) => ({ name: p[1], position: p[2], college: p[3] })) : (BOARD || []).slice(0, 5)).map((x, i) => `<li><span>${i + 1}</span><b>${esc(x.name)}</b><i>${esc(x.position)} · ${esc(x.college)}</i></li>`).join("")}</ol></div>
         <button class="fh-go" data-dn="start">Start the draft</button></div>`;
     }
     if (dn.stage === "live" || dn.stage === "break") {
@@ -2399,8 +2490,14 @@
       <p class="dn-sub">${POS[m.pos].name} · ${esc(m.college)}</p>
       <div class="dn-chips">${chip("Team", esc(short(d.team)))}${chip("Rookie deal", `${m.yrs} yrs · ${money(m.sal)}/yr`)}${chip("Overall", m.rating)}</div>
       ${S.combineNote ? `<p class="in-note">${esc(S.combineNote)}</p>` : ""}
+      ${podiumDuo()}
       ${storyOn() && S.rival && S.rival.team ? `<div class="cr-card"><div class="cr-say">${speaker("rival")}<div><b>${esc(S.rival.name)}</b><p>Your rival went pick ${S.rival.draft.pick} to the ${esc(full(S.rival.team))}. ${S.rival.draft.pick < (d.pick || 999) ? "He went before you. Remember that." : "You went first. He won't forget it."}</p></div></div></div>` : ""}
-      <button class="fh-go cr-start" id="cr-rookie">Start your rookie season</button></div>`;
+      ${duo() && duo().phase === "draft" && duo().dn && duo().dn.stage === "wait" ? `<button class="fh-go cr-start" data-dn="next">Keep watching: ${esc(first(duo()))} is still on the board</button>` : `<button class="fh-go cr-start" id="cr-rookie">${duo() && duo().phase === "draft" ? "Start their rookie seasons" : "Start your rookie season"}</button>`}</div>`;
+  }
+  function podiumDuo() {
+    const o = duo(); if (!o || !o.me || !o.me.draft || !o.dn || o.dn.stage === "wait") return "";
+    const d = o.me.draft;
+    return `<div class="cr-card"><p class="cr-eye">${esc(first(o).toUpperCase())}</p><b>${d.round ? `Round ${d.round}, pick ${d.pick} · ${esc(full(d.team))}` : `Undrafted · signed with the ${esc(full(d.team))}`}</b></div>`;
   }
   function oldDraftView() {
     const m = S.me, d = m.draft;
@@ -2433,19 +2530,20 @@
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3800);
   }
   function render(toTop) {
+    if (QUIET) return;
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
     if (ui.choose) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${chooseView()}</div>`; bind(); top(toTop); return; }
     if (ui.menu) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${menuView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (ui.load) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${careersView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (!S) { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${createView()}</div>`; ui.msg = ""; bind(); return; }
     if (S.phase === "college") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${collegeView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
-    if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${pairBar()}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
+    if (S.phase === "combine") { app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${combineView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
     if (S.phase === "draft") { app.innerHTML = `<div class="cr-body">${draftView()}</div>`; bind(); if (toTop) top(toTop); dnSchedule(); return; }
     const y = window.scrollY;
     const body = { home: homeTab, story: storyTab, league: leagueTab, stats: statsTab, team: teamTab, player: playerTab, trophies: trophiesTab }[ui.tab]();
     // the website on a wide screen gets a sidebar (CSS hides it in the app and on phones)
     app.innerHTML = `<div class="cr-desk"><aside class="cr-side">${sidebar()}</aside>
-      <div class="cr-main">${header()}<div class="fh-body">${pairBar()}${body}</div></div></div>${dock()}${reveal()}`;
+      <div class="cr-main">${duoSwitch()}${header()}<div class="fh-body">${pairCard()}${body}</div></div></div>${dock()}${reveal()}`;
     document.body.classList.toggle("cr-docked", !!app.querySelector(".cr-dock"));
     if (ui.msg && app.querySelector(".cr-reveal")) ui.revealMsg = ui.msg;
     else if (ui.msg) toast(`<p class="fh-msg">${esc(ui.msg)}</p>`);
@@ -2459,11 +2557,16 @@
   // the Play button lives in a bar pinned to the bottom of every tab
   function dock() {
     if (!S || !S.me || !["season", "playoffs"].includes(S.phase) || ui.edit) return "";
+    if (pairNeed()) return `<div class="cr-dock"><span><small>${esc(first(duo()).toUpperCase())}</small><b>${esc(pairNeed())}</b></span><button class="fh-go" data-swap>Go →</button></div>`;
     if (curStory() || S.ev) return `<div class="cr-dock"><span><small>DECISION</small><b>Something needs your call</b></span><button class="fh-go" data-tab="home">Open →</button></div>`;
     if (S.phase === "playoffs") return `<div class="cr-dock po"><span><small>PLAYOFFS · #${S.po.seed} SEED</small><b>${ROUNDS[S.po.round]}</b></span><button class="cr-dsim" id="cr-simall" aria-label="Sim the playoffs">⏩ Sim</button><button class="fh-go" data-po="go">Play</button></div>`;
     const g = myGame(S.week), r = S.rec[S.me.team];
     const opp = g ? (g[1] === S.me.team ? g[2] : g[1]) : null;
     return `<div class="cr-dock"><span><small>WEEK ${S.week} · ${r[0]}-${r[1]}</small><b>${g ? `${g[2] === S.me.team ? "vs" : "@"} ${esc(short(opp))}` : "Bye week"}</b></span><button class="cr-dsim" id="cr-simall" aria-label="Sim to the next chapter">⏩ Sim</button><button class="fh-go" data-play="go">${g ? "Play" : "Skip bye"}</button></div>`;
+  }
+  function duoLine() {
+    const d = ui.duoLast; if (!d || d.bye) return "";
+    return `<p class="cr-rvduo"><b>${esc(d.who)}</b> · ${esc(short(d.team))} ${d.won ? "W" : "L"} ${d.us}-${d.them} ${d.home ? "vs" : "@"} ${esc(short(d.opp))}${d.played ? ` · ${esc(lineText(Object.assign({}, d.line), d.pos))}` : d.out ? " · out" : " · didn't play"}</p>`;
   }
   // after you play a game: a full-screen result
   function reveal() {
@@ -2478,6 +2581,7 @@
         <h2 class="cr-rvhead">${head}</h2>
         <div class="cr-rvscore"><b data-rv="${L.us}">0</b><i>–</i><b data-rv="${L.them}">0</b></div>
         <div class="cr-rvme">${jersey(110, L.won ? "happy" : L.out ? "sad" : "mad")}${L.gr ? `<span class="cr-rvgr g${L.gr[0]}">${L.gr}</span>` : ""}</div>
+        ${duoLine()}
         <p class="cr-rvline">${L.out ? "Out injured" : esc(lineText(L.line)) || "Didn't see the field"}</p>
         ${(L.recs || []).map((r) => `<p class="cr-rec">${esc(r)}</p>`).join("")}
         <div class="cr-rvchips">${ui.up ? `<span>⭐ +${ui.up} skill point${ui.up > 1 ? "s" : ""}</span>` : ""}${L.fp ? `<span>${L.fp} fantasy pts</span>` : ""}${hits.map((g) => `<span class="gl">${g.bonus ? "🏅 All 3 goals" : `🎯 ${esc(g.t)}`}</span>`).join("")}</div>
@@ -2521,8 +2625,11 @@
       f.num = String(clamp(parseInt(f.num, 10) || 1, 0, 99));
       create({ name: f.name.trim(), pos: f.pos, arch: f.arch, num: f.num, college: f.college, look: f.look, story: f.story !== false, diff: f.diff || "pro" });
     });
-    on("[data-comb]", (el) => { el.disabled = true; loadDraftData().then(() => combine(el.dataset.comb)); });
+    on("[data-comb]", (el) => { el.disabled = true; loadDraftData().then(() => { combine(el.dataset.comb); afterCombine(); }); });
     on("[data-dn]", (el) => {
+      if (el.dataset.dn === "next" && duo()) {             // Story Mode: keep watching until the other boy's name is called
+        const at = S.dn.n || S.dn.i; swapDuo(); S.dn.stage = "live"; S.dn.i = Math.max(S.dn.i, at); S.dn.ev = null; save(); render(true); return;
+      }
       const dn = S.dn, a = el.dataset.dn;
       if (a === "start" || a === "go") { dn.stage = "live"; dn.ev = null; if (a === "go" && dn.n) dn.i = Math.max(dn.i, dn.n - 9); else if (a === "go") dn.i = Math.max(dn.i, dn.picks.length - 9); }
       if (a === "skip") { dn.stage = "live"; dn.ev = null; dn.i = Math.max(dn.i, (dn.n ? dn.n : dn.picks.length + 1) - 4); }
@@ -2531,7 +2638,11 @@
       save(); render(true);
     });
     on("[data-udfa]", (el) => { const t2 = el.dataset.udfa; S.me.team = t2; S.me.draft.team = t2; S.dn.stage = "podium"; save(); render(true); });
-    if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => { S.me.earned += 0; startSeason(); ui.tab = "home"; save(); render(true); });
+    if (by("cr-rookie")) by("cr-rookie").addEventListener("click", () => {
+      S.me.earned += 0; startSeason();
+      if (duo() && duo().phase === "draft" && duo().dn && duo().dn.stage === "podium") withOther(() => startSeason());   // both rookie seasons start together
+      ui.tab = "home"; save(); render(true);
+    });
     // hub
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
@@ -2556,8 +2667,9 @@
       };
       requestAnimationFrame(tick);
     });
-    on("[data-play]", (el) => { ui.goalHits = []; payWeek(); playWeek(el.dataset.play); ui.reveal = !!(S.last && !S.last.bye); save(); render(); });
-    on("[data-po]", (el) => { ui.goalHits = []; ui.reveal = true; playPlayoffRound("none"); });
+    on("[data-play]", (el) => { if (pairNeed()) return render(); ui.goalHits = []; ui.duoLast = null; const wk = S.week; payWeek(); playWeek(el.dataset.play); duoWeek(wk); ui.reveal = !!(S.last && !S.last.bye); save(); render(); });
+    on("[data-po]", (el) => { if (pairNeed()) return render(); ui.goalHits = []; ui.duoLast = null; ui.reveal = true; const r = S.po.round; QUIET = !!duo(); try { playPlayoffRound("none"); } finally { QUIET = false; } duoRound(r); save(); render(true); });
+    on("[data-swap]", () => { if (!duo()) return; swapDuo(); freshUi({ tab: ui.tab }); save(); render(true); });
     on("[data-lv]", (el) => { ui.lv = el.dataset.lv; render(); });
     on("[data-up]", (el) => upgrade(Number(el.dataset.up)));
     on("#cr-auto", () => autoUp());
@@ -2577,8 +2689,12 @@
     if (by("cr-retire2")) by("cr-retire2").addEventListener("click", retire);
     if (by("cr-simall")) by("cr-simall").addEventListener("click", () => {
       // sims until the next story chapter, so you never skip the story
-      while (S.phase === "season" && !curStory() && !S.ev) { payWeek(); playWeek("none"); }
-      while (S.phase === "playoffs" && !curStory()) playPlayoffRound("none");
+      QUIET = !!duo();
+      try {
+        while (S.phase === "season" && !curStory() && !S.ev && !pairNeed()) { const wk = S.week; payWeek(); playWeek("none"); duoWeek(wk); }
+        while (S.phase === "playoffs" && !curStory() && !pairNeed()) { const r = S.po.round; playPlayoffRound("none"); QUIET = false; duoRound(r); QUIET = !!duo(); }
+      } finally { QUIET = false; }
+      ui.duoLast = null;
       ui.msg = ""; ui.goalHits = []; save(); render(true);
     });
     on("[data-offer]", (el) => sign(S.off.offers[Number(el.dataset.offer)]));
@@ -2620,7 +2736,8 @@
     if (S && S.mentor && !S.mentor.look) S.mentor.look = randLook(true);
     if (S) { S.flags = S.flags || {}; S.journal = S.journal || []; S.storyQ = S.storyQ || []; S.done = S.done || {}; S.rep = S.rep || 0; }
     fixLeg();
-    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, role, teamStrength, hofScore, legNeed, LEGENDS, myLine, playWeek, playPlayoffRound, nextSeason, curStory, ovrOf, skillPlan, upgrade, autoUp, offers, render: () => render(true) };
+    if (duo()) withOther(() => { if (S.me) { fixStyle(S.me); grow8(S.me); fixOvr(S.me); fixSpd(S.me); } });
+    if (location.search.includes("crdebug")) window.__cr = { get S() { return S; }, swap: () => { swapDuo(); render(true); }, role, teamStrength, hofScore, legNeed, LEGENDS, myLine, playWeek, playPlayoffRound, nextSeason, curStory, ovrOf, skillPlan, upgrade, autoUp, offers, render: () => render(true) };
     // a player coming up from College Career: shelve whatever you were playing and start his pro career at the combine
     let hand = null;
     if (/[?&]from=college\b/.test(location.search)) { try { hand = JSON.parse(localStorage.getItem("bhg-college-to-pro") || "null"); } catch (e) { hand = null; } }
@@ -2630,16 +2747,21 @@
       (S ? shelve() : Promise.resolve(true)).then(async (ok) => {
         if (!ok || idx().length + list.length > MAX_CAREERS) { S = null; ui.load = true; ui.msg = `You have ${MAX_CAREERS} careers saved. Delete ${list.length > 1 ? "two" : "one"}, then reload this page to take your college ${list.length > 1 ? "players" : "player"} pro.`; render(true); return; }
         try { localStorage.removeItem("bhg-college-to-pro"); } catch (e) { /* ignore */ }
-        for (let i = list.length - 1; i >= 0; i--) {     // the second boy is made first and put on the shelf; you start as the first
-          const h = list[i]; if (!h.look) h.look = randLook(); create(h);
-          if (i > 0 && !(await shelve())) return;
+        for (const h of list) if (!h.look) h.look = randLook();
+        if (list.length > 1) {                             // Story Mode: both boys in one save, like college
+          QUIET = true; create(list[1]); const B = S; QUIET = false;
+          create(list[0]); B.year = S.year; B.R = JSON.parse(JSON.stringify(S.R)); delete B.id; S.duo = { other: B };
+          ui.msg = `${first(S)} and ${first(B)} head to the combine together.`; save(); render(true);
+        } else {
+          create(list[0]);
+          if (await mergePair()) { ui.msg = `${first(S)} joins ${first(duo())} in the NFL.`; render(true); }   // the boy who went pro later joins the other's save
         }
-        if (list.length > 1) { ui.msg = `${list[0].name.split(" ")[0]} and ${list[1].name.split(" ")[0]} are both headed to the draft. Use Switch to play either one.`; render(true); }
       });
       loadArt();
       return;
     }
     render();
     loadArt();
+    mergePair().then((ok) => { if (ok) { ui.msg = `${first(S)} and ${first(duo())} are in one career now, like in college.`; render(true); } });
   }).catch(() => { app.innerHTML = `<p class="in-note">Couldn't load the league. Check your connection and refresh.</p>`; });
 })();
