@@ -5,7 +5,8 @@ Short vertical videos (TikTok / Reels / Shorts / X) built to travel, in four ser
     team "<Team>"      "Who do the <Team> draft?" from our 1,000 simulated drafts (comment your team)
     guess              Guess the NFL player: 5 clues one at a time with a countdown, then the reveal (nfl_guess.json)
     take <kind>        Data hot takes from the sims vs the experts (sleepers, overrated, qbs)
-    auto               today's video by the weekly rotation, picking the next episode / team / player / take
+    auto               today's 7 PM video by the weekly rotation: the next Story Mode part / team / hot take
+    guess (no name)    the next NFL player nobody has guessed yet (the daily 4 PM video)
 
     python3 mockdraft/viral.py auto --publish
 
@@ -783,7 +784,7 @@ def make_take(kind, date):
 
 
 # ------------------------------------------------------------------ rotation + publishing
-ROTATION = {0: "story", 1: "guess", 2: "story", 3: "team", 4: "story", 5: "take", 6: "team"}   # Mon..Sun
+ROTATION = {0: "story", 1: "team", 2: "story", 3: "team", 4: "story", 5: "take", 6: "team"}   # Mon..Sun (guess the NFL player has its own daily slot)
 TAKES = ["sleepers", "overrated", "qbs"]
 
 
