@@ -3906,7 +3906,8 @@ def contest_target():
         if a not in latest or d > latest[a][0]:
             latest[a] = (d, picks)
     sets = [p for _, p in latest.values()]
-    names = {n for p in sets for n in p}
+    from config import RETURNED
+    names = {n for p in sets for n in p if n not in RETURNED}   # players who went back to school are out
     avg = {n: sum(p.get(n, 40) for p in sets) / len(sets) for n in names}
     return [n for n in sorted(names, key=lambda n: (avg[n], n))][:32]
 

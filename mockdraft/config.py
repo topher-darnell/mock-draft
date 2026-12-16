@@ -57,3 +57,9 @@ CPU_TRADE_GAP = 5               # ...if the player it wants is valued at least t
 CPU_TRADE_MAX = {1: 4, 2: 2}    # most trade-ups per draft in each round (none after round 2)
 CPU_TRADE_PICKS = 3             # a trade-up package is at most this many picks, and a team trades up once per draft
 CPU_TRADE_ODDS = {"QB": 0.25, 0: 0.05, 1: 0.025}   # chance per chance: a QB-needy team for a QB, or for its top need / 2nd need
+
+
+# Players who said they are going back to school: kept off the 2027 board even if a big-board export still lists them.
+RETURNED = {
+    "Dante Moore": "2026-12-14: staying at Oregon for 2027",
+}

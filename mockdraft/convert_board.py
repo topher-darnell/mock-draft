@@ -33,7 +33,14 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as f:
         board = json.load(f)
 
+    from config import RETURNED
+    left = [p["name"] for p in board if p["name"] in RETURNED]
+    board = [p for p in board if p["name"] not in RETURNED]   # went back to school
     board.sort(key=lambda p: p["rank"])
+    for i, p in enumerate(board, 1):
+        p["rank"] = i
+    if left:
+        print("Left off (back to school): " + ", ".join(left))
     with open("players.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["rank", "name", "position", "college", "height", "weight", "year"])
