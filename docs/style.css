@@ -5369,3 +5369,5 @@ body.st-open .st-music { display: none; }
 .cr-pair span { color: var(--ink, #fff); }
 .cr-rvduo { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
 .cr-rvduo b { color: #F2A93B; }
+
+.cr-leaders li.duo b { color: #F2A93B; }

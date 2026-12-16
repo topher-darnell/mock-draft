@@ -66,7 +66,7 @@
   // ---------- Legends: the all-time list you climb toward GOAT ----------
   // [name, pos, years, titles, AP MVPs, first-team All-Pros, Pro Bowls, titles are pre-Super Bowl NFL titles]
   // Sources: Wikipedia, Pro Football Reference, Pro Football Hall of Fame. Reorder freely: the score to pass follows the order.
-  const LEGENDS = [
+  let LEGENDS = [
     ["Tom Brady", "QB", "2000–22", 7, 3, 3, 15], ["Jerry Rice", "WR", "1985–2004", 3, 0, 10, 13], ["Lawrence Taylor", "EDGE", "1981–93", 2, 1, 8, 10],
     ["Jim Brown", "RB", "1957–65", 1, 3, 8, 9, true], ["Walter Payton", "RB", "1975–87", 1, 1, 5, 9], ["Joe Montana", "QB", "1979–94", 4, 2, 3, 8],
     ["Peyton Manning", "QB", "1998–2015", 2, 5, 7, 14], ["Barry Sanders", "RB", "1989–98", 0, 1, 6, 10], ["Dan Marino", "QB", "1983–99", 0, 1, 3, 9],
@@ -111,11 +111,38 @@
     ["Ray Nitschke", "LB", "1958–72", 5, 0, 2, 1], ["John Randle", "IDL", "1990–2003", 0, 0, 6, 7], ["Ted Hendricks", "LB", "1969–83", 4, 0, 4, 8],
     ["Champ Bailey", "CB", "1999–2013", 0, 0, 3, 12], ["Paul Krause", "S", "1964–79", 0, 0, 3, 8], ["Morten Andersen", "K", "1982–2007", 0, 0, 4, 7]
   ];
-  const LEG_N = LEGENDS.length;
+  const BASE_LEG = LEGENDS, BASE_N = LEGENDS.length;
+  let LEG_N = BASE_N, NEEDS = null;
   // legacy score needed to pass the legend at index i (0 = #1). The last one is about a first-ballot Hall of Famer, #1 takes a monster career.
-  function legNeed(i) {
+  function legNeed0(i) {
     if (i === 0) return 425;
-    return Math.round(95 + 265 * Math.pow((LEG_N - 1 - i) / (LEG_N - 2), 1.5));
+    return Math.round(95 + 265 * Math.pow((BASE_N - 1 - i) / (BASE_N - 2), 1.5));
+  }
+  const legNeed = (i) => (NEEDS ? NEEDS[i] : legNeed0(i));
+  // Story Mode: Tyrese and Thomas see ONE all-time list. The other boy sits on it where his career has him,
+  // so if Tyrese is #121 and Thomas #120, Tyrese's next man to beat is Thomas. (Saved progress stays in the real list's terms.)
+  let LEGCTX = null;
+  function legCtx() {
+    const o = duo(); if (!o || !o.me || !o.me.car) return null;
+    const oP = Math.min(BASE_N, o.legP || 0), oS = withOther(() => hofScore()), mP = S.legP || 0, mS = hofScore();
+    const cnt = (a) => o.me.awards.filter((x) => x.a === a).length;
+    const at = BASE_N - oP, needs = BASE_LEG.map((_, i) => legNeed0(i));
+    const lo = at < BASE_N ? needs[at] : 0, hi = at > 0 ? needs[at - 1] : 9999;
+    const e = [o.me.name, o.me.pos, `${(o.me.seasons[0] && o.me.seasons[0].y) || o.year}–now`, o.me.rings || 0, cnt("MVP"), cnt("First-team All-Pro"), cnt("Pro Bowl")];
+    e.duo = true;
+    const L = BASE_LEG.slice(); L.splice(at, 0, e); needs.splice(at, 0, Math.max(lo, Math.min(hi, oS + 1)));
+    const above = mP > oP || (mP === oP && mS > oS);
+    return { L, needs, p: mP + (above ? 1 : 0), shift: (c) => c + (c > oP ? 1 : 0), realP: S.legP, realLeg: S.off ? S.off.leg : undefined, me: S };
+  }
+  function withLeg(fn) {
+    if (LEGCTX) return fn();
+    const c = legCtx(); if (!c) return fn();
+    LEGCTX = c; LEGENDS = c.L; LEG_N = c.L.length; NEEDS = c.needs; S.legP = c.p;
+    if (S.off && S.off.leg) S.off.leg = { from: c.shift(S.off.leg.from), to: S.off.leg.to === c.realP ? c.p : c.shift(S.off.leg.to) };
+    try { return fn(); } finally {
+      c.me.legP = c.realP; if (c.me.off && c.realLeg !== undefined) c.me.off.leg = c.realLeg;
+      LEGENDS = BASE_LEG; LEG_N = BASE_N; NEEDS = null; LEGCTX = null;
+    }
   }
   function legPassed(score) { let p = 0; for (let i = LEG_N - 1; i >= 0 && score >= legNeed(i); i--) p++; return p; }
   const legRank = (p) => (p ? LEG_N + 1 - p : null);
@@ -227,6 +254,13 @@
   }
   function save() {
     if (!S || QUIET) return;
+    if (LEGCTX && LEGCTX.me === S) {                 // drawn with the shared list: save the real numbers
+      const c = LEGCTX, p = S.legP, lg = S.off && S.off.leg;
+      S.legP = c.realP; if (S.off && c.realLeg !== undefined) S.off.leg = c.realLeg;
+      LEGCTX = null;
+      try { save(); } finally { LEGCTX = c; S.legP = p; if (S.off && c.realLeg !== undefined) S.off.leg = lg; }
+      return;
+    }
     if (!S.id) S.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode or full */ }
     const l = idx().filter((x) => x.id !== S.id); l.unshift(summary()); setIdx(l);
@@ -2061,6 +2095,8 @@
     const m = S.me, rows = Object.values(S.lg || {}).map((r) => ({ n: r.n, t: r.t, p: r.p, v: r.st[k] || 0 }));
     rows.push({ n: m.name, t: m.team, p: m.pos, v: m.sea[k], me: true });
     if (S.rival && S.rival.team && !S.rival.retired) rows.push({ n: S.rival.name, t: S.rival.team, p: S.rival.pos, v: S.rival.sea[k], riv: storyOn() });
+    const o = duo();       // Story Mode: the other boy is in the same league
+    if (o && o.me && o.me.team && o.me.sea && o.year === S.year && o.phase !== "retired") rows.push({ n: o.me.name, t: o.me.team, p: o.me.pos, v: o.me.sea[k] || 0, duo: true });
     return rows.sort((a, b) => b.v - a.v);
   }
   function posRankLine() {
@@ -2080,10 +2116,10 @@
       const mine = KEY[S.me.pos], all = ["py", "ptd", "ry", "rtd", "rec", "rcy", "rctd", "tk", "sk", "dint", "pd"];
       const keys = [...mine, ...all.filter((x) => !mine.includes(x))], k = keys.includes(ui.lk) ? ui.lk : keys[0];
       const L = leaders(k), i = L.findIndex((r) => r.me);
-      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.riv ? " riv" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.riv ? " 🔥" : ""}</b><em>${esc(short(r.t))} · ${r.p || ""}</em><strong>${fmt(r.v)}</strong></li>`;
+      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.riv ? " riv" : ""}${r.duo ? " duo" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.riv ? " 🔥" : r.duo ? " 👥" : ""}</b><em>${esc(short(r.t))} · ${r.p || ""}</em><strong>${fmt(r.v)}</strong></li>`;
       h += `<div class="fr-chips">${keys.map((x) => `<button class="fr-chip${x === k ? " on" : ""}" data-lk2="${x}">${esc(x === "pd" ? "Passes defended" : STAT_NAME[x])}</button>`).join("")}</div>
         <p class="fh-sub">${S.year} NFL leaders · everyone</p>
-        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${i >= 15 ? `<li class="gap">…</li>${row(L[i], i + 1)}` : ""}</ol>`;
+        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${(() => { const di = L.findIndex((r) => r.duo), extra = [i, di].filter((x) => x >= 15).sort((a, b) => a - b); return extra.length ? `<li class="gap">…</li>${extra.map((x) => row(L[x], x + 1)).join("")}` : ""; })()}</ol>`;
     } else if (v === "standings") {
       for (const conf of ["AFC", "NFC"]) {
         h += `<h2 class="fr-h2">${conf}</h2><div class="cr-stand">`;
@@ -2222,7 +2258,7 @@
     return `<span class="cr-lgc">${t ? `${old ? "🏆" : "💍"} ${t}${old ? ` NFL title${t > 1 ? "s" : ""}` : ""}` : "💍 0"}</span>${mvp ? `<span class="cr-lgc">MVP ${mvp}</span>` : ""}<span class="cr-lgc">All-Pro ${ap}</span><span class="cr-lgc">Pro Bowl ${pb}</span>`;
   }
   function legRow(L, rank, cls, extra) {
-    return `<li class="cr-lgr ${cls}"><span class="cr-lgn">#${rank}</span><div><b>${esc(L[0])}</b><em>${L[1]} · ${L[2]}</em><p>${legChips(L)}</p>${extra || ""}</div></li>`;
+    return `<li class="cr-lgr ${cls}"><span class="cr-lgn">#${rank}</span><div><b>${esc(L[0])}${L.duo ? " 👥" : ""}</b><em>${L[1]} · ${L[2]}</em><p>${legChips(L)}</p>${extra || ""}</div></li>`;
   }
   function goatLine() {
     if (!S.me.car) return "";
@@ -2240,9 +2276,10 @@
   const LANE_W = 84;
   const lastName = (n) => n.split(" ").slice(-1)[0];
   function legSlot(i, st, at) {
-    const L = LEGENDS[i], hid = st === "hid";
-    const sil = `<i class="cr-sil"></i>`;
-    const pic = hid ? sil : avatar(legLook(L[0]), st === "done" ? "sad" : "neutral", 64, false, sil);
+    const L = LEGENDS[i], hid = st === "hid" && !L.duo;
+    if (L.duo && st === "hid") st = "next";
+    const sil = `<i class="cr-sil"></i>`, dp = L.duo ? withOther(() => storyPic(false)) : null;
+    const pic = hid ? sil : dp ? `<img class="cr-av story" src="${dp}" alt="" width="57" height="64">` : avatar(legLook(L[0]), st === "done" ? "sad" : "neutral", 64, false, sil);
     return `<button class="cr-ls ${st}${at != null ? " run" : ""}"${at != null ? ` style="--at:${at.toFixed(2)}s"` : ""}${hid ? " disabled" : ` data-lg="${i}"`}>
       <span class="cr-lsr">#${st === "done" ? i + 2 : i + 1}</span>${pic}<b>${hid ? (i === 0 ? "👑 ???" : "???") : esc(lastName(L[0]))}</b></button>`;
   }
@@ -2529,6 +2566,9 @@
   }
   function render(toTop) {
     if (QUIET) return;
+    return withLeg(() => render0(toTop));
+  }
+  function render0(toTop) {
     document.body.classList.toggle("cr-wide", !S || !["college", "combine", "draft"].includes(S.phase));
     if (ui.choose) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${chooseView()}</div>`; bind(); top(toTop); return; }
     if (ui.menu) { document.body.classList.remove("cr-wide"); app.innerHTML = `<div class="cr-body">${ui.msg ? `<p class="fh-msg">${esc(ui.msg)}</p>` : ""}${menuView()}</div>`; ui.msg = ""; bind(); top(toTop); return; }
@@ -2645,11 +2685,11 @@
     on("[data-tab]", (el) => { ui.tab = el.dataset.tab; ui.quit = false; render(true); });
     on("[data-stv]", (el) => { ui.stv = el.dataset.stv; render(); });
     on("[data-goat]", () => { ui.tab = "stats"; ui.stv = "legends"; render(true); });
-    on("[data-lg]", (el) => {
+    on("[data-lg]", (el) => withLeg(() => {
       const i = Number(el.dataset.lg), box = by("cr-lgsel"), p = S.legP || 0;
       app.querySelectorAll(".cr-ls.sel").forEach((x) => x.classList.remove("sel")); el.classList.add("sel");
       if (box) box.innerHTML = legRow(LEGENDS[i], i < LEG_N - p ? i + 1 : i + 2, i < LEG_N - p ? "next" : "done", `<small>${i < LEG_N - p ? `Next up · legacy ${legNeed(i)} to pass` : "Passed ✓"}</small>`);
-    });
+    }));
     app.querySelectorAll(".cr-lane").forEach((lane) => {
       const meEl = lane.querySelector(".cr-ls.me"); if (!meEl) return;
       const k = Number(lane.dataset.k) || 0, t = Number(lane.dataset.t) || 0;
