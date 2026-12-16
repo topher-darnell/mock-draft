@@ -3,7 +3,7 @@ Short vertical videos (TikTok / Reels / Shorts / X) built to travel, in four ser
 
     story <1-7>        Story Mode as a serialized comic, one part per video, each ending on a cliffhanger
     team "<Team>"      "Who do the <Team> draft?" from our 1,000 simulated drafts (comment your team)
-    guess              Guess the 2027 prospect: clues one at a time with a countdown, then the reveal
+    guess              Guess the NFL player: 5 clues one at a time with a countdown, then the reveal (nfl_guess.json)
     take <kind>        Data hot takes from the sims vs the experts (sleepers, overrated, qbs)
     auto               today's video by the weekly rotation, picking the next episode / team / player / take
 
@@ -595,66 +595,91 @@ def stat_lines(p):
     return out
 
 
+def nfl_pool():
+    return json.load(open(os.path.join(HERE, "nfl_guess.json"), encoding="utf-8"))["players"]
+
+
 def guess_pick(used):
-    for p in players()[2:45]:
-        if p["name"] in used or p["position"] in ("OT", "IOL"):
-            continue
-        if len(stat_lines(p)) >= 1:
+    for p in sorted(nfl_pool(), key=lambda p: -p["rating"]):
+        if p["name"] not in used:
             return p
     return None
 
 
+def ftin(inches):
+    try:
+        n = int(inches)
+        return f"{n // 12}-{n % 12}"
+    except (TypeError, ValueError):
+        return ""
+
+
 def make_guess(name, date):
-    P = {p["name"]: p for p in players()}
-    p = P[name]
+    """Guess the NFL player: 5 clues, hardest first, each with a 3-second countdown, then the reveal"""
+    p = next(x for x in nfl_pool() if x["name"] == name)
     key = re.sub(r"[^a-z0-9]+", "-", name.lower())
     base = os.path.join(OUT, f"{date}-viral-guess-{key}")
-    st = stat_lines(p)
-    clues = [f"{p['position']} · {p.get('year', '')}".strip(" ·"), f"{p.get('height', '')}, {p.get('weight', '')} lbs"] + st[:2]
-    clues.append(f"#{p['rank']} on our 2027 big board")
+    POSN = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "EDGE": "Edge rusher"}
+    college = p["college"].split(";")[0].strip()
+    clues = [f"{POSN.get(p['pos'], p['pos'])} · in the NFL since {p['rookie']}",
+             f"College: {college}",
+             f"Drafted: {p['draft']}",
+             p["lines"][0],
+             f"Wears #{p['num']} for the {p['team']}"]
     vw = Writer(base + ".v.mp4")
     bg = BG()
     im, dr = layer()
-    y = headline(dr, 250, "GUESS THE 2027 PROSPECT", size=120, width=980, hl={"GUESS"})
-    ctext(dr, y + 34, f"{len(clues)} clues. Comment your guess before the reveal.", F(INTER_B, 38), MUTED)
+    y = headline(dr, 150, "GUESS THE NFL PLAYER", size=118, width=900, hl={"GUESS"})
+    ctext(dr, y + 30, "5 clues. Comment the clue you got it on.", F(INTER_B, 40), MUTED)
     Lh = lay_np(im)
-    clue_t = 3.0
-    hook_t = 1.4
+    clue_t, hook_t = 3.0, 1.3
+    card_y = [520 + k * 172 for k in range(5)]
     total_clues = hook_t + clue_t * len(clues)
-    ticks = []
     for i in range(int(total_clues * FPS)):
         tt = i / FPS
         im2, d2 = layer()
         shown = 0 if tt < hook_t else min(len(clues), int((tt - hook_t) / clue_t) + 1)
-        for k in range(shown):
-            y0 = 560 + k * 150
+        for k in range(len(clues)):
+            y0 = card_y[k]
+            if k >= shown:                                   # still hidden: an empty card with a question mark
+                d2.rounded_rectangle((60, y0, W - 60, y0 + 148), radius=30, fill=(255, 255, 255, 18), outline=(255, 255, 255, 50), width=3)
+                d2.ellipse((88, y0 + 34, 168, y0 + 114), fill=(255, 255, 255, 30))
+                d2.text((128 - d2.textlength(str(k + 1), font=F(ANTON, 52)) / 2, y0 + 38), str(k + 1), font=F(ANTON, 52), fill=(255, 255, 255, 110))
+                d2.text((200, y0 + 40), "?", font=F(ANTON, 60), fill=(255, 255, 255, 90))
+                continue
             age = tt - hook_t - k * clue_t
             x_off = int(max(0, 1 - age / 0.16) * 500)
-            d2.rounded_rectangle((70 + x_off, y0, W - 70 + x_off, y0 + 124), radius=26, fill=(28, 34, 48, 240), outline=(80, 90, 110), width=3)
-            d2.text((100 + x_off, y0 + 26), str(k + 1), font=F(ANTON, 66), fill=ORG)
-            fc = F(INTER, 46 if len(clues[k]) < 34 else 38)
-            d2.text((180 + x_off, y0 + 34 if len(clues[k]) < 34 else y0 + 40), clues[k], font=fc, fill=WHITE)
-        # countdown ring for the current clue
-        if shown:
-            left = clue_t - ((tt - hook_t) % clue_t)
-            cx, cy, r = W // 2, 1450, 70
-            d2.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, 60), width=10)
-            d2.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * left / clue_t, fill=ORG, width=10)
-            ctext(d2, cy - 46, str(max(1, math.ceil(left))), F(ANTON, 76))
+            cur = k == shown - 1
+            d2.rounded_rectangle((60 + x_off, y0, W - 60 + x_off, y0 + 148), radius=30, fill=(60, 44, 20, 245) if cur else (28, 34, 48, 245),
+                                 outline=ORG if cur else (80, 90, 110), width=4)
+            d2.ellipse((88 + x_off, y0 + 34, 168 + x_off, y0 + 114), fill=ORG)
+            d2.text((128 + x_off - d2.textlength(str(k + 1), font=F(ANTON, 52)) / 2, y0 + 38), str(k + 1), font=F(ANTON, 52), fill=(17, 17, 17))
+            room = W - 60 - 200 - 150                       # always leave space for the countdown circle
+            for sz in (46, 42, 38, 34, 30):
+                fc = F(INTER, sz)
+                if d2.textlength(clues[k], font=fc) <= room:
+                    break
+            d2.text((200 + x_off, y0 + 74), clues[k], font=fc, fill=WHITE, anchor="lm")
+            if cur:                                          # the countdown sits in the newest card
+                left = clue_t - age
+                cx, cy, r = W - 130 + x_off, y0 + 74, 48
+                d2.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, 70), width=8)
+                d2.arc((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * max(0, left) / clue_t, fill=ORG, width=8)
+                n = str(max(1, math.ceil(left)))
+                d2.text((cx, cy), n, font=F(ANTON, 54), fill=WHITE, anchor="mm")
         fr = over(bg, Lh, 1)
         vw.put(over(fr, lay_np(im2), 1))
     # reveal
     im, dr = layer()
-    ctext(dr, 420, "IT'S…", F(ANTON, 90), MUTED)
-    y = headline(dr, 540, name.upper(), size=150, width=1000, hl=set(re.sub(r"\W", "", w) for w in name.upper().split()))
-    ctext(dr, y + 30, f"{p['position']} · {p['college']}", F(INTER, 56))
-    adp = (p.get("adp") or {}).get("avg")
-    ctext(dr, y + 110, f"#{p['rank']} on our board" + (f" · goes around pick {adp:.0f} in our sims" if adp else ""), F(INTER_B, 40), ORG)
-    dr.rounded_rectangle((110, 1240, 970, 1380), radius=70, fill=ORG)
-    ctext(dr, 1262, "HOW MANY CLUES?", F(ANTON, 80), (17, 17, 17))
-    ctext(dr, 1420, "Play Prospectle every day at " + SITE, F(INTER_B, 40), WHITE)
+    ctext(dr, 360, "IT'S…", F(ANTON, 96), MUTED)
+    y = headline(dr, 480, name.upper(), size=150, width=1000, hl=set(re.sub(r"\W", "", w) for w in name.upper().split()))
+    ctext(dr, y + 46, f"{p['pos']} · {p['team']}", F(INTER, 58))
+    ctext(dr, y + 132, p["lines"][0], F(INTER_B, 42), ORG)
+    dr.rounded_rectangle((110, 1180, 970, 1320), radius=70, fill=ORG)
+    ctext(dr, 1202, "WHICH CLUE GOT YOU?", F(ANTON, 76), (17, 17, 17))
+    ctext(dr, 1360, "Comment 1-5 · new one every week", F(INTER_B, 42), WHITE)
     Lr = lay_np(im)
-    for i in range(int(3.6 * FPS)):
+    for i in range(int(3.8 * FPS)):
         fr = bg if i > 2 else cv2.addWeighted(bg, 0.5, np.full_like(bg, 255), 0.5, 0)
         vw.put(over(fr, Lr, min(1, i / 3)))
     total = vw.close()
@@ -663,14 +688,14 @@ def make_guess(name, date):
     for k in range(len(clues)):
         t0 = hook_t + k * clue_t
         mx.add("whoosh", t0, 0.3, length=0.8)
-        for s in range(3):                       # one tick per countdown number
-            mx.add(tone(1200 if s < 2 else 1500, 0.12), t0 + s, 0.6)
+        for s_ in range(3):                                  # one tick per countdown number
+            mx.add(tone(1200 if s_ < 2 else 1500, 0.12), t0 + s_, 0.6)
     mx.add("hit", total_clues, 0.7)
     mx.add("cheer", total_clues + 0.1, 0.4, length=3, fout=1.5)
     mx.save(base + ".a.m4a")
     mux(base + ".v.mp4", base + ".a.m4a", base + ".mp4")
-    title = "Guess the 2027 NFL Draft Prospect in 5 Clues #shorts"
-    cap = f"Can you name him before the reveal? Comment how many clues it took 👇 New one every week, and play Prospectle daily at {SITE} {TAGS} #guesstheplayer"
+    title = "Guess the NFL Player in 5 Clues #shorts"
+    cap = f"Guess the NFL player in 5 clues 🏈 Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
     return base, title, cap
 
 
@@ -788,7 +813,7 @@ def choose(log, day):
         return "team", teams[log["team_next"] % len(teams)]
     if kind == "guess":
         p = guess_pick(set(log["guess_used"]))
-        return ("guess", p["name"]) if p else ("take", TAKES[log["take_next"] % len(TAKES)])
+        return ("guess", p["name"]) if p else ("take", TAKES[log["take_next"] % len(TAKES)])   # pool used up: a hot take
     return "take", TAKES[log["take_next"] % len(TAKES)]
 
 
