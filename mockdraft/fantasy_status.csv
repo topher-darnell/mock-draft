@@ -14,7 +14,7 @@ week,name,team,roster,report,injury,final,number
 15,Odell Beckham Jr.,MIN,DEV,,,,9
 15,Teddy Bridgewater,DET,RET,,,,5
 15,Davante Adams,LAR,RES,,,,17
-15,Mike Evans,SF,ACT,,,,5
+15,Mike Evans,SF,ACT,,Achilles,,5
 15,Chris Manhertz,NYG,ACT,,,,85
 15,Jameis Winston,NYG,ACT,,,,19
 15,Stefon Diggs,WAS,ACT,,,,3
@@ -58,7 +58,7 @@ week,name,team,roster,report,injury,final,number
 15,Mitchell Trubisky,TEN,ACT,,,,10
 15,Patrick Mahomes,KC,ACT,,,,15
 15,Evan Engram,DEN,ACT,,,,1
-15,David Njoku,LAC,ACT,,,,83
+15,David Njoku,LAC,ACT,,Shoulder,,83
 15,Alvin Kamara,NO,ACT,,,,41
 15,Cooper Kupp,SEA,ACT,,,,10
 15,Chris Godwin Jr.,TB,ACT,,,,14
@@ -66,7 +66,7 @@ week,name,team,roster,report,injury,final,number
 15,Jeremy McNichols,WAS,RES,,,,26
 15,Tyler Conklin,DET,ACT,,,,83
 15,Courtland Sutton,DEN,ACT,,,,14
-15,Dallas Goedert,PHI,ACT,,,,88
+15,Dallas Goedert,PHI,ACT,,Shoulder,,88
 15,Ian Thomas,LV,ACT,,,,80
 15,Dalton Schultz,HOU,ACT,,,,86
 15,Braxton Berrios,NYG,RES,,,,87
@@ -125,7 +125,7 @@ week,name,team,roster,report,injury,final,number
 15,Josh Jacobs,GB,ACT,,,,8
 15,Drew Lock,SEA,RES,,,,2
 15,Daniel Jones,ATL,DEV,,,,6
-15,Deebo Samuel Sr.,SF,ACT,,,,19
+15,Deebo Samuel Sr.,SF,ACT,,Shoulder,,19
 15,Cody White,MIN,ACT,,,,14
 15,Tyler Huntley,BAL,RES,,,,5
 15,Salvon Ahmed,CHI,ACT,,,,36
@@ -139,7 +139,7 @@ week,name,team,roster,report,injury,final,number
 15,Michael Pittman,PIT,ACT,,,,11
 15,Jordan Love,GB,ACT,,,,10
 15,AJ Dillon,PHI,DEV,,,,34
-15,D'Andre Swift,CHI,ACT,,,,4
+15,D'Andre Swift,CHI,ACT,,Knee,,4
 15,Cole Kmet,CHI,RES,,,,85
 15,Darnell Mooney,NYG,ACT,,,,17
 15,Justin Jefferson,MIN,ACT,,,,18
@@ -187,7 +187,7 @@ week,name,team,roster,report,injury,final,number
 15,Pat Freiermuth,PIT,ACT,,,,88
 15,Davis Mills,HOU,ACT,,,,10
 15,Ja'Marr Chase,CIN,ACT,,,,1
-15,DeVonta Smith,PHI,ACT,,,,6
+15,DeVonta Smith,PHI,ACT,,Glute,,6
 15,Kenny Gainwell,TB,RES,,,,1
 15,Michael Carter,TEN,DEV,,,,35
 15,Justin Fields,KC,ACT,,,,6
@@ -195,7 +195,7 @@ week,name,team,roster,report,injury,final,number
 15,Amon-Ra St. Brown,DET,ACT,,,,14
 15,Kyle Pitts,ATL,ACT,,,,8
 15,Trevor Lawrence,JAX,ACT,,,,16
-15,Mac Jones,SF,ACT,,,,10
+15,Mac Jones,SF,ACT,,Ankle,,10
 15,Travis Etienne,NO,ACT,,,,3
 15,Elijah Moore,PHI,ACT,,,,19
 15,Trey Sermon,ATL,RES,,,,44
@@ -216,7 +216,7 @@ week,name,team,roster,report,injury,final,number
 15,Jake Tonges,SF,RES,,,,88
 15,Tyler Goodson,DAL,RES,,,,32
 15,Britain Covey,PHI,ACT,,,,85
-15,Irvin Charles,SEA,ACT,,,,85
+15,Irvin Charles,SEA,ACT,,Concussion,,85
 15,Bam Knight,ARI,ACT,,,,20
 15,Isiah Pacheco,DET,ACT,,,,10
 15,Jaylen Warren,PIT,ACT,,,,30
@@ -251,7 +251,7 @@ week,name,team,roster,report,injury,final,number
 15,Tay Martin,DET,ACT,,,,17
 15,Jordan Mason,MIN,ACT,,,,27
 15,Lucas Krull,DEN,DEV,,,,85
-15,Rashid Shaheed,SEA,ACT,,,,22
+15,Rashid Shaheed,SEA,ACT,,Ankle,,22
 15,Ronnie Rivers,LAR,ACT,,,,20
 15,Malik Davis,DAL,RES,,,,20
 15,Julius Chestnut,TEN,ACT,,,,36
@@ -311,7 +311,7 @@ week,name,team,roster,report,injury,final,number
 15,E.J. Jenkins,ATL,DEV,,,,84
 15,Nikko Remigio,HOU,ACT,,,,88
 15,Bijan Robinson,ATL,ACT,,,,7
-15,Jaxon Smith-Njigba,SEA,ACT,,,,11
+15,Jaxon Smith-Njigba,SEA,ACT,,Not injury related - resting player,,11
 15,Quentin Johnston,LAC,ACT,,,,1
 15,Luke Schoonmaker,DAL,ACT,,,,86
 15,Hendon Hooker,TEN,DEV,,,,16
@@ -329,7 +329,7 @@ week,name,team,roster,report,injury,final,number
 15,Parker Washington,JAX,ACT,,,,11
 15,Kayshon Boutte,HOU,ACT,,,,14
 15,Chris Rodriguez Jr.,JAX,ACT,,,,24
-15,Scott Matlock,LAC,ACT,,,,44
+15,Scott Matlock,LAC,ACT,,Illness,,44
 15,Xavier Hutchinson,HOU,ACT,,,,19
 15,Andrei Iosivas,CIN,ACT,,,,80
 15,DeMario Douglas,NE,ACT,,,,3
@@ -388,7 +388,7 @@ week,name,team,roster,report,injury,final,number
 15,Will Levis,NYJ,DEV,,,,4
 15,C.J. Stroud,HOU,ACT,,,,7
 15,Anthony Richardson,IND,ACT,,,,5
-15,Zach Charbonnet,SEA,ACT,,,,26
+15,Zach Charbonnet,SEA,ACT,,Not injury related - resting player,,26
 15,Johnny Wilson,PHI,RES,,,,89
 15,Dayton Wade,MIN,DEV,,,,89
 15,Kendall Milton,CIN,DEV,,,,36
@@ -410,7 +410,7 @@ week,name,team,roster,report,injury,final,number
 15,Jamari Thrash,TEN,DEV,,,,80
 15,Tyrone Tracy Jr.,NYG,ACT,,,,29
 15,Bub Means,ARI,DEV,,,,32
-15,Kimani Vidal,LAC,ACT,,,,28
+15,Kimani Vidal,LAC,ACT,,Knee,,28
 15,Casey Washington,CAR,DEV,,,,85
 15,Tejhaun Palmer,LAC,DEV,,,,31
 15,Joe Milton III,PHI,ACT,,,,14
@@ -485,7 +485,7 @@ week,name,team,roster,report,injury,final,number
 15,Savion Williams,GB,ACT,,,,83
 15,Kyle McCord,MIA,ACT,,,,14
 15,Phil Mafah,NYG,DEV,,,,36
-15,Darius Cooper,PHI,ACT,,,,80
+15,Darius Cooper,PHI,ACT,,Knee,,80
 15,Amar Johnson,LAC,DEV,,,,35
 15,Rivaldo Fairweather,CHI,DEV,,,,46
 15,Josh Kelly,HOU,DEV,,,,85
@@ -499,7 +499,7 @@ week,name,team,roster,report,injury,final,number
 15,Jimmy Holiday,KC,RES,,,,82
 15,Ashton Jeanty,LV,ACT,,,,2
 15,Tetairoa McMillan,CAR,ACT,,,,4
-15,Colston Loveland,CHI,ACT,,,,84
+15,Colston Loveland,CHI,ACT,,Knee,,84
 15,Tyler Warren,IND,ACT,,,,84
 15,Emeka Egbuka,TB,ACT,,,,2
 15,Jayden Higgins,HOU,RES,,,,81
@@ -548,7 +548,7 @@ week,name,team,roster,report,injury,final,number
 15,Patrick Herbert,LAC,DEV,,,,81
 15,Coleman Owen,GB,DEV,,,,13
 15,Stephen Gosnell,BUF,DEV,,,,89
-15,Keleki Latu,BUF,ACT,,,,83
+15,Keleki Latu,BUF,ACT,,Thumb,,83
 15,Jordan Moore,CIN,DEV,,,,14
 15,Jackson Meeks,DET,DEV,,,,13
 15,Caden Prieskorn,CIN,DEV,,,,41
@@ -614,7 +614,7 @@ week,name,team,roster,report,injury,final,number
 15,Cam Skattebo,NYG,ACT,,,,44
 15,Travis Hunter,JAX,ACT,,,,12
 15,Bhayshul Tuten,JAX,ACT,,,,33
-15,Tre Harris,LAC,ACT,,,,9
+15,Tre Harris,LAC,ACT,,Back,,9
 15,Jack Bech,LV,ACT,,,,18
 15,RJ Harvey,DEN,ACT,,,,12
 15,TreVeyon Henderson,NE,RES,,,,32
@@ -698,7 +698,7 @@ week,name,team,roster,report,injury,final,number
 15,Damon Bankston,MIN,DEV,,,,34
 15,Haynes King,CAR,ACT,,,,16
 15,Le'Veon Moss,MIA,RET,,,,37
-15,Hayden Large,CHI,RES,,,,43
+15,Hayden Large,CHI,RES,,Abdomen,,43
 15,Jaden Bradley,WAS,DEV,,,,86
 15,Robert Henry Jr.,WAS,ACT,,,,34
 15,Quentin Moore,WAS,DEV,,,,40
