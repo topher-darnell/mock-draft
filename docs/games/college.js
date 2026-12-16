@@ -457,7 +457,8 @@
     const me = C.me, rows = C.lg.pl.map((p) => ({ n: p.n, t: p.t, p: p.p, v: p.st[k] || 0 }));
     rows.push({ n: me.name, t: me.school, p: me.pos, v: C.season.sea[k] || 0, me: true });
     const o = duo();
-    if (inCol(o) && o.season.year === C.season.year) rows.push({ n: o.me.name, t: o.me.school, p: o.me.pos, v: o.season.sea[k] || 0 });
+    // the other boy stays on the list all year (offseason too), as long as it's the same season
+    if (o && o.me && o.me.school != null && o.season && o.season.sea && o.season.year === C.season.year) rows.push({ n: o.me.name, t: o.me.school, p: o.me.pos, v: o.season.sea[k] || 0, duo: true });
     return rows.sort((a, b) => b.v - a.v);
   }
   function heisLine(st, p) {
@@ -1491,10 +1492,10 @@
       const mine = KEY[me.pos], all = ["py", "ptd", "ry", "rtd", "rec", "rcy", "rctd", "tkl", "sck", "dint", "pbu"];
       const keys = [...mine, ...all.filter((x) => !mine.includes(x))], k = keys.includes(ui.lk) ? ui.lk : keys[0];
       const L = leaders(k), i = L.findIndex((r) => r.me);
-      const row = (r, n) => `<li class="${r.me ? "me" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : ""}</b><em>${esc(ABBR(r.t))} · ${r.p}</em><strong>${fmt(r.v)}</strong></li>`;
+      const row = (r, n) => `<li class="${r.me ? "me" : ""}${r.duo ? " duo" : ""}"><span>${n}</span><b>${esc(r.n)}${r.me ? " (you)" : r.duo ? " 👥" : ""}</b><em>${esc(ABBR(r.t))} · ${r.p}</em><strong>${fmt(r.v)}</strong></li>`;
       h += `<div class="fr-chips">${keys.map((x) => `<button class="fr-chip${x === k ? " on" : ""}" data-lk2="${x}">${esc(STAT[x])}</button>`).join("")}</div>
         <p class="fh-sub">${C.season.year} college football leaders</p>
-        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${i >= 15 ? `<li class="gap">…</li>${row(L[i], i + 1)}` : ""}</ol>`;
+        <ol class="cr-leaders">${L.slice(0, 15).map((r, j) => row(r, j + 1)).join("")}${(() => { const di = L.findIndex((r) => r.duo), ex = [i, di].filter((x) => x >= 15).sort((a, b) => a - b); return ex.length ? `<li class="gap">…</li>${ex.map((x) => row(L[x], x + 1)).join("")}` : ""; })()}</ol>`;
     } else if (v === "top") {
       h += `<ol class="pr-top">${topTeams(25).map((t, i) => `<li class="${t === me.school ? "me" : ""}"><span>${i + 1}</span>${badge(t)}<b>${esc(NAME(t))}</b><small>${lg.rec[t].w}-${lg.rec[t].l}</small></li>`).join("")}</ol>`;
     } else if (v === "standings") {
