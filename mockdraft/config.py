@@ -27,6 +27,7 @@ FRANCHISE_QB = {
     "Houston Texans",
     "Jacksonville Jaguars",
     "Kansas City Chiefs",
+    "Las Vegas Raiders",          # Fernando Mendoza (2026 #1 pick, the starter)
     "Los Angeles Chargers",
     "New England Patriots",
     "New York Giants",

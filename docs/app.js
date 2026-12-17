@@ -5,7 +5,7 @@ const POSITIONS = ["All", "QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "L
 // Settings: the same ones you tuned in config.py
 const NEED_BONUS = [8, 6, 4, 3, 2];  // bonus (in rank spots) for top need, 2nd need, ...
 // Teams with an established starting QB: no QB in rounds 1-3, rarely a backup later (same list as config.py)
-const FRANCHISE_QB = new Set(["Baltimore Ravens", "Buffalo Bills", "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers", "Houston Texans", "Jacksonville Jaguars", "Kansas City Chiefs", "Los Angeles Chargers", "New England Patriots", "New York Giants", "Philadelphia Eagles", "San Francisco 49ers", "Tennessee Titans", "Washington Commanders"]);
+const FRANCHISE_QB = new Set(["Baltimore Ravens", "Buffalo Bills", "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers", "Houston Texans", "Jacksonville Jaguars", "Kansas City Chiefs", "Las Vegas Raiders", "Los Angeles Chargers", "New England Patriots", "New York Giants", "Philadelphia Eagles", "San Francisco 49ers", "Tennessee Titans", "Washington Commanders"]);
 const QB_PENALTY = { 1: 1000, 2: 1000, 3: 1000, 4: 60, 5: 60, 6: 25, 7: 25 };
 // another player at a position the team already drafted costs rank spots (a second QB costs a lot more)
 function stackPenalty(position, already, pickNumber) {
