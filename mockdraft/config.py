@@ -62,6 +62,7 @@ CPU_TRADE_ODDS = {"QB": 0.25, 0: 0.05, 1: 0.025}   # chance per chance: a QB-nee
 
 # Players who said they are going back to school: kept off the 2027 board even if a big-board export still lists them.
 RETURNED = {
+    "Benjamin Brahmer": "2026-11-17: staying at Penn State for 2027",
     "LaNorris Sellers": "2026-12-14: staying at South Carolina for 2027",
     "Julian Sayin": "2026-12-13: staying at Ohio State for 2027",
     "Dante Moore": "2026-12-14: staying at Oregon for 2027",
