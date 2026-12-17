@@ -236,18 +236,23 @@ Story Mode, Career, College Career, The Process and Franchise turn sideways when
 
 **Review notes:** none needed (no new permissions or data).
 
-## Version 1.5 (new icon)
+## Version 1.5 (new icon, sideways, new screenshots)
 
-The new BIG HEAD GM icon (the words stacked on navy, GM in orange) and a matching launch screen. The new homepage is already live in the app, because the app shows the website.
+The new BIG HEAD GM icon (the words stacked on navy, GM in orange), a matching launch screen, and the game modes turn sideways. The new homepage is already live in the app, because the app shows the website.
 
-**Build and upload:** in Terminal, in the `ios-app` folder: `bash ship-1.5.sh`. It makes every icon size from `resources/icon-only.png`, builds and uploads.
+**Build:** use build **1.5 (15)** (build 14 has the icon but not sideways turning).
 
-**App Store Connect:** + next to iOS App → **1.5**, pick build **1.5 (14)** once it finishes processing. Keep the same screenshots.
+**Screenshots:** in App Store Connect, delete the old ones and drag in the new ones, in order (1 home, 2 mock, 3 story, 4 franchise, 5 trade, 6 daily games, 7 start/sit, 8 The Process):
+- 6.9" display: `ios-app/store-1.5/6.9/` (1320 x 2868)
+- 6.3" display: `ios-app/store-1.5/6.3/` (1206 x 2622)
+
+**App preview:** `ios-app/store-1.5/app-preview.mp4` (886 x 1920, 28 seconds, 30 fps, silent stereo track). Drag it into the 6.9" display slot, in front of the screenshots. Poster frame: around 0:01 (the homepage).
 
 **What's New in This Version [4000]**
 
 ```
 • A new look: the BIG HEAD GM icon and a new home screen with today's games, the mock and every team in one place.
+• Play sideways: turn your phone in Story Mode, Career, The Process and Franchise.
 • New: Trade Machine. Trade real players and draft picks between any two teams and see who wins.
 • Story Mode: Tyrese and Thomas now go through the NFL draft together, in one shared league.
 ```
