@@ -235,3 +235,21 @@ Story Mode, Career, College Career, The Process and Franchise turn sideways when
 ```
 
 **Review notes:** none needed (no new permissions or data).
+
+## Version 1.5 (new icon)
+
+The new BIG HEAD GM icon (the words stacked on navy, GM in orange) and a matching launch screen. The new homepage is already live in the app, because the app shows the website.
+
+**Build and upload:** in Terminal, in the `ios-app` folder: `bash ship-1.5.sh`. It makes every icon size from `resources/icon-only.png`, builds and uploads.
+
+**App Store Connect:** + next to iOS App → **1.5**, pick build **1.5 (14)** once it finishes processing. Keep the same screenshots.
+
+**What's New in This Version [4000]**
+
+```
+• A new look: the BIG HEAD GM icon and a cleaner home screen.
+• New: Trade Machine. Trade real players and draft picks between any two teams and see who wins.
+• Story Mode: Tyrese and Thomas now go through the NFL draft together, in one shared league.
+```
+
+**Review notes:** none needed (no new permissions or data).
