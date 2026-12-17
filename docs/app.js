@@ -556,7 +556,7 @@ function renderResume() {
 
 function renderHome() {
   renderMyMocks();
-  document.getElementById("hero-stats").textContent =
+  if (document.getElementById("hero-stats")) document.getElementById("hero-stats").textContent =
     `${allPlayers.length} prospects · ${baseOrder.length} picks · ${allTeams.length} GMs`;
 
   // a GM in each "How it works" step
@@ -571,6 +571,7 @@ function renderHome() {
 
   // every team: tap one to set up a draft as that team
   const grid = document.getElementById("home-teams");
+  if (!grid) return;            // the homepage no longer lists the teams (design B)
   grid.innerHTML = "";
   const sorted = [...allTeams].sort((a, b) => a.name.localeCompare(b.name));
   for (const team of sorted) {
@@ -598,7 +599,7 @@ function setUpHome() {
   for (const button of document.querySelectorAll("[data-start]")) {
     button.addEventListener("click", () => openSetup());
   }
-  document.getElementById("how-button").addEventListener("click", () => {
+  if (document.getElementById("how-button")) document.getElementById("how-button").addEventListener("click", () => {
     document.getElementById("how").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   document.getElementById("brand-top").addEventListener("click", (e) => {

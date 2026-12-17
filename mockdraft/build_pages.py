@@ -41,7 +41,7 @@ CAREER_V = "87"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "56"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
-ICON_V = "5"
+ICON_V = "6"
 TODAY = datetime.date.today()
 
 POS_NAME = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end",
@@ -247,7 +247,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="manifest" href="{root}manifest.json?v=5">
+  <link rel="manifest" href="{root}manifest.json?v=6">
   <link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png?v={ICON_V}">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="{root}icons/favicon-32.png?v={ICON_V}">
@@ -262,7 +262,6 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <header class="site-header">
     <div class="wrap header-row">
       <a class="brand" href="{root or './'}" aria-label="Big Head GM home">
-        <span class="brand-tile"><img src="{root}icons/mascot-head.png?v={ICON_V}" alt="" width="40" height="40"></span>
         <span class="brand-word">BIG HEAD <span>GM</span></span>
       </a>
       <a class="header-cta" href="{root}?start=1">Start <span class="cta-long">mock </span>draft</a>
@@ -277,7 +276,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
 
   <footer class="site-footer">
     <div class="wrap footer-row">
-      <img class="footer-logo" src="{root}icons/logo-banner-small.webp?v={ICON_V}" alt="Big Head GM" width="400" height="225" loading="lazy">
+      <a class="brand-word footer-word" href="{root}">BIG HEAD <span>GM</span></a>
       <div class="footer-text">
         <p><b>Big Head GM</b> · a free 2027 NFL mock draft simulator. <a href="{root}?start=1">Run your own mock</a><span class="app-link"> · <a href="{root}app.html">Get the app</a></span> · <a href="{root}privacy.html">Privacy</a> · <a href="{root}support.html">Support</a></p>
         <p>Big board: Pro Football Network consensus · Draft order: Tankathon · Team needs: NFL.com · Updated {TODAY.strftime('%B')} {TODAY.day}, {TODAY.year}</p>
@@ -3381,161 +3380,31 @@ def vote_section():
 
 
 def home_feature():
-    """the best things on the site, first thing you see: the two daily games, fantasy, the trade analyzer and start/sit"""
-    rows = gameday_data()
-    if isinstance(rows, dict):
-        rows = next(v for v in rows.values() if isinstance(v, list) and v and isinstance(v[0], list))
-    wk = fantasy.waiver_wire()["week"]
-    short_nm = lambda n: n[0] + ". " + n.split(" ", 1)[1] if " " in n else n
-    open_ = [r for r in rows if not (len(r) > 11 and r[11])]          # games not played yet
-    top = []
-    for pos in ("QB", "RB", "WR"):
-        r = min((r for r in open_ if r[2] == pos and r[7] == "START"), key=lambda r: r[8], default=None)
-        if r:
-            top.append(r)
-    lineup = "".join(f'<li><i class="fx-start">START</i><span class="fx-pos fx-{r[2].lower()}">{r[2]}</span>'
-                     f'<b>{esc(short_nm(r[0]))}</b><em>{r[4][2]:.1f}</em></li>' for r in top)
-    # start/sit: the best WR to start against the best WR to sit
-    yes = min((r for r in open_ if r[2] == "WR" and r[7] == "START"), key=lambda r: r[8], default=None)
-    no = min((r for r in open_ if r[2] == "WR" and r[7] == "SIT"), key=lambda r: r[8], default=None)
-    ss = "".join(f'<span class="fx-pick fx-{k}"><span class="fx-pos fx-wr">WR</span><b>{esc(short_nm(r[0]))}</b>'
-                 f'<em>{r[4][1]:.1f}</em><i>{t}</i></span>' + ('<span class="fx-vs">or</span>' if k == "yes" else "")
-                 for k, t, r in (("yes", "START", yes), ("no", "SIT", no)) if r)
-    tiles = lambda rows_: "".join('<span class="fx-row">' + "".join(f'<i class="{c}">{t}</i>' for c, t in row) + "</span>" for row in rows_)
-    fl = tiles([[("g", "WR"), ("g", "SEA"), ("g", "25.7"), ("g", "9")]])
-    pl = tiles([[("g", "SEC"), ("g", "WR"), ("g", "6-2"), ("g", "#7")]])
-    p17 = tiles([[("g", "W"), ("g", "W"), ("g", "W"), ("g", "17-0")]])
-    gt = tiles([[("g", "WR"), ("g", "SF"), ("g", "#80"), ("g", "💍3")]])
+    """the homepage middle (design B): who's on the clock, three big doors and today's puzzles"""
+    s0, p0 = MOCK_LIST[0]
+    team = s0["team"]
+    ab = next((a for a, n in FF_TEAM.items() if team.endswith(" " + n)), "")
+    nick = team.split()[-1]
     return f"""<!-- home-feature:start (written by build_pages.py) -->
-    <section class="fx" aria-labelledby="fx-h">
+    <section class="hb-mid">
       <div class="wrap">
-        <div class="fx-head">
-          <h2 class="fx-title" id="fx-h">Start <span>here.</span></h2>
-          <p class="fx-sub">Free games and the fantasy tools that win leagues. No sign-up.</p>
+        <a class="hb-clock" href="teams/{slug(team)}.html">
+          <span class="hb-clock-tm" aria-hidden="true">{esc(ab)}</span>
+          <span>On the clock: <b>{esc(nick)}</b> · our pick <b>{esc(p0["name"])}</b>, {esc(p0["position"])}</span>
+        </a>
+        <div class="hb-doors">
+          <a class="hb-door" href="?start=1"><b>Mock draft</b><span>Big board, team mocks, trades and the experts.</span><i>Draft now →</i></a>
+          <a class="hb-door" href="games/"><b>Games</b><span>Story Mode, Franchise, Career and daily puzzles.</span><i>Play →</i></a>
+          <a class="hb-door" href="fantasy.html"><b>Fantasy</b><span>Start/sit, waiver wire and rankings for this week.</span><i>Set your lineup →</i></a>
         </div>
-        <div class="fx-grid">
-          <a class="fx-card fx-fr fx-st" href="games/story.html">
-            <span class="fx-st-bg" aria-hidden="true"><img src="games/story/ch1/04.webp?v=1" alt="" width="1600" height="941" loading="lazy"></span>
-            <span class="fx-fr-text">
-              <span class="fx-eye">Story Mode <b class="fx-new">NEW</b></span>
-              <span class="fx-name">Tyrese Omah</span>
-              <span class="fx-line">Chapters 1–3 are out. Play as Tyrese (#25) and Thomas (#6), freshmen at Pohama High under Coach Robinson.</span>
-              <span class="fx-go">Start the story →</span>
-            </span>
-            <span class="fx-st-av" aria-hidden="true"><img src="games/story/tyrese.webp?v=1" alt="" width="395" height="640" loading="lazy"></span>
-          </a>
-          <a class="fx-card fx-fr" href="games/franchise.html">
-            <span class="fx-fr-text">
-              <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
-              <span class="fx-name">Franchise</span>
-              <span class="fx-line">Draft any NFL player in 22 rounds against 31 GMs. Then play the season, the playoffs and the Super Bowl.</span>
-              <span class="fx-go">Build your team →</span>
-            </span>
-            <span class="fx-fr-gms" aria-hidden="true"><img class="fx-fr-gm" src="gms/kc-happy.webp" alt="" width="100" height="120" loading="lazy"><img class="fx-fr-gm big" src="gms/chi-neutral.webp" alt="" width="125" height="150" loading="lazy"><img class="fx-fr-gm" src="gms/phi-angry.webp" alt="" width="100" height="120" loading="lazy"></span>
-          </a>
-          <a class="fx-card fx-fr fx-cr" href="games/career.html">
-            <span class="fx-fr-text">
-              <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
-              <span class="fx-name">Career</span>
-              <span class="fx-line">Start in college or go straight to the pros. Chase the Heisman, get drafted and play a whole NFL career.</span>
-              <span class="fx-go">Start your career →</span>
-            </span>
-            <span class="fx-fr-gms" aria-hidden="true"><img class="fx-fr-gm" src="gms/dal-happy.webp" alt="" width="100" height="120" loading="lazy"><img class="fx-fr-gm big" src="gms/det-happy.webp" alt="" width="125" height="150" loading="lazy"><img class="fx-fr-gm" src="gms/gb-shocked.webp" alt="" width="100" height="120" loading="lazy"></span>
-          </a>
-          <a class="fx-card fx-fr fx-pr" href="games/process.html">
-            <span class="fx-fr-text">
-              <span class="fx-eye">New game <b class="fx-new">NEW</b></span>
-              <span class="fx-name">The Process</span>
-              <span class="fx-line">College football dynasty: take over a program, win the 12-team playoff, recruit and work the transfer portal. Don't get fired.</span>
-              <span class="fx-go">Build your dynasty →</span>
-            </span>
-            <span class="fx-pr-art" aria-hidden="true"><img src="games/process-cover.webp?v=2" srcset="games/process-cover-sm.webp?v=1 480w, games/process-cover.webp?v=2 1200w" sizes="(min-width: 1000px) 520px, 100vw" alt="" width="1200" height="800" loading="lazy"></span>
-          </a>
-          <div class="fx-card fx-gm">
-            <span class="fx-eye">Daily games <b class="fx-num"></b></span>
-            <span class="fx-name">Today's games</span>
-            <a class="fx-mini fx-fl" href="games/fantasle.html" data-game="fl">
-              <span class="fx-board" aria-hidden="true">{fl}</span>
-              <span class="fx-mini-name">Fantasle</span>
-              <span class="fx-line">Guess the NFL fantasy player.</span>
-              <span class="fx-status" hidden></span>
-              <span class="fx-go">Play →</span>
-            </a>
-            <a class="fx-mini fx-pl" href="games/prospectle.html" data-game="pl">
-              <span class="fx-board" aria-hidden="true">{pl}</span>
-              <span class="fx-mini-name">Prospectle</span>
-              <span class="fx-line">Guess the 2027 draft prospect.</span>
-              <span class="fx-status" hidden></span>
-              <span class="fx-go">Play →</span>
-            </a>
-            <a class="fx-mini fx-gt" href="games/goatle.html" data-game="gt">
-              <span class="fx-board" aria-hidden="true">{gt}</span>
-              <span class="fx-mini-name">GOATle</span>
-              <span class="fx-line">Guess the NFL legend.</span>
-              <span class="fx-status" hidden></span>
-              <span class="fx-go">Play →</span>
-            </a>
-            <a class="fx-mini fx-p17" href="games/17-0.html">
-              <span class="fx-board" aria-hidden="true">{p17}</span>
-              <span class="fx-mini-name">17-0</span>
-              <span class="fx-line">Draft a lineup. Go undefeated.</span>
-              <span class="fx-go">Play →</span>
-            </a>
-          </div>
-          <a class="fx-card fx-ff" href="fantasy.html">
-            <span class="fx-eye">Week {wk} fantasy</span>
-            <span class="fx-art fx-lineup" aria-hidden="true"><ol>{lineup}</ol></span>
-            <span class="fx-name">Fantasy</span>
-            <span class="fx-line">Rankings, waiver wire, scores and your lineup.</span>
-            <span class="fx-go">Win this week →</span>
-          </a>
-          <a class="fx-card fx-tr" href="fantasy-trade.html">
-            <span class="fx-eye">Fantasy tool</span>
-            <span class="fx-art fx-trade" aria-hidden="true">
-              <span class="fx-side"><small>You give</small><b>WR1</b><b>RB2</b></span>
-              <span class="fx-swap">⇄</span>
-              <span class="fx-side"><small>You get</small><b>RB1</b><b>TE1</b></span>
-              <span class="fx-tug"><i></i></span>
-            </span>
-            <span class="fx-name">Trade analyzer</span>
-            <span class="fx-line">Who wins the deal? Any scoring, redraft or dynasty.</span>
-            <span class="fx-go">Check a trade →</span>
-          </a>
-          <a class="fx-card fx-ss" href="fantasy-start-sit.html">
-            <span class="fx-eye">Week {wk} start/sit</span>
-            <span class="fx-art fx-duel" aria-hidden="true">{ss}</span>
-            <span class="fx-name">Start/sit</span>
-            <span class="fx-line">Who should I start? Compare any players.</span>
-            <span class="fx-go">Set my lineup →</span>
-          </a>
+        <div class="hb-puzzles">
+          <span>Today's puzzles</span>
+          <a href="games/prospectle.html">Prospectle</a><a href="games/fantasle.html">Fantasle</a><a href="games/goatle.html">GOATle</a>
         </div>
       </div>
-      <script>
-        (function () {{
-          var parts = new Intl.DateTimeFormat("en-US", {{ timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric" }}).formatToParts(new Date());
-          var g = {{}}; parts.forEach(function (x) {{ g[x.type] = +x.value; }});
-          var day = Math.floor((Date.UTC(g.year, g.month - 1, g.day) - Date.UTC(2026, 10, 10)) / 864e5) + 1;
-          document.querySelectorAll(".fx-num").forEach(function (n) {{ n.textContent = "#" + day; }});
-          document.querySelectorAll(".fx-mini[data-game]").forEach(function (a) {{
-            var k = a.getAttribute("data-game"), st = a.querySelector(".fx-status"), go = a.querySelector(".fx-go");
-            var d = null, s = null;
-            try {{ d = JSON.parse(localStorage.getItem("bhg-" + k + "-daily")); s = JSON.parse(localStorage.getItem("bhg-" + k + "-stats")); }} catch (e) {{}}
-            if (d && d.day === day && d.done) {{
-              st.hidden = false;
-              st.textContent = d.won ? "✓ Solved in " + d.guesses.length + (s && s.streak > 1 ? " · 🔥" + s.streak : "") : "Missed today's";
-              a.classList.add("fx-done");
-              go.textContent = "Result →";
-            }} else if (d && d.day === day && d.guesses && d.guesses.length) {{
-              st.hidden = false; st.textContent = d.guesses.length + " of " + (d.max || 8) + " used";
-              go.textContent = "Keep going →";
-            }} else if (s && s.streak > 0) {{
-              st.hidden = false; st.textContent = "🔥 " + s.streak + "-day streak";
-            }}
-          }});
-        }})();
-      </script>
     </section>
     <!-- home-feature:end -->"""
+
 
 def home_sparks(names, weeks=6):
     """tiny SVG trend lines: each player's PPR points over the last few weeks (a gap = didn't play)"""
@@ -3784,13 +3653,14 @@ def home_blocks():
     path = os.path.join(DOCS, "index.html")
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
+    block = "<!-- home-daily:start (written by build_pages.py) --><!-- home-daily:end -->"   # design B: kept simple
     text = re.sub(r"<!-- home-daily:start.*?<!-- home-daily:end -->", lambda m: block, text, flags=re.S)
     feat = home_feature()
     if "<!-- home-feature:start" in text:
         text = re.sub(r"<!-- home-feature:start.*?<!-- home-feature:end -->", lambda m: feat, text, flags=re.S)
     else:
         text = text.replace('    <section class="hero">', "    " + feat + '\n\n    <section class="hero">', 1)
-    vote = vote_section()
+    vote = "<!-- home-vote:start (written by build_pages.py) --><!-- home-vote:end -->"   # design B: no vote block on the homepage
     if "<!-- home-vote:start" in text:
         text = re.sub(r"<!-- home-vote:start.*?<!-- home-vote:end -->", lambda m: vote, text, flags=re.S)
     else:

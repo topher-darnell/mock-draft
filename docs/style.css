@@ -768,7 +768,7 @@ h1 {
 /* the head photo fills the tile */
 .brand-tile img, .brand-tile.small img { width: 100%; height: 100%; margin: 0; object-fit: cover; }
 .brand-word {
-  font: italic 900 20px/1 Inter, sans-serif;
+  font: italic 900 22px/1 Inter, sans-serif;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -1957,7 +1957,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
 /* very narrow screens, or text zoomed to 150-200% */
 @media (max-width: 340px) {
-  .brand-word { display: none; }
+  .brand-word { font-size: 16px; }
   .team-grid { grid-template-columns: minmax(0, 1fr); }
   .rounds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .speed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5384,3 +5384,57 @@ body.st-open .st-music { display: none; }
 .tm-imp { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: #D5DCE4; }
 .tm-imp b { color: var(--text); }
 .tm .ft-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- the logo is the words BIG HEAD GM (no picture) ---------- */
+.brand-tile { display: none !important; }
+.brand-word { -webkit-text-stroke: 0.4px currentColor; }
+
+/* ---------- homepage, design B: one job up front ---------- */
+.hb-hero { padding: clamp(48px, 9vw, 96px) 0 clamp(28px, 5vw, 48px); text-align: center; }
+.hb-hero .wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 860px; }
+.hb-eyebrow { margin: 0; color: var(--muted); font-weight: 700; font-size: 13.5px; letter-spacing: .14em; }
+.hb-title { margin: 0; font: 700 clamp(48px, 9vw, 92px)/.98 "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+.hb-title span { color: var(--accent); }
+.hb-sub { margin: 0; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.5; color: #B8C2CC; max-width: 620px; }
+.hb-buttons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.hb-start { background: var(--accent); color: #121212; border: 0; font: 800 18px Inter, sans-serif; padding: 18px 30px; border-radius: 16px; cursor: pointer; }
+.hb-start:hover { filter: brightness(1.06); }
+.hb-second { border: 1px solid #2E3948; color: var(--text); font-weight: 700; font-size: 18px; padding: 17px 26px; border-radius: 16px; text-decoration: none; }
+.hb-second:hover { border-color: #46546A; }
+.hb-mid { padding: 0 0 clamp(48px, 8vw, 88px); }
+.hb-mid .wrap { display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 6vw, 64px); }
+.hb-clock { display: inline-flex; align-items: center; gap: 14px; background: #121922; border: 1px solid #222C38; border-radius: 999px; padding: 10px 20px 10px 10px; color: #C9D1D9; text-decoration: none; font-size: 16px; }
+.hb-clock b { color: var(--text); }
+.hb-clock-tm { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #233042; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: var(--text); }
+.hb-doors { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.hb-door { background: #121922; border: 1px solid #222C38; border-radius: 24px; padding: 30px; color: var(--text); text-decoration: none; display: flex; flex-direction: column; gap: 10px; }
+.hb-door:hover { border-color: #3A4656; }
+.hb-door b { font: 700 28px "Space Grotesk", sans-serif; }
+.hb-door span { color: var(--muted); font-size: 16px; line-height: 1.5; }
+.hb-door i { font-style: normal; color: var(--accent); font-weight: 700; margin-top: 6px; }
+.hb-puzzles { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: 15px; }
+.hb-puzzles a { border: 1px solid #2E3948; border-radius: 999px; padding: 11px 18px; color: var(--text); font-weight: 600; text-decoration: none; }
+.hb-puzzles a:hover { border-color: #46546A; }
+@media (max-width: 760px) {
+  .hb-hero { text-align: left; }
+  .hb-hero .wrap { align-items: stretch; }
+  .hb-buttons { flex-direction: column; }
+  .hb-start, .hb-second { text-align: center; width: 100%; box-sizing: border-box; }
+  .hb-clock { border-radius: 16px; align-self: stretch; padding: 12px; font-size: 14.5px; line-height: 1.4; }
+  .hb-mid .wrap { align-items: stretch; }
+  .hb-doors { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hb-door { padding: 22px; border-radius: 20px; gap: 6px; }
+  .hb-door b { font-size: 24px; }
+  .hb-door i { display: none; }
+  .hb-puzzles { justify-content: flex-start; }
+}
+
+/* homepage design B: the order of things on every screen size */
+#home-screen > .hb-hero { order: 2; }
+#home-screen > .hb-mid { order: 3; }
+#home-screen > .my-mocks { order: 4; }
+#home-screen > .home-nl { order: 7; }
+#home-screen > .site-footer { order: 30; }
+.hb-mid + .home-nl, #home-screen > .home-nl { padding-top: 8px; }
+.footer-word { color: var(--text); text-decoration: none; font-size: 26px; flex: 0 0 auto; align-self: flex-start; }
+@media (max-width: 600px) { .site-footer .footer-row { flex-direction: column; gap: 14px; } .footer-word { font-size: 24px; } }
