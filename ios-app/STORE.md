@@ -247,7 +247,7 @@ The new BIG HEAD GM icon (the words stacked on navy, GM in orange) and a matchin
 **What's New in This Version [4000]**
 
 ```
-• A new look: the BIG HEAD GM icon and a cleaner home screen.
+• A new look: the BIG HEAD GM icon and a new home screen with today's games, the mock and every team in one place.
 • New: Trade Machine. Trade real players and draft picks between any two teams and see who wins.
 • Story Mode: Tyrese and Thomas now go through the NFL draft together, in one shared league.
 ```
