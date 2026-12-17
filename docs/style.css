@@ -5371,3 +5371,16 @@ body.st-open .st-music { display: none; }
 .cr-rvduo b { color: #F2A93B; }
 
 .cr-leaders li.duo b { color: #F2A93B; }
+
+/* NFL trade machine (reuses the fantasy trade analyzer's .ft pieces) */
+.tm-team, .tm-pick { min-width: 0; padding: 10px 12px; border: 1px solid #2A3442; border-radius: 12px; background: #151B23; color: var(--text); font: inherit; font-size: 16px; }
+.tm-team { flex: 1 1 auto; font-weight: 800; font-family: "Space Grotesk", sans-serif; }
+.tm-pick { width: 100%; margin-top: 8px; color: #B9C3CF; }
+.tm .ft-side-head { align-items: center; }
+.tm-it { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.tm-it b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-it small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.tm-impact { margin: 12px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.tm-imp { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: #D5DCE4; }
+.tm-imp b { color: var(--text); }
+.tm .ft-actions { display: flex; flex-wrap: wrap; gap: 8px; }

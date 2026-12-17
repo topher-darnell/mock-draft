@@ -57,7 +57,7 @@ YEAR_NAME = {"RS Senior": "redshirt senior", "RS Junior": "redshirt junior", "RS
 NAV_GROUPS = [
     ("", "Home"),
     ("Draft", [("?start=1", "Mock draft simulator"), ("contest.html", "Lock-your-mock contest 🔒"), ("players/", "Big board"), ("teams/", "Team mocks"), ("experts.html", "Expert mocks"),
-               ("odds.html", "#1 pick odds"), ("insights.html", "1,000 drafts")]),
+               ("odds.html", "#1 pick odds"), ("insights.html", "1,000 drafts"), ("trade-machine.html", "Trade machine")]),
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
                  ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
     ("my-team.html", "My Team"),
@@ -2229,6 +2229,85 @@ def fantasy_trade_page():
                 scripts=("fantasy-trade.js?v=7",))
 
 
+TRADE_MACHINE_V = "1"
+
+
+def trade_machine_page():
+    """NFL trade machine: trade real players and 2027/2028 draft picks between two teams and get a grade"""
+    with open(os.path.join(DOCS, "games", "franchise-data.json"), encoding="utf-8") as fh:
+        fr = json.load(fh)
+    with open(os.path.join(DOCS, "data", "teams.json"), encoding="utf-8") as fh:
+        teams = json.load(fh)
+    with open(os.path.join(DOCS, "data", "draft_order.json"), encoding="utf-8") as fh:
+        order = json.load(fh)
+    with open(os.path.join(DOCS, "data", "trade_chart.json"), encoding="utf-8") as fh:
+        chart = json.load(fh)
+    abbr = {}
+    for t in teams:
+        abbr[t["name"]] = next(a for a, n in FF_TEAM.items() if t["name"].endswith(" " + n))
+    d = {
+        "season": fr["season"], "slots": fr["slots"],
+        "teams": sorted([[abbr[t["name"]], t["name"], FF_TEAM[abbr[t["name"]]], t.get("needs", [])] for t in teams], key=lambda x: x[2]),
+        # name, team, position, rating, age, potential, this season's line, years in the league
+        "players": [[n, tm, pos, rt, age, pot or rt, line, exp or 0] for n, tm, pos, rt, age, line, pot, exp, *_ in fr["players"] if rt >= 55],
+        "picks": [[o["pick"], o["round"], abbr.get(o["team"], ""), abbr.get(o.get("from") or "", "")] for o in order],
+        "chart": [round(chart[str(k)], 1) for k in range(1, 258)],
+    }
+    data = json.dumps(d, separators=(",", ":")).replace("</", "<\\/")
+    side = lambda key: f"""
+          <div class="ft-side tm-side" id="tm-{key}">
+            <div class="ft-side-head">
+              <label class="sr-only" for="tm-{key}-team">Team</label>
+              <select class="tm-team" id="tm-{key}-team"></select>
+              <span class="ft-total">Sends <b id="tm-{key}-total">0</b></span>
+            </div>
+            <ol class="ft-list" id="tm-{key}-list"></ol>
+            <div class="ft-search">
+              <label class="sr-only" for="tm-{key}-q">Add a player this team sends</label>
+              <input id="tm-{key}-q" type="search" placeholder="+ Add a player" autocomplete="off" spellcheck="false">
+              <ul class="ft-sug" id="tm-{key}-sug" role="listbox" hidden></ul>
+            </div>
+            <label class="sr-only" for="tm-{key}-pick">Add a draft pick this team sends</label>
+            <select class="tm-pick" id="tm-{key}-pick"></select>
+          </div>"""
+    body = f"""
+    <div class="ft tm" id="tm">
+      <p class="eyebrow">NFL TRADE MACHINE</p>
+      <h1 class="in-title">NFL trade machine</h1>
+      <p class="in-sub">Pick two teams, trade real players and 2027 or 2028 draft picks, and see who wins. Free, no sign-up.</p>
+      <div class="ft-sides">{side("a")}
+        <button class="ft-swap" id="tm-swap" aria-label="Swap teams">⇄</button>{side("b")}
+      </div>
+      <div class="ft-verdict" id="tm-verdict" aria-live="polite"></div>
+      <div class="ft-balance" id="tm-balance" hidden></div>
+      <div class="tm-impact" id="tm-impact" hidden></div>
+      <div class="ft-actions">
+        <button class="secondary" id="tm-clear">Clear</button>
+        <button class="secondary" id="tm-random">Random trade 🎲</button>
+        <button class="start" id="tm-share">Share this trade</button>
+      </div>
+      <p class="in-note" id="tm-share-note" role="status"></p>
+
+      <h2 class="home-h2">How the values work</h2>
+      <ul class="gm-rules">
+        <li>Everything is measured in <b>draft pick points</b>, the same chart our mock draft uses for trades: the #1 pick is worth 3,000, #32 is about 590, #100 is 100.</li>
+        <li><b>Players</b> are valued from their rating (the same ratings as our Franchise game), their position (quarterbacks are worth the most, then pass rushers, receivers and tackles; running backs and linebackers the least), their age and, for young players, how much better they can get.</li>
+        <li><b>2027 picks</b> belong to whoever owns them now in the <a href="./?start=1">current draft order</a>. <b>2028 picks</b> count as a typical pick in that round, a bit less since they're a year away.</li>
+        <li><b>Fair</b> means the two sides are within 10% of each other. A bigger gap shows who wins and how much, like a pick of that size.</li>
+        <li>It doesn't count salaries or the cap. Contracts can make a trade work (or not) in real life.</li>
+      </ul>
+      <p class="in-note">Ratings and rosters from the {fr["season"]} season, through week {fr.get("through_week", "")}. Updated weekly.</p>
+      <p class="pg-more"><a href="./?start=1">Make trades during a mock draft →</a> · <a href="fantasy-trade.html">Fantasy trade analyzer →</a></p>
+    </div>
+    <script id="tm-data" type="application/json">{data}</script>
+    {signup("trade-machine")}"""
+    desc = ("Free NFL trade machine: trade real players and 2027 or 2028 draft picks between any two teams and see who wins, "
+            "graded with the draft pick value chart. Share your trade.")
+    return page("trade-machine.html", "NFL Trade Machine 2027 · Trade Players and Draft Picks · Big Head GM", desc,
+                body, crumbs=[("Draft", "./?start=1"), ("Trade machine", "trade-machine.html")], nav="",
+                scripts=(f"trade-machine.js?v={TRADE_MACHINE_V}",))
+
+
 def fantasy_ros_page():
     ros = fantasy.rest_of_season()
     ros["players"] = ros["players"] + fantasy.kd_rest_of_season()
@@ -2792,6 +2871,7 @@ def gd_tools():
             <a class="gd-card gd-tool" href="fantasy-waiver-wire.html"><b>Waiver wire</b><span>Week {fantasy.waiver_wire()["week"]} pickups</span></a>
             <a class="gd-card gd-tool" href="fantasy-draft.html"><b>Fantasy mock</b><span>Practice your draft</span></a>
             <a class="gd-card gd-tool" href="?start=1"><b>2027 mock draft</b><span>You're on the clock</span></a>
+            <a class="gd-card gd-tool" href="trade-machine.html"><b>Trade machine</b><span>Real players &amp; picks</span></a>
             <a class="gd-card gd-tool" href="awards.html"><b>Award odds</b><span>MVP, OPOY, rookies</span></a>
             <a class="gd-card gd-tool" href="experts.html"><b>Expert mocks</b><span>Kiper, CBS &amp; more</span></a>
           </div>
@@ -3991,7 +4071,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -4008,6 +4088,7 @@ def main():
     write("fantasy.html", fantasy_page())
     write("fantasy-draft.html", fantasy_draft_page())
     write("fantasy-trade.html", fantasy_trade_page())
+    write("trade-machine.html", trade_machine_page())
     write("fantasy-ros.html", fantasy_ros_page())
     write("fantasy-start-sit.html", fantasy_startsit_page())
     write("fantasy-start-em-sit-em.html", fantasy_startem_page())
