@@ -41,7 +41,7 @@ CAREER_V = "87"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "56"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
-ICON_V = "6"
+ICON_V = "7"
 TODAY = datetime.date.today()
 
 POS_NAME = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end",
@@ -247,7 +247,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="manifest" href="{root}manifest.json?v=6">
+  <link rel="manifest" href="{root}manifest.json?v=7">
   <link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png?v={ICON_V}">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="{root}icons/favicon-32.png?v={ICON_V}">
@@ -3380,28 +3380,88 @@ def vote_section():
 
 
 def home_feature():
-    """the homepage middle (design B): who's on the clock, three big doors and today's puzzles"""
-    s0, p0 = MOCK_LIST[0]
-    team = s0["team"]
-    ab = next((a for a, n in FF_TEAM.items() if team.endswith(" " + n)), "")
-    nick = team.split()[-1]
+    """the homepage (design A, a live command center): order + news strip, the mock up front with today's games,
+    the career games, fantasy / big board / tools, and every team"""
+    with open(os.path.join(DOCS, "data", "sims.json"), encoding="utf-8") as fh:
+        sims = json.load(fh)
+    with open(os.path.join(DOCS, "data", "players.json"), encoding="utf-8") as fh:
+        board = json.load(fh)
+    try:
+        with open(os.path.join(HERE, "news_log.json"), encoding="utf-8") as fh:
+            news = [re.sub(r"<[^>]+>", "", n["headline"]) for n in json.load(fh)][-2:][::-1]
+    except (OSError, ValueError, KeyError):
+        news = []
+    ab = lambda team: next((a for a, n in FF_TEAM.items() if team.endswith(" " + n)), team[:3].upper())
+    pct = {(sl["pick"], t[0]): t[2] for sl in sims["slots"] for t in sl["top"]}
+    first_team = MOCK_LIST[0][0]["team"]
+    nick = first_team.split()[-1]
+    picks = ""
+    for sl, pl in MOCK_LIST[:8]:
+        pc = pct.get((sl["pick"], pl["name"]))
+        picks += (f'<li><a href="teams/{slug(sl["team"])}.html"><span class="ha-n">{sl["pick"]}</span>'
+                  f'<span class="ha-tm">{esc(ab(sl["team"]))}</span><span class="ha-who"><b>{esc(pl["name"])}</b>'
+                  f'<small>{esc(pl["position"])} · {esc(pl["college"])}' + (f' · {pc:.0f}% of sims' if pc else "") + '</small></span></a></li>')
+    order = "".join(f"<span>{sl['pick']} {esc(ab(sl['team']))}</span>" for sl, _ in MOCK_LIST[:10])
+    heads = "".join(f'<a href="news.html">{esc(h)}</a>' for h in news)
+    top5 = "".join(f'<li><span>{p["rank"]}</span><a href="players/{slug(p["name"])}.html">{esc(p["name"])}</a><small>{esc(p["position"])} · {esc(p["college"])}</small></li>' for p in board[:5])
+    teams = "".join(f'<a href="teams/{slug(t)}.html" aria-label="{esc(t)} mock draft">{esc(ab(t))}</a>' for t in sorted({sl["team"] for sl in sims["slots"]}, key=lambda t: ab(t)))
+    try:
+        wk = fantasy.waiver_wire()["week"]
+    except Exception:
+        wk = ""
+    daily = [("P", "Prospectle", "Guess the 2027 prospect", "games/prospectle.html", "bhg-pl-daily"),
+             ("F", "Fantasle", "Guess the fantasy player", "games/fantasle.html", "bhg-fl-daily"),
+             ("G", "GOATle", "Guess the NFL legend", "games/goatle.html", "bhg-gt-daily"),
+             ("17", "17-0", "Draft a lineup, go unbeaten", "games/17-0.html", "bhg-17-daily")]
+    dl = "".join(f'<a class="ha-day" href="{u}" data-key="{k}"><span class="ha-day-k">{t}</span><span class="ha-who"><b>{n}</b><small>{d}</small></span><span class="ha-day-st">Play</span></a>' for t, n, d, u, k in daily)
     return f"""<!-- home-feature:start (written by build_pages.py) -->
-    <section class="hb-mid">
+    <div class="ha-strip"><div class="wrap"><b>2027 ORDER</b>{order}{'<b>NEWS</b>' + heads if heads else ''}</div></div>
+    <section class="ha">
       <div class="wrap">
-        <a class="hb-clock" href="teams/{slug(team)}.html">
-          <span class="hb-clock-tm" aria-hidden="true">{esc(ab)}</span>
-          <span>On the clock: <b>{esc(nick)}</b> · our pick <b>{esc(p0["name"])}</b>, {esc(p0["position"])}</span>
-        </a>
-        <div class="hb-doors">
-          <a class="hb-door" href="?start=1"><b>Mock draft</b><span>Big board, team mocks, trades and the experts.</span><i>Draft now →</i></a>
-          <a class="hb-door" href="games/"><b>Games</b><span>Story Mode, Franchise, Career and daily puzzles.</span><i>Play →</i></a>
-          <a class="hb-door" href="fantasy.html"><b>Fantasy</b><span>Start/sit, waiver wire and rankings for this week.</span><i>Set your lineup →</i></a>
+        <div class="ha-top">
+          <div class="ha-card ha-mock">
+            <div class="ha-mock-head">
+              <div><p class="ha-eye">2027 MOCK DRAFT · FROM 1,000 SIMULATIONS</p>
+              <h1 class="ha-h1">The {esc(nick)} are on the clock.</h1></div>
+              <button class="ha-go" data-start>Make your picks</button>
+            </div>
+            <ol class="ha-picks">{picks}</ol>
+            <a class="ha-more" href="teams/">All 32 team mocks →</a>
+          </div>
+          <aside class="ha-card ha-today">
+            <div class="ha-row"><h2 class="ha-h2">Today</h2><span class="ha-note" id="ha-played"></span></div>
+            {dl}
+          </aside>
         </div>
-        <div class="hb-puzzles">
-          <span>Today's puzzles</span>
-          <a href="games/prospectle.html">Prospectle</a><a href="games/fantasle.html">Fantasle</a><a href="games/goatle.html">GOATle</a>
+        <div class="ha-row"><h2 class="ha-h2">Play a career</h2><a class="ha-link" href="games/">All games</a></div>
+        <div class="ha-modes">
+          <a class="ha-mode" href="games/story.html"><span class="ha-art"><img src="games/story/ch1/04.webp?v=1" alt="" loading="lazy"></span><span class="ha-tag">NEW</span><b>Story Mode</b><small>Tyrese and Thomas, from Pohama High to the NFL.</small></a>
+          <a class="ha-mode" href="games/franchise.html"><span class="ha-art ha-gms"><img src="gms/kc-happy.webp" alt="" loading="lazy"><img src="gms/chi-neutral.webp" alt="" loading="lazy"><img src="gms/phi-angry.webp" alt="" loading="lazy"></span><span class="ha-tag">GM</span><b>Franchise</b><small>Draft any NFL player, play the season and playoffs.</small></a>
+          <a class="ha-mode" href="games/career.html"><span class="ha-art ha-gms"><img src="gms/dal-happy.webp" alt="" loading="lazy"><img src="gms/det-happy.webp" alt="" loading="lazy"><img src="gms/gb-shocked.webp" alt="" loading="lazy"></span><span class="ha-tag">PLAYER</span><b>Career</b><small>College or straight to the pros. Chase the Hall.</small></a>
+          <a class="ha-mode" href="games/process.html"><span class="ha-art"><img src="games/process-cover.webp?v=2" alt="" loading="lazy"></span><span class="ha-tag">COACH</span><b>The Process</b><small>Take over a college program and build a dynasty.</small></a>
         </div>
+        <div class="ha-three">
+          <div class="ha-card"><h2 class="ha-h2">Fantasy{f' · Week {wk}' if wk else ''}</h2>
+            <div class="ha-tiles"><a href="fantasy-start-sit.html"><b>Start / sit</b><small>Pick between two</small></a><a href="fantasy-waiver-wire.html"><b>Waiver wire</b><small>Best pickups</small></a><a href="fantasy-ros.html"><b>Rankings</b><small>Rest of season</small></a><a href="my-team.html"><b>My Team</b><small>Your lineup</small></a></div></div>
+          <div class="ha-card"><h2 class="ha-h2">Big board</h2><ol class="ha-board">{top5}</ol><a class="ha-link" href="players/">Full big board →</a></div>
+          <div class="ha-card"><h2 class="ha-h2">Tools</h2>
+            <a class="ha-tool" href="trade-machine.html"><b>Trade machine</b><small>Real players and picks</small></a>
+            <a class="ha-tool" href="teams/"><b>Team mocks</b><small>All 32 teams</small></a>
+            <a class="ha-tool" href="experts.html"><b>Expert mocks</b><small>What the analysts say</small></a></div>
+        </div>
+        <div class="ha-card"><div class="ha-row"><h2 class="ha-h2">Choose your team</h2><span class="ha-note">Mock, needs and picks for every team</span></div><div class="ha-teams">{teams}</div></div>
       </div>
+      <script>
+        (function () {{   // which daily games you've already played today
+          var p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {{ timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }}).formatToParts(new Date()).map(function (x) {{ return [x.type, x.value]; }}));
+          var day = Math.floor((Date.UTC(+p.year, +p.month - 1, +p.day) - Date.UTC(2026, 10, 10)) / 864e5) + 1, n = 0, all = document.querySelectorAll(".ha-day");
+          all.forEach(function (a) {{
+            var g = null; try {{ g = JSON.parse(localStorage.getItem(a.dataset.key)); }} catch (e) {{}}
+            if (g && g.day === day && g.done) {{ n++; a.classList.add("done"); a.querySelector(".ha-day-st").textContent = g.won === false ? "Done" : "Solved"; }}
+          }});
+          document.getElementById("ha-played").textContent = n + " of " + all.length + " played";
+        }})();
+      </script>
     </section>
     <!-- home-feature:end -->"""
 

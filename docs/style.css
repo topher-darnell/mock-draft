@@ -5438,3 +5438,79 @@ body.st-open .st-music { display: none; }
 .hb-mid + .home-nl, #home-screen > .home-nl { padding-top: 8px; }
 .footer-word { color: var(--text); text-decoration: none; font-size: 26px; flex: 0 0 auto; align-self: flex-start; }
 @media (max-width: 600px) { .site-footer .footer-row { flex-direction: column; gap: 14px; } .footer-word { font-size: 24px; } }
+
+/* ---------- homepage, design A: a live command center ---------- */
+#home-screen > .ha-strip { order: 2; }
+#home-screen > .ha { order: 3; }
+.ha-strip { background: #121A24; border-bottom: 1px solid #1E2733; overflow-x: auto; scrollbar-width: none; }
+.ha-strip::-webkit-scrollbar { display: none; }
+.ha-strip .wrap { display: flex; gap: 22px; padding-top: 10px; padding-bottom: 10px; font-size: 13.5px; white-space: nowrap; color: #B8C2CC; }
+.ha-strip b { color: var(--accent); letter-spacing: .08em; font-size: 12.5px; }
+.ha-strip a { color: #D7DEE5; text-decoration: none; }
+.ha-strip a:hover { color: var(--accent); }
+.ha { padding: 26px 0 40px; }
+.ha .wrap { display: flex; flex-direction: column; gap: 24px; }
+.ha-card { background: #141B24; border: 1px solid #232C38; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ha-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+.ha-mock { padding: 26px; gap: 16px; }
+.ha-mock-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.ha-eye { margin: 0; color: var(--accent); font-weight: 800; font-size: 12.5px; letter-spacing: .12em; }
+.ha-h1 { margin: 6px 0 0; font: 700 clamp(30px, 4vw, 44px)/1.05 "Space Grotesk", sans-serif; }
+.ha-h2 { margin: 0; font: 700 23px "Space Grotesk", sans-serif; }
+.ha-go { background: var(--accent); color: #121212; border: 0; border-radius: 14px; padding: 14px 20px; font: 800 16px Inter, sans-serif; cursor: pointer; }
+.ha-go:hover { filter: brightness(1.06); }
+.ha-picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ha-picks a { display: flex; align-items: center; gap: 12px; background: #0F151D; border: 1px solid #202A36; border-radius: 14px; padding: 11px 13px; color: var(--text); text-decoration: none; }
+.ha-picks a:hover { border-color: #3A4656; }
+.ha-n { font: 700 21px "Space Grotesk", sans-serif; color: var(--accent); width: 26px; flex: none; }
+.ha-tm { width: 40px; height: 40px; flex: none; border-radius: 50%; background: #233042; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+.ha-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.ha-who b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ha-who small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ha-more, .ha-link { color: var(--accent); font-weight: 700; text-decoration: none; font-size: 15px; }
+.ha-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ha-note { color: var(--muted); font-size: 13.5px; }
+.ha-day { display: flex; align-items: center; gap: 13px; background: #0F151D; border: 1px solid #202A36; border-radius: 14px; padding: 12px; color: var(--text); text-decoration: none; }
+.ha-day:hover { border-color: #3A4656; }
+.ha-day-k { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #2A2113; color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.ha-day-st { font-size: 13px; font-weight: 800; color: var(--accent); }
+.ha-day.done .ha-day-st { color: #6EE7A0; }
+.ha-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: -10px; }
+.ha-mode { position: relative; background: #141B24; border: 1px solid #232C38; border-radius: 20px; overflow: hidden; color: var(--text); text-decoration: none; display: flex; flex-direction: column; padding-bottom: 16px; }
+.ha-mode:hover { border-color: #3A4656; }
+.ha-art { height: 150px; background: #1D2633; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; margin-bottom: 14px; }
+.ha-art img { width: 100%; height: 100%; object-fit: cover; }
+.ha-gms img { width: 33%; height: auto; object-fit: contain; }
+.ha-tag { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #121212; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
+.ha-mode b { font: 700 21px "Space Grotesk", sans-serif; padding: 0 16px; }
+.ha-mode small { color: var(--muted); font-size: 14px; line-height: 1.4; padding: 4px 16px 0; }
+.ha-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ha-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ha-tiles a, .ha-tool { background: #0F151D; border: 1px solid #202A36; border-radius: 14px; padding: 13px 14px; color: var(--text); text-decoration: none; display: flex; flex-direction: column; gap: 2px; }
+.ha-tiles a:hover, .ha-tool:hover { border-color: #3A4656; }
+.ha-tiles small, .ha-tool small { color: var(--muted); font-size: 13px; }
+.ha-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ha-board li { display: flex; align-items: baseline; gap: 10px; }
+.ha-board span { color: var(--accent); font-weight: 800; width: 20px; }
+.ha-board a { color: var(--text); font-weight: 700; text-decoration: none; flex: 1; }
+.ha-board small { color: var(--muted); font-size: 13px; }
+.ha-teams { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 8px; }
+.ha-teams a { aspect-ratio: 1; border-radius: 12px; background: #0F151D; border: 1px solid #202A36; color: #D7DEE5; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.ha-teams a:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 899px) {
+  .ha { padding-top: 16px; }
+  .ha-top, .ha-three { grid-template-columns: minmax(0, 1fr); }
+  .ha-picks { grid-template-columns: minmax(0, 1fr); }
+  .ha-picks li:nth-child(n+5) { display: none; }
+  .ha-go { width: 100%; padding: 16px; order: 3; }
+  .ha-mock { padding: 18px; }
+  .ha-today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ha-today .ha-row { grid-column: 1 / -1; }
+  .ha-day { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ha-day .ha-who small { display: none; }
+  .ha-modes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .ha-mode { flex: 0 0 72%; scroll-snap-align: start; }
+  .ha-teams { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .ha-teams a { aspect-ratio: auto; height: 46px; }
+}
+@media (max-width: 899px) { .ha-card > .ha-row > .ha-note:not(#ha-played) { display: none; } }
