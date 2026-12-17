@@ -601,7 +601,7 @@ def nfl_pool():
 
 
 def guess_pick(used):
-    for p in sorted(nfl_pool(), key=lambda p: -p["rating"]):
+    for p in sorted(nfl_pool(), key=lambda p: p.get("order", 9999)):
         if p["name"] not in used:
             return p
     return None
@@ -622,11 +622,18 @@ def make_guess(name, date):
     base = os.path.join(OUT, f"{date}-viral-guess-{key}")
     POSN = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "EDGE": "Edge rusher"}
     college = p["college"].split(";")[0].strip()
-    clues = [f"{POSN.get(p['pos'], p['pos'])} · in the NFL since {p['rookie']}",
-             f"College: {college}",
-             f"Drafted: {p['draft']}",
-             p["lines"][0],
-             f"Wears #{p['num']} for the {p['team']}"]
+    if p.get("kind") == "legend":                       # retired: years played, and the team he spent the most seasons with
+        clues = [f"{POSN.get(p['pos'], p['pos'])} · played {p['rookie']}-{p['last']}",
+                 f"College: {college}",
+                 f"Drafted: {p['draft']}",
+                 f"Best year: {p['lines'][0]}",
+                 f"Played most of his career for the {p['team']}"]
+    else:
+        clues = [f"{POSN.get(p['pos'], p['pos'])} · in the NFL since {p['rookie']}",
+                 f"College: {college}",
+                 f"Drafted: {p['draft']}",
+                 p["lines"][0],
+                 f"Wears #{p['num']} for the {p['team']}"]
     vw = Writer(base + ".v.mp4")
     bg = BG()
     im, dr = layer()
@@ -674,11 +681,11 @@ def make_guess(name, date):
     im, dr = layer()
     ctext(dr, 360, "IT'S…", F(ANTON, 96), MUTED)
     y = headline(dr, 480, name.upper(), size=150, width=1000, hl=set(re.sub(r"\W", "", w) for w in name.upper().split()))
-    ctext(dr, y + 46, f"{p['pos']} · {p['team']}", F(INTER, 58))
+    ctext(dr, y + 46, f"{p['pos']} · {p['team']}" + (" · legend" if p.get("kind") == "legend" else ""), F(INTER, 58))
     ctext(dr, y + 132, p["lines"][0], F(INTER_B, 42), ORG)
     dr.rounded_rectangle((110, 1180, 970, 1320), radius=70, fill=ORG)
     ctext(dr, 1202, "WHICH CLUE GOT YOU?", F(ANTON, 76), (17, 17, 17))
-    ctext(dr, 1360, "Comment 1-5 · new one every week", F(INTER_B, 42), WHITE)
+    ctext(dr, 1360, "Comment 1-5 · new one every day", F(INTER_B, 42), WHITE)
     Lr = lay_np(im)
     for i in range(int(3.8 * FPS)):
         fr = bg if i > 2 else cv2.addWeighted(bg, 0.5, np.full_like(bg, 255), 0.5, 0)
@@ -696,7 +703,7 @@ def make_guess(name, date):
     mx.save(base + ".a.m4a")
     mux(base + ".v.mp4", base + ".a.m4a", base + ".mp4")
     title = "Guess the NFL Player in 5 Clues #shorts"
-    cap = f"Guess the NFL player in 5 clues 🏈 Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
+    cap = ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
     return base, title, cap
 
 

@@ -1,5 +1,5 @@
 {
- "source": "nflverse players.csv + stats_player_reg 2024-2025 (regular season)",
+ "source": "nflverse players.csv + stats_player_reg 1999-2025 (regular season). Legends: retired before 2024, ranked by production since 1999.",
  "players": [
   {
    "name": "Josh Allen",
@@ -16,7 +16,26 @@
    "lines": [
     "2025: 3,668 pass yds, 25 TD, 579 rush yds",
     "2024: 3,731 pass yds, 28 TD, 531 rush yds"
-   ]
+   ],
+   "kind": "current",
+   "order": 0
+  },
+  {
+   "name": "Tom Brady",
+   "pos": "QB",
+   "team": "Patriots",
+   "rating": 0,
+   "college": "Michigan",
+   "draft": "Round 6, pick 199 in 2000",
+   "rookie": "2000",
+   "last": "2022",
+   "num": "12",
+   "lines": [
+    "2021: 5,316 pass yds, 43 TD"
+   ],
+   "kind": "legend",
+   "career": 89216,
+   "order": 1
   },
   {
    "name": "Ja'Marr Chase",
@@ -33,7 +52,42 @@
    "lines": [
     "2025: 125 catches, 1,412 yds, 8 TD",
     "2024: 127 catches, 1,708 yds, 17 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 2
+  },
+  {
+   "name": "Larry Fitzgerald",
+   "pos": "WR",
+   "team": "Cardinals",
+   "rating": 0,
+   "college": "Pittsburgh",
+   "draft": "Round 1, pick 3 in 2004",
+   "rookie": "2004",
+   "last": "2020",
+   "num": "11",
+   "lines": [
+    "2008: 96 catches, 1,434 yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 17493,
+   "order": 3
+  },
+  {
+   "name": "Josh Sweat",
+   "pos": "EDGE",
+   "team": "Cardinals",
+   "rating": 85,
+   "college": "Florida State",
+   "draft": "Round 4, pick 130 in 2018",
+   "rookie": "2018",
+   "num": "10",
+   "lines": [
+    "2025: 12 sacks, 19 solo tackles",
+    "2024: 8 sacks, 24 solo tackles"
+   ],
+   "kind": "current",
+   "order": 4
   },
   {
    "name": "Trey McBride",
@@ -50,7 +104,26 @@
    "lines": [
     "2025: 126 catches, 1,239 yds, 11 TD",
     "2024: 111 catches, 1,146 yds, 2 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 5
+  },
+  {
+   "name": "Frank Gore",
+   "pos": "RB",
+   "team": "49ers",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 3, pick 65 in 2005",
+   "rookie": "2005",
+   "last": "2020",
+   "num": "21",
+   "lines": [
+    "2006: 1,695 rush yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 16000,
+   "order": 6
   },
   {
    "name": "Jaxon Smith-Njigba",
@@ -67,7 +140,42 @@
    "lines": [
     "2025: 119 catches, 1,793 yds, 10 TD",
     "2024: 100 catches, 1,130 yds, 6 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 7
+  },
+  {
+   "name": "Julius Peppers",
+   "pos": "EDGE",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "North Carolina",
+   "draft": "Round 1, pick 2 in 2002",
+   "rookie": "2002",
+   "last": "2018",
+   "num": "90",
+   "lines": [
+    "2008: 14.5 sacks, 36 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 159.0,
+   "order": 8
+  },
+  {
+   "name": "Mark Andrews",
+   "pos": "TE",
+   "team": "Ravens",
+   "rating": 85,
+   "college": "Oklahoma",
+   "draft": "Round 3, pick 86 in 2018",
+   "rookie": "2018",
+   "num": "89",
+   "lines": [
+    "2025: 48 catches, 422 yds, 5 TD",
+    "2024: 55 catches, 673 yds, 11 TD"
+   ],
+   "kind": "current",
+   "order": 9
   },
   {
    "name": "Jahmyr Gibbs",
@@ -84,7 +192,26 @@
    "lines": [
     "2025: 1,223 rush yds, 18 TD",
     "2024: 1,412 rush yds, 20 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 10
+  },
+  {
+   "name": "Tony Gonzalez",
+   "pos": "TE",
+   "team": "Chiefs",
+   "rating": 0,
+   "college": "California",
+   "draft": "Round 1, pick 13 in 1997",
+   "rookie": "1997",
+   "last": "2013",
+   "num": "88",
+   "lines": [
+    "2004: 102 catches, 1,258 yds, 7 TD"
+   ],
+   "kind": "legend",
+   "career": 14094,
+   "order": 11
   },
   {
    "name": "Myles Garrett",
@@ -101,7 +228,42 @@
    "lines": [
     "2025: 23 sacks, 40 solo tackles",
     "2024: 14 sacks, 34 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 12
+  },
+  {
+   "name": "Drew Brees",
+   "pos": "QB",
+   "team": "Saints",
+   "rating": 0,
+   "college": "Purdue",
+   "draft": "Round 2, pick 32 in 2001",
+   "rookie": "2001",
+   "last": "2020",
+   "num": "9",
+   "lines": [
+    "2011: 5,476 pass yds, 46 TD"
+   ],
+   "kind": "legend",
+   "career": 80369,
+   "order": 13
+  },
+  {
+   "name": "DJ Moore",
+   "pos": "WR",
+   "team": "Bills",
+   "rating": 85,
+   "college": "Maryland",
+   "draft": "Round 1, pick 24 in 2018",
+   "rookie": "2018",
+   "num": "2",
+   "lines": [
+    "2025: 50 catches, 682 yds, 6 TD",
+    "2024: 98 catches, 966 yds, 6 TD"
+   ],
+   "kind": "current",
+   "order": 14
   },
   {
    "name": "Joe Burrow",
@@ -118,7 +280,26 @@
    "lines": [
     "2025: 1,809 pass yds, 17 TD",
     "2024: 4,918 pass yds, 43 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 15
+  },
+  {
+   "name": "Steve Smith",
+   "pos": "WR",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "Utah; Santa Monica",
+   "draft": "Round 3, pick 74 in 2001",
+   "rookie": "2001",
+   "last": "2016",
+   "num": "89",
+   "lines": [
+    "2005: 103 catches, 1,563 yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 14727,
+   "order": 16
   },
   {
    "name": "Puka Nacua",
@@ -135,7 +316,42 @@
    "lines": [
     "2025: 129 catches, 1,715 yds, 10 TD",
     "2024: 79 catches, 990 yds, 3 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 17
+  },
+  {
+   "name": "Adrian Peterson",
+   "pos": "RB",
+   "team": "Vikings",
+   "rating": 0,
+   "college": "Oklahoma",
+   "draft": "Round 1, pick 7 in 2007",
+   "rookie": "2007",
+   "last": "2021",
+   "num": "21",
+   "lines": [
+    "2012: 2,097 rush yds, 13 TD"
+   ],
+   "kind": "legend",
+   "career": 14921,
+   "order": 18
+  },
+  {
+   "name": "Andrew Van Ginkel",
+   "pos": "EDGE",
+   "team": "Vikings",
+   "rating": 85,
+   "college": "Wisconsin; Iowa Western CC; South Dakota",
+   "draft": "Round 5, pick 151 in 2019",
+   "rookie": "2019",
+   "num": "43",
+   "lines": [
+    "2025: 7 sacks, 25 solo tackles",
+    "2024: 11.5 sacks, 41 solo tackles"
+   ],
+   "kind": "current",
+   "order": 19
   },
   {
    "name": "T.J. Watt",
@@ -152,7 +368,26 @@
    "lines": [
     "2025: 7 sacks, 21 solo tackles",
     "2024: 11.5 sacks, 35 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 20
+  },
+  {
+   "name": "DeMarcus Ware",
+   "pos": "EDGE",
+   "team": "Cowboys",
+   "rating": 0,
+   "college": "Troy",
+   "draft": "Round 1, pick 11 in 2005",
+   "rookie": "2005",
+   "last": "2016",
+   "num": "94",
+   "lines": [
+    "2008: 20 sacks, 62 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 139.0,
+   "order": 21
   },
   {
    "name": "Micah Parsons",
@@ -169,7 +404,42 @@
    "lines": [
     "2025: 12.5 sacks, 17 solo tackles",
     "2024: 12 sacks, 27 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 22
+  },
+  {
+   "name": "Jason Witten",
+   "pos": "TE",
+   "team": "Cowboys",
+   "rating": 0,
+   "college": "Tennessee",
+   "draft": "Round 3, pick 69 in 2003",
+   "rookie": "2003",
+   "last": "2020",
+   "num": "82",
+   "lines": [
+    "2007: 96 catches, 1,145 yds, 7 TD"
+   ],
+   "kind": "legend",
+   "career": 13046,
+   "order": 23
+  },
+  {
+   "name": "A.J. Brown",
+   "pos": "WR",
+   "team": "Patriots",
+   "rating": 85,
+   "college": "Mississippi",
+   "draft": "Round 2, pick 51 in 2019",
+   "rookie": "2019",
+   "num": "1",
+   "lines": [
+    "2025: 78 catches, 1,003 yds, 7 TD",
+    "2024: 67 catches, 1,079 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 24
   },
   {
    "name": "Amon-Ra St. Brown",
@@ -186,7 +456,26 @@
    "lines": [
     "2025: 117 catches, 1,401 yds, 11 TD",
     "2024: 115 catches, 1,263 yds, 12 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 25
+  },
+  {
+   "name": "Peyton Manning",
+   "pos": "QB",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Tennessee",
+   "draft": "Round 1, pick 1 in 1998",
+   "rookie": "1998",
+   "last": "2015",
+   "num": "18",
+   "lines": [
+    "2013: 5,477 pass yds, 55 TD"
+   ],
+   "kind": "legend",
+   "career": 68201,
+   "order": 26
   },
   {
    "name": "Bijan Robinson",
@@ -203,7 +492,42 @@
    "lines": [
     "2025: 1,478 rush yds, 11 TD",
     "2024: 1,456 rush yds, 15 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 27
+  },
+  {
+   "name": "Reggie Wayne",
+   "pos": "WR",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 1, pick 30 in 2001",
+   "rookie": "2001",
+   "last": "2014",
+   "num": "87",
+   "lines": [
+    "2007: 104 catches, 1,510 yds, 10 TD"
+   ],
+   "kind": "legend",
+   "career": 14345,
+   "order": 28
+  },
+  {
+   "name": "Breece Hall",
+   "pos": "RB",
+   "team": "Jets",
+   "rating": 85,
+   "college": "Iowa State",
+   "draft": "Round 2, pick 36 in 2022",
+   "rookie": "2022",
+   "num": "20",
+   "lines": [
+    "2025: 1,065 rush yds, 5 TD",
+    "2024: 876 rush yds, 8 TD"
+   ],
+   "kind": "current",
+   "order": 29
   },
   {
    "name": "Will Anderson Jr.",
@@ -220,7 +544,26 @@
    "lines": [
     "2025: 12 sacks, 31 solo tackles",
     "2024: 11 sacks, 23 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 30
+  },
+  {
+   "name": "LaDainian Tomlinson",
+   "pos": "RB",
+   "team": "Chargers",
+   "rating": 0,
+   "college": "TCU",
+   "draft": "Round 1, pick 5 in 2001",
+   "rookie": "2001",
+   "last": "2011",
+   "num": "21",
+   "lines": [
+    "2006: 1,815 rush yds, 31 TD"
+   ],
+   "kind": "legend",
+   "career": 13686,
+   "order": 31
   },
   {
    "name": "Christian McCaffrey",
@@ -237,7 +580,42 @@
    "lines": [
     "2025: 1,202 rush yds, 17 TD",
     "2024: 202 rush yds, 0 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 32
+  },
+  {
+   "name": "Terrell Suggs",
+   "pos": "EDGE",
+   "team": "Ravens",
+   "rating": 0,
+   "college": "Arizona State",
+   "draft": "Round 1, pick 10 in 2003",
+   "rookie": "2003",
+   "last": "2019",
+   "num": "94",
+   "lines": [
+    "2011: 14 sacks, 42 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 138.0,
+   "order": 33
+  },
+  {
+   "name": "Jalen Redmond",
+   "pos": "EDGE",
+   "team": "Vikings",
+   "rating": 85,
+   "college": "Oklahoma",
+   "draft": "Undrafted in 2024",
+   "rookie": "2024",
+   "num": "61",
+   "lines": [
+    "2025: 6 sacks, 30 solo tackles",
+    "2024: 1 sacks, 8 solo tackles"
+   ],
+   "kind": "current",
+   "order": 34
   },
   {
    "name": "Maxx Crosby",
@@ -254,7 +632,26 @@
    "lines": [
     "2025: 10 sacks, 42 solo tackles",
     "2024: 7.5 sacks, 26 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 35
+  },
+  {
+   "name": "Antonio Gates",
+   "pos": "TE",
+   "team": "Chargers",
+   "rating": 0,
+   "college": "Kent State; Eastern Michigan; Michigan State; College of the Sequoias",
+   "draft": "Undrafted in 2003",
+   "rookie": "2003",
+   "last": "2018",
+   "num": "85",
+   "lines": [
+    "2009: 79 catches, 1,157 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 11841,
+   "order": 36
   },
   {
    "name": "CeeDee Lamb",
@@ -271,7 +668,42 @@
    "lines": [
     "2025: 75 catches, 1,077 yds, 3 TD",
     "2024: 101 catches, 1,194 yds, 6 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 37
+  },
+  {
+   "name": "Ben Roethlisberger",
+   "pos": "QB",
+   "team": "Steelers",
+   "rating": 0,
+   "college": "Miami (Ohio)",
+   "draft": "Round 1, pick 11 in 2004",
+   "rookie": "2004",
+   "last": "2021",
+   "num": "7",
+   "lines": [
+    "2018: 5,129 pass yds, 34 TD"
+   ],
+   "kind": "legend",
+   "career": 64128,
+   "order": 38
+  },
+  {
+   "name": "Rashee Rice",
+   "pos": "WR",
+   "team": "Chiefs",
+   "rating": 85,
+   "college": "SMU",
+   "draft": "Round 2, pick 55 in 2023",
+   "rookie": "2023",
+   "num": "4",
+   "lines": [
+    "2025: 53 catches, 571 yds, 5 TD",
+    "2024: 24 catches, 288 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 39
   },
   {
    "name": "Brock Bowers",
@@ -288,7 +720,26 @@
    "lines": [
     "2025: 64 catches, 680 yds, 7 TD",
     "2024: 112 catches, 1,194 yds, 5 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 40
+  },
+  {
+   "name": "Andre Johnson",
+   "pos": "WR",
+   "team": "Texans",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 1, pick 3 in 2003",
+   "rookie": "2003",
+   "last": "2016",
+   "num": "81",
+   "lines": [
+    "2012: 112 catches, 1,598 yds, 4 TD"
+   ],
+   "kind": "legend",
+   "career": 14185,
+   "order": 41
   },
   {
    "name": "Matthew Stafford",
@@ -305,7 +756,41 @@
    "lines": [
     "2025: 4,707 pass yds, 46 TD",
     "2024: 3,762 pass yds, 20 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 42
+  },
+  {
+   "name": "Edgerrin James",
+   "pos": "RB",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 1, pick 4 in 1999",
+   "rookie": "1999",
+   "last": "2009",
+   "num": "32",
+   "lines": [
+    "2000: 1,709 rush yds, 18 TD"
+   ],
+   "kind": "legend",
+   "career": 12254,
+   "order": 43
+  },
+  {
+   "name": "Colston Loveland",
+   "pos": "TE",
+   "team": "Bears",
+   "rating": 85,
+   "college": "Michigan",
+   "draft": "Round 1, pick 10 in 2025",
+   "rookie": "2025",
+   "num": "84",
+   "lines": [
+    "2025: 58 catches, 713 yds, 6 TD"
+   ],
+   "kind": "current",
+   "order": 44
   },
   {
    "name": "George Kittle",
@@ -322,7 +807,26 @@
    "lines": [
     "2025: 57 catches, 628 yds, 7 TD",
     "2024: 78 catches, 1,106 yds, 8 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 45
+  },
+  {
+   "name": "Jared Allen",
+   "pos": "EDGE",
+   "team": "Vikings",
+   "rating": 0,
+   "college": "Idaho State",
+   "draft": "Round 4, pick 126 in 2004",
+   "rookie": "2004",
+   "last": "2015",
+   "num": "69",
+   "lines": [
+    "2011: 22 sacks, 46 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 136.0,
+   "order": 46
   },
   {
    "name": "Patrick Mahomes",
@@ -339,7 +843,41 @@
    "lines": [
     "2025: 3,587 pass yds, 22 TD, 422 rush yds",
     "2024: 3,928 pass yds, 26 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 47
+  },
+  {
+   "name": "Rob Gronkowski",
+   "pos": "TE",
+   "team": "Patriots",
+   "rating": 0,
+   "college": "Arizona",
+   "draft": "Round 2, pick 42 in 2010",
+   "rookie": "2010",
+   "last": "2021",
+   "num": "87",
+   "lines": [
+    "2011: 90 catches, 1,327 yds, 17 TD"
+   ],
+   "kind": "legend",
+   "career": 9286,
+   "order": 48
+  },
+  {
+   "name": "Harold Fannin Jr.",
+   "pos": "TE",
+   "team": "Browns",
+   "rating": 85,
+   "college": "Bowling Green",
+   "draft": "Round 3, pick 67 in 2025",
+   "rookie": "2025",
+   "num": "44",
+   "lines": [
+    "2025: 72 catches, 731 yds, 6 TD"
+   ],
+   "kind": "current",
+   "order": 49
   },
   {
    "name": "Justin Jefferson",
@@ -356,7 +894,26 @@
    "lines": [
     "2025: 84 catches, 1,048 yds, 2 TD",
     "2024: 103 catches, 1,533 yds, 10 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 50
+  },
+  {
+   "name": "Matt Ryan",
+   "pos": "QB",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "Boston College",
+   "draft": "Round 1, pick 3 in 2008",
+   "rookie": "2008",
+   "last": "2022",
+   "num": "2",
+   "lines": [
+    "2016: 4,944 pass yds, 38 TD"
+   ],
+   "kind": "legend",
+   "career": 62792,
+   "order": 51
   },
   {
    "name": "Kenneth Walker III",
@@ -373,7 +930,41 @@
    "lines": [
     "2025: 1,027 rush yds, 5 TD",
     "2024: 573 rush yds, 8 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 52
+  },
+  {
+   "name": "Randy Moss",
+   "pos": "WR",
+   "team": "Vikings",
+   "rating": 0,
+   "college": "Marshall; Florida State",
+   "draft": "Round 1, pick 21 in 1998",
+   "rookie": "1998",
+   "last": "2012",
+   "num": "84",
+   "lines": [
+    "2003: 111 catches, 1,632 yds, 17 TD"
+   ],
+   "kind": "legend",
+   "career": 13979,
+   "order": 53
+  },
+  {
+   "name": "Matthew Golden",
+   "pos": "WR",
+   "team": "Packers",
+   "rating": 85,
+   "college": "Texas; Houston",
+   "draft": "Round 1, pick 23 in 2025",
+   "rookie": "2025",
+   "num": "0",
+   "lines": [
+    "2025: 29 catches, 361 yds, 0 TD"
+   ],
+   "kind": "current",
+   "order": 54
   },
   {
    "name": "Jonathan Taylor",
@@ -390,7 +981,26 @@
    "lines": [
     "2025: 1,585 rush yds, 20 TD",
     "2024: 1,431 rush yds, 12 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 55
+  },
+  {
+   "name": "Steven Jackson",
+   "pos": "RB",
+   "team": "Rams",
+   "rating": 0,
+   "college": "Oregon State",
+   "draft": "Round 1, pick 24 in 2004",
+   "rookie": "2004",
+   "last": "2015",
+   "num": "39",
+   "lines": [
+    "2006: 1,528 rush yds, 16 TD"
+   ],
+   "kind": "legend",
+   "career": 11447,
+   "order": 56
   },
   {
    "name": "Greg Rousseau",
@@ -407,7 +1017,41 @@
    "lines": [
     "2025: 7 sacks, 23 solo tackles",
     "2024: 8 sacks, 31 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 57
+  },
+  {
+   "name": "John Abraham",
+   "pos": "EDGE",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "South Carolina",
+   "draft": "Round 1, pick 13 in 2000",
+   "rookie": "2000",
+   "last": "2014",
+   "num": "55",
+   "lines": [
+    "2008: 16.5 sacks, 33 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 134.0,
+   "order": 58
+  },
+  {
+   "name": "Cam Skattebo",
+   "pos": "RB",
+   "team": "Giants",
+   "rating": 85,
+   "college": "Arizona State; Sacramento State",
+   "draft": "Round 4, pick 105 in 2025",
+   "rookie": "2025",
+   "num": "44",
+   "lines": [
+    "2025: 410 rush yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 59
   },
   {
    "name": "Derrick Henry",
@@ -424,7 +1068,26 @@
    "lines": [
     "2025: 1,595 rush yds, 16 TD",
     "2024: 1,921 rush yds, 18 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 60
+  },
+  {
+   "name": "Greg Olsen",
+   "pos": "TE",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "Miami; Notre Dame",
+   "draft": "Round 1, pick 31 in 2007",
+   "rookie": "2007",
+   "last": "2020",
+   "num": "88",
+   "lines": [
+    "2015: 77 catches, 1,104 yds, 7 TD"
+   ],
+   "kind": "legend",
+   "career": 8683,
+   "order": 61
   },
   {
    "name": "Nick Bosa",
@@ -441,7 +1104,42 @@
    "lines": [
     "2025: 2 sacks, 9 solo tackles",
     "2024: 9 sacks, 30 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 62
+  },
+  {
+   "name": "Eli Manning",
+   "pos": "QB",
+   "team": "Giants",
+   "rating": 0,
+   "college": "Mississippi",
+   "draft": "Round 1, pick 1 in 2004",
+   "rookie": "2004",
+   "last": "2019",
+   "num": "10",
+   "lines": [
+    "2011: 4,933 pass yds, 29 TD"
+   ],
+   "kind": "legend",
+   "career": 57023,
+   "order": 63
+  },
+  {
+   "name": "Stefon Diggs",
+   "pos": "WR",
+   "team": "Commanders",
+   "rating": 84,
+   "college": "Maryland",
+   "draft": "Round 5, pick 146 in 2015",
+   "rookie": "2015",
+   "num": "3",
+   "lines": [
+    "2025: 85 catches, 1,013 yds, 4 TD",
+    "2024: 47 catches, 496 yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 64
   },
   {
    "name": "Aidan Hutchinson",
@@ -458,7 +1156,26 @@
    "lines": [
     "2025: 14.5 sacks, 35 solo tackles",
     "2024: 7.5 sacks, 12 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 65
+  },
+  {
+   "name": "Anquan Boldin",
+   "pos": "WR",
+   "team": "Cardinals",
+   "rating": 0,
+   "college": "Florida State",
+   "draft": "Round 2, pick 54 in 2003",
+   "rookie": "2003",
+   "last": "2016",
+   "num": "80",
+   "lines": [
+    "2005: 102 catches, 1,398 yds, 7 TD"
+   ],
+   "kind": "legend",
+   "career": 13780,
+   "order": 66
   },
   {
    "name": "Drake London",
@@ -475,7 +1192,42 @@
    "lines": [
     "2025: 68 catches, 919 yds, 7 TD",
     "2024: 100 catches, 1,271 yds, 9 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 67
+  },
+  {
+   "name": "LeSean McCoy",
+   "pos": "RB",
+   "team": "Eagles",
+   "rating": 0,
+   "college": "Pittsburgh",
+   "draft": "Round 2, pick 53 in 2009",
+   "rookie": "2009",
+   "last": "2020",
+   "num": "25",
+   "lines": [
+    "2013: 1,607 rush yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 11102,
+   "order": 68
+  },
+  {
+   "name": "Hunter Henry",
+   "pos": "TE",
+   "team": "Patriots",
+   "rating": 84,
+   "college": "Arkansas",
+   "draft": "Round 2, pick 35 in 2016",
+   "rookie": "2016",
+   "num": "85",
+   "lines": [
+    "2025: 60 catches, 768 yds, 7 TD",
+    "2024: 66 catches, 674 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 69
   },
   {
    "name": "James Cook",
@@ -492,7 +1244,26 @@
    "lines": [
     "2025: 1,621 rush yds, 14 TD",
     "2024: 1,009 rush yds, 18 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 70
+  },
+  {
+   "name": "Dwight Freeney",
+   "pos": "EDGE",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Syracuse",
+   "draft": "Round 1, pick 11 in 2002",
+   "rookie": "2002",
+   "last": "2017",
+   "num": "93",
+   "lines": [
+    "2004: 16 sacks, 26 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 125.0,
+   "order": 71
   },
   {
    "name": "Brock Purdy",
@@ -509,7 +1280,42 @@
    "lines": [
     "2025: 2,167 pass yds, 20 TD",
     "2024: 3,864 pass yds, 20 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 72
+  },
+  {
+   "name": "Jimmy Graham",
+   "pos": "TE",
+   "team": "Saints",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 3, pick 95 in 2010",
+   "rookie": "2010",
+   "last": "2023",
+   "num": "80",
+   "lines": [
+    "2011: 99 catches, 1,310 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 8545,
+   "order": 73
+  },
+  {
+   "name": "Courtland Sutton",
+   "pos": "WR",
+   "team": "Broncos",
+   "rating": 84,
+   "college": "SMU",
+   "draft": "Round 2, pick 40 in 2018",
+   "rookie": "2018",
+   "num": "14",
+   "lines": [
+    "2025: 74 catches, 1,017 yds, 7 TD",
+    "2024: 81 catches, 1,081 yds, 8 TD"
+   ],
+   "kind": "current",
+   "order": 74
   },
   {
    "name": "Isaiah Likely",
@@ -526,7 +1332,26 @@
    "lines": [
     "2025: 27 catches, 307 yds, 1 TD",
     "2024: 42 catches, 477 yds, 6 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 75
+  },
+  {
+   "name": "Carson Palmer",
+   "pos": "QB",
+   "team": "Bengals",
+   "rating": 0,
+   "college": "USC",
+   "draft": "Round 1, pick 1 in 2003",
+   "rookie": "2003",
+   "last": "2017",
+   "num": "3",
+   "lines": [
+    "2015: 4,671 pass yds, 35 TD"
+   ],
+   "kind": "legend",
+   "career": 46252,
+   "order": 76
   },
   {
    "name": "Travis Kelce",
@@ -543,7 +1368,42 @@
    "lines": [
     "2025: 76 catches, 851 yds, 5 TD",
     "2024: 97 catches, 823 yds, 3 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 77
+  },
+  {
+   "name": "Julio Jones",
+   "pos": "WR",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "Alabama",
+   "draft": "Round 1, pick 6 in 2011",
+   "rookie": "2011",
+   "last": "2023",
+   "num": "80",
+   "lines": [
+    "2015: 136 catches, 1,871 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 13703,
+   "order": 78
+  },
+  {
+   "name": "Josh Jacobs",
+   "pos": "RB",
+   "team": "Packers",
+   "rating": 84,
+   "college": "Alabama",
+   "draft": "Round 1, pick 24 in 2019",
+   "rookie": "2019",
+   "num": "8",
+   "lines": [
+    "2025: 929 rush yds, 14 TD",
+    "2024: 1,329 rush yds, 16 TD"
+   ],
+   "kind": "current",
+   "order": 79
   },
   {
    "name": "Tee Higgins",
@@ -560,7 +1420,26 @@
    "lines": [
     "2025: 59 catches, 846 yds, 11 TD",
     "2024: 73 catches, 911 yds, 10 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 80
+  },
+  {
+   "name": "Jamal Lewis",
+   "pos": "RB",
+   "team": "Ravens",
+   "rating": 0,
+   "college": "Tennessee",
+   "draft": "Round 1, pick 5 in 2000",
+   "rookie": "2000",
+   "last": "2009",
+   "num": "31",
+   "lines": [
+    "2003: 2,063 rush yds, 14 TD"
+   ],
+   "kind": "legend",
+   "career": 10603,
+   "order": 81
   },
   {
    "name": "Caleb Williams",
@@ -577,7 +1456,42 @@
    "lines": [
     "2025: 3,942 pass yds, 27 TD",
     "2024: 3,541 pass yds, 20 TD, 489 rush yds"
-   ]
+   ],
+   "kind": "current",
+   "order": 82
+  },
+  {
+   "name": "Jason Taylor",
+   "pos": "EDGE",
+   "team": "Dolphins",
+   "rating": 0,
+   "college": "Akron",
+   "draft": "Round 3, pick 73 in 1997",
+   "rookie": "1997",
+   "last": "2011",
+   "num": "99",
+   "lines": [
+    "2002: 18.5 sacks, 37 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 123.5,
+   "order": 83
+  },
+  {
+   "name": "Jaylen Waddle",
+   "pos": "WR",
+   "team": "Broncos",
+   "rating": 84,
+   "college": "Alabama",
+   "draft": "Round 1, pick 6 in 2021",
+   "rookie": "2021",
+   "num": "17",
+   "lines": [
+    "2025: 64 catches, 910 yds, 6 TD",
+    "2024: 58 catches, 744 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 84
   },
   {
    "name": "Zach Allen",
@@ -594,7 +1508,26 @@
    "lines": [
     "2025: 7 sacks, 13 solo tackles",
     "2024: 8.5 sacks, 26 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 85
+  },
+  {
+   "name": "Vernon Davis",
+   "pos": "TE",
+   "team": "49ers",
+   "rating": 0,
+   "college": "Maryland",
+   "draft": "Round 1, pick 6 in 2006",
+   "rookie": "2006",
+   "last": "2019",
+   "num": "85",
+   "lines": [
+    "2009: 78 catches, 965 yds, 13 TD"
+   ],
+   "kind": "legend",
+   "career": 7562,
+   "order": 86
   },
   {
    "name": "Trevor Lawrence",
@@ -611,7 +1544,42 @@
    "lines": [
     "2025: 4,007 pass yds, 29 TD",
     "2024: 2,045 pass yds, 11 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 87
+  },
+  {
+   "name": "Brett Favre",
+   "pos": "QB",
+   "team": "Packers",
+   "rating": 0,
+   "college": "Southern Mississippi",
+   "draft": "Round 2, pick 33 in 1991",
+   "rookie": "1991",
+   "last": "2010",
+   "num": "4",
+   "lines": [
+    "2009: 4,202 pass yds, 33 TD"
+   ],
+   "kind": "legend",
+   "career": 45046,
+   "order": 88
+  },
+  {
+   "name": "Jonathon Cooper",
+   "pos": "EDGE",
+   "team": "Broncos",
+   "rating": 84,
+   "college": "Ohio State",
+   "draft": "Round 7, pick 239 in 2021",
+   "rookie": "2021",
+   "num": "0",
+   "lines": [
+    "2025: 8 sacks, 21 solo tackles",
+    "2024: 10.5 sacks, 30 solo tackles"
+   ],
+   "kind": "current",
+   "order": 89
   },
   {
    "name": "Nik Bonitto",
@@ -628,7 +1596,26 @@
    "lines": [
     "2025: 14 sacks, 30 solo tackles",
     "2024: 13.5 sacks, 30 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 90
+  },
+  {
+   "name": "Terrell Owens",
+   "pos": "WR",
+   "team": "49ers",
+   "rating": 0,
+   "college": "Tennessee-Chattanooga",
+   "draft": "Round 3, pick 89 in 1996",
+   "rookie": "1996",
+   "last": "2010",
+   "num": "81",
+   "lines": [
+    "2000: 97 catches, 1,451 yds, 13 TD"
+   ],
+   "kind": "legend",
+   "career": 13381,
+   "order": 91
   },
   {
    "name": "Davante Adams",
@@ -645,7 +1632,42 @@
    "lines": [
     "2025: 60 catches, 789 yds, 14 TD",
     "2024: 85 catches, 1,063 yds, 8 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 92
+  },
+  {
+   "name": "Thomas Jones",
+   "pos": "RB",
+   "team": "Cardinals",
+   "rating": 0,
+   "college": "Virginia",
+   "draft": "Round 1, pick 7 in 2000",
+   "rookie": "2000",
+   "last": "2011",
+   "num": "20",
+   "lines": [
+    "2009: 1,402 rush yds, 14 TD"
+   ],
+   "kind": "legend",
+   "career": 10586,
+   "order": 93
+  },
+  {
+   "name": "Chase Brown",
+   "pos": "RB",
+   "team": "Bengals",
+   "rating": 84,
+   "college": "Illinois; Western Michigan",
+   "draft": "Round 5, pick 163 in 2023",
+   "rookie": "2023",
+   "num": "30",
+   "lines": [
+    "2025: 1,019 rush yds, 11 TD",
+    "2024: 990 rush yds, 11 TD"
+   ],
+   "kind": "current",
+   "order": 94
   },
   {
    "name": "Mike Evans",
@@ -662,7 +1684,26 @@
    "lines": [
     "2025: 30 catches, 368 yds, 3 TD",
     "2024: 74 catches, 1,004 yds, 11 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 95
+  },
+  {
+   "name": "Robert Mathis",
+   "pos": "EDGE",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Alabama A&M",
+   "draft": "Round 5, pick 138 in 2003",
+   "rookie": "2003",
+   "last": "2016",
+   "num": "98",
+   "lines": [
+    "2013: 19.5 sacks, 44 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 122.0,
+   "order": 96
   },
   {
    "name": "Lamar Jackson",
@@ -679,7 +1720,42 @@
    "lines": [
     "2025: 2,549 pass yds, 21 TD",
     "2024: 4,172 pass yds, 41 TD, 915 rush yds"
-   ]
+   ],
+   "kind": "current",
+   "order": 97
+  },
+  {
+   "name": "Jared Cook",
+   "pos": "TE",
+   "team": "Titans",
+   "rating": 0,
+   "college": "South Carolina",
+   "draft": "Round 3, pick 89 in 2009",
+   "rookie": "2009",
+   "last": "2021",
+   "num": "87",
+   "lines": [
+    "2018: 68 catches, 896 yds, 6 TD"
+   ],
+   "kind": "legend",
+   "career": 7237,
+   "order": 98
+  },
+  {
+   "name": "Byron Young",
+   "pos": "EDGE",
+   "team": "Rams",
+   "rating": 84,
+   "college": "Tennessee",
+   "draft": "Round 3, pick 77 in 2023",
+   "rookie": "2023",
+   "num": "0",
+   "lines": [
+    "2025: 12 sacks, 44 solo tackles",
+    "2024: 7.5 sacks, 33 solo tackles"
+   ],
+   "kind": "current",
+   "order": 99
   },
   {
    "name": "Jordan Love",
@@ -696,7 +1772,26 @@
    "lines": [
     "2025: 3,381 pass yds, 23 TD",
     "2024: 3,389 pass yds, 25 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 100
+  },
+  {
+   "name": "Donovan McNabb",
+   "pos": "QB",
+   "team": "Eagles",
+   "rating": 0,
+   "college": "Syracuse",
+   "draft": "Round 1, pick 2 in 1999",
+   "rookie": "1999",
+   "last": "2011",
+   "num": "5",
+   "lines": [
+    "2008: 3,914 pass yds, 23 TD"
+   ],
+   "kind": "legend",
+   "career": 37246,
+   "order": 101
   },
   {
    "name": "Chase Young",
@@ -713,7 +1808,42 @@
    "lines": [
     "2025: 10 sacks, 21 solo tackles",
     "2024: 5.5 sacks, 18 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 102
+  },
+  {
+   "name": "Torry Holt",
+   "pos": "WR",
+   "team": "Rams",
+   "rating": 0,
+   "college": "N.C. State",
+   "draft": "Round 1, pick 6 in 1999",
+   "rookie": "1999",
+   "last": "2009",
+   "num": "81",
+   "lines": [
+    "2003: 117 catches, 1,696 yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 13346,
+   "order": 103
+  },
+  {
+   "name": "Jayden Daniels",
+   "pos": "QB",
+   "team": "Commanders",
+   "rating": 84,
+   "college": "LSU; Arizona State",
+   "draft": "Round 1, pick 2 in 2024",
+   "rookie": "2024",
+   "num": "5",
+   "lines": [
+    "2025: 1,262 pass yds, 8 TD",
+    "2024: 3,568 pass yds, 25 TD, 891 rush yds"
+   ],
+   "kind": "current",
+   "order": 104
   },
   {
    "name": "DeVonta Smith",
@@ -730,7 +1860,26 @@
    "lines": [
     "2025: 77 catches, 1,008 yds, 4 TD",
     "2024: 68 catches, 833 yds, 8 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 105
+  },
+  {
+   "name": "Fred Taylor",
+   "pos": "RB",
+   "team": "Jaguars",
+   "rating": 0,
+   "college": "Florida",
+   "draft": "Round 1, pick 9 in 1998",
+   "rookie": "1998",
+   "last": "2010",
+   "num": "21",
+   "lines": [
+    "2003: 1,572 rush yds, 7 TD"
+   ],
+   "kind": "legend",
+   "career": 10472,
+   "order": 106
   },
   {
    "name": "George Pickens",
@@ -747,7 +1896,42 @@
    "lines": [
     "2025: 93 catches, 1,429 yds, 9 TD",
     "2024: 59 catches, 900 yds, 3 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 107
+  },
+  {
+   "name": "J.J. Watt",
+   "pos": "EDGE",
+   "team": "Texans",
+   "rating": 0,
+   "college": "Wisconsin; Central Michigan",
+   "draft": "Round 1, pick 11 in 2011",
+   "rookie": "2011",
+   "last": "2022",
+   "num": "99",
+   "lines": [
+    "2012: 20.5 sacks, 68 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 114.5,
+   "order": 108
+  },
+  {
+   "name": "Dallas Turner",
+   "pos": "EDGE",
+   "team": "Vikings",
+   "rating": 84,
+   "college": "Alabama",
+   "draft": "Round 1, pick 17 in 2024",
+   "rookie": "2024",
+   "num": "15",
+   "lines": [
+    "2025: 8 sacks, 29 solo tackles",
+    "2024: 3 sacks, 11 solo tackles"
+   ],
+   "kind": "current",
+   "order": 109
   },
   {
    "name": "Kyren Williams",
@@ -764,7 +1948,26 @@
    "lines": [
     "2025: 1,252 rush yds, 13 TD",
     "2024: 1,299 rush yds, 16 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 110
+  },
+  {
+   "name": "Heath Miller",
+   "pos": "TE",
+   "team": "Steelers",
+   "rating": 0,
+   "college": "Virginia",
+   "draft": "Round 1, pick 30 in 2005",
+   "rookie": "2005",
+   "last": "2015",
+   "num": "83",
+   "lines": [
+    "2012: 71 catches, 816 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 6569,
+   "order": 111
   },
   {
    "name": "Zay Flowers",
@@ -781,7 +1984,41 @@
    "lines": [
     "2025: 86 catches, 1,211 yds, 5 TD",
     "2024: 74 catches, 1,059 yds, 4 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 112
+  },
+  {
+   "name": "Matt Hasselbeck",
+   "pos": "QB",
+   "team": "Seahawks",
+   "rating": 0,
+   "college": "Boston College",
+   "draft": "Round 6, pick 187 in 1998",
+   "rookie": "1999",
+   "last": "2015",
+   "num": "8",
+   "lines": [
+    "2007: 3,966 pass yds, 28 TD"
+   ],
+   "kind": "legend",
+   "career": 36642,
+   "order": 113
+  },
+  {
+   "name": "Tyler Warren",
+   "pos": "TE",
+   "team": "Colts",
+   "rating": 84,
+   "college": "Penn State",
+   "draft": "Round 1, pick 14 in 2025",
+   "rookie": "2025",
+   "num": "84",
+   "lines": [
+    "2025: 76 catches, 817 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 114
   },
   {
    "name": "Danielle Hunter",
@@ -798,7 +2035,26 @@
    "lines": [
     "2025: 15 sacks, 28 solo tackles",
     "2024: 12 sacks, 26 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 115
+  },
+  {
+   "name": "Brandon Marshall",
+   "pos": "WR",
+   "team": "Broncos",
+   "rating": 0,
+   "college": "UCF",
+   "draft": "Round 4, pick 119 in 2006",
+   "rookie": "2006",
+   "last": "2018",
+   "num": "15",
+   "lines": [
+    "2012: 118 catches, 1,508 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 12351,
+   "order": 116
   },
   {
    "name": "Dak Prescott",
@@ -815,7 +2071,41 @@
    "lines": [
     "2025: 4,552 pass yds, 30 TD",
     "2024: 1,978 pass yds, 11 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 117
+  },
+  {
+   "name": "Marshawn Lynch",
+   "pos": "RB",
+   "team": "Seahawks",
+   "rating": 0,
+   "college": "California",
+   "draft": "Round 1, pick 12 in 2007",
+   "rookie": "2007",
+   "last": "2019",
+   "num": "24",
+   "lines": [
+    "2012: 1,590 rush yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 10424,
+   "order": 118
+  },
+  {
+   "name": "Emeka Egbuka",
+   "pos": "WR",
+   "team": "Buccaneers",
+   "rating": 84,
+   "college": "Ohio State",
+   "draft": "Round 1, pick 19 in 2025",
+   "rookie": "2025",
+   "num": "2",
+   "lines": [
+    "2025: 63 catches, 938 yds, 6 TD"
+   ],
+   "kind": "current",
+   "order": 119
   },
   {
    "name": "Josh Hines-Allen",
@@ -832,7 +2122,26 @@
    "lines": [
     "2025: 8 sacks, 26 solo tackles",
     "2024: 8 sacks, 18 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 120
+  },
+  {
+   "name": "Chandler Jones",
+   "pos": "EDGE",
+   "team": "Cardinals",
+   "rating": 0,
+   "college": "Syracuse",
+   "draft": "Round 1, pick 21 in 2012",
+   "rookie": "2012",
+   "last": "2023",
+   "num": "55",
+   "lines": [
+    "2019: 19 sacks, 37 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 112.0,
+   "order": 121
   },
   {
    "name": "Terry McLaurin",
@@ -849,7 +2158,41 @@
    "lines": [
     "2025: 38 catches, 582 yds, 3 TD",
     "2024: 82 catches, 1,096 yds, 13 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 122
+  },
+  {
+   "name": "Jeremy Shockey",
+   "pos": "TE",
+   "team": "Giants",
+   "rating": 0,
+   "college": "Miami; Northeast Oklahoma",
+   "draft": "Round 1, pick 14 in 2002",
+   "rookie": "2002",
+   "last": "2011",
+   "num": "80",
+   "lines": [
+    "2002: 74 catches, 894 yds, 2 TD"
+   ],
+   "kind": "legend",
+   "career": 6170,
+   "order": 123
+  },
+  {
+   "name": "Bhayshul Tuten",
+   "pos": "RB",
+   "team": "Jaguars",
+   "rating": 84,
+   "college": "Virginia Tech; North Carolina A&T",
+   "draft": "Round 4, pick 104 in 2025",
+   "rookie": "2025",
+   "num": "33",
+   "lines": [
+    "2025: 307 rush yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 124
   },
   {
    "name": "Nico Collins",
@@ -866,7 +2209,26 @@
    "lines": [
     "2025: 71 catches, 1,117 yds, 6 TD",
     "2024: 68 catches, 1,006 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 125
+  },
+  {
+   "name": "Alex Smith",
+   "pos": "QB",
+   "team": "49ers",
+   "rating": 0,
+   "college": "Utah",
+   "draft": "Round 1, pick 1 in 2005",
+   "rookie": "2005",
+   "last": "2020",
+   "num": "11",
+   "lines": [
+    "2017: 4,042 pass yds, 26 TD"
+   ],
+   "kind": "legend",
+   "career": 35661,
+   "order": 126
   },
   {
    "name": "Chuba Hubbard",
@@ -883,7 +2245,41 @@
    "lines": [
     "2025: 511 rush yds, 4 TD",
     "2024: 1,195 rush yds, 11 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 127
+  },
+  {
+   "name": "Antonio Brown",
+   "pos": "WR",
+   "team": "Steelers",
+   "rating": 0,
+   "college": "Central Michigan",
+   "draft": "Round 6, pick 195 in 2010",
+   "rookie": "2010",
+   "last": "2021",
+   "num": "81",
+   "lines": [
+    "2015: 136 catches, 1,834 yds, 10 TD"
+   ],
+   "kind": "legend",
+   "career": 12291,
+   "order": 128
+  },
+  {
+   "name": "Luther Burden III",
+   "pos": "WR",
+   "team": "Bears",
+   "rating": 84,
+   "college": "Missouri",
+   "draft": "Round 2, pick 39 in 2025",
+   "rookie": "2025",
+   "num": "10",
+   "lines": [
+    "2025: 47 catches, 652 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 129
   },
   {
    "name": "Chris Olave",
@@ -900,7 +2296,26 @@
    "lines": [
     "2025: 100 catches, 1,163 yds, 9 TD",
     "2024: 32 catches, 400 yds, 1 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 130
+  },
+  {
+   "name": "Ricky Williams",
+   "pos": "RB",
+   "team": "Dolphins",
+   "rating": 0,
+   "college": "Texas",
+   "draft": "Round 1, pick 5 in 1999",
+   "rookie": "1999",
+   "last": "2011",
+   "num": "34",
+   "lines": [
+    "2002: 1,853 rush yds, 17 TD"
+   ],
+   "kind": "legend",
+   "career": 10009,
+   "order": 131
   },
   {
    "name": "Christian Watson",
@@ -917,7 +2332,42 @@
    "lines": [
     "2025: 35 catches, 611 yds, 6 TD",
     "2024: 29 catches, 620 yds, 2 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 132
+  },
+  {
+   "name": "Justin Houston",
+   "pos": "EDGE",
+   "team": "Chiefs",
+   "rating": 0,
+   "college": "Georgia",
+   "draft": "Round 3, pick 70 in 2011",
+   "rookie": "2011",
+   "last": "2023",
+   "num": "",
+   "lines": [
+    "2014: 22 sacks, 59 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 112.0,
+   "order": 133
+  },
+  {
+   "name": "Tony Pollard",
+   "pos": "RB",
+   "team": "Titans",
+   "rating": 83,
+   "college": "Memphis",
+   "draft": "Round 4, pick 128 in 2019",
+   "rookie": "2019",
+   "num": "20",
+   "lines": [
+    "2025: 1,082 rush yds, 5 TD",
+    "2024: 1,079 rush yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 134
   },
   {
    "name": "De'Von Achane",
@@ -934,7 +2384,26 @@
    "lines": [
     "2025: 1,350 rush yds, 12 TD",
     "2024: 907 rush yds, 12 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 135
+  },
+  {
+   "name": "Jay Cutler",
+   "pos": "QB",
+   "team": "Bears",
+   "rating": 0,
+   "college": "Vanderbilt",
+   "draft": "Round 1, pick 11 in 2006",
+   "rookie": "2006",
+   "last": "2017",
+   "num": "6",
+   "lines": [
+    "2008: 4,525 pass yds, 25 TD"
+   ],
+   "kind": "legend",
+   "career": 35132,
+   "order": 136
   },
   {
    "name": "Sam LaPorta",
@@ -951,7 +2420,42 @@
    "lines": [
     "2025: 40 catches, 489 yds, 3 TD",
     "2024: 60 catches, 726 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 137
+  },
+  {
+   "name": "Marvin Harrison",
+   "pos": "WR",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Syracuse",
+   "draft": "Round 1, pick 19 in 1996",
+   "rookie": "1996",
+   "last": "2008",
+   "num": "88",
+   "lines": [
+    "2002: 143 catches, 1,722 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 12102,
+   "order": 138
+  },
+  {
+   "name": "Michael Wilson",
+   "pos": "WR",
+   "team": "Cardinals",
+   "rating": 83,
+   "college": "Stanford",
+   "draft": "Round 3, pick 94 in 2023",
+   "rookie": "2023",
+   "num": "14",
+   "lines": [
+    "2025: 78 catches, 1,006 yds, 7 TD",
+    "2024: 47 catches, 548 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 139
   },
   {
    "name": "Malik Nabers",
@@ -968,7 +2472,26 @@
    "lines": [
     "2025: 18 catches, 271 yds, 2 TD",
     "2024: 109 catches, 1,204 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 140
+  },
+  {
+   "name": "Clinton Portis",
+   "pos": "RB",
+   "team": "Commanders",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 2, pick 51 in 2002",
+   "rookie": "2002",
+   "last": "2010",
+   "num": "26",
+   "lines": [
+    "2003: 1,591 rush yds, 14 TD"
+   ],
+   "kind": "legend",
+   "career": 9923,
+   "order": 141
   },
   {
    "name": "Bucky Irving",
@@ -985,7 +2508,42 @@
    "lines": [
     "2025: 588 rush yds, 4 TD",
     "2024: 1,122 rush yds, 8 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 142
+  },
+  {
+   "name": "Aaron Donald",
+   "pos": "EDGE",
+   "team": "Rams",
+   "rating": 0,
+   "college": "Pittsburgh",
+   "draft": "Round 1, pick 13 in 2014",
+   "rookie": "2014",
+   "last": "2026",
+   "num": "99",
+   "lines": [
+    "2018: 20.5 sacks, 35 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 111.0,
+   "order": 143
+  },
+  {
+   "name": "Tre Tucker",
+   "pos": "WR",
+   "team": "Raiders",
+   "rating": 83,
+   "college": "Cincinnati",
+   "draft": "Round 3, pick 100 in 2023",
+   "rookie": "2023",
+   "num": "1",
+   "lines": [
+    "2025: 57 catches, 696 yds, 5 TD",
+    "2024: 47 catches, 539 yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 144
   },
   {
    "name": "Drake Maye",
@@ -1002,7 +2560,26 @@
    "lines": [
     "2025: 4,394 pass yds, 31 TD, 450 rush yds",
     "2024: 2,276 pass yds, 15 TD, 421 rush yds"
-   ]
+   ],
+   "kind": "current",
+   "order": 145
+  },
+  {
+   "name": "Ryan Fitzpatrick",
+   "pos": "QB",
+   "team": "Bills",
+   "rating": 0,
+   "college": "Harvard",
+   "draft": "Round 7, pick 250 in 2005",
+   "rookie": "2005",
+   "last": "2021",
+   "num": "14",
+   "lines": [
+    "2015: 3,905 pass yds, 31 TD"
+   ],
+   "kind": "legend",
+   "career": 34982,
+   "order": 146
   },
   {
    "name": "Trey Hendrickson",
@@ -1019,7 +2596,42 @@
    "lines": [
     "2025: 4 sacks, 11 solo tackles",
     "2024: 17.5 sacks, 28 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 147
+  },
+  {
+   "name": "Hines Ward",
+   "pos": "WR",
+   "team": "Steelers",
+   "rating": 0,
+   "college": "Georgia",
+   "draft": "Round 3, pick 92 in 1998",
+   "rookie": "1998",
+   "last": "2011",
+   "num": "86",
+   "lines": [
+    "2002: 112 catches, 1,329 yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 11845,
+   "order": 148
+  },
+  {
+   "name": "Dalton Kincaid",
+   "pos": "TE",
+   "team": "Bills",
+   "rating": 83,
+   "college": "Utah; Univ of California-San Diego",
+   "draft": "Round 1, pick 25 in 2023",
+   "rookie": "2023",
+   "num": "86",
+   "lines": [
+    "2025: 39 catches, 571 yds, 5 TD",
+    "2024: 44 catches, 448 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 149
   },
   {
    "name": "Saquon Barkley",
@@ -1036,7 +2648,26 @@
    "lines": [
     "2025: 1,140 rush yds, 9 TD",
     "2024: 2,005 rush yds, 15 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 150
+  },
+  {
+   "name": "Matt Forte",
+   "pos": "RB",
+   "team": "Bears",
+   "rating": 0,
+   "college": "Tulane",
+   "draft": "Round 2, pick 44 in 2008",
+   "rookie": "2008",
+   "last": "2017",
+   "num": "22",
+   "lines": [
+    "2013: 1,339 rush yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 9789,
+   "order": 151
   },
   {
    "name": "Brian Burns",
@@ -1053,7 +2684,42 @@
    "lines": [
     "2025: 16.5 sacks, 39 solo tackles",
     "2024: 8.5 sacks, 35 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 152
+  },
+  {
+   "name": "Elvis Dumervil",
+   "pos": "EDGE",
+   "team": "Broncos",
+   "rating": 0,
+   "college": "Louisville",
+   "draft": "Round 4, pick 126 in 2006",
+   "rookie": "2006",
+   "last": "2017",
+   "num": "58",
+   "lines": [
+    "2014: 17 sacks, 26 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 103.5,
+   "order": 153
+  },
+  {
+   "name": "Bryce Young",
+   "pos": "QB",
+   "team": "Panthers",
+   "rating": 83,
+   "college": "Alabama",
+   "draft": "Round 1, pick 1 in 2023",
+   "rookie": "2023",
+   "num": "9",
+   "lines": [
+    "2025: 3,011 pass yds, 23 TD",
+    "2024: 2,403 pass yds, 15 TD"
+   ],
+   "kind": "current",
+   "order": 154
   },
   {
    "name": "Parker Washington",
@@ -1070,7 +2736,26 @@
    "lines": [
     "2025: 58 catches, 847 yds, 5 TD",
     "2024: 32 catches, 390 yds, 3 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 155
+  },
+  {
+   "name": "Ryan Tannehill",
+   "pos": "QB",
+   "team": "Dolphins",
+   "rating": 0,
+   "college": "Texas A&M",
+   "draft": "Round 1, pick 8 in 2012",
+   "rookie": "2012",
+   "last": "2023",
+   "num": "17",
+   "lines": [
+    "2015: 4,208 pass yds, 24 TD"
+   ],
+   "kind": "legend",
+   "career": 34881,
+   "order": 156
   },
   {
    "name": "Jared Goff",
@@ -1087,7 +2772,42 @@
    "lines": [
     "2025: 4,564 pass yds, 34 TD",
     "2024: 4,629 pass yds, 37 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 157
+  },
+  {
+   "name": "Calvin Johnson",
+   "pos": "WR",
+   "team": "Lions",
+   "rating": 0,
+   "college": "Georgia Tech",
+   "draft": "Round 1, pick 2 in 2007",
+   "rookie": "2007",
+   "last": "2015",
+   "num": "81",
+   "lines": [
+    "2012: 122 catches, 1,964 yds, 5 TD"
+   ],
+   "kind": "legend",
+   "career": 11624,
+   "order": 158
+  },
+  {
+   "name": "Marvin Harrison Jr.",
+   "pos": "WR",
+   "team": "Texans",
+   "rating": 83,
+   "college": "Ohio State",
+   "draft": "Round 1, pick 4 in 2024",
+   "rookie": "2024",
+   "num": "",
+   "lines": [
+    "2025: 41 catches, 608 yds, 4 TD",
+    "2024: 62 catches, 885 yds, 8 TD"
+   ],
+   "kind": "current",
+   "order": 159
   },
   {
    "name": "Dallas Goedert",
@@ -1104,7 +2824,26 @@
    "lines": [
     "2025: 60 catches, 591 yds, 11 TD",
     "2024: 42 catches, 496 yds, 2 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 160
+  },
+  {
+   "name": "Tiki Barber",
+   "pos": "RB",
+   "team": "Giants",
+   "rating": 0,
+   "college": "Virginia",
+   "draft": "Round 2, pick 36 in 1997",
+   "rookie": "1997",
+   "last": "2006",
+   "num": "21",
+   "lines": [
+    "2005: 1,860 rush yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 9771,
+   "order": 161
   },
   {
    "name": "D'Andre Swift",
@@ -1121,7 +2860,42 @@
    "lines": [
     "2025: 1,087 rush yds, 10 TD",
     "2024: 959 rush yds, 6 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 162
+  },
+  {
+   "name": "Robert Quinn",
+   "pos": "EDGE",
+   "team": "Rams",
+   "rating": 0,
+   "college": "North Carolina",
+   "draft": "Round 1, pick 14 in 2011",
+   "rookie": "2011",
+   "last": "2022",
+   "num": "98",
+   "lines": [
+    "2013: 19 sacks, 50 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 102.0,
+   "order": 163
+  },
+  {
+   "name": "Jared Verse",
+   "pos": "EDGE",
+   "team": "Browns",
+   "rating": 83,
+   "college": "Florida State; Albany",
+   "draft": "Round 1, pick 19 in 2024",
+   "rookie": "2024",
+   "num": "8",
+   "lines": [
+    "2025: 7.5 sacks, 31 solo tackles",
+    "2024: 4.5 sacks, 31 solo tackles"
+   ],
+   "kind": "current",
+   "order": 164
   },
   {
    "name": "Alex Highsmith",
@@ -1138,7 +2912,26 @@
    "lines": [
     "2025: 9.5 sacks, 36 solo tackles",
     "2024: 6 sacks, 23 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 165
+  },
+  {
+   "name": "Tony Romo",
+   "pos": "QB",
+   "team": "Cowboys",
+   "rating": 0,
+   "college": "Eastern Illinois",
+   "draft": "Undrafted in 2003",
+   "rookie": "2003",
+   "last": "2016",
+   "num": "9",
+   "lines": [
+    "2012: 4,903 pass yds, 28 TD"
+   ],
+   "kind": "legend",
+   "career": 34183,
+   "order": 166
   },
   {
    "name": "Garrett Wilson",
@@ -1155,7 +2948,42 @@
    "lines": [
     "2025: 36 catches, 395 yds, 4 TD",
     "2024: 101 catches, 1,104 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 167
+  },
+  {
+   "name": "Derrick Mason",
+   "pos": "WR",
+   "team": "Titans",
+   "rating": 0,
+   "college": "Michigan State",
+   "draft": "Round 4, pick 98 in 1997",
+   "rookie": "1997",
+   "last": "2011",
+   "num": "82",
+   "lines": [
+    "2003: 95 catches, 1,303 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 11542,
+   "order": 168
+  },
+  {
+   "name": "Rome Odunze",
+   "pos": "WR",
+   "team": "Bears",
+   "rating": 83,
+   "college": "Washington",
+   "draft": "Round 1, pick 9 in 2024",
+   "rookie": "2024",
+   "num": "15",
+   "lines": [
+    "2025: 44 catches, 661 yds, 6 TD",
+    "2024: 54 catches, 734 yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 169
   },
   {
    "name": "Tucker Kraft",
@@ -1172,7 +3000,26 @@
    "lines": [
     "2025: 32 catches, 489 yds, 6 TD",
     "2024: 50 catches, 707 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 170
+  },
+  {
+   "name": "Chris Johnson",
+   "pos": "RB",
+   "team": "Titans",
+   "rating": 0,
+   "college": "East Carolina",
+   "draft": "Round 1, pick 24 in 2008",
+   "rookie": "2008",
+   "last": "2017",
+   "num": "23",
+   "lines": [
+    "2009: 2,006 rush yds, 16 TD"
+   ],
+   "kind": "legend",
+   "career": 9651,
+   "order": 171
   },
   {
    "name": "Tetairoa McMillan",
@@ -1188,7 +3035,41 @@
    "weight": "212",
    "lines": [
     "2025: 70 catches, 1,014 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 172
+  },
+  {
+   "name": "Cameron Wake",
+   "pos": "EDGE",
+   "team": "Dolphins",
+   "rating": 0,
+   "college": "Penn State",
+   "draft": "Undrafted in 2009",
+   "rookie": "2009",
+   "last": "2019",
+   "num": "91",
+   "lines": [
+    "2012: 15 sacks, 38 solo tackles"
+   ],
+   "kind": "legend",
+   "career": 101.0,
+   "order": 173
+  },
+  {
+   "name": "Ashton Jeanty",
+   "pos": "RB",
+   "team": "Raiders",
+   "rating": 83,
+   "college": "Boise State",
+   "draft": "Round 1, pick 6 in 2025",
+   "rookie": "2025",
+   "num": "2",
+   "lines": [
+    "2025: 975 rush yds, 10 TD"
+   ],
+   "kind": "current",
+   "order": 174
   },
   {
    "name": "Abdul Carter",
@@ -1204,7 +3085,26 @@
    "weight": "252",
    "lines": [
     "2025: 4 sacks, 23 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 175
+  },
+  {
+   "name": "Cam Newton",
+   "pos": "QB",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "Auburn; Blinn College; Florida",
+   "draft": "Round 1, pick 1 in 2011",
+   "rookie": "2011",
+   "last": "2021",
+   "num": "1",
+   "lines": [
+    "2011: 4,051 pass yds, 21 TD, 706 rush yds"
+   ],
+   "kind": "legend",
+   "career": 32382,
+   "order": 176
   },
   {
    "name": "Khalil Mack",
@@ -1221,7 +3121,42 @@
    "lines": [
     "2025: 5.5 sacks, 19 solo tackles",
     "2024: 6 sacks, 18 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 177
+  },
+  {
+   "name": "DeSean Jackson",
+   "pos": "WR",
+   "team": "Eagles",
+   "rating": 0,
+   "college": "California",
+   "draft": "Round 2, pick 49 in 2008",
+   "rookie": "2008",
+   "last": "2022",
+   "num": "1",
+   "lines": [
+    "2013: 82 catches, 1,332 yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 11274,
+   "order": 178
+  },
+  {
+   "name": "Cooper Kupp",
+   "pos": "WR",
+   "team": "Seahawks",
+   "rating": 82,
+   "college": "Eastern Washington",
+   "draft": "Round 3, pick 69 in 2017",
+   "rookie": "2017",
+   "num": "10",
+   "lines": [
+    "2025: 47 catches, 593 yds, 2 TD",
+    "2024: 67 catches, 710 yds, 6 TD"
+   ],
+   "kind": "current",
+   "order": 179
   },
   {
    "name": "Dalton Schultz",
@@ -1238,7 +3173,26 @@
    "lines": [
     "2025: 82 catches, 777 yds, 3 TD",
     "2024: 53 catches, 532 yds, 2 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 180
+  },
+  {
+   "name": "Shaun Alexander",
+   "pos": "RB",
+   "team": "Seahawks",
+   "rating": 0,
+   "college": "Alabama",
+   "draft": "Round 1, pick 19 in 2000",
+   "rookie": "2000",
+   "last": "2008",
+   "num": "37",
+   "lines": [
+    "2005: 1,880 rush yds, 28 TD"
+   ],
+   "kind": "legend",
+   "career": 9445,
+   "order": 181
   },
   {
    "name": "Javonte Williams",
@@ -1255,7 +3209,42 @@
    "lines": [
     "2025: 1,201 rush yds, 13 TD",
     "2024: 513 rush yds, 4 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 182
+  },
+  {
+   "name": "Kurt Warner",
+   "pos": "QB",
+   "team": "Rams",
+   "rating": 0,
+   "college": "Northern Iowa",
+   "draft": "Undrafted in 1998",
+   "rookie": "1998",
+   "last": "2009",
+   "num": "13",
+   "lines": [
+    "2001: 4,830 pass yds, 36 TD"
+   ],
+   "kind": "legend",
+   "career": 31992,
+   "order": 183
+  },
+  {
+   "name": "Mike Gesicki",
+   "pos": "TE",
+   "team": "Bengals",
+   "rating": 82,
+   "college": "Penn State",
+   "draft": "Round 2, pick 42 in 2018",
+   "rookie": "2018",
+   "num": "88",
+   "lines": [
+    "2025: 28 catches, 307 yds, 2 TD",
+    "2024: 65 catches, 665 yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 184
   },
   {
    "name": "George Karlaftis",
@@ -1272,7 +3261,26 @@
    "lines": [
     "2025: 6 sacks, 23 solo tackles",
     "2024: 8 sacks, 18 solo tackles"
-   ]
+   ],
+   "kind": "current",
+   "order": 185
+  },
+  {
+   "name": "Chad Johnson",
+   "pos": "WR",
+   "team": "Bengals",
+   "rating": 0,
+   "college": "Oregon State; Langston University; Santa Monica",
+   "draft": "Round 2, pick 36 in 2001",
+   "rookie": "2001",
+   "last": "2011",
+   "num": "85",
+   "lines": [
+    "2007: 93 catches, 1,440 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 11060,
+   "order": 186
   },
   {
    "name": "Jaylen Warren",
@@ -1289,7 +3297,42 @@
    "lines": [
     "2025: 958 rush yds, 8 TD",
     "2024: 511 rush yds, 1 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 187
+  },
+  {
+   "name": "Curtis Martin",
+   "pos": "RB",
+   "team": "Jets",
+   "rating": 0,
+   "college": "Pittsburgh",
+   "draft": "Round 3, pick 74 in 1995",
+   "rookie": "1995",
+   "last": "2006",
+   "num": "28",
+   "lines": [
+    "2004: 1,697 rush yds, 14 TD"
+   ],
+   "kind": "legend",
+   "career": 9015,
+   "order": 188
+  },
+  {
+   "name": "Sam Darnold",
+   "pos": "QB",
+   "team": "Seahawks",
+   "rating": 82,
+   "college": "USC",
+   "draft": "Round 1, pick 3 in 2018",
+   "rookie": "2018",
+   "num": "14",
+   "lines": [
+    "2025: 4,048 pass yds, 25 TD",
+    "2024: 4,319 pass yds, 35 TD"
+   ],
+   "kind": "current",
+   "order": 189
   },
   {
    "name": "Jameson Williams",
@@ -1306,7 +3349,26 @@
    "lines": [
     "2025: 65 catches, 1,117 yds, 7 TD",
     "2024: 58 catches, 1,001 yds, 7 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 190
+  },
+  {
+   "name": "Kerry Collins",
+   "pos": "QB",
+   "team": "Giants",
+   "rating": 0,
+   "college": "Penn State",
+   "draft": "Round 1, pick 5 in 1995",
+   "rookie": "1995",
+   "last": "2011",
+   "num": "5",
+   "lines": [
+    "2002: 4,073 pass yds, 19 TD"
+   ],
+   "kind": "legend",
+   "career": 31419,
+   "order": 191
   },
   {
    "name": "C.J. Stroud",
@@ -1323,7 +3385,1201 @@
    "lines": [
     "2025: 3,041 pass yds, 19 TD",
     "2024: 3,727 pass yds, 20 TD"
-   ]
+   ],
+   "kind": "current",
+   "order": 192
+  },
+  {
+   "name": "Roddy White",
+   "pos": "WR",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "UAB",
+   "draft": "Round 1, pick 27 in 2005",
+   "rookie": "2005",
+   "last": "2015",
+   "num": "84",
+   "lines": [
+    "2010: 115 catches, 1,389 yds, 10 TD"
+   ],
+   "kind": "legend",
+   "career": 10863,
+   "order": 193
+  },
+  {
+   "name": "T.J. Hockenson",
+   "pos": "TE",
+   "team": "Vikings",
+   "rating": 82,
+   "college": "Iowa",
+   "draft": "Round 1, pick 8 in 2019",
+   "rookie": "2019",
+   "num": "87",
+   "lines": [
+    "2025: 51 catches, 438 yds, 3 TD",
+    "2024: 41 catches, 455 yds, 0 TD"
+   ],
+   "kind": "current",
+   "order": 194
+  },
+  {
+   "name": "Ahman Green",
+   "pos": "RB",
+   "team": "Packers",
+   "rating": 0,
+   "college": "Nebraska",
+   "draft": "Round 3, pick 76 in 1998",
+   "rookie": "1998",
+   "last": "2009",
+   "num": "34",
+   "lines": [
+    "2003: 1,883 rush yds, 20 TD"
+   ],
+   "kind": "legend",
+   "career": 8996,
+   "order": 195
+  },
+  {
+   "name": "Jon Kitna",
+   "pos": "QB",
+   "team": "Bengals",
+   "rating": 0,
+   "college": "Central Washington University",
+   "draft": "Undrafted in 1997",
+   "rookie": "1997",
+   "last": "2013",
+   "num": "3",
+   "lines": [
+    "2006: 4,208 pass yds, 21 TD"
+   ],
+   "kind": "legend",
+   "career": 28209,
+   "order": 196
+  },
+  {
+   "name": "DK Metcalf",
+   "pos": "WR",
+   "team": "Steelers",
+   "rating": 82,
+   "college": "Mississippi",
+   "draft": "Round 2, pick 64 in 2019",
+   "rookie": "2019",
+   "num": "4",
+   "lines": [
+    "2025: 59 catches, 850 yds, 6 TD",
+    "2024: 66 catches, 992 yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 197
+  },
+  {
+   "name": "A.J. Green",
+   "pos": "WR",
+   "team": "Bengals",
+   "rating": 0,
+   "college": "Georgia",
+   "draft": "Round 1, pick 4 in 2011",
+   "rookie": "2011",
+   "last": "2022",
+   "num": "18",
+   "lines": [
+    "2013: 98 catches, 1,426 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 10514,
+   "order": 198
+  },
+  {
+   "name": "Corey Dillon",
+   "pos": "RB",
+   "team": "Bengals",
+   "rating": 0,
+   "college": "Washington; Dixie College (UT); Garden City CC",
+   "draft": "Round 2, pick 43 in 1997",
+   "rookie": "1997",
+   "last": "2006",
+   "num": "28",
+   "lines": [
+    "2004: 1,635 rush yds, 13 TD"
+   ],
+   "kind": "legend",
+   "career": 8982,
+   "order": 199
+  },
+  {
+   "name": "Jaelan Phillips",
+   "pos": "EDGE",
+   "team": "Panthers",
+   "rating": 82,
+   "college": "Miami",
+   "draft": "Round 1, pick 18 in 2021",
+   "rookie": "2021",
+   "num": "5",
+   "lines": [
+    "2025: 5 sacks, 27 solo tackles",
+    "2024: 1 sacks, 2 solo tackles"
+   ],
+   "kind": "current",
+   "order": 200
+  },
+  {
+   "name": "Jeff Garcia",
+   "pos": "QB",
+   "team": "49ers",
+   "rating": 0,
+   "college": "San Jose State; Gavilan College",
+   "draft": "Undrafted in 1999",
+   "rookie": "1999",
+   "last": "2011",
+   "num": "7",
+   "lines": [
+    "2000: 4,278 pass yds, 31 TD, 414 rush yds"
+   ],
+   "kind": "legend",
+   "career": 25537,
+   "order": 201
+  },
+  {
+   "name": "Isaac Bruce",
+   "pos": "WR",
+   "team": "Rams",
+   "rating": 0,
+   "college": "Memphis; Santa Monica; West Los Angeles College",
+   "draft": "Round 2, pick 33 in 1994",
+   "rookie": "1994",
+   "last": "2009",
+   "num": "88",
+   "lines": [
+    "2000: 87 catches, 1,471 yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 10451,
+   "order": 202
+  },
+  {
+   "name": "Travis Etienne",
+   "pos": "RB",
+   "team": "Saints",
+   "rating": 82,
+   "college": "Clemson",
+   "draft": "Round 1, pick 25 in 2021",
+   "rookie": "2021",
+   "num": "3",
+   "lines": [
+    "2025: 1,107 rush yds, 13 TD",
+    "2024: 558 rush yds, 2 TD"
+   ],
+   "kind": "current",
+   "order": 203
+  },
+  {
+   "name": "Warrick Dunn",
+   "pos": "RB",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "Florida State",
+   "draft": "Round 1, pick 12 in 1997",
+   "rookie": "1997",
+   "last": "2008",
+   "num": "28",
+   "lines": [
+    "2005: 1,416 rush yds, 4 TD"
+   ],
+   "kind": "legend",
+   "career": 8961,
+   "order": 204
+  },
+  {
+   "name": "Matt Schaub",
+   "pos": "QB",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "Virginia",
+   "draft": "Round 3, pick 90 in 2004",
+   "rookie": "2004",
+   "last": "2020",
+   "num": "8",
+   "lines": [
+    "2009: 4,770 pass yds, 29 TD"
+   ],
+   "kind": "legend",
+   "career": 25466,
+   "order": 205
+  },
+  {
+   "name": "Khalil Shakir",
+   "pos": "WR",
+   "team": "Bills",
+   "rating": 82,
+   "college": "Boise State",
+   "draft": "Round 5, pick 148 in 2022",
+   "rookie": "2022",
+   "num": "10",
+   "lines": [
+    "2025: 72 catches, 719 yds, 4 TD",
+    "2024: 76 catches, 821 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 206
+  },
+  {
+   "name": "Santana Moss",
+   "pos": "WR",
+   "team": "Commanders",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 1, pick 16 in 2001",
+   "rookie": "2001",
+   "last": "2014",
+   "num": "89",
+   "lines": [
+    "2005: 84 catches, 1,483 yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 10283,
+   "order": 207
+  },
+  {
+   "name": "Willis McGahee",
+   "pos": "RB",
+   "team": "Ravens",
+   "rating": 0,
+   "college": "Miami",
+   "draft": "Round 1, pick 23 in 2003",
+   "rookie": "2003",
+   "last": "2013",
+   "num": "26",
+   "lines": [
+    "2005: 1,247 rush yds, 5 TD"
+   ],
+   "kind": "legend",
+   "career": 8474,
+   "order": 208
+  },
+  {
+   "name": "Alec Pierce",
+   "pos": "WR",
+   "team": "Colts",
+   "rating": 82,
+   "college": "Cincinnati",
+   "draft": "Round 2, pick 53 in 2022",
+   "rookie": "2022",
+   "num": "14",
+   "lines": [
+    "2025: 47 catches, 1,003 yds, 6 TD",
+    "2024: 37 catches, 824 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 209
+  },
+  {
+   "name": "Trent Green",
+   "pos": "QB",
+   "team": "Chiefs",
+   "rating": 0,
+   "college": "Indiana",
+   "draft": "Round 8, pick 222 in 1993",
+   "rookie": "1993",
+   "last": "2008",
+   "num": "12",
+   "lines": [
+    "2004: 4,589 pass yds, 27 TD"
+   ],
+   "kind": "legend",
+   "career": 25032,
+   "order": 210
+  },
+  {
+   "name": "Donald Driver",
+   "pos": "WR",
+   "team": "Packers",
+   "rating": 0,
+   "college": "Alcorn State",
+   "draft": "Round 7, pick 213 in 1999",
+   "rookie": "1999",
+   "last": "2012",
+   "num": "80",
+   "lines": [
+    "2006: 91 catches, 1,288 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 10130,
+   "order": 211
+  },
+  {
+   "name": "Jordan Addison",
+   "pos": "WR",
+   "team": "Vikings",
+   "rating": 82,
+   "college": "USC; Pittsburgh",
+   "draft": "Round 1, pick 23 in 2023",
+   "rookie": "2023",
+   "num": "3",
+   "lines": [
+    "2025: 42 catches, 610 yds, 3 TD",
+    "2024: 63 catches, 875 yds, 9 TD"
+   ],
+   "kind": "current",
+   "order": 212
+  },
+  {
+   "name": "Maurice Jones-Drew",
+   "pos": "RB",
+   "team": "Jaguars",
+   "rating": 0,
+   "college": "UCLA",
+   "draft": "Round 2, pick 60 in 2006",
+   "rookie": "2006",
+   "last": "2014",
+   "num": "21",
+   "lines": [
+    "2011: 1,606 rush yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 8167,
+   "order": 213
+  },
+  {
+   "name": "Daunte Culpepper",
+   "pos": "QB",
+   "team": "Vikings",
+   "rating": 0,
+   "college": "UCF",
+   "draft": "Round 1, pick 11 in 1999",
+   "rookie": "1999",
+   "last": "2009",
+   "num": "11",
+   "lines": [
+    "2004: 4,717 pass yds, 39 TD, 406 rush yds"
+   ],
+   "kind": "legend",
+   "career": 24154,
+   "order": 214
+  },
+  {
+   "name": "Zach Charbonnet",
+   "pos": "RB",
+   "team": "Seahawks",
+   "rating": 82,
+   "college": "UCLA; Michigan",
+   "draft": "Round 2, pick 52 in 2023",
+   "rookie": "2023",
+   "num": "26",
+   "lines": [
+    "2025: 730 rush yds, 12 TD",
+    "2024: 569 rush yds, 9 TD"
+   ],
+   "kind": "current",
+   "order": 215
+  },
+  {
+   "name": "Wes Welker",
+   "pos": "WR",
+   "team": "Patriots",
+   "rating": 0,
+   "college": "Texas Tech",
+   "draft": "Undrafted in 2004",
+   "rookie": "2004",
+   "last": "2015",
+   "num": "19",
+   "lines": [
+    "2011: 122 catches, 1,569 yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 9924,
+   "order": 216
+  },
+  {
+   "name": "Mark Ingram",
+   "pos": "RB",
+   "team": "Saints",
+   "rating": 0,
+   "college": "Alabama",
+   "draft": "Round 1, pick 28 in 2011",
+   "rookie": "2011",
+   "last": "2022",
+   "num": "5",
+   "lines": [
+    "2017: 1,124 rush yds, 12 TD"
+   ],
+   "kind": "legend",
+   "career": 8115,
+   "order": 217
+  },
+  {
+   "name": "Laiatu Latu",
+   "pos": "EDGE",
+   "team": "Colts",
+   "rating": 82,
+   "college": "UCLA; Washington",
+   "draft": "Round 1, pick 15 in 2024",
+   "rookie": "2024",
+   "num": "97",
+   "lines": [
+    "2025: 8.5 sacks, 25 solo tackles",
+    "2024: 4 sacks, 15 solo tackles"
+   ],
+   "kind": "current",
+   "order": 218
+  },
+  {
+   "name": "Steve McNair",
+   "pos": "QB",
+   "team": "Titans",
+   "rating": 0,
+   "college": "Alcorn State",
+   "draft": "Round 1, pick 3 in 1995",
+   "rookie": "1995",
+   "last": "2007",
+   "num": "9",
+   "lines": [
+    "2002: 3,387 pass yds, 22 TD, 440 rush yds"
+   ],
+   "kind": "legend",
+   "career": 23676,
+   "order": 219
+  },
+  {
+   "name": "T.Y. Hilton",
+   "pos": "WR",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Florida International",
+   "draft": "Round 3, pick 92 in 2012",
+   "rookie": "2012",
+   "last": "2022",
+   "num": "13",
+   "lines": [
+    "2016: 91 catches, 1,448 yds, 6 TD"
+   ],
+   "kind": "legend",
+   "career": 9812,
+   "order": 220
+  },
+  {
+   "name": "Ladd McConkey",
+   "pos": "WR",
+   "team": "Chargers",
+   "rating": 82,
+   "college": "Georgia",
+   "draft": "Round 2, pick 34 in 2024",
+   "rookie": "2024",
+   "num": "15",
+   "lines": [
+    "2025: 66 catches, 789 yds, 6 TD",
+    "2024: 82 catches, 1,149 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 221
+  },
+  {
+   "name": "DeAngelo Williams",
+   "pos": "RB",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "Memphis",
+   "draft": "Round 1, pick 27 in 2006",
+   "rookie": "2006",
+   "last": "2016",
+   "num": "34",
+   "lines": [
+    "2008: 1,518 rush yds, 20 TD"
+   ],
+   "kind": "legend",
+   "career": 8099,
+   "order": 222
+  },
+  {
+   "name": "Andrew Luck",
+   "pos": "QB",
+   "team": "Colts",
+   "rating": 0,
+   "college": "Stanford",
+   "draft": "Round 1, pick 1 in 2012",
+   "rookie": "2012",
+   "last": "2018",
+   "num": "12",
+   "lines": [
+    "2014: 4,761 pass yds, 40 TD"
+   ],
+   "kind": "legend",
+   "career": 23671,
+   "order": 223
+  },
+  {
+   "name": "Chimere Dike",
+   "pos": "WR",
+   "team": "Titans",
+   "rating": 82,
+   "college": "Florida; Wisconsin",
+   "draft": "Round 4, pick 103 in 2025",
+   "rookie": "2025",
+   "num": "17",
+   "lines": [
+    "2025: 48 catches, 423 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 224
+  },
+  {
+   "name": "Muhsin Muhammad",
+   "pos": "WR",
+   "team": "Panthers",
+   "rating": 0,
+   "college": "Michigan State",
+   "draft": "Round 2, pick 43 in 1996",
+   "rookie": "1996",
+   "last": "2009",
+   "num": "87",
+   "lines": [
+    "2004: 93 catches, 1,405 yds, 16 TD"
+   ],
+   "kind": "legend",
+   "career": 9773,
+   "order": 225
+  },
+  {
+   "name": "Jamaal Charles",
+   "pos": "RB",
+   "team": "Chiefs",
+   "rating": 0,
+   "college": "Texas",
+   "draft": "Round 3, pick 73 in 2008",
+   "rookie": "2008",
+   "last": "2018",
+   "num": "31",
+   "lines": [
+    "2012: 1,509 rush yds, 6 TD"
+   ],
+   "kind": "legend",
+   "career": 7563,
+   "order": 226
+  },
+  {
+   "name": "Kirk Cousins",
+   "pos": "QB",
+   "team": "Vikings",
+   "rating": 81,
+   "college": "Michigan State",
+   "draft": "Round 4, pick 102 in 2012",
+   "rookie": "2012",
+   "num": "8",
+   "lines": [
+    "2025: 1,721 pass yds, 10 TD",
+    "2024: 3,508 pass yds, 18 TD"
+   ],
+   "kind": "current",
+   "order": 227
+  },
+  {
+   "name": "Jake Plummer",
+   "pos": "QB",
+   "team": "Cardinals",
+   "rating": 0,
+   "college": "Arizona State",
+   "draft": "Round 2, pick 42 in 1997",
+   "rookie": "1997",
+   "last": "2006",
+   "num": "16",
+   "lines": [
+    "2004: 4,089 pass yds, 27 TD"
+   ],
+   "kind": "legend",
+   "career": 23314,
+   "order": 228
+  },
+  {
+   "name": "Demaryius Thomas",
+   "pos": "WR",
+   "team": "Broncos",
+   "rating": 0,
+   "college": "Georgia Tech",
+   "draft": "Round 1, pick 22 in 2010",
+   "rookie": "2010",
+   "last": "2019",
+   "num": "18",
+   "lines": [
+    "2014: 111 catches, 1,619 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 9763,
+   "order": 229
+  },
+  {
+   "name": "Zach Ertz",
+   "pos": "TE",
+   "team": "Eagles",
+   "rating": 81,
+   "college": "Stanford",
+   "draft": "Round 2, pick 35 in 2013",
+   "rookie": "2013",
+   "num": "",
+   "lines": [
+    "2025: 50 catches, 504 yds, 4 TD",
+    "2024: 66 catches, 654 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 230
+  },
+  {
+   "name": "Marc Bulger",
+   "pos": "QB",
+   "team": "Rams",
+   "rating": 0,
+   "college": "West Virginia",
+   "draft": "Round 6, pick 168 in 2000",
+   "rookie": "2001",
+   "last": "2010",
+   "num": "10",
+   "lines": [
+    "2006: 4,301 pass yds, 24 TD"
+   ],
+   "kind": "legend",
+   "career": 22821,
+   "order": 231
+  },
+  {
+   "name": "Marques Colston",
+   "pos": "WR",
+   "team": "Saints",
+   "rating": 0,
+   "college": "Hofstra",
+   "draft": "Round 7, pick 252 in 2006",
+   "rookie": "2006",
+   "last": "2015",
+   "num": "12",
+   "lines": [
+    "2007: 98 catches, 1,202 yds, 11 TD"
+   ],
+   "kind": "legend",
+   "career": 9759,
+   "order": 232
+  },
+  {
+   "name": "Harold Landry III",
+   "pos": "EDGE",
+   "team": "Patriots",
+   "rating": 81,
+   "college": "Boston College",
+   "draft": "Round 2, pick 41 in 2018",
+   "rookie": "2018",
+   "num": "2",
+   "lines": [
+    "2025: 8.5 sacks, 26 solo tackles",
+    "2024: 9 sacks, 33 solo tackles"
+   ],
+   "kind": "current",
+   "order": 233
+  },
+  {
+   "name": "Drew Bledsoe",
+   "pos": "QB",
+   "team": "Patriots",
+   "rating": 0,
+   "college": "Washington State",
+   "draft": "Round 1, pick 1 in 1993",
+   "rookie": "1993",
+   "last": "2006",
+   "num": "11",
+   "lines": [
+    "2002: 4,359 pass yds, 24 TD"
+   ],
+   "kind": "legend",
+   "career": 22630,
+   "order": 234
+  },
+  {
+   "name": "Emmanuel Sanders",
+   "pos": "WR",
+   "team": "Broncos",
+   "rating": 0,
+   "college": "SMU",
+   "draft": "Round 3, pick 82 in 2010",
+   "rookie": "2010",
+   "last": "2021",
+   "num": "1",
+   "lines": [
+    "2014: 101 catches, 1,404 yds, 9 TD"
+   ],
+   "kind": "legend",
+   "career": 9245,
+   "order": 235
+  },
+  {
+   "name": "Montez Sweat",
+   "pos": "EDGE",
+   "team": "Bears",
+   "rating": 81,
+   "college": "Mississippi State; Copiah-Lincoln Junior College; Michigan State",
+   "draft": "Round 1, pick 26 in 2019",
+   "rookie": "2019",
+   "num": "98",
+   "lines": [
+    "2025: 10 sacks, 31 solo tackles",
+    "2024: 5.5 sacks, 12 solo tackles"
+   ],
+   "kind": "current",
+   "order": 236
+  },
+  {
+   "name": "Brad Johnson",
+   "pos": "QB",
+   "team": "Buccaneers",
+   "rating": 0,
+   "college": "Florida State",
+   "draft": "Round 9, pick 227 in 1992",
+   "rookie": "1992",
+   "last": "2008",
+   "num": "14",
+   "lines": [
+    "1999: 4,005 pass yds, 24 TD"
+   ],
+   "kind": "legend",
+   "career": 22601,
+   "order": 237
+  },
+  {
+   "name": "Vincent Jackson",
+   "pos": "WR",
+   "team": "Chargers",
+   "rating": 0,
+   "college": "Northern Colorado",
+   "draft": "Round 2, pick 61 in 2005",
+   "rookie": "2005",
+   "last": "2016",
+   "num": "83",
+   "lines": [
+    "2012: 72 catches, 1,384 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 9080,
+   "order": 238
+  },
+  {
+   "name": "Jalen Hurts",
+   "pos": "QB",
+   "team": "Eagles",
+   "rating": 81,
+   "college": "Oklahoma; Alabama",
+   "draft": "Round 2, pick 53 in 2020",
+   "rookie": "2020",
+   "num": "1",
+   "lines": [
+    "2025: 3,224 pass yds, 25 TD, 421 rush yds",
+    "2024: 2,903 pass yds, 18 TD, 630 rush yds"
+   ],
+   "kind": "current",
+   "order": 239
+  },
+  {
+   "name": "Mike Vick",
+   "pos": "QB",
+   "team": "Falcons",
+   "rating": 0,
+   "college": "Virginia Tech",
+   "draft": "Round 1, pick 1 in 2001",
+   "rookie": "2001",
+   "last": "2015",
+   "num": "2",
+   "lines": [
+    "2011: 3,303 pass yds, 18 TD, 589 rush yds"
+   ],
+   "kind": "legend",
+   "career": 22464,
+   "order": 240
+  },
+  {
+   "name": "Amani Toomer",
+   "pos": "WR",
+   "team": "Giants",
+   "rating": 0,
+   "college": "Michigan",
+   "draft": "Round 2, pick 34 in 1996",
+   "rookie": "1996",
+   "last": "2008",
+   "num": "81",
+   "lines": [
+    "2002: 82 catches, 1,343 yds, 8 TD"
+   ],
+   "kind": "legend",
+   "career": 8862,
+   "order": 241
+  },
+  {
+   "name": "Josh Downs",
+   "pos": "WR",
+   "team": "Chiefs",
+   "rating": 81,
+   "college": "North Carolina",
+   "draft": "Round 3, pick 79 in 2023",
+   "rookie": "2023",
+   "num": "12",
+   "lines": [
+    "2025: 58 catches, 566 yds, 4 TD",
+    "2024: 72 catches, 803 yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 242
+  },
+  {
+   "name": "Blake Corum",
+   "pos": "RB",
+   "team": "Rams",
+   "rating": 81,
+   "college": "Michigan",
+   "draft": "Round 3, pick 83 in 2024",
+   "rookie": "2024",
+   "num": "24",
+   "lines": [
+    "2025: 746 rush yds, 6 TD",
+    "2024: 207 rush yds, 0 TD"
+   ],
+   "kind": "current",
+   "order": 243
+  },
+  {
+   "name": "Keon Coleman",
+   "pos": "WR",
+   "team": "Bills",
+   "rating": 81,
+   "college": "Florida State; Michigan State",
+   "draft": "Round 2, pick 33 in 2024",
+   "rookie": "2024",
+   "num": "0",
+   "lines": [
+    "2025: 38 catches, 404 yds, 4 TD",
+    "2024: 29 catches, 556 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 244
+  },
+  {
+   "name": "Kyle Monangai",
+   "pos": "RB",
+   "team": "Bears",
+   "rating": 81,
+   "college": "Rutgers",
+   "draft": "Round 7, pick 233 in 2025",
+   "rookie": "2025",
+   "num": "25",
+   "lines": [
+    "2025: 783 rush yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 245
+  },
+  {
+   "name": "Jacory Croskey-Merritt",
+   "pos": "RB",
+   "team": "Commanders",
+   "rating": 81,
+   "college": "Arizona; New Mexico; Alabama State",
+   "draft": "Round 7, pick 245 in 2025",
+   "rookie": "2025",
+   "num": "22",
+   "lines": [
+    "2025: 805 rush yds, 8 TD"
+   ],
+   "kind": "current",
+   "order": 246
+  },
+  {
+   "name": "Quinshon Judkins",
+   "pos": "RB",
+   "team": "Browns",
+   "rating": 81,
+   "college": "Ohio State; Mississippi",
+   "draft": "Round 2, pick 36 in 2025",
+   "rookie": "2025",
+   "num": "10",
+   "lines": [
+    "2025: 827 rush yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 247
+  },
+  {
+   "name": "Keenan Allen",
+   "pos": "WR",
+   "team": "49ers",
+   "rating": 80,
+   "college": "California",
+   "draft": "Round 3, pick 76 in 2013",
+   "rookie": "2013",
+   "num": "3",
+   "lines": [
+    "2025: 81 catches, 777 yds, 4 TD",
+    "2024: 70 catches, 744 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 248
+  },
+  {
+   "name": "Jadeveon Clowney",
+   "pos": "EDGE",
+   "team": "Texans",
+   "rating": 80,
+   "college": "South Carolina",
+   "draft": "Round 1, pick 1 in 2014",
+   "rookie": "2014",
+   "num": "90",
+   "lines": [
+    "2025: 8.5 sacks, 21 solo tackles",
+    "2024: 5.5 sacks, 20 solo tackles"
+   ],
+   "kind": "current",
+   "order": 249
+  },
+  {
+   "name": "John Franklin-Myers",
+   "pos": "EDGE",
+   "team": "Titans",
+   "rating": 80,
+   "college": "Stephen F. Austin State",
+   "draft": "Round 4, pick 135 in 2018",
+   "rookie": "2018",
+   "num": "91",
+   "lines": [
+    "2025: 7.5 sacks, 12 solo tackles",
+    "2024: 7 sacks, 16 solo tackles"
+   ],
+   "kind": "current",
+   "order": 250
+  },
+  {
+   "name": "Jakobi Meyers",
+   "pos": "WR",
+   "team": "Jaguars",
+   "rating": 80,
+   "college": "N.C. State",
+   "draft": "Undrafted in 2019",
+   "rookie": "2019",
+   "num": "3",
+   "lines": [
+    "2025: 75 catches, 835 yds, 3 TD",
+    "2024: 87 catches, 1,027 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 251
+  },
+  {
+   "name": "Deebo Samuel Sr.",
+   "pos": "WR",
+   "team": "49ers",
+   "rating": 80,
+   "college": "South Carolina",
+   "draft": "Round 2, pick 36 in 2019",
+   "rookie": "2019",
+   "num": "19",
+   "lines": [
+    "2025: 72 catches, 727 yds, 5 TD",
+    "2024: 51 catches, 670 yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 252
+  },
+  {
+   "name": "Michael Pittman",
+   "pos": "WR",
+   "team": "Steelers",
+   "rating": 80,
+   "college": "USC",
+   "draft": "Round 2, pick 34 in 2020",
+   "rookie": "2020",
+   "num": "11",
+   "lines": [
+    "2025: 80 catches, 784 yds, 7 TD",
+    "2024: 69 catches, 808 yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 253
+  },
+  {
+   "name": "Rhamondre Stevenson",
+   "pos": "RB",
+   "team": "Patriots",
+   "rating": 80,
+   "college": "Oklahoma; Cerritos College",
+   "draft": "Round 4, pick 120 in 2021",
+   "rookie": "2021",
+   "num": "38",
+   "lines": [
+    "2025: 603 rush yds, 9 TD",
+    "2024: 801 rush yds, 8 TD"
+   ],
+   "kind": "current",
+   "order": 254
+  },
+  {
+   "name": "Pat Freiermuth",
+   "pos": "TE",
+   "team": "Steelers",
+   "rating": 80,
+   "college": "Penn State",
+   "draft": "Round 2, pick 55 in 2021",
+   "rookie": "2021",
+   "num": "88",
+   "lines": [
+    "2025: 41 catches, 486 yds, 4 TD",
+    "2024: 65 catches, 653 yds, 7 TD"
+   ],
+   "kind": "current",
+   "order": 255
+  },
+  {
+   "name": "Odafe Oweh",
+   "pos": "EDGE",
+   "team": "Commanders",
+   "rating": 80,
+   "college": "Penn State",
+   "draft": "Round 1, pick 31 in 2021",
+   "rookie": "2021",
+   "num": "98",
+   "lines": [
+    "2025: 7.5 sacks, 20 solo tackles",
+    "2024: 10 sacks, 23 solo tackles"
+   ],
+   "kind": "current",
+   "order": 256
+  },
+  {
+   "name": "Kyle Pitts",
+   "pos": "TE",
+   "team": "Falcons",
+   "rating": 80,
+   "college": "Florida",
+   "draft": "Round 1, pick 4 in 2021",
+   "rookie": "2021",
+   "num": "8",
+   "lines": [
+    "2025: 88 catches, 928 yds, 5 TD",
+    "2024: 47 catches, 602 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 257
+  },
+  {
+   "name": "Darnell Washington",
+   "pos": "TE",
+   "team": "Steelers",
+   "rating": 80,
+   "college": "Georgia",
+   "draft": "Round 3, pick 93 in 2023",
+   "rookie": "2023",
+   "num": "80",
+   "lines": [
+    "2025: 31 catches, 364 yds, 1 TD",
+    "2024: 19 catches, 200 yds, 1 TD"
+   ],
+   "kind": "current",
+   "order": 258
+  },
+  {
+   "name": "Bo Nix",
+   "pos": "QB",
+   "team": "Broncos",
+   "rating": 80,
+   "college": "Oregon; Auburn",
+   "draft": "Round 1, pick 12 in 2024",
+   "rookie": "2024",
+   "num": "10",
+   "lines": [
+    "2025: 3,931 pass yds, 25 TD",
+    "2024: 3,775 pass yds, 29 TD, 430 rush yds"
+   ],
+   "kind": "current",
+   "order": 259
+  },
+  {
+   "name": "Braelon Allen",
+   "pos": "RB",
+   "team": "Jets",
+   "rating": 80,
+   "college": "Wisconsin",
+   "draft": "Round 4, pick 134 in 2024",
+   "rookie": "2024",
+   "num": "0",
+   "lines": [
+    "2025: 76 rush yds, 1 TD",
+    "2024: 334 rush yds, 3 TD"
+   ],
+   "kind": "current",
+   "order": 260
+  },
+  {
+   "name": "Elic Ayomanor",
+   "pos": "WR",
+   "team": "Titans",
+   "rating": 80,
+   "college": "Stanford",
+   "draft": "Round 4, pick 136 in 2025",
+   "rookie": "2025",
+   "num": "5",
+   "lines": [
+    "2025: 41 catches, 515 yds, 4 TD"
+   ],
+   "kind": "current",
+   "order": 261
+  },
+  {
+   "name": "Woody Marks",
+   "pos": "RB",
+   "team": "Texans",
+   "rating": 80,
+   "college": "USC; Mississippi State",
+   "draft": "Round 4, pick 116 in 2025",
+   "rookie": "2025",
+   "num": "4",
+   "lines": [
+    "2025: 703 rush yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 262
+  },
+  {
+   "name": "Omarion Hampton",
+   "pos": "RB",
+   "team": "Chargers",
+   "rating": 80,
+   "college": "North Carolina",
+   "draft": "Round 1, pick 22 in 2025",
+   "rookie": "2025",
+   "num": "8",
+   "lines": [
+    "2025: 545 rush yds, 5 TD"
+   ],
+   "kind": "current",
+   "order": 263
+  },
+  {
+   "name": "TreVeyon Henderson",
+   "pos": "RB",
+   "team": "Patriots",
+   "rating": 80,
+   "college": "Ohio State",
+   "draft": "Round 2, pick 38 in 2025",
+   "rookie": "2025",
+   "num": "32",
+   "lines": [
+    "2025: 911 rush yds, 10 TD"
+   ],
+   "kind": "current",
+   "order": 264
+  },
+  {
+   "name": "Tyler Shough",
+   "pos": "QB",
+   "team": "Saints",
+   "rating": 80,
+   "college": "Louisville; Texas Tech; Oregon",
+   "draft": "Round 2, pick 40 in 2025",
+   "rookie": "2025",
+   "num": "6",
+   "lines": [
+    "2025: 2,384 pass yds, 10 TD"
+   ],
+   "kind": "current",
+   "order": 265
   }
  ]
 }
