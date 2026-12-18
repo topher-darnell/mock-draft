@@ -3411,7 +3411,12 @@ def home_feature():
         if st.get("def_int"): bits.append(f'{st["def_int"]} INT')
         return "; ".join(bits) or "–"
     rows = ""
-    for sl, pl in [(a_, b_) for a_, b_ in MOCK_LIST if a_["round"] == 1]:
+    last_rd = 0
+    for sl, pl in MOCK_LIST:
+        if sl["round"] != last_rd:
+            last_rd = sl["round"]
+            rows += f'<tr class="mt-rd" data-r="{last_rd}"><td colspan="26"><span>Round {last_rd}</span></td></tr>'
+
         P = by.get(pl["name"], {})
         st = P.get("stats") or {}
         pc = pct.get((sl["pick"], pl["name"]))
@@ -3447,13 +3452,18 @@ def home_feature():
             f'<td>{num(st.get("pass_breakups"))}</td>',
             f'<td class="mt-25">{esc(line25(P.get("stats_prev")))}</td>',
         ]
-        rows += "<tr>" + "".join(cells) + "</tr>"
+        rows += f'<tr data-r="{sl["round"]}">' + "".join(cells) + "</tr>"
     cols = ["#", "Team", "Player", "Board", "% of sims", "Next most likely", "Expert avg", "Ht", "Wt", "Age", "Class",
              "2026 G", "Cmp/Att", "Pass yds", "TD-INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD",
              "Tackles", "TFL", "Sacks", "INT", "PBU", "2025 season"]
-    picks = ('<div class="mt-wrap" tabindex="0" aria-label="Round 1 mock draft table, scroll for more"><table class="mt">'
+    tabs = '<div class="mt-tabs" role="tablist"><button class="on" data-rd="0">All 7 rounds</button>' + "".join(f'<button data-rd="{r}">Round {r}</button>' for r in range(1, 8)) + '</div>'
+    js = ("<script>(function(){var t=document.querySelector('.mt-tabs'),w=document.querySelector('.mt-wrap');if(!t||!w)return;"
+          "t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.rd;"
+          "t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});"
+          "w.querySelectorAll('tbody tr').forEach(function(tr){tr.hidden=r!=='0'&&tr.dataset.r!==r});w.scrollTop=0;});})();</script>")
+    picks = (tabs + '<div class="mt-wrap" tabindex="0" aria-label="7-round mock draft table, scroll for more"><table class="mt">'
              '<thead><tr>' + "".join(f'<th class="mt-h{i}">{h}</th>' for i, h in enumerate(cols)) + '</tr></thead>'
-             '<tbody>' + rows + '</tbody></table></div>')
+             '<tbody>' + rows + '</tbody></table></div>' + js)
     order = "".join(f"<span>{sl['pick']} {esc(ab(sl['team']))}</span>" for sl, _ in MOCK_LIST[:10])
     heads = "".join(f'<a href="news.html">{esc(h)}</a>' for h in news)
     top5 = "".join(f'<li><span>{p["rank"]}</span><a href="players/{slug(p["name"])}.html">{esc(p["name"])}</a><small>{esc(p["position"])} · {esc(p["college"])}</small></li>' for p in board[:5])
@@ -3473,12 +3483,12 @@ def home_feature():
       <div class="wrap">
         <div class="ha-card ha-mock">
           <div class="ha-mock-head">
-            <div><p class="ha-eye">2027 MOCK DRAFT · ROUND 1 · FROM 1,000 SIMULATIONS</p>
+            <div><p class="ha-eye">2027 MOCK DRAFT · ALL 7 ROUNDS · FROM 1,000 SIMULATIONS</p>
             <h1 class="ha-h1">The {esc(nick)} are on the clock.</h1></div>
             <button class="ha-go" data-start>Make your picks</button>
           </div>
           {picks}
-          <p class="mt-hint">Scroll down for all 32 picks and sideways for each player's stats. 2026 stats are this college season so far.</p>
+          <p class="mt-hint">Scroll down for all 257 picks, or pick a round, and scroll sideways for each player's stats. 2026 stats are this college season so far.</p>
           <a class="ha-more" href="teams/">All 32 team mocks →</a>
         </div>
         <div class="ha-card ha-today">
