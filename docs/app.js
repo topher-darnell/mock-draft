@@ -38,7 +38,7 @@ const LABEL_POINTS = { STEAL: 3, Value: 2, Fair: 1, Reach: 0 };  // grade points
 const TRADE_WINDOW = 15;             // teams within this many picks of you make offers
 const TRADE_UP_PREMIUM = 1.05;       // moving up costs 5% more than the pick is worth
 // computer teams trading up with each other (same numbers as config.py / cpu_trade_up in draft_logic.py)
-const CPU_TRADE = { window: 10, gap: 5, max: { 1: 4, 2: 2 }, picks: 3, odds: { QB: 0.25, 0: 0.05, 1: 0.025 } };
+const CPU_TRADE = { window: 10, gap: 5, max: { 1: 4, 2: 2 }, picks: 3, odds: { QB: 0.25, 0: 0.05, 1: 0.025 }, no1: 0.35 };
 let cpuDone = { teams: new Set() };
 
 // Data, filled in once the files load
@@ -1215,6 +1215,28 @@ function cpuTradeUp(pick) {
   const C = CPU_TRADE, owner = pick.team;
   if (pick.round > 2 || (cpuDone[pick.round] || 0) >= (C.max[pick.round] || 0) || cpuDone.teams.has(owner)) return null;
   if (available.some((p) => p.lock === pick.pick && lockHolds(p))) return null;
+  const deal = (later, p) => {
+    const need = value(pick) * TRADE_UP_PREMIUM;
+    const rest = draftOrder.filter((x) => x.team === later.team && x.pick > later.pick);
+    const extra = buildPackage(rest, need - value(later));
+    const pkg = [later, ...extra.pkg], total = value(later) + extra.total;
+    if (total < need || pkg.length > C.picks) return null;
+    cpuDone[pick.round] = (cpuDone[pick.round] || 0) + 1;
+    cpuDone.teams.add(later.team); cpuDone.teams.add(owner);
+    return { team: later.team, pkg, player: p };
+  };
+  if (pick.pick === 1 && Math.random() < C.no1) {                      // the #1 pick: a QB-needy team in the top 10 jumps up for the best QB
+    const qb = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, 8).find((p) => p.position === "QB");
+    const seen1 = new Set();
+    for (const later of qb ? draftOrder : []) {
+      if (later.pick <= 1 || seen1.has(later.team)) continue;
+      if (later.pick > 1 + C.window) break;
+      seen1.add(later.team);
+      if (later.team === myTeam || later.team === owner || FRANCHISE_QB.has(later.team) || !(needs[later.team] || []).slice(0, 3).includes("QB")) continue;
+      const got = deal(later, qb);
+      if (got) return got;
+    }
+  }
   const best = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, 3);
   const seen = new Set();                                              // each team only with its very next pick
   for (const later of draftOrder) {

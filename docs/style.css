@@ -5586,3 +5586,9 @@ body.st-open .st-music { display: none; }
 .mt tr.mt-rd td { position: static; background: #16202B; padding: 8px 0; text-align: left; border-bottom: 1px solid #2A3644; }
 .mt tr.mt-rd td span { position: sticky; left: 14px; color: #F2A93B; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; padding-left: 14px; }
 .mt tr.mt-rd[hidden], .mt tr[hidden] { display: none; }
+.mt tr.mt-traded td { background: #1A1F17; }
+.mt tr.mt-traded td.mt-n { box-shadow: inset 3px 0 0 #F2A93B; }
+.mt tr.mt-trn td { position: static; background: #1A1F17; padding: 0 0 10px; border-bottom: 1px solid #2A3644; text-align: left; white-space: normal; }
+.mt tr.mt-trn td span { position: sticky; left: 14px; display: block; max-width: min(760px, calc(100vw - 80px)); padding: 0 14px; color: #C9D1DB; font-size: 13px; line-height: 1.4; }
+.mt tr.mt-trn td b { color: #F2A93B; font-size: 11px; letter-spacing: .08em; margin-right: 6px; }
+.mt .mt-via { font-style: normal; color: #F2A93B; font-weight: 700; }

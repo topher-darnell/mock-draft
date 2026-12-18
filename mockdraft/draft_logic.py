@@ -6,7 +6,7 @@ import expert_signal
 
 from config import (NEED_BONUS, RANDOMNESS, LOOK_AHEAD, VALUE_MIN_MARGIN, VALUE_MARGIN_RATE,
                     FRANCHISE_QB, QB_PENALTY, stack_penalty, TRADE_UP_PREMIUM,
-                    CPU_TRADE_WINDOW, CPU_TRADE_GAP, CPU_TRADE_MAX, CPU_TRADE_ODDS, CPU_TRADE_PICKS)
+                    CPU_TRADE_WINDOW, CPU_TRADE_GAP, CPU_TRADE_MAX, CPU_TRADE_ODDS, CPU_TRADE_PICKS, CPU_TRADE_NO1_ODDS)
 
 LABEL_POINTS = {"STEAL": 3, "Value": 2, "Fair": 1, "Reach": 0}
 
@@ -41,6 +41,33 @@ def cpu_trade_up(pick, order, by_name, available, chart, user_teams, done):
     if pick.round > 2 or done.get(pick.round, 0) >= CPU_TRADE_MAX.get(pick.round, 0) or pick.team in user_teams:
         return None
     owner = by_name[pick.team]
+    def deal(later, p):
+        from trades import build_package
+        team = by_name[later.team]
+        rest = [x for x in order if x.team == team.name and x.number > later.number]
+        extra, extra_total = build_package(rest, chart[pick.number] * TRADE_UP_PREMIUM - chart[later.number], chart)
+        package, total = [later] + extra, chart[later.number] + extra_total
+        if total < chart[pick.number] * TRADE_UP_PREMIUM or len(package) > CPU_TRADE_PICKS:
+            return None
+        done[pick.round] = done.get(pick.round, 0) + 1
+        done.setdefault("teams", set()).update({team.name, pick.team})
+        return team.name, package, p
+    if pick.number == 1 and random.random() < CPU_TRADE_NO1_ODDS:
+        # the #1 pick: a QB-needy team in the top 10 jumps up for the best QB
+        qb = next((p for p in sorted(available, key=lambda p: expert_signal.value(p.rank, p.name))[:8] if p.position == "QB"), None)
+        seen1 = set()
+        for later in order if qb else []:
+            if later.number <= 1 or later.team in seen1:
+                continue
+            if later.number > 1 + CPU_TRADE_WINDOW:
+                break
+            seen1.add(later.team)
+            t = by_name[later.team]
+            if later.team in user_teams or later.team == pick.team or later.team in FRANCHISE_QB or "QB" not in t.needs[:3]:
+                continue
+            got = deal(later, qb)
+            if got:
+                return got
     best = sorted(available, key=lambda p: expert_signal.value(p.rank, p.name))[:3]
     seen = set()                                           # each team only with its very next pick
     for later in order:
