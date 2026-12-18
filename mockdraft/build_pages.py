@@ -3395,12 +3395,62 @@ def home_feature():
     pct = {(sl["pick"], t[0]): t[2] for sl in sims["slots"] for t in sl["top"]}
     first_team = MOCK_LIST[0][0]["team"]
     nick = first_team.split()[-1]
-    picks = ""
+    by = {p["name"]: p for p in board}
+    nexts = {sl["pick"]: [t for t in sl["top"]] for sl in sims["slots"]}
+    def num(v): return "–" if v in (None, "", 0) else (f"{v:,}" if isinstance(v, int) else str(v))
+    def line25(st):
+        if not st: return "–"
+        bits = []
+        if st.get("pass_yds"): bits.append(f'{st["pass_yds"]:,} pass yds, {st.get("pass_td", 0)} TD')
+        if st.get("rush_yds", 0) >= 100: bits.append(f'{st["rush_yds"]:,} rush yds, {st.get("rush_td", 0)} TD')
+        if st.get("rec_yds", 0) >= 100: bits.append(f'{st.get("rec", 0)} rec, {st["rec_yds"]:,} yds, {st.get("rec_td", 0)} TD')
+        if st.get("tackles"): bits.append(f'{st["tackles"]} tkl, {st.get("tfl", 0)} TFL, {st.get("sacks", 0)} sacks')
+        if st.get("def_int"): bits.append(f'{st["def_int"]} INT')
+        return "; ".join(bits) or "–"
+    rows = ""
     for sl, pl in [(a_, b_) for a_, b_ in MOCK_LIST if a_["round"] == 1]:
+        P = by.get(pl["name"], {})
+        st = P.get("stats") or {}
         pc = pct.get((sl["pick"], pl["name"]))
-        picks += (f'<li><a href="teams/{slug(sl["team"])}.html"><span class="ha-n">{sl["pick"]}</span>'
-                  f'<span class="ha-tm">{esc(ab(sl["team"]))}</span><span class="ha-who"><b>{esc(pl["name"])}</b>'
-                  f'<small>{esc(pl["position"])} · {esc(pl["college"])}' + (f' · {pc:.0f}%' if pc else "") + '</small></span></a></li>')
+        alt = next((t for t in nexts.get(sl["pick"], []) if t[0] != pl["name"]), None)
+        ex = P.get("expert") or {}
+        nm = esc(pl["name"])
+        name_html = f'<a href="players/{slug(pl["name"])}.html">{nm}</a>' if P else nm
+        cells = [
+            f'<td class="mt-n">{sl["pick"]}</td>',
+            f'<td class="mt-tm"><a href="teams/{slug(sl["team"])}.html">{esc(ab(sl["team"]))}</a></td>',
+            f'<td class="mt-pl">{name_html}<small>{esc(pl["position"])} · {esc(pl["college"])}</small></td>',
+            f'<td>{P.get("rank", "–")}</td>',
+            f'<td class="mt-hot">{f"{pc:.0f}%" if pc else "–"}</td>',
+            f'<td class="mt-alt">{esc(alt[0]) + f" <small>{alt[2]:.0f}%</small>" if alt else "–"}</td>',
+            f'<td>{ex.get("avg", "–")}{f" <small>({ex.get(chr(110))})</small>" if ex.get("n") else ""}</td>',
+            f'<td>{esc(P.get("height", "–") or "–")}</td>',
+            f'<td>{esc(str(P.get("weight") or "–"))}</td>',
+            f'<td>{P.get("age", "–")}</td>',
+            f'<td>{esc(P.get("year", "–") or "–")}</td>',
+            f'<td>{num(st.get("games"))}</td>',
+            f'<td>{(str(st.get("pass_cmp", 0)) + "/" + str(st.get("pass_att"))) if st.get("pass_att") else "–"}</td>',
+            f'<td>{num(st.get("pass_yds"))}</td>',
+            f'<td>{(str(st.get("pass_td", 0)) + "-" + str(st.get("pass_int", 0))) if st.get("pass_att") else "–"}</td>',
+            f'<td>{num(st.get("rush_yds"))}</td>',
+            f'<td>{num(st.get("rush_td"))}</td>',
+            f'<td>{num(st.get("rec"))}</td>',
+            f'<td>{num(st.get("rec_yds"))}</td>',
+            f'<td>{num(st.get("rec_td"))}</td>',
+            f'<td>{num(st.get("tackles"))}</td>',
+            f'<td>{num(st.get("tfl"))}</td>',
+            f'<td>{num(st.get("sacks"))}</td>',
+            f'<td>{num(st.get("def_int"))}</td>',
+            f'<td>{num(st.get("pass_breakups"))}</td>',
+            f'<td class="mt-25">{esc(line25(P.get("stats_prev")))}</td>',
+        ]
+        rows += "<tr>" + "".join(cells) + "</tr>"
+    cols = ["#", "Team", "Player", "Board", "% of sims", "Next most likely", "Expert avg", "Ht", "Wt", "Age", "Class",
+             "2026 G", "Cmp/Att", "Pass yds", "TD-INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD",
+             "Tackles", "TFL", "Sacks", "INT", "PBU", "2025 season"]
+    picks = ('<div class="mt-wrap" tabindex="0" aria-label="Round 1 mock draft table, scroll for more"><table class="mt">'
+             '<thead><tr>' + "".join(f'<th class="mt-h{i}">{h}</th>' for i, h in enumerate(cols)) + '</tr></thead>'
+             '<tbody>' + rows + '</tbody></table></div>')
     order = "".join(f"<span>{sl['pick']} {esc(ab(sl['team']))}</span>" for sl, _ in MOCK_LIST[:10])
     heads = "".join(f'<a href="news.html">{esc(h)}</a>' for h in news)
     top5 = "".join(f'<li><span>{p["rank"]}</span><a href="players/{slug(p["name"])}.html">{esc(p["name"])}</a><small>{esc(p["position"])} · {esc(p["college"])}</small></li>' for p in board[:5])
@@ -3424,8 +3474,8 @@ def home_feature():
             <h1 class="ha-h1">The {esc(nick)} are on the clock.</h1></div>
             <button class="ha-go" data-start>Make your picks</button>
           </div>
-          <ol class="ha-picks">{picks}</ol>
-          <button class="ha-all" type="button" onclick="this.closest('.ha-mock').classList.add('open')">See all 32 picks</button>
+          {picks}
+          <p class="mt-hint">Scroll down for all 32 picks and sideways for each player's stats. 2026 stats are this college season so far.</p>
           <a class="ha-more" href="teams/">All 32 team mocks →</a>
         </div>
         <div class="ha-card ha-today">
