@@ -59,7 +59,7 @@ NAV_GROUPS = [
     ("Draft", [("?start=1", "Mock draft simulator"), ("contest.html", "Lock-your-mock contest 🔒"), ("players/", "Big board"), ("teams/", "Team mocks"), ("experts.html", "Expert mocks"),
                ("odds.html", "#1 pick odds"), ("insights.html", "1,000 drafts"), ("trade-machine.html", "Trade machine")]),
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
-                 ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Draft rankings")]),
+                 ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Fantasy Mock Draft")]),
     ("my-team.html", "My Team"),
     ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
@@ -3494,7 +3494,7 @@ def home_feature():
         </div>
         <div class="ha-three">
           <div class="ha-card"><h2 class="ha-h2">Fantasy{f' · Week {wk}' if wk else ''}</h2>
-            <div class="ha-tiles"><a href="fantasy-start-sit.html"><b>Start / sit</b><small>Pick between two</small></a><a href="fantasy-waiver-wire.html"><b>Waiver wire</b><small>Best pickups</small></a><a href="fantasy-ros.html"><b>Rankings</b><small>Rest of season</small></a><a href="my-team.html"><b>My Team</b><small>Your lineup</small></a></div></div>
+            <div class="ha-tiles"><a href="fantasy-start-sit.html"><b>Start / sit</b><small>Pick between two</small></a><a href="fantasy-waiver-wire.html"><b>Waiver wire</b><small>Best pickups</small></a><a href="fantasy-ros.html"><b>Rankings</b><small>Rest of season</small></a><a href="my-team.html"><b>My Team</b><small>Your lineup</small></a><a href="fantasy-draft.html"><b>Mock draft</b><small>Fantasy, vs. bots</small></a><a href="fantasy-trade.html"><b>Trade analyzer</b><small>Who wins it</small></a></div></div>
           <div class="ha-card"><h2 class="ha-h2">Big board</h2><ol class="ha-board">{top5}</ol><a class="ha-link" href="players/">Full big board →</a></div>
           <div class="ha-card"><h2 class="ha-h2">Tools</h2>
             <a class="ha-tool" href="trade-machine.html"><b>Trade machine</b><small>Real players and picks</small></a>
