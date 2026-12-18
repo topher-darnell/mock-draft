@@ -3396,11 +3396,11 @@ def home_feature():
     first_team = MOCK_LIST[0][0]["team"]
     nick = first_team.split()[-1]
     picks = ""
-    for sl, pl in MOCK_LIST[:8]:
+    for sl, pl in [(a_, b_) for a_, b_ in MOCK_LIST if a_["round"] == 1]:
         pc = pct.get((sl["pick"], pl["name"]))
         picks += (f'<li><a href="teams/{slug(sl["team"])}.html"><span class="ha-n">{sl["pick"]}</span>'
                   f'<span class="ha-tm">{esc(ab(sl["team"]))}</span><span class="ha-who"><b>{esc(pl["name"])}</b>'
-                  f'<small>{esc(pl["position"])} · {esc(pl["college"])}' + (f' · {pc:.0f}% of sims' if pc else "") + '</small></span></a></li>')
+                  f'<small>{esc(pl["position"])} · {esc(pl["college"])}' + (f' · {pc:.0f}%' if pc else "") + '</small></span></a></li>')
     order = "".join(f"<span>{sl['pick']} {esc(ab(sl['team']))}</span>" for sl, _ in MOCK_LIST[:10])
     heads = "".join(f'<a href="news.html">{esc(h)}</a>' for h in news)
     top5 = "".join(f'<li><span>{p["rank"]}</span><a href="players/{slug(p["name"])}.html">{esc(p["name"])}</a><small>{esc(p["position"])} · {esc(p["college"])}</small></li>' for p in board[:5])
@@ -3418,20 +3418,19 @@ def home_feature():
     <div class="ha-strip"><div class="wrap"><b>2027 ORDER</b>{order}{'<b>NEWS</b>' + heads if heads else ''}</div></div>
     <section class="ha">
       <div class="wrap">
-        <div class="ha-top">
-          <div class="ha-card ha-mock">
-            <div class="ha-mock-head">
-              <div><p class="ha-eye">2027 MOCK DRAFT · FROM 1,000 SIMULATIONS</p>
-              <h1 class="ha-h1">The {esc(nick)} are on the clock.</h1></div>
-              <button class="ha-go" data-start>Make your picks</button>
-            </div>
-            <ol class="ha-picks">{picks}</ol>
-            <a class="ha-more" href="teams/">All 32 team mocks →</a>
+        <div class="ha-card ha-mock">
+          <div class="ha-mock-head">
+            <div><p class="ha-eye">2027 MOCK DRAFT · ROUND 1 · FROM 1,000 SIMULATIONS</p>
+            <h1 class="ha-h1">The {esc(nick)} are on the clock.</h1></div>
+            <button class="ha-go" data-start>Make your picks</button>
           </div>
-          <aside class="ha-card ha-today">
-            <div class="ha-row"><h2 class="ha-h2">Today</h2><span class="ha-note" id="ha-played"></span></div>
-            {dl}
-          </aside>
+          <ol class="ha-picks">{picks}</ol>
+          <button class="ha-all" type="button" onclick="this.closest('.ha-mock').classList.add('open')">See all 32 picks</button>
+          <a class="ha-more" href="teams/">All 32 team mocks →</a>
+        </div>
+        <div class="ha-card ha-today">
+          <div class="ha-row"><h2 class="ha-h2">Today</h2><span class="ha-note" id="ha-played"></span></div>
+          <div class="ha-days">{dl}</div>
         </div>
         <div class="ha-row"><h2 class="ha-h2">Play a career</h2><a class="ha-link" href="games/">All games</a></div>
         <div class="ha-modes">

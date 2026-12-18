@@ -5514,3 +5514,25 @@ body.st-open .st-music { display: none; }
   .ha-teams a { aspect-ratio: auto; height: 46px; }
 }
 @media (max-width: 899px) { .ha-card > .ha-row > .ha-note:not(#ha-played) { display: none; } }
+/* Homepage: full-width round 1 mock (main thing people see) */
+#home-screen .ha-mock { margin-bottom: 20px; }
+.ha-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ha-picks a { padding: 10px 12px; gap: 10px; }
+.ha-picks .ha-who { min-width: 0; }
+.ha-picks .ha-who b, .ha-picks .ha-who small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ha-all { display: none; }
+.ha-today { margin-bottom: 8px; }
+.ha-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ha-days .ha-day { margin: 0; }
+@media (max-width: 1099px) { .ha-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 899px) {
+  .ha-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ha-picks li:nth-child(n+5) { display: list-item; }
+  .ha-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ha-today { display: block; }
+}
+@media (max-width: 599px) {
+  .ha-picks { grid-template-columns: minmax(0, 1fr); }
+  .ha-mock:not(.open) .ha-picks li:nth-child(n+11) { display: none; }
+  .ha-mock:not(.open) .ha-all { display: block; width: 100%; margin-top: 2px; padding: 12px; border-radius: 12px; border: 1px solid #2A3644; background: #0F151D; color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+}
