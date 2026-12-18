@@ -100,6 +100,7 @@ List what you changed in the commit message.
 
     python3 update_order.py standings.txt
     python3 auto_mocks.py 1000 --save
+    python3 college_espn.py
     python3 export_json.py
     python3 build_pages.py
     python3 weekly_summary.py
@@ -165,11 +166,12 @@ signs/trades for one, update both lists before running the simulations.
 
 ## College stats (2026 season)
 
-Topher exports the Sports Reference 2026 passing, rushing, receiving and defense tables
-(Share & Export → Get table as CSV) into `mockdraft/sr/2026-*.csv`. Then run
-`python3 college_2026.py` (writes `prospect_stats_2026.csv`), `export_json.py` and `build_pages.py`.
-Player pages show 2026 first ("so far") with 2025 under it. Sports Reference blocks automated
-downloads, so these files only change when he sends new ones.
+`python3 college_espn.py` adds up every prospect's 2026 stats from ESPN game box scores (the free
+sportsdataverse data on GitHub, downloads on its own) and rewrites `prospect_stats_2026.csv`. Then run
+`export_json.py` and `build_pages.py`. It runs in every weekly rebuild. Offensive linemen have no
+box-score stats, so they stay blank. Games = games he recorded a stat in. If Topher sends Sports
+Reference exports (`mockdraft/sr/2026-*.csv`), `college_2026.py` still reads them, and anyone ESPN
+doesn't have keeps that row.
 
 ## Locked picks (mock_locks.csv)
 
