@@ -5578,3 +5578,4 @@ body.st-open .st-music { display: none; }
   .mt th.mt-h1, .mt td.mt-tm { width: 50px; min-width: 50px; max-width: 50px; left: 44px; }
   .mt th.mt-h2, .mt td.mt-pl { left: 94px; }
 }
+.mt .mt-tm a { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); }

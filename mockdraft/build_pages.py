@@ -3379,6 +3379,9 @@ def vote_section():
     <!-- home-vote:end -->"""
 
 
+TEAM_COL = {'ARI': ('#97233F', '#FFFFFF'), 'ATL': ('#A71930', '#FFFFFF'), 'BAL': ('#241773', '#9E7C0C'), 'BUF': ('#00338D', '#C60C30'), 'CAR': ('#101820', '#0085CA'), 'CHI': ('#0B162A', '#C83803'), 'CIN': ('#FB4F14', '#000000'), 'CLE': ('#311D00', '#FF3C00'), 'DAL': ('#041E42', '#FFFFFF'), 'DEN': ('#FB4F14', '#002244'), 'DET': ('#0076B6', '#FFFFFF'), 'GB': ('#203731', '#FFB612'), 'HOU': ('#03202F', '#A71930'), 'IND': ('#002C5F', '#FFFFFF'), 'JAX': ('#006778', '#D7A22A'), 'KC': ('#E31837', '#FFB81C'), 'LAC': ('#0080C6', '#FFC20E'), 'LAR': ('#003594', '#FFD100'), 'LV': ('#000000', '#A5ACAF'), 'MIA': ('#008E97', '#FC4C02'), 'MIN': ('#4F2683', '#FFC62F'), 'NE': ('#002244', '#C60C30'), 'NO': ('#101820', '#D3BC8D'), 'NYG': ('#0B2265', '#A71930'), 'NYJ': ('#125740', '#FFFFFF'), 'PHI': ('#004C54', '#A5ACAF'), 'PIT': ('#101820', '#FFB612'), 'SF': ('#AA0000', '#B3995D'), 'SEA': ('#002244', '#69BE28'), 'TB': ('#D50A0A', '#FFFFFF'), 'TEN': ('#0C2340', '#4B92DB'), 'WAS': ('#5A1414', '#FFB612')}  # team colors (main, trim), same as the games
+
+
 def home_feature():
     """the homepage (design A, a live command center): order + news strip, the mock up front with today's games,
     the career games, fantasy / big board / tools, and every team"""
@@ -3418,7 +3421,7 @@ def home_feature():
         name_html = f'<a href="players/{slug(pl["name"])}.html">{nm}</a>' if P else nm
         cells = [
             f'<td class="mt-n">{sl["pick"]}</td>',
-            f'<td class="mt-tm"><a href="teams/{slug(sl["team"])}.html">{esc(ab(sl["team"]))}</a></td>',
+            f'<td class="mt-tm"><a href="teams/{slug(sl["team"])}.html" style="background:{TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[0]};box-shadow:inset 0 0 0 3px {TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[1]}">{esc(ab(sl["team"]))}</a></td>',
             f'<td class="mt-pl">{name_html}<small>{esc(pl["position"])} · {esc(pl["college"])}</small></td>',
             f'<td>{P.get("rank", "–")}</td>',
             f'<td class="mt-hot">{f"{pc:.0f}%" if pc else "–"}</td>',
