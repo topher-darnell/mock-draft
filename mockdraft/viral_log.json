@@ -2,7 +2,8 @@
  "story_next": 2,
  "team_next": 1,
  "guess_used": [
-  "Josh Allen"
+  "Josh Allen",
+  "Tom Brady"
  ],
  "take_next": 0,
  "posted": [
@@ -20,6 +21,11 @@
    "date": "2026-12-17",
    "kind": "team",
    "key": "Miami Dolphins"
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "guess",
+   "key": "Tom Brady"
   }
  ]
 }
