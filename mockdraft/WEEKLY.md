@@ -178,8 +178,8 @@ doesn't have keeps that row.
 `mockdraft/mock_locks.csv` holds picks Topher sets by hand (pick,player,why). Every simulated draft makes
 those picks and the rest of the draft follows from them; our mock on the site shows them too. The #1 pick
 odds on odds.html still come from unlocked simulations. Delete a row to let the simulations decide again.
-The `pct` column is the % of simulated drafts (and simulator drafts on the site) that make the call; blank = every draft. The rest of the time the team picks on its own.
-Currently: pick 1, Jeremiah Smith, 70% (set Nov 18, softened to 70% Dec 18 at Topher's request).
+The `pct` column is the % of simulated drafts (and simulator drafts on the site) that make the call; blank = every draft. Several rows can share a pick (one roll per pick). The rest of the time the team picks on its own, and the #1 pick can be traded (CPU_TRADE_NO1_ODDS). Our mock shows the row with the biggest pct.
+Currently: pick 1, Jeremiah Smith 55% / Drew Mestemaker 35% (Dec 18, Topher: "basically between Smith and Mestemaker").
 
 ## Lock-your-mock contest (contest.html)
 - Entries live in Firestore `contest/<id>`; the leaderboard `board/all` is rebuilt every 3 hours by the "Mock contest" workflow.

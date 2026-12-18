@@ -34,25 +34,40 @@ from mock_draft import run_draft, cpu_pick
 LOCKS_FILE = "mock_locks.csv"   # pick,player: picks we set by hand (every simulated draft makes them)
 
 
-def load_locks():
+def lock_rows():
+    """mock_locks.csv rows: (pick, player, pct). Several rows can share a pick; each gets its pct% of drafts (blank = 100)."""
     if not os.path.exists(LOCKS_FILE):
-        return {}
+        return []
     with open(LOCKS_FILE, newline="", encoding="utf-8") as f:
-        return {int(r["pick"]): r["player"].strip() for r in csv.DictReader(f) if r.get("pick") and r.get("player")}
+        return [(int(r["pick"]), r["player"].strip(), float(r.get("pct") or 100)) for r in csv.DictReader(f) if r.get("pick") and r.get("player")]
+
+
+def load_locks():
+    """pick -> our main call (the row with the biggest pct)"""
+    out = {}
+    for n, name, pct in sorted(lock_rows(), key=lambda r: r[2]):
+        out[n] = name
+    return out
 
 
 def lock_pcts():
-    """pick -> % of simulated drafts that make our call (the pct column; blank = every draft)"""
-    if not os.path.exists(LOCKS_FILE):
-        return {}
-    with open(LOCKS_FILE, newline="", encoding="utf-8") as f:
-        return {int(r["pick"]): float(r.get("pct") or 100) for r in csv.DictReader(f) if r.get("pick")}
+    """pick -> % of drafts that make one of our calls"""
+    out = {}
+    for n, _, pct in lock_rows():
+        out[n] = out.get(n, 0) + pct
+    return out
 
 
 def rolled_locks():
-    """the locks for one simulated draft: each holds in its pct% of drafts, otherwise the team decides (or trades the pick)"""
-    pcts = lock_pcts()
-    return {k: v for k, v in load_locks().items() if random.random() * 100 < pcts.get(k, 100)}
+    """the locks for one simulated draft: one roll per pick picks a call by its pct, otherwise the team decides (or trades the pick)"""
+    out, rolls, used = {}, {}, {}
+    for n, name, pct in lock_rows():
+        r = rolls.setdefault(n, random.random() * 100)
+        lo = used.get(n, 0)
+        if lo <= r < lo + pct and n not in out:
+            out[n] = name
+        used[n] = lo + pct
+    return out
 
 
 TRADES = []                              # every computer-to-computer trade in every simulated draft

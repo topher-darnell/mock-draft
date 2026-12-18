@@ -57,8 +57,8 @@ let currentFilter = "All";
 let available = [];   // players not drafted yet, best first
 let needs = {};       // team name -> list of needs still open
 let results = [];     // every pick made so far: { pick, player }
-let lockRoll = {};   // per draft: does our call (mock_locks.csv) hold this time? (lockPct % of drafts)
-const lockHolds = (p) => (p.name in lockRoll) ? lockRoll[p.name] : (lockRoll[p.name] = Math.random() * 100 < (p.lockPct ?? 100));
+let lockRoll = {};   // per draft, one roll per pick: which of our calls (mock_locks.csv) holds this time
+const lockHolds = (p) => { const r = (p.lock in lockRoll) ? lockRoll[p.lock] : (lockRoll[p.lock] = Math.random() * 100); return r >= (p.lockLo ?? 0) && r < (p.lockHi ?? 100); };
 let nextPick = 0;     // index into draftOrder of the pick on the clock
 let callOpen = false;  // a team is on the phone, so the draft waits
 let upCallRounds = new Set();   // rounds where a team already offered you a move up

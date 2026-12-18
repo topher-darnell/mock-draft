@@ -5592,3 +5592,19 @@ body.st-open .st-music { display: none; }
 .mt tr.mt-trn td span { position: sticky; left: 14px; display: block; max-width: min(760px, calc(100vw - 80px)); padding: 0 14px; color: #C9D1DB; font-size: 13px; line-height: 1.4; }
 .mt tr.mt-trn td b { color: #F2A93B; font-size: 11px; letter-spacing: .08em; margin-right: 6px; }
 .mt .mt-via { font-style: normal; color: #F2A93B; font-weight: 700; }
+/* trades: chips in the player cell + a summary under the table (replaces the note rows) */
+.mt .mt-chip { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(242,169,59,.14); border: 1px solid rgba(242,169,59,.45); color: #F2A93B; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+.mt .mt-chip-via { background: transparent; border-color: #2E3A48; color: #9AA6B6; }
+.mt tr.mt-traded td { background: #0F151D; }
+.mt tr.mt-traded td.mt-n { box-shadow: inset 3px 0 0 #F2A93B; }
+.mt-trades { margin-top: 14px; }
+.mt-trades-h { margin: 0 0 8px; color: #9AA6B6; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.mt-trades ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.mt-trades li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #0F151D; border: 1px solid #202A36; }
+.mt-trades li > span:last-child { min-width: 0; }
+.mt-trades b { display: block; font-size: 14px; color: var(--text); }
+.mt-trades small { display: block; color: #8C98A8; font-size: 12px; margin-top: 2px; }
+.mt-ts-dot { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+.mt .mt-pl .mt-chip { display: table; margin-top: 4px; padding: 1px 7px; line-height: 1.5; font-size: 10.5px; border-radius: 6px; }
+.mt .mt-pl .mt-chip { min-height: 0; height: auto; }
+@media (max-width: 599px) { .mt .mt-pl .mt-chip { white-space: normal; } }

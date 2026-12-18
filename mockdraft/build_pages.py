@@ -3411,6 +3411,7 @@ def home_feature():
         if st.get("def_int"): bits.append(f'{st["def_int"]} INT')
         return "; ".join(bits) or "–"
     rows = ""
+    trades_done = []
     last_rd = 0
     for sl, pl in MOCK_LIST:
         if sl["round"] != last_rd:
@@ -3427,7 +3428,9 @@ def home_feature():
         cells = [
             f'<td class="mt-n">{sl["pick"]}</td>',
             f'<td class="mt-tm"><a href="teams/{slug(sl["team"])}.html" style="background:{TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[0]};box-shadow:inset 0 0 0 3px {TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[1]}">{esc(ab(sl["team"]))}</a></td>',
-            f'<td class="mt-pl">{name_html}<small>{esc(pl["position"])} · {esc(pl["college"])}' + (f' · <i class="mt-via">via {esc(ab(sl["sent"]["from"]))}</i>' if sl.get("sent") else "") + '</small></td>',
+            f'<td class="mt-pl">{name_html}<small>{esc(pl["position"])} · {esc(pl["college"])}</small>'
+            + (f'<em class="mt-chip">⇄ From {esc(ab(sl["trade"]["from"]))} for {", ".join("#" + str(g) for g in sl["trade"]["gave"])}</em>' if sl.get("trade") else "")
+            + (f'<em class="mt-chip mt-chip-via">⇄ Via {esc(ab(sl["sent"]["from"]))}</em>' if sl.get("sent") else "") + '</td>',
             f'<td>{P.get("rank", "–")}</td>',
             f'<td class="mt-hot">{f"{pc:.0f}%" if pc else "–"}</td>',
             f'<td class="mt-alt">{esc(alt[0]) + f" <small>{alt[2]:.0f}%</small>" if alt else "–"}</td>',
@@ -3454,18 +3457,8 @@ def home_feature():
         ]
         tr = sl.get("trade")
         rows += f'<tr data-r="{sl["round"]}"' + (' class="mt-traded"' if tr else "") + '>' + "".join(cells) + "</tr>"
-        if sl["pick"] == 1 and not tr:
-            up = next((t for t in (sims.get("trades") or {}).get("top", []) if t["pick"] == 1 and t["pct"] >= 4), None)
-            if up:
-                gv = [f"#{g}" for g in up["gave"]]
-                gv = gv[0] if len(gv) == 1 else ", ".join(gv[:-1]) + " and " + gv[-1]
-                rows += (f'<tr class="mt-trn mt-maybe" data-r="1"><td colspan="26"><span><b>⇄ COULD BE TRADED</b> In {up["pct"]:.0f}% of our '
-                         f'{sims["sims"]:,} simulated drafts the {esc(up["to"].split()[-1])} trade {gv} to move up to #1 for {esc(up["player"])}.</span></td></tr>')
         if tr:
-            nk = lambda t: t.split()[-1]
-            gave = " and ".join(f"#{g}" for g in tr["gave"]) if len(tr["gave"]) < 3 else ", ".join(f"#{g}" for g in tr["gave"][:-1]) + f" and #{tr['gave'][-1]}"
-            rows += (f'<tr class="mt-trn" data-r="{sl["round"]}"><td colspan="26"><span><b>⇄ TRADE</b> The {esc(nk(tr["to"]))} get #{sl["pick"]} from the '
-                     f'{esc(nk(tr["from"]))} for {gave}. {esc(tr.get("why", ""))}</span></td></tr>')
+            trades_done.append((sl, pl, tr))
     cols = ["#", "Team", "Player", "Board", "% of sims", "Next most likely", "Expert avg", "Ht", "Wt", "Age", "Class",
              "2026 G", "Cmp/Att", "Pass yds", "TD-INT", "Rush yds", "Rush TD", "Rec", "Rec yds", "Rec TD",
              "Tackles", "TFL", "Sacks", "INT", "PBU", "2025 season"]
@@ -3474,9 +3467,13 @@ def home_feature():
           "t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=b.dataset.rd;"
           "t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});"
           "w.querySelectorAll('tbody tr').forEach(function(tr){tr.hidden=r!=='0'&&tr.dataset.r!==r});w.scrollTop=0;});})();</script>")
+    tsum = "".join(f'<li><span class="mt-ts-dot" style="background:{TEAM_COL.get(ab(tr["to"]), ("#1F2A37", "#2A3644"))[0]};box-shadow:inset 0 0 0 2px {TEAM_COL.get(ab(tr["to"]), ("#1F2A37", "#2A3644"))[1]}">{esc(ab(tr["to"]))}</span>'
+                   f'<span><b>{esc(tr["to"].split()[-1])} move up to #{sl["pick"]}</b><small>Get it from {esc(ab(tr["from"]))} for {", ".join("#" + str(g) for g in tr["gave"])} · take {esc(pl["name"])}</small></span></li>'
+                   for sl, pl, tr in trades_done)
+    trade_box = f'<div class="mt-trades"><p class="mt-trades-h">Trades in our mock</p><ul>{tsum}</ul></div>' if tsum else ""
     picks = (tabs + '<div class="mt-wrap" tabindex="0" aria-label="7-round mock draft table, scroll for more"><table class="mt">'
              '<thead><tr>' + "".join(f'<th class="mt-h{i}">{h}</th>' for i, h in enumerate(cols)) + '</tr></thead>'
-             '<tbody>' + rows + '</tbody></table></div>' + js)
+             '<tbody>' + rows + '</tbody></table></div>' + trade_box + js)
     order = "".join(f"<span>{sl['pick']} {esc(ab(sl['team']))}</span>" for sl, _ in MOCK_LIST[:10])
     heads = "".join(f'<a href="news.html">{esc(h)}</a>' for h in news)
     top5 = "".join(f'<li><span>{p["rank"]}</span><a href="players/{slug(p["name"])}.html">{esc(p["name"])}</a><small>{esc(p["position"])} · {esc(p["college"])}</small></li>' for p in board[:5])

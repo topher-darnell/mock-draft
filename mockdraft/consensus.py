@@ -71,7 +71,9 @@ def _locks():
     """our own calls: mock_locks.csv (pick,player,why) puts that player at that pick, whoever holds it"""
     if not os.path.exists(os.path.join(HERE, "mock_locks.csv")):
         return {}
-    return {int(r["pick"]): r["player"].strip() for r in _read_csv("mock_locks.csv") if r.get("pick", "").strip()}
+    rows = [r for r in _read_csv("mock_locks.csv") if r.get("pick", "").strip()]
+    rows.sort(key=lambda r: float(r.get("pct") or 100))          # the biggest pct is our main call
+    return {int(r["pick"]): r["player"].strip() for r in rows}
 
 
 def build():
