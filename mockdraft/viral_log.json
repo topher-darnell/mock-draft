@@ -1,5 +1,5 @@
 {
- "story_next": 2,
+ "story_next": 3,
  "team_next": 1,
  "guess_used": [
   "Josh Allen",
@@ -26,6 +26,11 @@
    "date": "2026-12-18",
    "kind": "guess",
    "key": "Tom Brady"
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "story",
+   "key": "2"
   }
  ]
 }
