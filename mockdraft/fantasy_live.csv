@@ -1,1 +1,22 @@
 name,pos,team,opp,week,cmp,att,pass_yds,pass_td,int,car,rush_yds,rush_td,tgt,rec,rec_yds,rec_td,tgt_share
+Brock Purdy,QB,SF,LAC,15,20,26,291,3,1,1,10,0,0,0,0,0,0.0
+Charlie Kolar,TE,LAC,SF,15,0,0,0,0,0,0,0,0,4,4,45,1,0.1905
+Christian McCaffrey,RB,SF,LAC,15,0,0,0,0,0,11,22,0,6,6,97,1,0.2308
+David Njoku,TE,LAC,SF,15,0,0,0,0,0,0,0,0,3,3,36,0,0.1429
+Deebo Samuel Sr.,WR,SF,LAC,15,0,0,0,0,0,1,4,0,4,3,45,0,0.1538
+Demarcus Robinson,WR,SF,LAC,15,0,0,0,0,0,0,0,0,1,0,0,0,0.0385
+Derius Davis,WR,LAC,SF,15,0,0,0,0,0,0,0,0,0,0,0,0,0.0
+George Kittle,TE,SF,LAC,15,0,0,0,0,0,0,0,0,3,2,24,1,0.1154
+Jordan James,RB,SF,LAC,15,0,0,0,0,0,0,0,0,0,0,0,0,0.0
+Jordan Watkins,WR,SF,LAC,15,0,0,0,0,0,0,0,0,0,0,0,0,0.0
+Justin Herbert,QB,LAC,SF,15,15,24,166,1,0,3,8,0,0,0,0,0,0.0
+Kaelon Black,RB,SF,LAC,15,0,0,0,0,0,7,26,1,1,0,0,0,0.0385
+KeAndre Lambert-Smith,WR,LAC,SF,15,0,0,0,0,0,0,0,0,2,1,20,0,0.0952
+Keaton Mitchell,RB,LAC,SF,15,0,0,0,0,0,0,0,0,1,0,0,0,0.0476
+Keenan Allen,WR,SF,LAC,15,0,0,0,0,0,0,0,0,3,2,13,0,0.1154
+Kyle Juszczyk,WR,SF,LAC,15,0,0,0,0,0,0,0,0,2,2,6,1,0.0769
+Ladd McConkey,WR,LAC,SF,15,0,0,0,0,0,0,0,0,2,2,32,0,0.0952
+Mike Evans,WR,SF,LAC,15,0,0,0,0,0,0,0,0,6,5,106,0,0.2308
+Omarion Hampton,RB,LAC,SF,15,0,0,0,0,0,11,41,0,2,1,4,0,0.0952
+Oronde Gadsden,WR,LAC,SF,15,0,0,0,0,0,0,0,0,3,1,7,0,0.1429
+Quentin Johnston,WR,LAC,SF,15,0,0,0,0,0,0,0,0,4,3,22,0,0.1905
