@@ -9,17 +9,17 @@
     [
      "Jeremiah Smith",
      "WR",
-     56.7
+     53.4
     ],
     [
      "Drew Mestemaker",
      "QB",
-     39.9
+     43
     ],
     [
      "Colin Simmons",
      "EDGE",
-     3.3
+     3.5
     ]
    ]
   },
@@ -31,17 +31,17 @@
     [
      "Colin Simmons",
      "EDGE",
-     67.7
+     67.6
     ],
     [
      "Jeremiah Smith",
      "WR",
-     17.7
+     17
     ],
     [
      "Leonard Moore",
      "CB",
-     10.9
+     12
     ]
    ]
   },
@@ -53,17 +53,17 @@
     [
      "Charlie Becker",
      "WR",
-     48
+     45.2
     ],
     [
      "Jeremiah Smith",
      "WR",
-     25.6
+     29.4
     ],
     [
      "Colin Simmons",
      "EDGE",
-     12.8
+     13
     ]
    ]
   },
@@ -75,17 +75,17 @@
     [
      "Leonard Moore",
      "CB",
-     34.5
+     35.1
     ],
     [
      "Dylan Stewart",
      "EDGE",
-     33.3
+     31.3
     ],
     [
      "Will Echoles",
      "IDL",
-     16.7
+     15.6
     ]
    ]
   },
@@ -97,12 +97,12 @@
     [
      "Jordan Seaton",
      "OT",
-     86.4
+     85.8
     ],
     [
      "Dylan Stewart",
      "EDGE",
-     10.3
+     11.3
     ],
     [
      "Colin Simmons",
@@ -119,17 +119,17 @@
     [
      "Drew Mestemaker",
      "QB",
-     47
+     44.2
     ],
     [
      "Leonard Moore",
      "CB",
-     23
+     22.7
     ],
     [
-     "Will Echoles",
-     "IDL",
-     7.5
+     "CJ Carr",
+     "QB",
+     8
     ]
    ]
   },
@@ -141,17 +141,17 @@
     [
      "Ellis Robinson IV",
      "CB",
-     52.7
-    ],
-    [
-     "Leonard Moore",
-     "CB",
-     14.8
+     52
     ],
     [
      "Ashton Hampton",
      "CB",
-     14.4
+     14.3
+    ],
+    [
+     "Leonard Moore",
+     "CB",
+     12.1
     ]
    ]
   },
@@ -163,17 +163,17 @@
     [
      "Dylan Stewart",
      "EDGE",
-     34.5
+     32.3
     ],
     [
      "Charlie Becker",
      "WR",
-     17.7
+     16.4
     ],
     [
      "Will Echoles",
      "IDL",
-     12.2
+     12.7
     ]
    ]
   },
@@ -185,17 +185,17 @@
     [
      "Xavier Gilliam",
      "IDL",
-     30.1
+     31.7
     ],
     [
      "Will Echoles",
      "IDL",
-     29.6
+     27.7
     ],
     [
      "CJ Carr",
      "QB",
-     13.4
+     13.2
     ]
    ]
   },
@@ -207,17 +207,17 @@
     [
      "Arch Manning",
      "QB",
-     27.3
+     25.6
     ],
     [
      "Charlie Becker",
      "WR",
-     17.9
+     21.4
     ],
     [
      "Darian Mensah",
      "QB",
-     14.9
+     16.7
     ]
    ]
   },
@@ -229,17 +229,17 @@
     [
      "Chris Cole",
      "LB",
-     29.9
+     32.6
     ],
     [
      "Jadan Baugh",
      "RB",
-     29
+     30.1
     ],
     [
      "Trevor Goosby",
      "OT",
-     23.6
+     20.6
     ]
    ]
   },
@@ -251,15 +251,15 @@
     [
      "Chris Cole",
      "LB",
-     34.3
+     32.4
     ],
     [
      "Xavier Gilliam",
      "IDL",
-     12.3
+     11.3
     ],
     [
-     "Ashton Hampton",
+     "Ellis Robinson IV",
      "CB",
      10.9
     ]
@@ -273,12 +273,12 @@
     [
      "Cam Coleman",
      "WR",
-     15.7
+     15.2
     ],
     [
      "Arch Manning",
      "QB",
-     13.6
+     13.1
     ],
     [
      "Ashton Hampton",
@@ -295,17 +295,17 @@
     [
      "Jackson Harris",
      "WR",
-     25.9
+     27.6
     ],
     [
      "Cam Coleman",
      "WR",
-     19.5
+     20.7
     ],
     [
      "Arch Manning",
      "QB",
-     11.7
+     11.8
     ]
    ]
   },
@@ -317,17 +317,17 @@
     [
      "Ashton Hampton",
      "CB",
-     35.5
+     34.1
     ],
     [
      "Cam Coleman",
      "WR",
-     13.2
+     12.7
     ],
     [
      "Ellis Robinson IV",
      "CB",
-     10.7
+     10.2
     ]
    ]
   },
@@ -339,7 +339,7 @@
     [
      "Cam Coleman",
      "WR",
-     20.6
+     20.3
     ],
     [
      "Kelley Jones",
@@ -347,9 +347,9 @@
      13.4
     ],
     [
-     "Jackson Harris",
+     "Nick Marsh",
      "WR",
-     10.9
+     11.5
     ]
    ]
   },
@@ -361,17 +361,17 @@
     [
      "CJ Carr",
      "QB",
-     31.5
-    ],
-    [
-     "Austin Simmons",
-     "QB",
-     18.3
+     29.3
     ],
     [
      "Darian Mensah",
      "QB",
-     15.2
+     16.7
+    ],
+    [
+     "Austin Simmons",
+     "QB",
+     16.1
     ]
    ]
   },
@@ -381,19 +381,19 @@
    "team": "New England Patriots",
    "top": [
     [
-     "Nick Marsh",
-     "WR",
-     15.5
-    ],
-    [
      "Greg Johnson",
      "IOL",
-     14.6
+     17.2
     ],
     [
      "Trinidad Chambliss",
      "QB",
-     13.8
+     14.8
+    ],
+    [
+     "Nick Marsh",
+     "WR",
+     14.2
     ]
    ]
   },
@@ -405,17 +405,17 @@
     [
      "Greg Johnson",
      "IOL",
-     25.4
-    ],
-    [
-     "Trevor Lauck",
-     "OT",
-     15
+     25.8
     ],
     [
      "Trevor Goosby",
      "OT",
-     13.7
+     15
+    ],
+    [
+     "Trevor Lauck",
+     "OT",
+     14.4
     ]
    ]
   },
@@ -427,17 +427,17 @@
     [
      "David Stone",
      "IDL",
-     21.9
+     18.9
+    ],
+    [
+     "Trinidad Chambliss",
+     "QB",
+     9.4
     ],
     [
      "A'Mauri Washington",
      "IDL",
-     11.5
-    ],
-    [
-     "Trevor Goosby",
-     "OT",
-     7.4
+     9.2
     ]
    ]
   },
@@ -449,17 +449,17 @@
     [
      "Yhonzae Pierre",
      "EDGE",
-     20.8
+     20.3
     ],
     [
      "Trevor Goosby",
      "OT",
-     11.3
+     12.6
     ],
     [
      "Trevor Lauck",
      "OT",
-     9.2
+     11.2
     ]
    ]
   },
@@ -469,19 +469,19 @@
    "team": "Pittsburgh Steelers",
    "top": [
     [
-     "Trinidad Chambliss",
-     "QB",
-     12.8
-    ],
-    [
      "Kelley Jones",
      "CB",
-     12
+     13.7
+    ],
+    [
+     "Jackson Harris",
+     "WR",
+     12.3
     ],
     [
      "Nick Marsh",
      "WR",
-     10.9
+     10.4
     ]
    ]
   },
@@ -493,17 +493,17 @@
     [
      "Yhonzae Pierre",
      "EDGE",
-     17.8
+     19.6
     ],
     [
      "Austin Simmons",
      "QB",
-     12.7
+     11.8
     ],
     [
      "Nick Marsh",
      "WR",
-     9.7
+     9.8
     ]
    ]
   },
@@ -515,17 +515,17 @@
     [
      "Jamari Johnson",
      "TE",
-     21.7
+     26.4
     ],
     [
      "Reed Harris",
      "WR",
-     10.1
+     7.9
     ],
     [
-     "Lance Heard",
-     "OT",
-     7.4
+     "Jackson Harris",
+     "WR",
+     7.7
     ]
    ]
   },
@@ -537,17 +537,17 @@
     [
      "KJ Bolden",
      "S",
-     38.2
+     40.3
     ],
     [
      "Jadan Baugh",
      "RB",
-     13.7
+     12.4
     ],
     [
-     "Kelley Jones",
-     "CB",
-     8.7
+     "Tae Johnson",
+     "S",
+     7.9
     ]
    ]
   },
@@ -559,17 +559,17 @@
     [
      "Trevor Lauck",
      "OT",
-     21.9
+     18
     ],
     [
      "Zereoue Williams",
      "OT",
-     17.8
+     15.2
     ],
     [
      "Greg Johnson",
      "IOL",
-     9
+     9.6
     ]
    ]
   },
@@ -581,17 +581,17 @@
     [
      "Jamari Johnson",
      "TE",
-     20.6
+     21.3
     ],
     [
      "Kelley Jones",
      "CB",
-     18.4
+     15.9
     ],
     [
      "Trey'Dez Green",
      "TE",
-     13
+     12.3
     ]
    ]
   },
@@ -603,17 +603,17 @@
     [
      "Kade Pieper",
      "IOL",
-     8.2
-    ],
-    [
-     "Trevor Lauck",
-     "OT",
-     7.6
+     8.7
     ],
     [
      "David Stone",
      "IDL",
-     6.8
+     7.5
+    ],
+    [
+     "Yhonzae Pierre",
+     "EDGE",
+     6.7
     ]
    ]
   },
@@ -625,17 +625,17 @@
     [
      "Jamari Johnson",
      "TE",
-     22.2
+     20.9
     ],
     [
      "Trey'Dez Green",
      "TE",
-     21.1
+     20.3
     ],
     [
      "Kyngstonn Viliamu-Asa",
      "LB",
-     10.8
+     11.8
     ]
    ]
   },
@@ -647,17 +647,17 @@
     [
      "Lance Heard",
      "OT",
-     21.2
+     19.6
     ],
     [
      "A'Mauri Washington",
      "IDL",
-     19.4
+     18.5
     ],
     [
      "David Stone",
      "IDL",
-     14.4
+     15.3
     ]
    ]
   },
@@ -669,17 +669,17 @@
     [
      "Tae Johnson",
      "S",
-     13.4
+     14.5
     ],
     [
      "KJ Bolden",
      "S",
-     11.8
+     10.2
     ],
     [
-     "Kade Pieper",
+     "Anthonie Knapp",
      "IOL",
-     11.5
+     9.5
     ]
    ]
   },
@@ -689,19 +689,19 @@
    "team": "San Francisco 49ers",
    "top": [
     [
-     "Carter Smith",
+     "Zereoue Williams",
+     "OT",
+     10
+    ],
+    [
+     "Kade Pieper",
      "IOL",
-     9
+     9.2
     ],
     [
      "Lance Heard",
      "OT",
-     8.8
-    ],
-    [
-     "Zereoue Williams",
-     "OT",
-     8.1
+     9.1
     ]
    ]
   },
@@ -713,16 +713,16 @@
     [
      "Boubacar Traore",
      "EDGE",
-     8
-    ],
-    [
-     "Darian Mensah",
-     "QB",
-     6.6
+     8.1
     ],
     [
      "Kyngstonn Viliamu-Asa",
      "LB",
+     6.9
+    ],
+    [
+     "Darian Mensah",
+     "QB",
      6.3
     ]
    ]
@@ -735,17 +735,17 @@
     [
      "A'Mauri Washington",
      "IDL",
-     10.4
-    ],
-    [
-     "Carter Smith",
-     "IOL",
-     9.3
+     12.1
     ],
     [
      "Boubacar Traore",
      "EDGE",
-     7.6
+     9.4
+    ],
+    [
+     "Carter Smith",
+     "IOL",
+     8.6
     ]
    ]
   },
@@ -757,16 +757,16 @@
     [
      "A'Mauri Washington",
      "IDL",
-     11.2
+     11.6
     ],
     [
-     "Ahmad Moten Sr.",
+     "AJ Holmes Jr.",
      "IDL",
-     7.3
+     8.6
     ],
     [
-     "Lance Heard",
-     "OT",
+     "Kyngstonn Viliamu-Asa",
+     "LB",
      7.1
     ]
    ]
@@ -779,17 +779,17 @@
     [
      "Carter Smith",
      "IOL",
-     11.3
+     12.9
     ],
     [
      "Boubacar Traore",
      "EDGE",
-     11.2
+     11.9
     ],
     [
      "Tae Johnson",
      "S",
-     10.4
+     7.5
     ]
    ]
   },
@@ -799,19 +799,19 @@
    "team": "New Orleans Saints",
    "top": [
     [
-     "Tae Johnson",
-     "S",
-     9.3
+     "Kyngstonn Viliamu-Asa",
+     "LB",
+     7.5
     ],
     [
-     "AJ Holmes Jr.",
-     "IDL",
+     "Tae Johnson",
+     "S",
      7.3
     ],
     [
      "Ahmad Moten Sr.",
      "IDL",
-     7.1
+     7.2
     ]
    ]
   },
@@ -823,16 +823,16 @@
     [
      "Ahmad Moten Sr.",
      "IDL",
-     10.8
+     10.4
+    ],
+    [
+     "Devan Thompkins",
+     "IDL",
+     8.1
     ],
     [
      "AJ Holmes Jr.",
      "IDL",
-     9.7
-    ],
-    [
-     "Reed Harris",
-     "WR",
      7.5
     ]
    ]
@@ -845,17 +845,17 @@
     [
      "Carter Smith",
      "IOL",
-     10.3
+     10
     ],
     [
      "Cayden Green",
      "IOL",
-     9
+     8.9
     ],
     [
-     "Anthonie Knapp",
-     "IOL",
-     8.3
+     "Ryan Coleman-Williams",
+     "WR",
+     8.5
     ]
    ]
   },
@@ -865,19 +865,19 @@
    "team": "New York Jets",
    "top": [
     [
-     "Carter Smith",
-     "IOL",
-     12.6
-    ],
-    [
      "Cayden Green",
      "IOL",
-     10.5
+     10.8
     ],
     [
-     "Ryan Coleman-Williams",
-     "WR",
-     7.8
+     "Carter Smith",
+     "IOL",
+     10.7
+    ],
+    [
+     "Anthonie Knapp",
+     "IOL",
+     9.7
     ]
    ]
   },
@@ -889,17 +889,17 @@
     [
      "Ryan Coleman-Williams",
      "WR",
-     11.2
-    ],
-    [
-     "KJ Duff",
-     "WR",
-     9.3
+     11.7
     ],
     [
      "Boubacar Traore",
      "EDGE",
-     8.6
+     9.8
+    ],
+    [
+     "KJ Duff",
+     "WR",
+     9.1
     ]
    ]
   },
@@ -911,17 +911,17 @@
     [
      "Ryan Coleman-Williams",
      "WR",
-     10.8
+     11.4
     ],
     [
      "Ahmad Moten Sr.",
      "IDL",
-     9.6
+     10.9
     ],
     [
      "AJ Holmes Jr.",
      "IDL",
-     9.3
+     8.5
     ]
    ]
   },
@@ -933,17 +933,17 @@
     [
      "Kingston Lopa",
      "S",
-     10.9
+     9.5
     ],
     [
      "Ahmad Moten Sr.",
      "IDL",
-     9.3
+     8.6
     ],
     [
-     "KJ Duff",
+     "Ryan Coleman-Williams",
      "WR",
-     8.3
+     8.6
     ]
    ]
   },
@@ -953,19 +953,19 @@
    "team": "Tampa Bay Buccaneers",
    "top": [
     [
-     "Cayden Green",
-     "IOL",
-     8.4
-    ],
-    [
      "KJ Duff",
      "WR",
-     8.3
+     7.9
     ],
     [
-     "Boubacar Traore",
+     "Matayo Uiagalelei",
      "EDGE",
-     7.4
+     7.9
+    ],
+    [
+     "Anthonie Knapp",
+     "IOL",
+     7.2
     ]
    ]
   },
@@ -975,19 +975,19 @@
    "team": "Las Vegas Raiders",
    "top": [
     [
-     "Justin Scott",
+     "Ahmad Moten Sr.",
      "IDL",
-     9
+     9.4
     ],
     [
      "Devan Thompkins",
      "IDL",
-     8.9
+     8.7
     ],
     [
-     "Ahmad Moten Sr.",
+     "Justin Scott",
      "IDL",
-     8.8
+     8.7
     ]
    ]
   },
@@ -999,17 +999,17 @@
     [
      "Matayo Uiagalelei",
      "EDGE",
-     8.8
+     8.7
+    ],
+    [
+     "Zabien Brown",
+     "CB",
+     7.3
     ],
     [
      "Clev Lubin",
      "EDGE",
-     6.8
-    ],
-    [
-     "KJ Duff",
-     "WR",
-     6.6
+     7
     ]
    ]
   },
@@ -1021,17 +1021,17 @@
     [
      "KJ Duff",
      "WR",
-     8.7
+     8.5
     ],
     [
      "Cayden Green",
      "IOL",
-     6.3
+     8
     ],
     [
-     "Zabien Brown",
-     "CB",
-     6.3
+     "Devan Thompkins",
+     "IDL",
+     6.8
     ]
    ]
   },
@@ -1041,19 +1041,19 @@
    "team": "Los Angeles Rams",
    "top": [
     [
-     "KJ Duff",
-     "WR",
-     11.4
-    ],
-    [
      "Justin Scott",
      "IDL",
-     10.8
+     12
+    ],
+    [
+     "KJ Duff",
+     "WR",
+     11.3
     ],
     [
      "Devan Thompkins",
      "IDL",
-     9.1
+     7.9
     ]
    ]
   },
@@ -1065,17 +1065,17 @@
     [
      "Sammy Brown",
      "LB",
-     9.1
+     10.7
     ],
     [
      "Kingston Lopa",
      "S",
-     8.7
+     8.4
     ],
     [
-     "Kewan Lacy",
-     "RB",
-     7.3
+     "KJ Duff",
+     "WR",
+     7.5
     ]
    ]
   },
@@ -1087,17 +1087,17 @@
     [
      "Kewan Lacy",
      "RB",
-     11.6
-    ],
-    [
-     "Zabien Brown",
-     "CB",
-     10.4
+     10.2
     ],
     [
      "Matayo Uiagalelei",
      "EDGE",
-     7.3
+     9.7
+    ],
+    [
+     "Zabien Brown",
+     "CB",
+     9.1
     ]
    ]
   },
@@ -1109,17 +1109,17 @@
     [
      "Zabien Brown",
      "CB",
-     11.9
+     10.6
     ],
     [
      "Clev Lubin",
      "EDGE",
-     10.7
+     10.4
     ],
     [
-     "Kenyatta Jackson Jr.",
+     "Matayo Uiagalelei",
      "EDGE",
-     9.1
+     9.9
     ]
    ]
   },
@@ -1131,17 +1131,17 @@
     [
      "Zabien Brown",
      "CB",
-     8.7
+     8.3
     ],
     [
      "Ryan Williams",
      "WR",
-     8.2
+     7.2
     ],
     [
-     "Matayo Uiagalelei",
+     "Kenyatta Jackson Jr.",
      "EDGE",
-     7.3
+     6.3
     ]
    ]
   },
@@ -1151,17 +1151,17 @@
    "team": "Pittsburgh Steelers",
    "top": [
     [
-     "Clev Lubin",
-     "EDGE",
-     7.4
-    ],
-    [
      "Matayo Uiagalelei",
      "EDGE",
      7.1
     ],
     [
      "Kenyatta Jackson Jr.",
+     "EDGE",
+     7.1
+    ],
+    [
+     "Will Heldt",
      "EDGE",
      7
     ]
@@ -1173,17 +1173,17 @@
    "team": "Seattle Seahawks",
    "top": [
     [
-     "Kenyatta Jackson Jr.",
-     "EDGE",
-     8.6
-    ],
-    [
      "Will Heldt",
      "EDGE",
-     8.4
+     8.8
     ],
     [
      "Clev Lubin",
+     "EDGE",
+     7.9
+    ],
+    [
+     "Kenyatta Jackson Jr.",
      "EDGE",
      7.7
     ]
@@ -1195,19 +1195,19 @@
    "team": "Cleveland Browns",
    "top": [
     [
-     "Quincy Rhodes Jr.",
+     "Audavion Collins",
+     "CB",
+     7.8
+    ],
+    [
+     "Kenyatta Jackson Jr.",
      "EDGE",
-     8.5
+     7.1
     ],
     [
      "Will Heldt",
      "EDGE",
-     8.1
-    ],
-    [
-     "Clev Lubin",
-     "EDGE",
-     7.9
+     7.1
     ]
    ]
   },
@@ -1217,19 +1217,19 @@
    "team": "Cincinnati Bengals",
    "top": [
     [
-     "Sammy Brown",
-     "LB",
-     11.9
-    ],
-    [
      "Ahmad Hardy",
      "RB",
-     11.1
+     13.9
+    ],
+    [
+     "Sammy Brown",
+     "LB",
+     8.5
     ],
     [
      "Audavion Collins",
      "CB",
-     9.7
+     7.9
     ]
    ]
   },
@@ -1244,14 +1244,14 @@
      8.6
     ],
     [
-     "Ahmad Hardy",
-     "RB",
-     7.6
+     "Jaylen McClain",
+     "S",
+     7.7
     ],
     [
-     "Kenyatta Jackson Jr.",
-     "EDGE",
-     7.5
+     "Jelani McDonald",
+     "S",
+     7.2
     ]
    ]
   },
@@ -1261,19 +1261,19 @@
    "team": "Kansas City Chiefs",
    "top": [
     [
-     "Sammy Brown",
-     "LB",
-     8.6
-    ],
-    [
      "Ryan Williams",
      "WR",
-     7.7
+     9.4
     ],
     [
-     "Wyatt Young",
-     "WR",
-     7.3
+     "Sammy Brown",
+     "LB",
+     8.9
+    ],
+    [
+     "Ahmad Hardy",
+     "RB",
+     6.8
     ]
    ]
   },
@@ -1283,19 +1283,19 @@
    "team": "Minnesota Vikings",
    "top": [
     [
-     "Jaylen McClain",
+     "Jelani McDonald",
      "S",
-     12.1
+     11.2
     ],
     [
      "Luke Reynolds",
      "TE",
-     9.6
+     9.9
     ],
     [
-     "Jelani McDonald",
+     "Jaylen McClain",
      "S",
-     9.5
+     9.6
     ]
    ]
   },
@@ -1307,17 +1307,17 @@
     [
      "Jelani McDonald",
      "S",
-     9.7
+     10.1
     ],
     [
      "Jaylen McClain",
      "S",
-     8.5
+     8.4
     ],
     [
-     "Luke Reynolds",
-     "TE",
-     7.3
+     "Koi Perich",
+     "S",
+     7.5
     ]
    ]
   },
@@ -1327,19 +1327,19 @@
    "team": "Detroit Lions",
    "top": [
     [
-     "Luke Reynolds",
-     "TE",
-     9.6
+     "Jaylen McClain",
+     "S",
+     8.9
     ],
     [
-     "Jelani McDonald",
-     "S",
-     8.7
+     "Quincy Rhodes Jr.",
+     "EDGE",
+     7.7
     ],
     [
      "Audavion Collins",
      "CB",
-     7.5
+     7
     ]
    ]
   },
@@ -1351,17 +1351,17 @@
     [
      "Ahmad Hardy",
      "RB",
-     11.4
+     10.7
+    ],
+    [
+     "Melvin Siani",
+     "OT",
+     7.6
     ],
     [
      "Audavion Collins",
      "CB",
-     7.3
-    ],
-    [
-     "Luke Reynolds",
-     "TE",
-     6.9
+     6.1
     ]
    ]
   },
@@ -1373,16 +1373,16 @@
     [
      "Quincy Rhodes Jr.",
      "EDGE",
-     7.9
+     8.3
+    ],
+    [
+     "Audavion Collins",
+     "CB",
+     6.9
     ],
     [
      "Tavion Gadson",
      "IDL",
-     7.6
-    ],
-    [
-     "Deuce Alexander",
-     "WR",
      6.4
     ]
    ]
@@ -1393,19 +1393,19 @@
    "team": "San Francisco 49ers",
    "top": [
     [
-     "Melvin Siani",
-     "OT",
-     9
-    ],
-    [
      "Samson Okunlola",
      "IOL",
-     8.5
+     9.1
     ],
     [
-     "Wyatt Young",
-     "WR",
-     7.1
+     "Tavion Gadson",
+     "IDL",
+     7.7
+    ],
+    [
+     "Melvin Siani",
+     "OT",
+     7.5
     ]
    ]
   },
@@ -1417,17 +1417,17 @@
     [
      "Melvin Siani",
      "OT",
-     6.8
+     6.9
     ],
     [
-     "Jelani McDonald",
-     "S",
-     6.6
-    ],
-    [
-     "Damon Wilson II",
-     "EDGE",
+     "Luke Reynolds",
+     "TE",
      6
+    ],
+    [
+     "Jaylen McClain",
+     "S",
+     5.9
     ]
    ]
   },
@@ -1437,19 +1437,19 @@
    "team": "Tennessee Titans",
    "top": [
     [
-     "Luke Reynolds",
-     "TE",
-     8
-    ],
-    [
      "Brice Pollock",
      "CB",
-     6.8
+     8.8
     ],
     [
      "Samson Okunlola",
      "IOL",
-     6.7
+     7.7
+    ],
+    [
+     "Ahmad Hardy",
+     "RB",
+     6.6
     ]
    ]
   },
@@ -1459,19 +1459,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Tavion Gadson",
-     "IDL",
-     8.8
+     "Samson Okunlola",
+     "IOL",
+     6.7
     ],
     [
      "Princewill Umanmielen",
      "EDGE",
-     7.4
+     6.6
     ],
     [
-     "Samson Okunlola",
-     "IOL",
-     7.4
+     "Koi Perich",
+     "S",
+     6.5
     ]
    ]
   },
@@ -1483,17 +1483,17 @@
     [
      "Koi Perich",
      "S",
-     6.5
+     7.4
+    ],
+    [
+     "Princewill Umanmielen",
+     "EDGE",
+     6.3
     ],
     [
      "Ryan Wingo",
      "WR",
-     5.2
-    ],
-    [
-     "Deuce Alexander",
-     "WR",
-     5.2
+     6.2
     ]
    ]
   },
@@ -1505,17 +1505,17 @@
     [
      "Jayden Maiava",
      "QB",
-     6.4
+     7.2
+    ],
+    [
+     "Ty Benefield",
+     "S",
+     7.2
     ],
     [
      "Koi Perich",
      "S",
-     6.4
-    ],
-    [
-     "Wyatt Young",
-     "WR",
-     5.9
+     6.3
     ]
    ]
   },
@@ -1525,9 +1525,9 @@
    "team": "Minnesota Vikings",
    "top": [
     [
-     "Koi Perich",
-     "S",
-     5.9
+     "Jordan Ross",
+     "EDGE",
+     5.7
     ],
     [
      "Ty Benefield",
@@ -1535,9 +1535,9 @@
      5.6
     ],
     [
-     "Vicari Swain",
-     "CB",
-     5
+     "Deuce Alexander",
+     "WR",
+     5.3
     ]
    ]
   },
@@ -1547,19 +1547,19 @@
    "team": "New York Jets",
    "top": [
     [
-     "Ryan Wingo",
-     "WR",
-     7.4
+     "Ty Benefield",
+     "S",
+     8
     ],
     [
      "Tony Rojas",
      "LB",
-     6
+     6.8
     ],
     [
-     "Jordan Ross",
-     "EDGE",
-     5.9
+     "Ryan Wingo",
+     "WR",
+     6.7
     ]
    ]
   },
@@ -1569,19 +1569,19 @@
    "team": "Arizona Cardinals",
    "top": [
     [
-     "Vicari Swain",
-     "CB",
-     6.7
-    ],
-    [
-     "DJ McKinney",
-     "CB",
-     6.1
-    ],
-    [
      "Brice Pollock",
      "CB",
-     5.9
+     6.8
+    ],
+    [
+     "Melvin Siani",
+     "OT",
+     6.4
+    ],
+    [
+     "Vicari Swain",
+     "CB",
+     6
     ]
    ]
   },
@@ -1593,17 +1593,17 @@
     [
      "Ryan Wingo",
      "WR",
-     9.3
+     9.4
     ],
     [
      "Bryant Wesco Jr.",
      "WR",
-     7.8
+     7
     ],
     [
-     "Princewill Umanmielen",
-     "EDGE",
-     6.1
+     "Jide Abasiri",
+     "IDL",
+     6.5
     ]
    ]
   },
@@ -1615,17 +1615,17 @@
     [
      "Elijah Paige",
      "OT",
-     18.9
+     18.7
     ],
     [
      "Damon Wilson II",
      "EDGE",
-     6.4
+     6.2
     ],
     [
-     "Princewill Umanmielen",
+     "Jordan Ross",
      "EDGE",
-     5.2
+     6
     ]
    ]
   },
@@ -1637,12 +1637,12 @@
     [
      "Elijah Paige",
      "OT",
-     12.7
+     12.6
     ],
     [
-     "Jamari Sharpe",
+     "OJ Frederique Jr.",
      "CB",
-     5.3
+     4.9
     ],
     [
      "DJ McKinney",
@@ -1659,17 +1659,17 @@
     [
      "Elijah Paige",
      "OT",
-     10.5
+     10.2
     ],
     [
      "OJ Frederique Jr.",
      "CB",
-     7
+     7.1
     ],
     [
-     "John Henry Daley",
+     "Damon Wilson II",
      "EDGE",
-     6.4
+     5.9
     ]
    ]
   },
@@ -1681,17 +1681,17 @@
     [
      "Elijah Paige",
      "OT",
-     10.7
-    ],
-    [
-     "Bear Alexander",
-     "IDL",
-     6.5
+     12.3
     ],
     [
      "Tony Rojas",
      "LB",
-     5.8
+     7.7
+    ],
+    [
+     "Bear Alexander",
+     "IDL",
+     6.2
     ]
    ]
   },
@@ -1703,17 +1703,17 @@
     [
      "Elijah Paige",
      "OT",
-     9.3
+     8
     ],
     [
      "Ty Benefield",
      "S",
-     7.3
+     7.5
     ],
     [
      "Bray Hubbard",
      "S",
-     7.1
+     7
     ]
    ]
   },
@@ -1725,17 +1725,17 @@
     [
      "Elijah Paige",
      "OT",
-     7.9
+     6.8
+    ],
+    [
+     "Bear Alexander",
+     "IDL",
+     6.5
     ],
     [
      "Sammy Omosigho",
      "LB",
-     7.4
-    ],
-    [
-     "John Henry Daley",
-     "EDGE",
-     6.6
+     5.6
     ]
    ]
   },
@@ -1747,17 +1747,17 @@
     [
      "Sammy Omosigho",
      "LB",
-     8.5
+     11.6
     ],
     [
-     "Jackson Bennee",
-     "S",
+     "Tony Rojas",
+     "LB",
      6.7
     ],
     [
-     "Ty Benefield",
-     "S",
-     5.7
+     "Elijah Paige",
+     "OT",
+     6.6
     ]
    ]
   },
@@ -1767,19 +1767,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "OJ Frederique Jr.",
-     "CB",
-     7.6
-    ],
-    [
      "DJ McKinney",
      "CB",
-     6.5
+     6.9
     ],
     [
      "Sammy Omosigho",
      "LB",
-     5.5
+     6.5
+    ],
+    [
+     "Elijah Paige",
+     "OT",
+     6.3
     ]
    ]
   },
@@ -1791,17 +1791,17 @@
     [
      "Sammy Omosigho",
      "LB",
-     9.4
+     9.9
     ],
     [
      "Jacarrius Peak",
      "OT",
-     5.2
+     6
     ],
     [
-     "Tony Rojas",
-     "LB",
-     5
+     "John Henry Daley",
+     "EDGE",
+     4.9
     ]
    ]
   },
@@ -1811,19 +1811,19 @@
    "team": "Carolina Panthers",
    "top": [
     [
-     "Sammy Omosigho",
-     "LB",
-     6.8
-    ],
-    [
      "Jamari Sharpe",
      "CB",
-     5.8
+     6.3
     ],
     [
-     "OJ Frederique Jr.",
-     "CB",
-     5.2
+     "Sammy Omosigho",
+     "LB",
+     6.1
+    ],
+    [
+     "Bryant Wesco Jr.",
+     "WR",
+     5.8
     ]
    ]
   },
@@ -1833,18 +1833,18 @@
    "team": "New York Giants",
    "top": [
     [
+     "Jamari Sharpe",
+     "CB",
+     7
+    ],
+    [
      "Mario Craver",
      "WR",
      6.1
     ],
     [
-     "Bryant Wesco Jr.",
-     "WR",
-     5.7
-    ],
-    [
-     "Amare Thomas",
-     "WR",
+     "Sammy Omosigho",
+     "LB",
      5.6
     ]
    ]
@@ -1857,17 +1857,17 @@
     [
      "Jayden Maiava",
      "QB",
-     11.8
+     11.4
     ],
     [
-     "Sammy Omosigho",
-     "LB",
-     6.3
-    ],
-    [
-     "Jide Abasiri",
+     "Bear Alexander",
      "IDL",
-     4.9
+     4.7
+    ],
+    [
+     "Jackson Bennee",
+     "S",
+     4.6
     ]
    ]
   },
@@ -1879,17 +1879,17 @@
     [
      "Jamari Sharpe",
      "CB",
-     6.4
+     8.1
     ],
     [
-     "Sammy Omosigho",
-     "LB",
-     6.2
+     "Iapani Laloulu",
+     "IOL",
+     6
     ],
     [
-     "DJ McKinney",
-     "CB",
-     5.3
+     "Zach Lutmer",
+     "S",
+     4.9
     ]
    ]
   },
@@ -1899,19 +1899,19 @@
    "team": "Pittsburgh Steelers",
    "top": [
     [
-     "Zach Lutmer",
+     "Jackson Bennee",
      "S",
-     6
+     6.8
     ],
     [
      "Sammy Omosigho",
      "LB",
-     5.9
+     6.4
     ],
     [
-     "Jide Abasiri",
-     "IDL",
-     5.1
+     "Rasheem Biles",
+     "LB",
+     5.8
     ]
    ]
   },
@@ -1921,19 +1921,19 @@
    "team": "Jacksonville Jaguars",
    "top": [
     [
-     "Jide Abasiri",
-     "IDL",
-     7.9
+     "Jackson Bennee",
+     "S",
+     7
     ],
     [
      "LJ Martin",
      "RB",
-     7.8
+     6.8
     ],
     [
      "Bear Alexander",
      "IDL",
-     7.4
+     6.7
     ]
    ]
   },
@@ -1943,19 +1943,19 @@
    "team": "Kansas City Chiefs",
    "top": [
     [
-     "Rasheem Biles",
-     "LB",
-     8.5
-    ],
-    [
      "Jacarrius Peak",
      "OT",
-     6.7
+     8
     ],
     [
-     "Iapani Laloulu",
-     "IOL",
-     5.5
+     "Rasheem Biles",
+     "LB",
+     6.6
+    ],
+    [
+     "LJ Martin",
+     "RB",
+     6
     ]
    ]
   },
@@ -1967,17 +1967,17 @@
     [
      "Jalen Mayo",
      "CB",
-     7.6
+     7.1
     ],
     [
-     "Rasheem Biles",
-     "LB",
-     6.9
-    ],
-    [
-     "Nate Frazier",
+     "LJ Martin",
      "RB",
-     6.8
+     6.3
+    ],
+    [
+     "Mario Craver",
+     "WR",
+     5.2
     ]
    ]
   },
@@ -1989,17 +1989,17 @@
     [
      "Jalen Mayo",
      "CB",
-     5.7
-    ],
-    [
-     "Jacarrius Peak",
-     "OT",
-     5.7
+     6.7
     ],
     [
      "Omarion Miller",
      "WR",
-     5.5
+     5.3
+    ],
+    [
+     "Rasheem Biles",
+     "LB",
+     5
     ]
    ]
   },
@@ -2009,19 +2009,19 @@
    "team": "Detroit Lions",
    "top": [
     [
-     "Iapani Laloulu",
-     "IOL",
+     "Omarion Miller",
+     "WR",
      5.6
     ],
     [
-     "Omarion Miller",
-     "WR",
-     5.2
+     "Zach Lutmer",
+     "S",
+     5.4
     ],
     [
-     "Teitum Tuioti",
-     "EDGE",
-     4.9
+     "Jalen Mayo",
+     "CB",
+     5.2
     ]
    ]
   },
@@ -2033,17 +2033,17 @@
     [
      "Iapani Laloulu",
      "IOL",
-     7.9
+     7.6
     ],
     [
-     "Nate Frazier",
+     "LJ Martin",
      "RB",
-     6.8
+     7.2
     ],
     [
      "Evan Tengesdahl",
      "IOL",
-     6.7
+     6.8
     ]
    ]
   },
@@ -2053,19 +2053,19 @@
    "team": "Chicago Bears",
    "top": [
     [
-     "Anthony Smith",
-     "EDGE",
-     6.3
-    ],
-    [
      "Jalen Mayo",
      "CB",
-     6.3
+     7.2
+    ],
+    [
+     "Teitum Tuioti",
+     "EDGE",
+     5.7
     ],
     [
      "Junior Sherrill",
      "WR",
-     5.9
+     5.7
     ]
    ]
   },
@@ -2075,19 +2075,19 @@
    "team": "Buffalo Bills",
    "top": [
     [
-     "Evan Tengesdahl",
-     "IOL",
+     "Jalen Mayo",
+     "CB",
      6.5
     ],
     [
-     "Rasheem Biles",
-     "LB",
-     5.6
+     "Omarion Miller",
+     "WR",
+     5
     ],
     [
-     "Ben Roberts",
-     "LB",
-     5.4
+     "Evan Tengesdahl",
+     "IOL",
+     4.8
     ]
    ]
   },
@@ -2097,19 +2097,19 @@
    "team": "San Francisco 49ers",
    "top": [
     [
-     "Anthony Smith",
-     "EDGE",
-     5.6
-    ],
-    [
-     "Emmanuel Oyebadejo",
-     "IDL",
-     5.6
-    ],
-    [
      "Junior Sherrill",
      "WR",
-     5.6
+     5.7
+    ],
+    [
+     "Amare Thomas",
+     "WR",
+     5.7
+    ],
+    [
+     "PJ Williams",
+     "OT",
+     5.4
     ]
    ]
   },
@@ -2119,18 +2119,18 @@
    "team": "Philadelphia Eagles",
    "top": [
     [
+     "Nate Frazier",
+     "RB",
+     6.8
+    ],
+    [
      "Junior Sherrill",
      "WR",
-     5.3
+     5.5
     ],
     [
-     "Ben Roberts",
-     "LB",
-     5.1
-    ],
-    [
-     "Rasheem Biles",
-     "LB",
+     "Evan Tengesdahl",
+     "IOL",
      5.1
     ]
    ]
@@ -2141,19 +2141,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "PJ Williams",
-     "OT",
-     6.9
-    ],
-    [
      "Evan Tengesdahl",
      "IOL",
-     5.8
+     7.6
+    ],
+    [
+     "PJ Williams",
+     "OT",
+     6.1
     ],
     [
      "Iapani Laloulu",
      "IOL",
-     5.1
+     5.5
     ]
    ]
   },
@@ -2163,19 +2163,19 @@
    "team": "Cincinnati Bengals",
    "top": [
     [
-     "PJ Williams",
-     "OT",
-     6.4
-    ],
-    [
-     "Nate Frazier",
-     "RB",
-     5.7
-    ],
-    [
      "Ben Roberts",
      "LB",
      5.4
+    ],
+    [
+     "Rasheem Biles",
+     "LB",
+     5.2
+    ],
+    [
+     "Suntarine Perkins",
+     "LB",
+     4.9
     ]
    ]
   },
@@ -2185,19 +2185,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Isaac Brown",
-     "RB",
-     7.1
+     "Emmanuel Oyebadejo",
+     "IDL",
+     8.4
+    ],
+    [
+     "Rasheem Biles",
+     "LB",
+     6.6
     ],
     [
      "Mateen Ibirogba",
      "IDL",
-     6.6
-    ],
-    [
-     "Evan Tengesdahl",
-     "IOL",
-     6.2
+     6.3
     ]
    ]
   },
@@ -2209,17 +2209,17 @@
     [
      "Jayden Maiava",
      "QB",
-     15.3
+     15.9
     ],
     [
      "Jyaire Hill",
      "CB",
-     4.7
+     4.8
     ],
     [
      "Evan Tengesdahl",
      "IOL",
-     4.5
+     4.7
     ]
    ]
   },
@@ -2231,17 +2231,17 @@
     [
      "Jayden Maiava",
      "QB",
-     10.7
-    ],
-    [
-     "Emmanuel Oyebadejo",
-     "IDL",
-     6.4
+     13
     ],
     [
      "Jyaire Hill",
      "CB",
-     5
+     6.4
+    ],
+    [
+     "Emmanuel Oyebadejo",
+     "IDL",
+     5.2
     ]
    ]
   },
@@ -2251,19 +2251,19 @@
    "team": "Miami Dolphins",
    "top": [
     [
-     "Niki Prongos",
-     "OT",
-     7
-    ],
-    [
      "PJ Williams",
      "OT",
-     7
+     6.1
+    ],
+    [
+     "Niki Prongos",
+     "OT",
+     5.5
     ],
     [
      "Taylor Wein",
      "EDGE",
-     6.2
+     5
     ]
    ]
   },
@@ -2273,19 +2273,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Jyaire Hill",
-     "CB",
-     6.8
+     "Mark Fletcher Jr.",
+     "RB",
+     6.5
     ],
     [
-     "Emmanuel Oyebadejo",
+     "Suntarine Perkins",
+     "LB",
+     6.3
+    ],
+    [
+     "Mateen Ibirogba",
      "IDL",
      6.1
-    ],
-    [
-     "Austin Siereveld",
-     "IOL",
-     6
     ]
    ]
   },
@@ -2297,17 +2297,17 @@
     [
      "Wayshawn Parker",
      "RB",
-     8.2
-    ],
-    [
-     "Isaac Brown",
-     "RB",
-     8
+     7.8
     ],
     [
      "Mark Fletcher Jr.",
      "RB",
-     6.7
+     7.7
+    ],
+    [
+     "Isaac Brown",
+     "RB",
+     5.9
     ]
    ]
   },
@@ -2319,17 +2319,17 @@
     [
      "Jayden Maiava",
      "QB",
-     13.5
+     11.4
     ],
     [
-     "Austin Siereveld",
+     "Emmanuel Oyebadejo",
+     "IDL",
+     5.6
+    ],
+    [
+     "Luke Montgomery",
      "IOL",
      5.5
-    ],
-    [
-     "Isaac Brown",
-     "RB",
-     5.3
     ]
    ]
   },
@@ -2339,19 +2339,19 @@
    "team": "New Orleans Saints",
    "top": [
     [
-     "Jayden Maiava",
-     "QB",
-     6.8
-    ],
-    [
      "Mark Fletcher Jr.",
      "RB",
-     6.4
+     6.8
     ],
     [
      "Isaac Brown",
      "RB",
-     6.1
+     6.7
+    ],
+    [
+     "Wayshawn Parker",
+     "RB",
+     5.8
     ]
    ]
   },
@@ -2361,19 +2361,19 @@
    "team": "New York Jets",
    "top": [
     [
-     "Luke Montgomery",
-     "IOL",
-     6.2
-    ],
-    [
-     "Niki Prongos",
-     "OT",
+     "Isaac Brown",
+     "RB",
      5.9
     ],
     [
-     "Mark Fletcher Jr.",
+     "Wayshawn Parker",
      "RB",
-     5.3
+     5.9
+    ],
+    [
+     "Terrance Carter Jr.",
+     "TE",
+     5.7
     ]
    ]
   },
@@ -2385,17 +2385,17 @@
     [
      "Niki Prongos",
      "OT",
-     8.5
+     8.4
     ],
     [
-     "Terrance Carter Jr.",
-     "TE",
-     6
+     "Austin Siereveld",
+     "IOL",
+     5.9
     ],
     [
-     "Jyaire Hill",
-     "CB",
-     5.1
+     "PJ Williams",
+     "OT",
+     5.8
     ]
    ]
   },
@@ -2405,17 +2405,17 @@
    "team": "Indianapolis Colts",
    "top": [
     [
-     "Austin Siereveld",
-     "IOL",
-     6.4
-    ],
-    [
      "Marquise Lightfoot",
      "EDGE",
-     5.1
+     5.9
     ],
     [
-     "Brandon Baker",
+     "Luke Montgomery",
+     "IOL",
+     5.2
+    ],
+    [
+     "Austin Siereveld",
      "IOL",
      4.9
     ]
@@ -2429,17 +2429,17 @@
     [
      "Niki Prongos",
      "OT",
-     10.4
-    ],
-    [
-     "Terrance Carter Jr.",
-     "TE",
-     6.8
+     7.6
     ],
     [
      "Kayin Lee",
      "CB",
-     5.8
+     7
+    ],
+    [
+     "Terrance Carter Jr.",
+     "TE",
+     6.4
     ]
    ]
   },
@@ -2451,17 +2451,17 @@
     [
      "Terrance Carter Jr.",
      "TE",
-     8.2
+     7.3
     ],
     [
-     "Kayin Lee",
-     "CB",
-     5.5
+     "Wayshawn Parker",
+     "RB",
+     4.5
     ],
     [
-     "T.J. Moore",
-     "WR",
-     4.9
+     "Brandon Baker",
+     "IOL",
+     4.4
     ]
    ]
   },
@@ -2471,19 +2471,19 @@
    "team": "Las Vegas Raiders",
    "top": [
     [
-     "Terrance Carter Jr.",
-     "TE",
-     6.5
-    ],
-    [
      "Brandon Baker",
      "IOL",
-     6.2
+     6.9
+    ],
+    [
+     "Austin Siereveld",
+     "IOL",
+     6.5
     ],
     [
      "Luke Montgomery",
      "IOL",
-     5.4
+     6.3
     ]
    ]
   },
@@ -2495,17 +2495,17 @@
     [
      "T.J. Moore",
      "WR",
-     5.5
+     5.4
+    ],
+    [
+     "Mateen Ibirogba",
+     "IDL",
+     5.2
     ],
     [
      "Wayshawn Parker",
      "RB",
-     5.2
-    ],
-    [
-     "Jayden Jackson",
-     "IDL",
-     4.9
+     5.1
     ]
    ]
   },
@@ -2515,19 +2515,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "T.J. Moore",
-     "WR",
-     5.1
-    ],
-    [
      "Brandon Baker",
      "IOL",
-     5.1
+     6
     ],
     [
-     "Luke Montgomery",
-     "IOL",
+     "Terrance Carter Jr.",
+     "TE",
      5
+    ],
+    [
+     "Taylor Wein",
+     "EDGE",
+     4.8
     ]
    ]
   },
@@ -2539,17 +2539,17 @@
     [
      "Brandon Baker",
      "IOL",
-     6.1
+     5.6
     ],
     [
-     "Christian Alliegro",
-     "LB",
-     6
+     "Luke Montgomery",
+     "IOL",
+     5.6
     ],
     [
      "Terrance Carter Jr.",
      "TE",
-     5.5
+     5.6
     ]
    ]
   },
@@ -2559,19 +2559,19 @@
    "team": "Washington Commanders",
    "top": [
     [
+     "Brandon Baker",
+     "IOL",
+     6.2
+    ],
+    [
      "Sahir West",
      "EDGE",
-     6
+     5.6
     ],
     [
-     "Austin Siereveld",
-     "IOL",
-     5.9
-    ],
-    [
-     "Whit Weeks",
-     "LB",
-     5.3
+     "Marquise Lightfoot",
+     "EDGE",
+     5.2
     ]
    ]
   },
@@ -2581,19 +2581,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "Terrance Carter Jr.",
-     "TE",
-     6.1
-    ],
-    [
-     "Kayin Lee",
-     "CB",
-     6
+     "Amare Ferrell",
+     "S",
+     5.7
     ],
     [
      "Andrew Rappleyea",
      "TE",
      5.3
+    ],
+    [
+     "Christian Alliegro",
+     "LB",
+     5.2
     ]
    ]
   },
@@ -2605,17 +2605,17 @@
     [
      "Jordan Faison",
      "WR",
-     6.6
-    ],
-    [
-     "Sahir West",
-     "EDGE",
-     6.4
+     6.3
     ],
     [
      "T.J. Moore",
      "WR",
-     4.8
+     6
+    ],
+    [
+     "Taylor Wein",
+     "EDGE",
+     5
     ]
    ]
   },
@@ -2625,19 +2625,19 @@
    "team": "New England Patriots",
    "top": [
     [
-     "Andrew Rappleyea",
-     "TE",
-     6.2
-    ],
-    [
-     "Xavier Atkins",
-     "LB",
-     6.1
-    ],
-    [
      "Whit Weeks",
      "LB",
-     6
+     5.9
+    ],
+    [
+     "Amare Ferrell",
+     "S",
+     5.7
+    ],
+    [
+     "T.J. Moore",
+     "WR",
+     5.4
     ]
    ]
   },
@@ -2649,17 +2649,17 @@
     [
      "Andrew Rappleyea",
      "TE",
-     8.4
+     8.6
     ],
     [
-     "Justice Haynes",
-     "RB",
-     5.5
+     "Terrance Carter Jr.",
+     "TE",
+     5.7
     ],
     [
-     "Jordan Faison",
-     "WR",
-     5.2
+     "Christian Alliegro",
+     "LB",
+     5.3
     ]
    ]
   },
@@ -2669,19 +2669,19 @@
    "team": "Cleveland Browns",
    "top": [
     [
-     "Andrew Rappleyea",
-     "TE",
-     6.7
+     "Brandon Baker",
+     "IOL",
+     6.4
     ],
     [
-     "Christian Alliegro",
+     "Xavier Atkins",
      "LB",
      6.3
     ],
     [
-     "Brandon Baker",
-     "IOL",
-     5.6
+     "Jayden Jackson",
+     "IDL",
+     6.1
     ]
    ]
   },
@@ -2691,18 +2691,18 @@
    "team": "Cleveland Browns",
    "top": [
     [
-     "Hollywood Smothers",
-     "RB",
-     6.6
+     "Andrew Rappleyea",
+     "TE",
+     7.9
     ],
     [
-     "Peyton Bowen",
+     "Amare Ferrell",
      "S",
-     6.3
+     6.5
     ],
     [
-     "Jayden Jackson",
-     "IDL",
+     "Justice Haynes",
+     "RB",
      6.3
     ]
    ]
@@ -2713,19 +2713,19 @@
    "team": "Dallas Cowboys",
    "top": [
     [
+     "Amare Ferrell",
+     "S",
+     6.4
+    ],
+    [
+     "Sahir West",
+     "EDGE",
+     6.4
+    ],
+    [
      "Marquise Lightfoot",
      "EDGE",
-     6.6
-    ],
-    [
-     "Anto Saka",
-     "EDGE",
-     6.5
-    ],
-    [
-     "Peyton Bowen",
-     "S",
-     6.3
+     5.9
     ]
    ]
   },
@@ -2737,17 +2737,17 @@
     [
      "Andrew Rappleyea",
      "TE",
-     8.2
+     9.3
     ],
     [
      "Chris Peal",
      "CB",
-     7.5
+     6.8
     ],
     [
-     "Jayden Jackson",
-     "IDL",
-     6.3
+     "Hollywood Smothers",
+     "RB",
+     6.5
     ]
    ]
   },
@@ -2764,12 +2764,12 @@
     [
      "Brendan Sorsby",
      "QB",
-     7.3
+     6.4
     ],
     [
-     "Xavier Atkins",
-     "LB",
-     4.8
+     "Andrew Rappleyea",
+     "TE",
+     5.2
     ]
    ]
   },
@@ -2781,17 +2781,17 @@
     [
      "Peter Clarke",
      "TE",
-     6.9
+     7.4
     ],
     [
-     "Sahir West",
+     "Anto Saka",
      "EDGE",
-     5.6
+     5.8
     ],
     [
-     "Chris Peal",
-     "CB",
-     5.3
+     "Andrew Rappleyea",
+     "TE",
+     5.7
     ]
    ]
   },
@@ -2801,19 +2801,19 @@
    "team": "Jacksonville Jaguars",
    "top": [
     [
+     "Anto Saka",
+     "EDGE",
+     6.1
+    ],
+    [
      "Hollywood Smothers",
      "RB",
-     5.7
+     5.9
     ],
     [
      "Justice Haynes",
      "RB",
-     5.5
-    ],
-    [
-     "DeSean Bishop",
-     "RB",
-     5.5
+     5.8
     ]
    ]
   },
@@ -2823,19 +2823,19 @@
    "team": "Detroit Lions",
    "top": [
     [
-     "Adam Trick",
-     "EDGE",
-     5.8
+     "Hollywood Smothers",
+     "RB",
+     6.7
     ],
     [
-     "Chris Peal",
-     "CB",
-     5.7
+     "DeSean Bishop",
+     "RB",
+     5.4
     ],
     [
-     "Duce Robinson",
-     "WR",
-     5.3
+     "Peyton Bowen",
+     "S",
+     5.1
     ]
    ]
   },
@@ -2847,17 +2847,17 @@
     [
      "Peter Clarke",
      "TE",
-     9.6
+     8.4
     ],
     [
      "Andrew Rappleyea",
      "TE",
-     6.9
+     6.1
     ],
     [
-     "Hollywood Smothers",
+     "DeSean Bishop",
      "RB",
-     5.5
+     6
     ]
    ]
   },
@@ -2867,19 +2867,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Peter Clarke",
-     "TE",
-     10.8
-    ],
-    [
      "Adon Shuler",
      "S",
-     9.3
+     9.6
+    ],
+    [
+     "Peter Clarke",
+     "TE",
+     8.7
     ],
     [
      "Chris Peal",
      "CB",
-     8
+     7.9
     ]
    ]
   },
@@ -2891,17 +2891,17 @@
     [
      "Chris Peal",
      "CB",
-     6.9
-    ],
-    [
-     "Anto Saka",
-     "EDGE",
-     5.5
+     6.7
     ],
     [
      "Raylen Wilson",
      "LB",
-     5
+     5.9
+    ],
+    [
+     "Xavier Atkins",
+     "LB",
+     5.7
     ]
    ]
   },
@@ -2913,17 +2913,17 @@
     [
      "Peter Clarke",
      "TE",
-     9.1
+     9
     ],
     [
      "Raylen Wilson",
      "LB",
-     7.6
+     6.8
     ],
     [
-     "Luke Talich",
-     "S",
-     6.8
+     "Raleek Brown",
+     "RB",
+     6.6
     ]
    ]
   },
@@ -2933,19 +2933,19 @@
    "team": "Indianapolis Colts",
    "top": [
     [
-     "Brendan Sorsby",
-     "QB",
-     8.1
-    ],
-    [
      "Drake Lindsey",
      "QB",
-     7.9
+     8.2
     ],
     [
-     "Luke Talich",
-     "S",
-     7.1
+     "Brendan Sorsby",
+     "QB",
+     7.4
+    ],
+    [
+     "Sam Leavitt",
+     "QB",
+     5.8
     ]
    ]
   },
@@ -2957,17 +2957,17 @@
     [
      "Drake Lindsey",
      "QB",
-     10.1
+     7.5
     ],
     [
-     "Luke Talich",
-     "S",
-     6.5
+     "Brendan Sorsby",
+     "QB",
+     7.3
     ],
     [
-     "Chris Peal",
-     "CB",
-     6.3
+     "Maraad Watson",
+     "IDL",
+     6.1
     ]
    ]
   },
@@ -2977,14 +2977,14 @@
    "team": "Denver Broncos",
    "top": [
     [
-     "Wendell Gregory",
-     "EDGE",
-     5.9
+     "Maraad Watson",
+     "IDL",
+     5.4
     ],
     [
      "Raleek Brown",
      "RB",
-     5.8
+     5.4
     ],
     [
      "Raylen Wilson",
@@ -2999,19 +2999,19 @@
    "team": "Buffalo Bills",
    "top": [
     [
-     "Maraad Watson",
-     "IDL",
-     7.3
-    ],
-    [
      "DJ Vonnahme",
      "TE",
-     7.2
+     6.2
     ],
     [
-     "Luke Talich",
-     "S",
-     5.3
+     "Maraad Watson",
+     "IDL",
+     6.1
+    ],
+    [
+     "Raylen Wilson",
+     "LB",
+     5.7
     ]
    ]
   },
@@ -3023,17 +3023,17 @@
     [
      "DJ Vonnahme",
      "TE",
-     7.5
+     8.6
     ],
     [
      "Aidan Banfield",
      "IOL",
-     7.5
+     7.3
     ],
     [
-     "Antwan Raymond",
-     "RB",
-     6.5
+     "Maraad Watson",
+     "IDL",
+     7.2
     ]
    ]
   },
@@ -3043,19 +3043,19 @@
    "team": "New York Giants",
    "top": [
     [
-     "Aidan Banfield",
-     "IOL",
-     9.2
-    ],
-    [
      "Earnest Greene III",
      "OT",
-     7.1
+     8.4
     ],
     [
-     "DJ Vonnahme",
-     "TE",
-     5.7
+     "Aidan Banfield",
+     "IOL",
+     6.7
+    ],
+    [
+     "Antwan Raymond",
+     "RB",
+     5.5
     ]
    ]
   },
@@ -3065,19 +3065,19 @@
    "team": "Miami Dolphins",
    "top": [
     [
-     "Luke Talich",
-     "S",
-     6.7
+     "Christian Gray",
+     "CB",
+     6.6
+    ],
+    [
+     "DJ Vonnahme",
+     "TE",
+     6.2
     ],
     [
      "Earnest Greene III",
      "OT",
-     6.7
-    ],
-    [
-     "Christian Gray",
-     "CB",
-     6.3
+     5.9
     ]
    ]
   },
@@ -3089,17 +3089,17 @@
     [
      "Christian Gray",
      "CB",
-     9.5
+     7.4
     ],
     [
      "Maraad Watson",
      "IDL",
-     8.7
+     7.2
     ],
     [
-     "Aidan Banfield",
-     "IOL",
-     7.7
+     "DJ Vonnahme",
+     "TE",
+     6.9
     ]
    ]
   },
@@ -3109,19 +3109,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "DJ Vonnahme",
-     "TE",
-     9.8
-    ],
-    [
      "Earnest Greene III",
      "OT",
-     8.9
+     9.1
+    ],
+    [
+     "DJ Vonnahme",
+     "TE",
+     8.5
     ],
     [
      "Jermaine Mathews Jr.",
      "CB",
-     8.8
+     7.6
     ]
    ]
   },
@@ -3131,19 +3131,19 @@
    "team": "New Orleans Saints",
    "top": [
     [
-     "Drake Lindsey",
-     "QB",
-     12.7
-    ],
-    [
      "Brendan Sorsby",
      "QB",
-     11.2
+     10.6
+    ],
+    [
+     "Drake Lindsey",
+     "QB",
+     10.2
     ],
     [
      "Sam Leavitt",
      "QB",
-     7.2
+     8.3
     ]
    ]
   },
@@ -3153,19 +3153,19 @@
    "team": "Chicago Bears",
    "top": [
     [
-     "Christian Gray",
+     "Jermaine Mathews Jr.",
      "CB",
      6.7
     ],
     [
-     "Jermaine Mathews Jr.",
-     "CB",
-     6.4
+     "Wendell Gregory",
+     "EDGE",
+     6.3
     ],
     [
-     "Earnest Greene III",
-     "OT",
-     5.4
+     "Christian Gray",
+     "CB",
+     6.1
     ]
    ]
   },
@@ -3177,12 +3177,12 @@
     [
      "Antwan Raymond",
      "RB",
-     7.1
+     9.5
     ],
     [
      "Lawson Luckie",
      "TE",
-     6.8
+     6.6
     ],
     [
      "Isaiah Sategna III",
@@ -3197,19 +3197,19 @@
    "team": "Indianapolis Colts",
    "top": [
     [
+     "Aidan Banfield",
+     "IOL",
+     7.2
+    ],
+    [
      "Lawson Luckie",
      "TE",
      6.7
     ],
     [
-     "Earnest Greene III",
-     "OT",
-     6.7
-    ],
-    [
-     "Jermaine Mathews Jr.",
+     "Zeke Berry",
      "CB",
-     6.2
+     6.6
     ]
    ]
   },
@@ -3221,7 +3221,7 @@
     [
      "Lawson Luckie",
      "TE",
-     7.6
+     9
     ],
     [
      "Corey Myrick",
@@ -3229,9 +3229,9 @@
      7.4
     ],
     [
-     "DJ Vonnahme",
-     "TE",
-     5.5
+     "Austin Romaine",
+     "LB",
+     5.9
     ]
    ]
   },
@@ -3243,16 +3243,16 @@
     [
      "Lawson Luckie",
      "TE",
-     10
-    ],
-    [
-     "Corey Myrick",
-     "S",
-     8.2
+     9
     ],
     [
      "Austin Romaine",
      "LB",
+     8
+    ],
+    [
+     "Corey Myrick",
+     "S",
      7.4
     ]
    ]
@@ -3263,19 +3263,19 @@
    "team": "New York Jets",
    "top": [
     [
-     "Jamal Roberts",
-     "RB",
-     8.4
-    ],
-    [
      "Lawson Luckie",
      "TE",
-     8.2
+     10.1
     ],
     [
      "Corey Myrick",
      "S",
-     7.5
+     7.6
+    ],
+    [
+     "Earnest Greene III",
+     "OT",
+     7.1
     ]
    ]
   },
@@ -3287,17 +3287,17 @@
     [
      "Mario Landino",
      "IDL",
-     7.9
+     8.1
     ],
     [
      "Lawson Luckie",
      "TE",
-     7.7
+     7.2
     ],
     [
-     "Jamal Roberts",
-     "RB",
-     6
+     "Jermaine Mathews Jr.",
+     "CB",
+     5.9
     ]
    ]
   },
@@ -3307,19 +3307,19 @@
    "team": "Pittsburgh Steelers",
    "top": [
     [
+     "Mario Landino",
+     "IDL",
+     6.4
+    ],
+    [
      "Austin Romaine",
      "LB",
-     6.8
+     5.8
     ],
     [
-     "Zeke Berry",
+     "Elijah Green",
      "CB",
-     4.9
-    ],
-    [
-     "Wendell Gregory",
-     "EDGE",
-     4.8
+     5.5
     ]
    ]
   },
@@ -3331,17 +3331,17 @@
     [
      "Brendan Sorsby",
      "QB",
-     11.1
-    ],
-    [
-     "Sam Leavitt",
-     "QB",
-     9.8
+     11.3
     ],
     [
      "Drake Lindsey",
      "QB",
-     9.8
+     10.6
+    ],
+    [
+     "Sam Leavitt",
+     "QB",
+     7.9
     ]
    ]
   },
@@ -3351,19 +3351,19 @@
    "team": "Las Vegas Raiders",
    "top": [
     [
-     "Jamal Roberts",
-     "RB",
-     7.9
-    ],
-    [
-     "Corey Myrick",
-     "S",
-     7.4
-    ],
-    [
      "Austin Romaine",
      "LB",
-     6.3
+     7.1
+    ],
+    [
+     "Jamal Roberts",
+     "RB",
+     6.7
+    ],
+    [
+     "Lawson Luckie",
+     "TE",
+     6.5
     ]
    ]
   },
@@ -3375,17 +3375,17 @@
     [
      "Jamal Roberts",
      "RB",
-     8.6
+     8.8
     ],
     [
      "Francis Brewu",
      "IDL",
-     8.3
+     7
     ],
     [
-     "Mario Landino",
-     "IDL",
-     7
+     "Corey Myrick",
+     "S",
+     6.2
     ]
    ]
   },
@@ -3397,17 +3397,17 @@
     [
      "Sam Leavitt",
      "QB",
-     9.2
+     8.5
     ],
     [
      "Brendan Sorsby",
      "QB",
-     7.6
+     8.1
     ],
     [
      "Drake Lindsey",
      "QB",
-     6.8
+     7.3
     ]
    ]
   },
@@ -3417,19 +3417,19 @@
    "team": "Philadelphia Eagles",
    "top": [
     [
-     "Corey Myrick",
-     "S",
-     7
-    ],
-    [
      "Francis Brewu",
      "IDL",
      7
     ],
     [
-     "Jamal Roberts",
-     "RB",
-     6.7
+     "Corey Myrick",
+     "S",
+     6.5
+    ],
+    [
+     "Austin Romaine",
+     "LB",
+     5.8
     ]
    ]
   },
@@ -3441,17 +3441,17 @@
     [
      "Drew Azzopardi",
      "OT",
-     10
+     9.7
     ],
     [
      "Justin Evans",
      "IOL",
-     6.1
+     5.8
     ],
     [
      "Mario Landino",
      "IDL",
-     5.2
+     5.5
     ]
    ]
   },
@@ -3461,19 +3461,19 @@
    "team": "Minnesota Vikings",
    "top": [
     [
+     "J'Mond Tapp",
+     "EDGE",
+     5.6
+    ],
+    [
+     "Jamal Roberts",
+     "RB",
+     5.3
+    ],
+    [
      "Zeke Berry",
      "CB",
-     6.4
-    ],
-    [
-     "Jayden Bellamy",
-     "CB",
-     6.3
-    ],
-    [
-     "Justin Evans",
-     "IOL",
-     6
+     4.6
     ]
    ]
   },
@@ -3483,19 +3483,19 @@
    "team": "Minnesota Vikings",
    "top": [
     [
-     "Jamal Roberts",
-     "RB",
-     7.2
-    ],
-    [
-     "Francis Brewu",
-     "IDL",
-     6.1
-    ],
-    [
      "Justin Evans",
      "IOL",
-     5.4
+     6.5
+    ],
+    [
+     "J'Mond Tapp",
+     "EDGE",
+     6.3
+    ],
+    [
+     "Drew Azzopardi",
+     "OT",
+     6
     ]
    ]
   },
@@ -3505,19 +3505,19 @@
    "team": "Miami Dolphins",
    "top": [
     [
-     "Drew Azzopardi",
-     "OT",
-     6.9
-    ],
-    [
-     "Desmeal Leigh",
-     "OT",
-     5.9
-    ],
-    [
-     "Andrew Marshall",
+     "Elliot Washington II",
      "CB",
-     5.9
+     6.8
+    ],
+    [
+     "Jayden Bellamy",
+     "CB",
+     6.8
+    ],
+    [
+     "Cade Uluave",
+     "LB",
+     6.3
     ]
    ]
   },
@@ -3527,19 +3527,19 @@
    "team": "Seattle Seahawks",
    "top": [
     [
-     "Elliot Washington II",
+     "Justin Evans",
+     "IOL",
+     5.7
+    ],
+    [
+     "Jayden Bellamy",
      "CB",
-     6.9
+     5.5
     ],
     [
      "Desmeal Leigh",
      "OT",
-     6.7
-    ],
-    [
-     "Justin Evans",
-     "IOL",
-     5.2
+     5.4
     ]
    ]
   },
@@ -3549,19 +3549,19 @@
    "team": "Cleveland Browns",
    "top": [
     [
+     "Desmeal Leigh",
+     "OT",
+     10.2
+    ],
+    [
      "Justin Evans",
      "IOL",
-     11.3
+     9.5
     ],
     [
      "Drew Azzopardi",
      "OT",
-     8.8
-    ],
-    [
-     "Desmeal Leigh",
-     "OT",
-     8.5
+     8.3
     ]
    ]
   },
@@ -3571,14 +3571,14 @@
    "team": "Cincinnati Bengals",
    "top": [
     [
-     "Alani Noa",
-     "IOL",
-     10.4
-    ],
-    [
      "Desmeal Leigh",
      "OT",
-     8.7
+     11.2
+    ],
+    [
+     "Alani Noa",
+     "IOL",
+     9.6
     ],
     [
      "Drew Azzopardi",
@@ -3593,19 +3593,19 @@
    "team": "Jacksonville Jaguars",
    "top": [
     [
-     "Coleton Price",
-     "IOL",
-     7.9
+     "Drayk Bowen",
+     "LB",
+     5.8
     ],
     [
      "Alani Noa",
      "IOL",
-     6.1
+     5.4
     ],
     [
-     "Justin Evans",
+     "Coleton Price",
      "IOL",
-     5.4
+     5.3
     ]
    ]
   },
@@ -3615,19 +3615,19 @@
    "team": "Indianapolis Colts",
    "top": [
     [
-     "Coleton Price",
-     "IOL",
-     9
-    ],
-    [
      "Braelin Moore",
      "IOL",
-     7.4
+     9.4
     ],
     [
      "Desmeal Leigh",
      "OT",
-     7
+     7.4
+    ],
+    [
+     "Coleton Price",
+     "IOL",
+     7.2
     ]
    ]
   },
@@ -3637,19 +3637,19 @@
    "team": "Minnesota Vikings",
    "top": [
     [
-     "Drayk Bowen",
-     "LB",
-     7.4
-    ],
-    [
-     "Coleton Price",
+     "Alani Noa",
      "IOL",
-     7.1
+     7.2
     ],
     [
      "Cade Uluave",
      "LB",
-     5.9
+     6.6
+    ],
+    [
+     "Drayk Bowen",
+     "LB",
+     5.7
     ]
    ]
   },
@@ -3659,19 +3659,19 @@
    "team": "Denver Broncos",
    "top": [
     [
+     "Braelin Moore",
+     "IOL",
+     7
+    ],
+    [
      "Xavier Scott",
      "CB",
-     6.7
+     6
     ],
     [
      "Alani Noa",
      "IOL",
-     6
-    ],
-    [
-     "Braelin Moore",
-     "IOL",
-     5.5
+     5.6
     ]
    ]
   },
@@ -3681,19 +3681,19 @@
    "team": "Detroit Lions",
    "top": [
     [
-     "Coleton Price",
-     "IOL",
-     7.7
-    ],
-    [
      "Braelin Moore",
      "IOL",
-     7.6
+     9.5
     ],
     [
      "Alani Noa",
      "IOL",
-     6.3
+     6
+    ],
+    [
+     "Coleton Price",
+     "IOL",
+     5.9
     ]
    ]
   },
@@ -3705,17 +3705,17 @@
     [
      "Andrew Marshall",
      "CB",
-     5.8
-    ],
-    [
-     "Xavier Scott",
-     "CB",
-     5.5
+     6.1
     ],
     [
      "Elliot Washington II",
      "CB",
-     5.5
+     6.1
+    ],
+    [
+     "AJ Green",
+     "EDGE",
+     5.6
     ]
    ]
   },
@@ -3725,19 +3725,19 @@
    "team": "Buffalo Bills",
    "top": [
     [
-     "Evan Johnson",
+     "Xavier Scott",
      "CB",
+     6.8
+    ],
+    [
+     "Anthony Boswell",
+     "IOL",
      6.3
     ],
     [
-     "Drayk Bowen",
-     "LB",
-     5.4
-    ],
-    [
-     "Braelin Moore",
-     "IOL",
-     5.1
+     "Evan Johnson",
+     "CB",
+     6.2
     ]
    ]
   },
@@ -3749,17 +3749,17 @@
     [
      "Tyrique Tucker",
      "IDL",
-     8.2
+     7.5
+    ],
+    [
+     "Eric Singleton Jr.",
+     "WR",
+     6
     ],
     [
      "Xavier Scott",
      "CB",
-     7.3
-    ],
-    [
-     "Evan Johnson",
-     "CB",
-     5.7
+     5.5
     ]
    ]
   },
@@ -3769,19 +3769,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "Drayk Bowen",
-     "LB",
-     7.3
+     "Tyrique Tucker",
+     "IDL",
+     9.6
+    ],
+    [
+     "Chris Marshall",
+     "WR",
+     7.1
     ],
     [
      "Cade Uluave",
      "LB",
-     6.4
-    ],
-    [
-     "Tyrique Tucker",
-     "IDL",
-     5.6
+     5.8
     ]
    ]
   },
@@ -3793,17 +3793,17 @@
     [
      "Tyrique Tucker",
      "IDL",
-     8.3
+     9.7
     ],
     [
-     "Cade Uluave",
+     "Drayk Bowen",
      "LB",
-     5.9
+     6.2
     ],
     [
-     "Eric Singleton Jr.",
+     "Chris Marshall",
      "WR",
-     5.4
+     5.3
     ]
    ]
   },
@@ -3815,17 +3815,17 @@
     [
      "Anthony Boswell",
      "IOL",
-     7.1
-    ],
-    [
-     "Alani Noa",
-     "IOL",
      6.9
     ],
     [
-     "Desmeal Leigh",
-     "OT",
-     6.8
+     "Tyrique Tucker",
+     "IDL",
+     6.2
+    ],
+    [
+     "Coleton Price",
+     "IOL",
+     6.2
     ]
    ]
   },
@@ -3837,17 +3837,17 @@
     [
      "Ezra Christensen",
      "IDL",
-     8.7
-    ],
-    [
-     "Anthony Boswell",
-     "IOL",
-     6.6
+     8.8
     ],
     [
      "Tyrique Tucker",
      "IDL",
-     6.4
+     6.2
+    ],
+    [
+     "Coleton Price",
+     "IOL",
+     6.1
     ]
    ]
   },
@@ -3859,17 +3859,17 @@
     [
      "Keon Sabb",
      "S",
-     8.8
+     9.4
     ],
     [
      "Ezra Christensen",
      "IDL",
-     8.6
+     8
     ],
     [
      "Anthony Boswell",
      "IOL",
-     6.3
+     6.6
     ]
    ]
   },
@@ -3881,17 +3881,17 @@
     [
      "Joe Cotton",
      "OT",
-     8.7
+     7.4
     ],
     [
      "Keon Sabb",
      "S",
-     8.5
+     7.4
     ],
     [
-     "Anthony Boswell",
-     "IOL",
-     6.6
+     "Tobi Osunsanmi",
+     "EDGE",
+     6.8
     ]
    ]
   },
@@ -3903,17 +3903,17 @@
     [
      "Joe Cotton",
      "OT",
-     13.6
+     14.5
     ],
     [
      "Keon Sabb",
      "S",
-     12.3
+     10.6
     ],
     [
      "Cole Sullivan",
      "LB",
-     10.3
+     9.7
     ]
    ]
   },
@@ -3925,16 +3925,16 @@
     [
      "Arion Carter",
      "LB",
-     11.3
+     9.6
     ],
     [
      "Cole Sullivan",
      "LB",
-     9.4
+     9.5
     ],
     [
-     "Joe Cotton",
-     "OT",
+     "Keon Sabb",
+     "S",
      8.1
     ]
    ]
@@ -3945,19 +3945,19 @@
    "team": "Miami Dolphins",
    "top": [
     [
-     "Bryce Thornton",
-     "S",
-     8.6
-    ],
-    [
      "Arion Carter",
      "LB",
-     8.4
+     8.1
     ],
     [
-     "Ezra Christensen",
-     "IDL",
-     6.6
+     "Bryce Thornton",
+     "S",
+     7.7
+    ],
+    [
+     "Cole Sullivan",
+     "LB",
+     7.7
     ]
    ]
   },
@@ -3969,17 +3969,17 @@
     [
      "CJ Bailey",
      "QB",
-     8.8
+     8.6
     ],
     [
      "Nico Iamaleava",
      "QB",
-     6.1
+     6.6
     ],
     [
-     "Arion Carter",
-     "LB",
-     6
+     "Sam Leavitt",
+     "QB",
+     5.8
     ]
    ]
   },
@@ -3989,19 +3989,19 @@
    "team": "Tennessee Titans",
    "top": [
     [
-     "CJ Bailey",
+     "Conner Weigman",
      "QB",
-     8.9
+     8.5
     ],
     [
      "Nico Iamaleava",
      "QB",
-     8.8
+     8.1
     ],
     [
-     "Conner Weigman",
+     "CJ Bailey",
      "QB",
-     6.8
+     8
     ]
    ]
   },
@@ -4011,19 +4011,19 @@
    "team": "Kansas City Chiefs",
    "top": [
     [
+     "CJ Bailey",
+     "QB",
+     5.6
+    ],
+    [
+     "Ezra Christensen",
+     "IDL",
+     5.4
+    ],
+    [
      "Horace Lockett",
      "IDL",
-     8.1
-    ],
-    [
-     "Joe Cotton",
-     "OT",
-     4.9
-    ],
-    [
-     "Cole Sullivan",
-     "LB",
-     4.8
+     5.3
     ]
    ]
   },
@@ -4035,17 +4035,17 @@
     [
      "Joe Cotton",
      "OT",
-     8.2
+     7.4
     ],
     [
      "Horace Lockett",
      "IDL",
-     6.7
+     6.2
     ],
     [
-     "Bryce Thornton",
-     "S",
-     5.8
+     "CJ Bailey",
+     "QB",
+     5.5
     ]
    ]
   },
@@ -4055,19 +4055,19 @@
    "team": "Buffalo Bills",
    "top": [
     [
-     "Frederick Williams",
-     "OT",
+     "Horace Lockett",
+     "IDL",
      9.3
     ],
     [
-     "Horace Lockett",
-     "IDL",
+     "Frederick Williams",
+     "OT",
      8.5
     ],
     [
      "Joe Cotton",
      "OT",
-     5.6
+     7
     ]
    ]
   },
@@ -4079,17 +4079,17 @@
     [
      "Frederick Williams",
      "OT",
-     14.7
+     17.1
     ],
     [
      "Bryce Thornton",
      "S",
-     10.8
+     10.2
     ],
     [
      "Joe Cotton",
      "OT",
-     8.1
+     7.9
     ]
    ]
   },
@@ -4101,17 +4101,17 @@
     [
      "Frederick Williams",
      "OT",
-     11.8
+     11.7
     ],
     [
-     "Bryce Thornton",
-     "S",
-     9.4
+     "Griffin Wilde",
+     "WR",
+     7.5
     ],
     [
      "Anthony Donkoh",
      "IOL",
-     6.8
+     7.2
     ]
    ]
   },
@@ -4121,19 +4121,19 @@
    "team": "Minnesota Vikings",
    "top": [
     [
-     "Will Henderson III",
-     "RB",
-     9.4
+     "Jordan Hall",
+     "IDL",
+     8.7
     ],
     [
      "Griffin Wilde",
      "WR",
-     5.9
+     7.3
     ],
     [
      "Mike Matthews",
      "WR",
-     5.6
+     5.8
     ]
    ]
   },
@@ -4145,17 +4145,17 @@
     [
      "Jordan Hall",
      "IDL",
-     9.6
-    ],
-    [
-     "Ore Adeyi",
-     "CB",
-     4.8
+     7.5
     ],
     [
      "Will Henderson III",
      "RB",
-     4.1
+     5.4
+    ],
+    [
+     "Ore Adeyi",
+     "CB",
+     4.6
     ]
    ]
   },
@@ -4167,17 +4167,17 @@
     [
      "Jordan Hall",
      "IDL",
-     9.5
+     7.1
     ],
     [
-     "Anthony Donkoh",
-     "IOL",
-     6.4
+     "Will Henderson III",
+     "RB",
+     5.6
     ],
     [
-     "Melkart Abou-Jaoude",
-     "EDGE",
-     5.5
+     "Horace Lockett",
+     "IDL",
+     5.3
     ]
    ]
   },
@@ -4189,17 +4189,17 @@
     [
      "Will Henderson III",
      "RB",
-     6.4
+     7.4
     ],
     [
      "Khalil Barnes",
      "S",
-     6
+     7.3
     ],
     [
-     "Nico Iamaleava",
-     "QB",
-     5.8
+     "Anthony Donkoh",
+     "IOL",
+     6.4
     ]
    ]
   },
@@ -4209,19 +4209,19 @@
    "team": "Las Vegas Raiders",
    "top": [
     [
-     "Khalil Barnes",
-     "S",
+     "Will Henderson III",
+     "RB",
+     8.5
+    ],
+    [
+     "Nico Iamaleava",
+     "QB",
      8
     ],
     [
-     "Conner Weigman",
-     "QB",
+     "Khalil Barnes",
+     "S",
      7.8
-    ],
-    [
-     "Will Henderson III",
-     "RB",
-     7.2
     ]
    ]
   },
@@ -4233,17 +4233,17 @@
     [
      "Leon Bell",
      "OT",
-     10.7
+     9.3
     ],
     [
      "Will Henderson III",
      "RB",
-     6.7
+     8.1
     ],
     [
      "Jordan Hall",
      "IDL",
-     6.6
+     6.4
     ]
    ]
   },
@@ -4255,17 +4255,17 @@
     [
      "Anthony Donkoh",
      "IOL",
-     9.4
+     8
     ],
     [
      "Leon Bell",
      "OT",
-     8.7
+     7.9
     ],
     [
-     "Faletau Satuala",
-     "S",
-     7.5
+     "Will Henderson III",
+     "RB",
+     7.4
     ]
    ]
   },
@@ -4275,19 +4275,19 @@
    "team": "New England Patriots",
    "top": [
     [
-     "Will Henderson III",
-     "RB",
-     9.1
-    ],
-    [
      "Leon Bell",
      "OT",
-     8.8
+     10.8
     ],
     [
-     "Khalil Barnes",
-     "S",
-     5.5
+     "Will Henderson III",
+     "RB",
+     8.3
+    ],
+    [
+     "Nico Iamaleava",
+     "QB",
+     5.9
     ]
    ]
   },
@@ -4299,17 +4299,17 @@
     [
      "Faletau Satuala",
      "S",
-     11.6
+     12.3
     ],
     [
      "Khalil Barnes",
      "S",
-     8.9
+     8.7
     ],
     [
-     "Myles Graham",
-     "LB",
-     7.4
+     "Will Henderson III",
+     "RB",
+     7
     ]
    ]
   },
@@ -4321,17 +4321,17 @@
     [
      "Braydon Nelson",
      "IOL",
-     6
+     5.8
     ],
     [
-     "Conner Weigman",
-     "QB",
-     5
+     "Leon Bell",
+     "OT",
+     5.6
     ],
     [
-     "Khalil Barnes",
-     "S",
-     4.7
+     "Myles Graham",
+     "LB",
+     4.2
     ]
    ]
   },
@@ -4341,19 +4341,19 @@
    "team": "Carolina Panthers",
    "top": [
     [
-     "Ore Adeyi",
+     "Braydon Nelson",
+     "IOL",
+     5.7
+    ],
+    [
+     "Kemari Copeland",
+     "IDL",
+     5.6
+    ],
+    [
+     "Earl Little Jr.",
      "CB",
      5.3
-    ],
-    [
-     "Jordan Hall",
-     "IDL",
-     5.1
-    ],
-    [
-     "Horace Lockett",
-     "IDL",
-     4.9
     ]
    ]
   },
@@ -4365,17 +4365,17 @@
     [
      "Braydon Nelson",
      "IOL",
-     7.4
+     8.3
     ],
     [
      "Myles Graham",
      "LB",
-     6.5
+     6.4
     ],
     [
      "Earl Little Jr.",
      "CB",
-     5.4
+     6.1
     ]
    ]
   },
@@ -4385,19 +4385,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Myles Graham",
-     "LB",
-     8
-    ],
-    [
      "Marcus Neal",
      "S",
-     7.5
+     6.9
     ],
     [
      "Leon Bell",
      "OT",
-     7.4
+     6.8
+    ],
+    [
+     "Kemari Copeland",
+     "IDL",
+     6.3
     ]
    ]
   },
@@ -4407,18 +4407,18 @@
    "team": "Houston Texans",
    "top": [
     [
-     "Marcus Neal",
-     "S",
-     5
-    ],
-    [
-     "Mike Matthews",
-     "WR",
-     4.6
+     "Ore Adeyi",
+     "CB",
+     4.8
     ],
     [
      "Braydon Nelson",
      "IOL",
+     4.8
+    ],
+    [
+     "Eli Bowen",
+     "CB",
      4.6
     ]
    ]
@@ -4431,17 +4431,17 @@
     [
      "Owen Chambliss",
      "LB",
-     7.8
+     7.2
     ],
     [
      "Braydon Nelson",
      "IOL",
-     7.8
+     7.2
     ],
     [
      "Myles Graham",
      "LB",
-     6.6
+     5.5
     ]
    ]
   },
@@ -4451,18 +4451,18 @@
    "team": "New York Giants",
    "top": [
     [
-     "Owen Chambliss",
+     "Myles Graham",
      "LB",
-     8.4
+     7.7
     ],
     [
      "Braydon Nelson",
      "IOL",
-     7
+     7.5
     ],
     [
-     "Myles Graham",
-     "LB",
+     "Robert Fitzgerald",
+     "S",
      6.2
     ]
    ]
@@ -4475,17 +4475,17 @@
     [
      "Robert Fitzgerald",
      "S",
-     8.8
+     7.3
     ],
     [
-     "Marcus Neal",
-     "S",
-     7.5
+     "Leon Bell",
+     "OT",
+     6.3
     ],
     [
      "Williams Nwaneri",
      "EDGE",
-     5.5
+     6.1
     ]
    ]
   },
@@ -4497,16 +4497,16 @@
     [
      "Kemari Copeland",
      "IDL",
-     7
+     7.2
     ],
     [
      "Braydon Nelson",
      "IOL",
-     5.8
+     6.2
     ],
     [
-     "Williams Nwaneri",
-     "EDGE",
+     "Owen Chambliss",
+     "LB",
      4.9
     ]
    ]
@@ -4519,17 +4519,17 @@
     [
      "Stanton Ramil",
      "OT",
-     8
-    ],
-    [
-     "Kemari Copeland",
-     "IDL",
-     4.8
+     8.8
     ],
     [
      "Owen Chambliss",
      "LB",
-     4.4
+     5.2
+    ],
+    [
+     "Kemari Copeland",
+     "IDL",
+     5
     ]
    ]
   },
@@ -4541,17 +4541,17 @@
     [
      "Stanton Ramil",
      "OT",
-     7.5
+     7.3
     ],
     [
-     "Owen Chambliss",
-     "LB",
-     6.1
+     "Kemari Copeland",
+     "IDL",
+     5.8
     ],
     [
      "Brett Norfleet",
      "TE",
-     6
+     5.7
     ]
    ]
   },
@@ -4568,12 +4568,12 @@
     [
      "Keyjuan Brown",
      "RB",
-     11.7
+     11.5
     ],
     [
      "Stanton Ramil",
      "OT",
-     8.2
+     8
     ]
    ]
   },
@@ -4585,12 +4585,12 @@
     [
      "Stanton Ramil",
      "OT",
-     10.2
+     9.9
     ],
     [
      "Brett Norfleet",
      "TE",
-     9.5
+     9.7
     ],
     [
      "Keyjuan Brown",
@@ -4605,19 +4605,19 @@
    "team": "Chicago Bears",
    "top": [
     [
-     "Robert Fitzgerald",
-     "S",
-     4.9
+     "Cael Winter",
+     "IOL",
+     5.8
     ],
     [
-     "Ore Adeyi",
+     "Earl Little Jr.",
      "CB",
-     4.6
+     5.1
     ],
     [
      "Stanton Ramil",
      "OT",
-     4.5
+     4.9
     ]
    ]
   },
@@ -4627,19 +4627,19 @@
    "team": "Kansas City Chiefs",
    "top": [
     [
-     "Cael Winter",
-     "IOL",
-     9
-    ],
-    [
      "Drew Bobo",
      "IOL",
-     7.7
+     8.1
     ],
     [
-     "Keyjuan Brown",
-     "RB",
+     "Cael Winter",
+     "IOL",
      6.8
+    ],
+    [
+     "Joshua Sales Jr.",
+     "OT",
+     6.7
     ]
    ]
   },
@@ -4651,17 +4651,17 @@
     [
      "Brett Norfleet",
      "TE",
-     7.5
-    ],
-    [
-     "Joshua Sales Jr.",
-     "OT",
-     5.4
+     7.8
     ],
     [
      "Keyjuan Brown",
      "RB",
-     5.3
+     6.4
+    ],
+    [
+     "Blake Frazier",
+     "OT",
+     6.1
     ]
    ]
   },
@@ -4671,19 +4671,19 @@
    "team": "Seattle Seahawks",
    "top": [
     [
-     "Brett Norfleet",
-     "TE",
-     9.4
-    ],
-    [
      "Joshua Sales Jr.",
      "OT",
-     8
+     9.3
     ],
     [
-     "Keyjuan Brown",
-     "RB",
-     7.8
+     "Brett Norfleet",
+     "TE",
+     9.1
+    ],
+    [
+     "Blake Frazier",
+     "OT",
+     8.9
     ]
    ]
   },
@@ -4693,19 +4693,19 @@
    "team": "Jacksonville Jaguars",
    "top": [
     [
-     "Blake Frazier",
-     "OT",
-     5.6
+     "Robert Fitzgerald",
+     "S",
+     6.1
     ],
     [
      "Joshua Sales Jr.",
      "OT",
-     5.5
+     5.7
     ],
     [
-     "Robert Fitzgerald",
-     "S",
-     4.9
+     "Sheridan Wilson",
+     "IOL",
+     4.6
     ]
    ]
   },
@@ -4715,19 +4715,19 @@
    "team": "Green Bay Packers",
    "top": [
     [
-     "Brett Norfleet",
+     "Chris Corbo",
      "TE",
-     8
+     23
     ],
     [
-     "Aidan Chiles",
-     "QB",
-     7.9
+     "Brett Norfleet",
+     "TE",
+     7.2
     ],
     [
      "Keyjuan Brown",
      "RB",
-     7.7
+     7
     ]
    ]
   },
@@ -4739,17 +4739,17 @@
     [
      "Blake Frazier",
      "OT",
-     6.9
+     7.6
     ],
     [
      "Joshua Sales Jr.",
      "OT",
-     6.6
+     6.5
     ],
     [
      "Tellek Lockette",
      "IOL",
-     6.4
+     6.3
     ]
    ]
   },
@@ -4761,17 +4761,17 @@
     [
      "Chris Corbo",
      "TE",
-     7.4
+     6.7
     ],
     [
-     "Blake Frazier",
+     "Joshua Sales Jr.",
      "OT",
-     6.8
+     6.2
     ],
     [
      "Waymond Jordan",
      "RB",
-     6.2
+     5.8
     ]
    ]
   },
@@ -4783,17 +4783,17 @@
     [
      "Nathan Hayes",
      "QB",
-     8.9
+     8.4
+    ],
+    [
+     "Waymond Jordan",
+     "RB",
+     6.8
     ],
     [
      "Chris Corbo",
      "TE",
-     8.4
-    ],
-    [
-     "Aidan Chiles",
-     "QB",
-     7.4
+     6
     ]
    ]
   },
@@ -4805,17 +4805,17 @@
     [
      "Waymond Jordan",
      "RB",
-     10.1
-    ],
-    [
-     "Chris Corbo",
-     "TE",
-     7.8
+     8.4
     ],
     [
      "Abu Kamara",
      "S",
-     6.8
+     7.9
+    ],
+    [
+     "Chris Corbo",
+     "TE",
+     7.7
     ]
    ]
   },
@@ -4825,19 +4825,19 @@
    "team": "Indianapolis Colts",
    "top": [
     [
-     "Chris Corbo",
-     "TE",
-     12.9
-    ],
-    [
      "Waymond Jordan",
      "RB",
-     8.3
+     10.4
+    ],
+    [
+     "Chris Corbo",
+     "TE",
+     10.4
     ],
     [
      "Abu Kamara",
      "S",
-     7.6
+     6.9
     ]
    ]
   },
@@ -4847,19 +4847,19 @@
    "team": "Atlanta Falcons",
    "top": [
     [
-     "Nathan Hayes",
+     "DJ Lagway",
      "QB",
-     9.3
+     9.1
     ],
     [
-     "Waymond Jordan",
-     "RB",
-     7.6
+     "Nathan Hayes",
+     "QB",
+     8.7
     ],
     [
      "Ricky Fletcher",
      "CB",
-     7.1
+     8.5
     ]
    ]
   },
@@ -4869,19 +4869,19 @@
    "team": "Pittsburgh Steelers",
    "top": [
     [
-     "Waymond Jordan",
-     "RB",
-     6.8
+     "Tellek Lockette",
+     "IOL",
+     7.5
     ],
     [
-     "Blake Frazier",
+     "Shadre Hurst",
+     "IOL",
+     7.2
+    ],
+    [
+     "Moshood Giwa",
      "OT",
-     6.3
-    ],
-    [
-     "Chris Corbo",
-     "TE",
-     5.9
+     6.9
     ]
    ]
   },
@@ -4891,19 +4891,19 @@
    "team": "Tennessee Titans",
    "top": [
     [
-     "Tellek Lockette",
-     "IOL",
-     6.7
-    ],
-    [
-     "Chris Corbo",
-     "TE",
-     6.6
-    ],
-    [
      "Shadre Hurst",
      "IOL",
-     6.6
+     6.9
+    ],
+    [
+     "Abu Kamara",
+     "S",
+     6.4
+    ],
+    [
+     "DJ Lagway",
+     "QB",
+     6.3
     ]
    ]
   },
@@ -4920,12 +4920,12 @@
     [
      "Moshood Giwa",
      "OT",
-     7
+     6.8
     ],
     [
-     "Waymond Jordan",
-     "RB",
-     6.4
+     "DJ Lagway",
+     "QB",
+     6.5
     ]
    ]
   },
@@ -4935,19 +4935,19 @@
    "team": "Denver Broncos",
    "top": [
     [
-     "James Smith",
-     "IDL",
-     6.8
+     "Alex Honig",
+     "TE",
+     6.1
+    ],
+    [
+     "Shadre Hurst",
+     "IOL",
+     6.1
     ],
     [
      "Moshood Giwa",
      "OT",
-     6.2
-    ],
-    [
-     "Sheridan Wilson",
-     "IOL",
-     5.8
+     5.7
     ]
    ]
   },
@@ -4959,17 +4959,17 @@
     [
      "Alex Honig",
      "TE",
-     10.4
+     10.3
     ],
     [
      "James Smith",
      "IDL",
-     9
+     9.3
     ],
     [
-     "Ricky Fletcher",
-     "CB",
-     8.2
+     "DJ Lagway",
+     "QB",
+     7.8
     ]
    ]
   },
@@ -4979,19 +4979,19 @@
    "team": "Baltimore Ravens",
    "top": [
     [
+     "Luke Hasz",
+     "TE",
+     10.9
+    ],
+    [
      "Alex Honig",
      "TE",
-     9.3
+     9.4
     ],
     [
-     "Tao Johnson",
-     "S",
-     7.2
-    ],
-    [
-     "Waymond Jordan",
-     "RB",
-     5.8
+     "Moshood Giwa",
+     "OT",
+     5.3
     ]
    ]
   },
@@ -5003,17 +5003,17 @@
     [
      "Luke Hasz",
      "TE",
-     14.8
+     13.9
     ],
     [
      "Alex Honig",
      "TE",
-     14.1
+     13.6
     ],
     [
-     "Moshood Giwa",
-     "OT",
-     5.2
+     "DJ Lagway",
+     "QB",
+     4.7
     ]
    ]
   },
@@ -5023,19 +5023,19 @@
    "team": "Carolina Panthers",
    "top": [
     [
-     "Alex Honig",
-     "TE",
-     6.4
+     "Rolijah Hardy",
+     "LB",
+     6.8
     ],
     [
      "Luke Hasz",
      "TE",
-     6.4
+     6.1
     ],
     [
      "Santana Hopper",
      "IDL",
-     5.3
+     4.6
     ]
    ]
   },
@@ -5047,17 +5047,17 @@
     [
      "Luke Hasz",
      "TE",
-     8.2
+     6.8
+    ],
+    [
+     "Moshood Giwa",
+     "OT",
+     6.6
     ],
     [
      "Tao Johnson",
      "S",
-     7.6
-    ],
-    [
-     "Rolijah Hardy",
-     "LB",
-     6.3
+     6
     ]
    ]
   },
@@ -5067,19 +5067,19 @@
    "team": "Kansas City Chiefs",
    "top": [
     [
-     "Santana Hopper",
-     "IDL",
-     6.6
+     "Luke Hasz",
+     "TE",
+     6.7
     ],
     [
-     "Dashawn Spears",
-     "CB",
+     "Wayne Knight",
+     "RB",
      6.3
     ],
     [
-     "Moshood Giwa",
-     "OT",
-     6.1
+     "Santana Hopper",
+     "IDL",
+     5.9
     ]
    ]
   },
@@ -5089,19 +5089,19 @@
    "team": "Tampa Bay Buccaneers",
    "top": [
     [
-     "Luke Hasz",
-     "TE",
-     7.6
-    ],
-    [
-     "Alex Honig",
-     "TE",
-     6.1
+     "Cam Cook",
+     "RB",
+     7.2
     ],
     [
      "Wayne Knight",
      "RB",
-     6.1
+     6.6
+    ],
+    [
+     "Alex Honig",
+     "TE",
+     5.9
     ]
    ]
   },
@@ -5113,17 +5113,17 @@
     [
      "Luke Hasz",
      "TE",
-     6.6
+     7.4
     ],
     [
      "Santana Hopper",
      "IDL",
-     6.6
+     7.4
     ],
     [
-     "Cam Cook",
-     "RB",
-     6.6
+     "Moshood Giwa",
+     "OT",
+     6.9
     ]
    ]
   },
@@ -5133,19 +5133,19 @@
    "team": "Cleveland Browns",
    "top": [
     [
-     "Luke Hasz",
+     "Patrick Overmyer",
      "TE",
-     7.5
+     11.7
     ],
     [
      "Alex Honig",
      "TE",
-     6.4
+     5.4
     ],
     [
      "Santana Hopper",
      "IDL",
-     6.3
+     5.3
     ]
    ]
   },
@@ -5157,17 +5157,17 @@
     [
      "Patrick Overmyer",
      "TE",
-     8.2
+     7.7
     ],
     [
-     "Wayne Knight",
+     "Alex McLaughlin",
+     "S",
+     7.6
+    ],
+    [
+     "Cam Cook",
      "RB",
-     6.9
-    ],
-    [
-     "Rolijah Hardy",
-     "LB",
-     6.9
+     5.8
     ]
    ]
   },
@@ -5177,19 +5177,19 @@
    "team": "Washington Commanders",
    "top": [
     [
-     "Patrick Overmyer",
-     "TE",
-     10.8
+     "Hunter Zambrano",
+     "IOL",
+     6.7
     ],
     [
-     "Wayne Knight",
-     "RB",
-     7.7
+     "Patrick Overmyer",
+     "TE",
+     6.6
     ],
     [
      "Cam Cook",
      "RB",
-     6.8
+     6.2
     ]
    ]
   },
@@ -5201,17 +5201,17 @@
     [
      "Patrick Overmyer",
      "TE",
-     16.8
+     12.9
+    ],
+    [
+     "Cam Cook",
+     "RB",
+     7.4
     ],
     [
      "Wayne Knight",
      "RB",
-     8.1
-    ],
-    [
-     "Luke Hasz",
-     "TE",
-     6.4
+     7.4
     ]
    ]
   },
@@ -5221,19 +5221,19 @@
    "team": "Los Angeles Chargers",
    "top": [
     [
-     "Patrick Overmyer",
+     "Jeremiah Hasley",
      "TE",
-     8.9
+     10.9
     ],
     [
-     "DJ Lagway",
-     "QB",
-     7.2
+     "Patrick Overmyer",
+     "TE",
+     9.3
     ],
     [
      "Rolijah Hardy",
      "LB",
-     5.5
+     5.3
     ]
    ]
   },
@@ -5245,17 +5245,17 @@
     [
      "Jeremiah Hasley",
      "TE",
-     8.6
+     6.9
     ],
     [
-     "Patrick Overmyer",
-     "TE",
-     5.8
-    ],
-    [
-     "McKale Boley",
+     "Hunter Zambrano",
      "IOL",
-     5.8
+     5.2
+    ],
+    [
+     "CJ Campbell Jr.",
+     "RB",
+     5.1
     ]
    ]
   },
@@ -5265,19 +5265,19 @@
    "team": "Carolina Panthers",
    "top": [
     [
-     "Jeremiah Hasley",
-     "TE",
-     7
-    ],
-    [
      "CJ Campbell Jr.",
      "RB",
-     7
+     7.8
+    ],
+    [
+     "Jeremiah Hasley",
+     "TE",
+     6.7
     ],
     [
      "Cam Cook",
      "RB",
-     6.1
+     5.3
     ]
    ]
   },
@@ -5287,19 +5287,19 @@
    "team": "Miami Dolphins",
    "top": [
     [
-     "Jeremiah Hasley",
-     "TE",
-     8.1
+     "McKale Boley",
+     "IOL",
+     6.7
     ],
     [
      "CJ Campbell Jr.",
      "RB",
-     6.8
+     6.7
     ],
     [
-     "Alex McLaughlin",
-     "S",
-     5.9
+     "Jeremiah Hasley",
+     "TE",
+     6.4
     ]
    ]
   },
@@ -5311,17 +5311,17 @@
     [
      "Jeremiah Hasley",
      "TE",
-     8.3
+     7.4
     ],
     [
      "DJ Hicks",
      "IDL",
-     7.8
+     5.3
     ],
     [
-     "McKale Boley",
-     "IOL",
-     5.8
+     "Patrick Overmyer",
+     "TE",
+     5.1
     ]
    ]
   },
@@ -5333,17 +5333,17 @@
     [
      "Jeremiah Hasley",
      "TE",
-     9.6
+     8.8
     ],
     [
      "CJ Campbell Jr.",
      "RB",
-     6.1
+     7.1
     ],
     [
      "Cam Cook",
      "RB",
-     5.8
+     5.5
     ]
    ]
   },
@@ -5358,14 +5358,14 @@
      11.6
     ],
     [
-     "CJ Campbell Jr.",
-     "RB",
-     9.8
+     "Patrick Overmyer",
+     "TE",
+     7.4
     ],
     [
-     "Isaac Smith",
-     "S",
-     6.8
+     "CJ Campbell Jr.",
+     "RB",
+     6.9
     ]
    ]
   },
@@ -5375,19 +5375,19 @@
    "team": "San Francisco 49ers",
    "top": [
     [
-     "DJ Hicks",
-     "IDL",
-     6.5
+     "Xavier Chaplin",
+     "OT",
+     5.9
+    ],
+    [
+     "CJ Campbell Jr.",
+     "RB",
+     5.7
     ],
     [
      "Isaac Smith",
      "S",
-     6.4
-    ],
-    [
-     "Alex McLaughlin",
-     "S",
-     6.3
+     4.9
     ]
    ]
   },
@@ -5399,17 +5399,17 @@
     [
      "Xavier Chaplin",
      "OT",
-     9.3
+     8.6
     ],
     [
-     "McKale Boley",
-     "IOL",
-     7.7
+     "Jeremiah Hasley",
+     "TE",
+     6.6
     ],
     [
-     "Hunter Zambrano",
-     "IOL",
-     6.4
+     "DJ Hicks",
+     "IDL",
+     6.5
     ]
    ]
   },
@@ -5419,19 +5419,19 @@
    "team": "Jacksonville Jaguars",
    "top": [
     [
-     "Xavier Chaplin",
-     "OT",
-     7
+     "Kanye Udoh",
+     "RB",
+     7.9
     ],
     [
      "DJ Hicks",
      "IDL",
-     6.2
+     6
     ],
     [
-     "Isaac Smith",
-     "S",
-     6.1
+     "Xavier Chaplin",
+     "OT",
+     5.8
     ]
    ]
   },
@@ -5443,16 +5443,16 @@
     [
      "Kanye Udoh",
      "RB",
-     11.3
-    ],
-    [
-     "CJ Campbell Jr.",
-     "RB",
-     6.8
+     9.6
     ],
     [
      "DJ Hicks",
      "IDL",
+     7.7
+    ],
+    [
+     "Xavier Chaplin",
+     "OT",
      6.8
     ]
    ]
@@ -5465,17 +5465,17 @@
     [
      "Kanye Udoh",
      "RB",
-     7.2
-    ],
-    [
-     "CJ Campbell Jr.",
-     "RB",
-     6.2
+     7.9
     ],
     [
      "Xavier Chaplin",
      "OT",
-     5.9
+     6
+    ],
+    [
+     "CJ Campbell Jr.",
+     "RB",
+     5.7
     ]
    ]
   },
@@ -5485,19 +5485,19 @@
    "team": "Denver Broncos",
    "top": [
     [
-     "Kanye Udoh",
-     "RB",
-     9.8
+     "Xavier Chaplin",
+     "OT",
+     7.2
     ],
     [
      "Eli Holstein",
      "QB",
-     7.8
+     6.8
     ],
     [
-     "Brady Small",
-     "IOL",
-     5.3
+     "Kanye Udoh",
+     "RB",
+     6.8
     ]
    ]
   },
@@ -5507,18 +5507,18 @@
    "team": "Chicago Bears",
    "top": [
     [
-     "Xavier Chaplin",
-     "OT",
-     5.8
-    ],
-    [
-     "Hunter Zambrano",
-     "IOL",
-     5.5
-    ],
-    [
      "Brady Small",
      "IOL",
+     6.5
+    ],
+    [
+     "Kanye Udoh",
+     "RB",
+     5.4
+    ],
+    [
+     "Ja'son Prevard",
+     "CB",
      5.3
     ]
    ]
@@ -5531,17 +5531,17 @@
     [
      "Kanye Udoh",
      "RB",
-     7.9
+     7.7
+    ],
+    [
+     "Isaac Smith",
+     "S",
+     6.6
     ],
     [
      "Xavier Chaplin",
      "OT",
-     6.3
-    ],
-    [
-     "Terry Moore",
-     "S",
-     5.5
+     6.2
     ]
    ]
   },
@@ -5553,12 +5553,12 @@
     [
      "Terry Moore",
      "S",
-     7.1
+     7.6
     ],
     [
-     "Xavier Chaplin",
-     "OT",
-     6.3
+     "Jojo Johnson",
+     "IDL",
+     7
     ],
     [
      "Kanye Udoh",
@@ -5573,19 +5573,19 @@
    "team": "Detroit Lions",
    "top": [
     [
-     "Eli Holstein",
-     "QB",
-     12.4
-    ],
-    [
      "Byrum Brown",
      "QB",
-     12.1
+     12.9
+    ],
+    [
+     "Eli Holstein",
+     "QB",
+     12.8
     ],
     [
      "Jojo Johnson",
      "IDL",
-     9.1
+     9.4
     ]
    ]
   },
@@ -5597,17 +5597,17 @@
     [
      "Jojo Johnson",
      "IDL",
-     11.3
-    ],
-    [
-     "Carson Hinzman",
-     "IOL",
-     6.5
+     8.8
     ],
     [
      "Terry Moore",
      "S",
-     6.1
+     6
+    ],
+    [
+     "Carson Hinzman",
+     "IOL",
+     5.6
     ]
    ]
   },
@@ -5619,17 +5619,17 @@
     [
      "Byrum Brown",
      "QB",
-     6.7
-    ],
-    [
-     "Eli Holstein",
-     "QB",
-     6.5
+     8.7
     ],
     [
      "Jojo Johnson",
      "IDL",
-     6.4
+     8.1
+    ],
+    [
+     "Eli Holstein",
+     "QB",
+     7.4
     ]
    ]
   },
@@ -5639,19 +5639,19 @@
    "team": "New England Patriots",
    "top": [
     [
-     "Kanye Udoh",
-     "RB",
-     7.1
+     "Eli Holstein",
+     "QB",
+     7.8
     ],
     [
      "Byrum Brown",
      "QB",
-     6.5
+     7.3
     ],
     [
-     "Eli Holstein",
-     "QB",
-     5.6
+     "Kanye Udoh",
+     "RB",
+     6.6
     ]
    ]
   }
@@ -5660,119 +5660,119 @@
   {
    "pos": "WR",
    "rounds": [
-    5.17,
+    5.15,
     5.04,
-    6.07,
-    4.73,
-    2.81,
-    4.67,
-    3.17
+    6.13,
+    4.75,
+    2.77,
+    4.68,
+    3.4
    ],
    "off": [
-    1.7,
-    6,
-    13.7
+    1.8,
+    6.2,
+    13.6
    ]
   },
   {
    "pos": "CB",
    "rounds": [
     3.97,
-    2.01,
+    2,
     5.97,
     2.78,
-    7.55,
-    4.41,
-    2.78
+    7.52,
+    4.46,
+    2.88
    ],
    "off": [
     4.9,
     8.6,
-    14
+    13.9
    ]
   },
   {
    "pos": "EDGE",
    "rounds": [
-    2.9,
-    6.25,
-    5.17,
-    5.09,
-    4.16,
-    3.9,
-    1.43
+    2.88,
+    6.31,
+    5.11,
+    5.11,
+    4.18,
+    3.79,
+    1.54
    ],
    "off": [
-    2.6,
+    2.5,
     6.3,
-    25.5
+    25.6
    ]
   },
   {
    "pos": "IOL",
    "rounds": [
     2.11,
-    3.36,
+    3.39,
     2.22,
-    3.46,
-    4.66,
-    4.4,
-    5.75
+    3.4,
+    4.7,
+    4.6,
+    5.66
    ],
    "off": [
-    20.8,
-    28.9,
-    35.6
+    20.5,
+    28.8,
+    35.7
    ]
   },
   {
    "pos": "IDL",
    "rounds": [
-    3.4,
-    5.26,
-    3,
-    2.55,
-    3.57,
-    4.11,
-    3.12
+    3.34,
+    5.34,
+    2.98,
+    2.57,
+    3.59,
+    4.06,
+    3.24
    ],
    "off": [
     7.4,
     12.3,
-    24.3
+    24.9
    ]
   },
   {
    "pos": "S",
    "rounds": [
-    1.15,
-    3.57,
-    5.18,
-    2.75,
+    1.22,
+    3.47,
+    5.19,
     2.71,
-    5.33,
-    3.92
+    2.76,
+    5.28,
+    4.07
    ],
    "off": [
-    27.6,
-    35.9,
-    44.3
+    27.3,
+    35.6,
+    44.2
    ]
   },
   {
    "pos": "OT",
    "rounds": [
-    4.09,
-    1.39,
+    4.12,
+    1.38,
     3,
-    1.58,
-    3.13,
-    4.47,
-    3
+    1.59,
+    3.11,
+    4.5,
+    3.01
    ],
    "off": [
     5.2,
-    17.9,
+    18.3,
     24.8
    ]
   },
@@ -5780,94 +5780,81 @@
    "pos": "RB",
    "rounds": [
     0.99,
-    1.84,
+    1.81,
     2.53,
-    5.62,
-    3.02,
-    2.14,
+    5.67,
+    2.98,
+    2.23,
     4.28
    ],
    "off": [
-    19.5,
-    46.1,
-    59.6
+    19.3,
+    46.2,
+    59.8
    ]
   },
   {
    "pos": "LB",
    "rounds": [
-    1.35,
-    1.6,
+    1.37,
+    1.57,
     3.74,
     4.5,
-    3.86,
-    3.66,
+    3.85,
+    3.68,
     1.24
    ],
    "off": [
     12.8,
-    34.7,
-    56.9
+    34.2,
+    56.6
    ]
   },
   {
    "pos": "QB",
    "rounds": [
-    5.48,
-    0.52,
-    0.66,
-    1.03,
+    5.47,
+    0.53,
+    0.69,
+    0.99,
     2.46,
-    3.51,
-    2.84
+    3.17,
+    2.33
    ],
    "off": [
-    4.3,
-    10.7,
-    15.1
+    4.1,
+    10.6,
+    15
    ]
   },
   {
    "pos": "TE",
    "rounds": [
-    1.4,
-    1.15,
-    0.46,
+    1.37,
+    1.18,
+    0.45,
     2.92,
     2.08,
-    1.4,
-    4.48
+    1.54,
+    4.38
    ],
    "off": [
-    26,
-    35.8,
-    64.2
+    25.9,
+    36.2,
+    64.1
    ]
   }
  ],
  "trades": {
-  "per_draft": 5.35,
-  "r1": 3.64,
+  "per_draft": 5.39,
+  "r1": 3.63,
   "top": [
-   {
-    "pick": 19,
-    "round": 1,
-    "from": "Carolina Panthers",
-    "to": "Minnesota Vikings",
-    "pct": 20.9,
-    "player": "Trinidad Chambliss",
-    "pos": "QB",
-    "gave": [
-     28,
-     59
-    ]
-   },
    {
     "pick": 18,
     "round": 1,
     "from": "New England Patriots",
     "to": "Minnesota Vikings",
-    "pct": 20.7,
+    "pct": 22.3,
     "player": "Trinidad Chambliss",
     "pos": "QB",
     "gave": [
@@ -5876,16 +5863,16 @@
     ]
    },
    {
-    "pick": 23,
+    "pick": 19,
     "round": 1,
-    "from": "Seattle Seahawks",
-    "to": "Miami Dolphins",
-    "pct": 14.6,
-    "player": "Austin Simmons",
+    "from": "Carolina Panthers",
+    "to": "Minnesota Vikings",
+    "pct": 18.1,
+    "player": "Trinidad Chambliss",
     "pos": "QB",
     "gave": [
-     33,
-     65
+     28,
+     59
     ]
    },
    {
@@ -5893,7 +5880,7 @@
     "round": 1,
     "from": "Las Vegas Raiders",
     "to": "Pittsburgh Steelers",
-    "pct": 14.3,
+    "pct": 15.2,
     "player": "Arch Manning",
     "pos": "QB",
     "gave": [
@@ -5903,11 +5890,11 @@
     ]
    },
    {
-    "pick": 21,
+    "pick": 20,
     "round": 1,
-    "from": "Cleveland Browns",
+    "from": "New York Giants",
     "to": "Minnesota Vikings",
-    "pct": 13.8,
+    "pct": 14.7,
     "player": "Trinidad Chambliss",
     "pos": "QB",
     "gave": [
@@ -5920,86 +5907,20 @@
     "round": 1,
     "from": "Washington Commanders",
     "to": "Pittsburgh Steelers",
-    "pct": 13.8,
+    "pct": 13.9,
     "player": "Arch Manning",
     "pos": "QB",
     "gave": [
      22,
      53
-    ]
-   },
-   {
-    "pick": 13,
-    "round": 1,
-    "from": "Tampa Bay Buccaneers",
-    "to": "Pittsburgh Steelers",
-    "pct": 12.6,
-    "player": "Arch Manning",
-    "pos": "QB",
-    "gave": [
-     22,
-     53,
-     87
-    ]
-   },
-   {
-    "pick": 20,
-    "round": 1,
-    "from": "New York Giants",
-    "to": "Minnesota Vikings",
-    "pct": 12.2,
-    "player": "Trinidad Chambliss",
-    "pos": "QB",
-    "gave": [
-     28,
-     70
-    ]
-   },
-   {
-    "pick": 16,
-    "round": 1,
-    "from": "Dallas Cowboys",
-    "to": "Pittsburgh Steelers",
-    "pct": 11.2,
-    "player": "Arch Manning",
-    "pos": "QB",
-    "gave": [
-     22,
-     53
-    ]
-   },
-   {
-    "pick": 24,
-    "round": 1,
-    "from": "Kansas City Chiefs",
-    "to": "Miami Dolphins",
-    "pct": 10.1,
-    "player": "Darian Mensah",
-    "pos": "QB",
-    "gave": [
-     33,
-     65
     ]
    },
    {
     "pick": 23,
     "round": 1,
     "from": "Seattle Seahawks",
-    "to": "Minnesota Vikings",
-    "pct": 9.9,
-    "player": "Trinidad Chambliss",
-    "pos": "QB",
-    "gave": [
-     28,
-     70
-    ]
-   },
-   {
-    "pick": 25,
-    "round": 1,
-    "from": "Cincinnati Bengals",
     "to": "Miami Dolphins",
-    "pct": 7.2,
+    "pct": 13.3,
     "player": "Austin Simmons",
     "pos": "QB",
     "gave": [
@@ -6008,38 +5929,37 @@
     ]
    },
    {
-    "pick": 10,
+    "pick": 16,
     "round": 1,
-    "from": "Arizona Cardinals",
-    "to": "New York Giants",
-    "pct": 7.2,
-    "player": "Xavier Gilliam",
-    "pos": "IDL",
-    "gave": [
-     20,
-     52,
-     84
-    ]
-   },
-   {
-    "pick": 34,
-    "round": 2,
-    "from": "Los Angeles Chargers",
-    "to": "Indianapolis Colts",
-    "pct": 6.8,
-    "player": "Darian Mensah",
+    "from": "Dallas Cowboys",
+    "to": "Pittsburgh Steelers",
+    "pct": 13.2,
+    "player": "Arch Manning",
     "pos": "QB",
     "gave": [
-     42,
-     85
+     22,
+     53
     ]
    },
    {
-    "pick": 12,
+    "pick": 21,
     "round": 1,
-    "from": "New York Jets",
+    "from": "Cleveland Browns",
+    "to": "Minnesota Vikings",
+    "pct": 13,
+    "player": "Trinidad Chambliss",
+    "pos": "QB",
+    "gave": [
+     28,
+     70
+    ]
+   },
+   {
+    "pick": 13,
+    "round": 1,
+    "from": "Tampa Bay Buccaneers",
     "to": "Pittsburgh Steelers",
-    "pct": 6.5,
+    "pct": 11.7,
     "player": "Arch Manning",
     "pos": "QB",
     "gave": [
@@ -6049,9 +5969,62 @@
     ]
    },
    {
-    "pick": 11,
+    "pick": 23,
     "round": 1,
-    "from": "Houston Texans",
+    "from": "Seattle Seahawks",
+    "to": "Minnesota Vikings",
+    "pct": 10.4,
+    "player": "Trinidad Chambliss",
+    "pos": "QB",
+    "gave": [
+     28,
+     70
+    ]
+   },
+   {
+    "pick": 24,
+    "round": 1,
+    "from": "Kansas City Chiefs",
+    "to": "Miami Dolphins",
+    "pct": 8.7,
+    "player": "Austin Simmons",
+    "pos": "QB",
+    "gave": [
+     33,
+     65
+    ]
+   },
+   {
+    "pick": 12,
+    "round": 1,
+    "from": "New York Jets",
+    "to": "Pittsburgh Steelers",
+    "pct": 8.2,
+    "player": "Arch Manning",
+    "pos": "QB",
+    "gave": [
+     22,
+     53,
+     87
+    ]
+   },
+   {
+    "pick": 34,
+    "round": 2,
+    "from": "Los Angeles Chargers",
+    "to": "Indianapolis Colts",
+    "pct": 7.5,
+    "player": "Darian Mensah",
+    "pos": "QB",
+    "gave": [
+     42,
+     85
+    ]
+   },
+   {
+    "pick": 10,
+    "round": 1,
+    "from": "Arizona Cardinals",
     "to": "New York Giants",
     "pct": 6.3,
     "player": "Xavier Gilliam",
@@ -6063,22 +6036,9 @@
     ]
    },
    {
-    "pick": 24,
+    "pick": 31,
     "round": 1,
-    "from": "Kansas City Chiefs",
-    "to": "Minnesota Vikings",
-    "pct": 6.1,
-    "player": "Trinidad Chambliss",
-    "pos": "QB",
-    "gave": [
-     28,
-     70
-    ]
-   },
-   {
-    "pick": 34,
-    "round": 2,
-    "from": "Los Angeles Chargers",
+    "from": "Buffalo Bills",
     "to": "Arizona Cardinals",
     "pct": 6,
     "player": "Darian Mensah",
@@ -6089,12 +6049,52 @@
     ]
    },
    {
-    "pick": 35,
+    "pick": 25,
+    "round": 1,
+    "from": "Cincinnati Bengals",
+    "to": "Miami Dolphins",
+    "pct": 5.9,
+    "player": "Austin Simmons",
+    "pos": "QB",
+    "gave": [
+     33,
+     65
+    ]
+   },
+   {
+    "pick": 11,
+    "round": 1,
+    "from": "Houston Texans",
+    "to": "New York Giants",
+    "pct": 5.6,
+    "player": "Ashton Hampton",
+    "pos": "CB",
+    "gave": [
+     20,
+     52,
+     84
+    ]
+   },
+   {
+    "pick": 34,
     "round": 2,
-    "from": "Tennessee Titans",
-    "to": "Indianapolis Colts",
-    "pct": 5.3,
+    "from": "Los Angeles Chargers",
+    "to": "Arizona Cardinals",
+    "pct": 5.6,
     "player": "Darian Mensah",
+    "pos": "QB",
+    "gave": [
+     41,
+     72
+    ]
+   },
+   {
+    "pick": 33,
+    "round": 2,
+    "from": "Miami Dolphins",
+    "to": "Indianapolis Colts",
+    "pct": 5.4,
+    "player": "Austin Simmons",
     "pos": "QB",
     "gave": [
      42,
@@ -6106,7 +6106,7 @@
     "round": 1,
     "from": "San Francisco 49ers",
     "to": "Indianapolis Colts",
-    "pct": 5.1,
+    "pct": 5.2,
     "player": "Darian Mensah",
     "pos": "QB",
     "gave": [
@@ -6115,24 +6115,50 @@
     ]
    },
    {
-    "pick": 18,
+    "pick": 7,
     "round": 1,
-    "from": "New England Patriots",
-    "to": "Pittsburgh Steelers",
-    "pct": 4.7,
-    "player": "Arch Manning",
+    "from": "Baltimore Ravens",
+    "to": "Cleveland Browns",
+    "pct": 4.8,
+    "player": "Drew Mestemaker",
     "pos": "QB",
     "gave": [
-     22,
-     78
+     17,
+     21
     ]
    },
    {
-    "pick": 5,
+    "pick": 24,
     "round": 1,
-    "from": "Atlanta Falcons",
-    "to": "Tampa Bay Buccaneers",
+    "from": "Kansas City Chiefs",
+    "to": "Minnesota Vikings",
     "pct": 4.5,
+    "player": "Trinidad Chambliss",
+    "pos": "QB",
+    "gave": [
+     28,
+     70
+    ]
+   },
+   {
+    "pick": 35,
+    "round": 2,
+    "from": "Tennessee Titans",
+    "to": "Indianapolis Colts",
+    "pct": 4.5,
+    "player": "Darian Mensah",
+    "pos": "QB",
+    "gave": [
+     42,
+     85
+    ]
+   },
+   {
+    "pick": 6,
+    "round": 1,
+    "from": "New York Jets",
+    "to": "Tampa Bay Buccaneers",
+    "pct": 4.3,
     "player": "Dylan Stewart",
     "pos": "EDGE",
     "gave": [
@@ -6142,22 +6168,9 @@
     ]
    },
    {
-    "pick": 31,
+    "pick": 5,
     "round": 1,
-    "from": "Buffalo Bills",
-    "to": "Arizona Cardinals",
-    "pct": 4.4,
-    "player": "Darian Mensah",
-    "pos": "QB",
-    "gave": [
-     41,
-     72
-    ]
-   },
-   {
-    "pick": 6,
-    "round": 1,
-    "from": "New York Jets",
+    "from": "Atlanta Falcons",
     "to": "Tampa Bay Buccaneers",
     "pct": 4.2,
     "player": "Dylan Stewart",
@@ -6166,19 +6179,6 @@
      13,
      44,
      75
-    ]
-   },
-   {
-    "pick": 33,
-    "round": 2,
-    "from": "Miami Dolphins",
-    "to": "Indianapolis Colts",
-    "pct": 4.1,
-    "player": "Darian Mensah",
-    "pos": "QB",
-    "gave": [
-     42,
-     85
     ]
    }
   ]
