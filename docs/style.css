@@ -5612,3 +5612,17 @@ body.st-open .st-music { display: none; }
 .mt .mt-pl .mt-tto { color: #F2A93B; font-weight: 800; }
 .mt td.mt-tp small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt tr.mt-traded td.mt-n { box-shadow: none; }
+/* phones: keep the pinned left side small so more stats show */
+@media (max-width: 599px) {
+  .mt th, .mt td { padding: 9px 8px; }
+  .mt th.mt-h0, .mt td.mt-n { width: 32px; min-width: 32px; max-width: 32px; padding-left: 2px; padding-right: 2px; font-size: 14px; }
+  .mt th.mt-h1, .mt td.mt-tm { width: 40px; min-width: 40px; max-width: 40px; padding-left: 2px; padding-right: 2px; left: 32px; }
+  .mt .mt-tm a { width: 32px; height: 32px; font-size: 10px; }
+  .mt th.mt-h2, .mt td.mt-pl { left: 72px; width: 120px; min-width: 120px; max-width: 120px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  .mt td.mt-pl > a, .mt td.mt-pl > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mt td.mt-pl > a { font-size: 13px; }
+  .mt td.mt-pl > small { font-size: 11px; }
+  .ha-mock { padding-left: 12px; padding-right: 12px; }
+  .mt-wrap { margin: 0 -4px; }
+}
+@media (max-width: 599px) { .mt td.mt-pl > a, .mt td.mt-pl > small { max-width: 108px; } }
