@@ -167,10 +167,12 @@ def main():
     locks = {}
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock_locks.csv")):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mock_locks.csv"), newline="", encoding="utf-8") as f:
-            locks = {r["player"].strip(): int(r["pick"]) for r in csv.DictReader(f) if r.get("pick")}
-    for p in players:                                  # picks we set by hand (mock_locks.csv): the simulator makes them too
+            locks = {r["player"].strip(): (int(r["pick"]), float(r.get("pct") or 100)) for r in csv.DictReader(f) if r.get("pick")}
+    for p in players:                                  # picks we set by hand (mock_locks.csv): the simulator makes them in pct% of drafts
         if p["name"] in locks:
-            p["lock"] = locks[p["name"]]
+            p["lock"], pct = locks[p["name"]]
+            if pct < 100:
+                p["lockPct"] = pct
     save("players.json", players)
 
     teams = [

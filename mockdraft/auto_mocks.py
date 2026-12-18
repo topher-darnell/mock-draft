@@ -19,6 +19,7 @@ Run:  python3 auto_mocks.py              (10 drafts, 7 rounds)
 
 import contextlib
 import csv
+import random
 import os
 import io
 import json
@@ -40,6 +41,20 @@ def load_locks():
         return {int(r["pick"]): r["player"].strip() for r in csv.DictReader(f) if r.get("pick") and r.get("player")}
 
 
+def lock_pcts():
+    """pick -> % of simulated drafts that make our call (the pct column; blank = every draft)"""
+    if not os.path.exists(LOCKS_FILE):
+        return {}
+    with open(LOCKS_FILE, newline="", encoding="utf-8") as f:
+        return {int(r["pick"]): float(r.get("pct") or 100) for r in csv.DictReader(f) if r.get("pick")}
+
+
+def rolled_locks():
+    """the locks for one simulated draft: each holds in its pct% of drafts, otherwise the team decides (or trades the pick)"""
+    pcts = lock_pcts()
+    return {k: v for k, v in load_locks().items() if random.random() * 100 < pcts.get(k, 100)}
+
+
 TRADES = []                              # every computer-to-computer trade in every simulated draft
 
 
@@ -50,7 +65,7 @@ def one_draft(rounds):
     order = load_draft_order(ORDER_FILE, teams)
     chart = load_trade_chart(CHART_FILE)
     with contextlib.redirect_stdout(io.StringIO()):   # hide the pick-by-pick output
-        return run_draft(teams, players, order, rounds, set(), chart, load_locks(), cpu_trades=True, trade_log=TRADES)
+        return run_draft(teams, players, order, rounds, set(), chart, rolled_locks(), cpu_trades=True, trade_log=TRADES)
 
 
 ADP_FILE = "adp.csv"
@@ -88,7 +103,7 @@ def save_first(sims, slots):
     """everyone taken with the first pick, most often first. If we've locked #1 (mock_locks.csv),
     the odds page still shows what the simulations would do on their own, so draft #1 again unlocked."""
     rnd, team, counts = slots[1]
-    if 1 in load_locks():
+    if 1 in load_locks() and lock_pcts().get(1, 100) >= 100:
         counts = Counter()
         for _ in range(sims):
             teams = load_teams(TEAMS_FILE)

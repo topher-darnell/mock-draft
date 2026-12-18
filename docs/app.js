@@ -57,6 +57,8 @@ let currentFilter = "All";
 let available = [];   // players not drafted yet, best first
 let needs = {};       // team name -> list of needs still open
 let results = [];     // every pick made so far: { pick, player }
+let lockRoll = {};   // per draft: does our call (mock_locks.csv) hold this time? (lockPct % of drafts)
+const lockHolds = (p) => (p.name in lockRoll) ? lockRoll[p.name] : (lockRoll[p.name] = Math.random() * 100 < (p.lockPct ?? 100));
 let nextPick = 0;     // index into draftOrder of the pick on the clock
 let callOpen = false;  // a team is on the phone, so the draft waits
 let upCallRounds = new Set();   // rounds where a team already offered you a move up
@@ -759,6 +761,7 @@ function startDraft() {
     needs[team.name] = [...team.needs];
   }
   results = [];
+  lockRoll = {};
   hideIncomingCall();
   upCallRounds = new Set();
   nextPick = 0;
@@ -809,7 +812,7 @@ function cpuPick(teamName, pick) {
   const round = pick ? pick.round : 1, number = pick ? (pick.number || pick.pick || 1) : 1;
   const candidates = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, Math.round(LOOK_AHEAD * Math.max(1, mult)));
   const teamNeeds = needs[teamName];
-  const locked = available.find((p) => p.lock === number);   // our call for this pick (mock_locks.csv)
+  const locked = available.find((p) => p.lock === number && lockHolds(p));   // our call for this pick (mock_locks.csv), most drafts
   if (locked) return locked;
   let best = null;
   let bestScore = Infinity;
@@ -1211,7 +1214,7 @@ function buildPackage(pool, needed) {
 function cpuTradeUp(pick) {
   const C = CPU_TRADE, owner = pick.team;
   if (pick.round > 2 || (cpuDone[pick.round] || 0) >= (C.max[pick.round] || 0) || cpuDone.teams.has(owner)) return null;
-  if (available.some((p) => p.lock === pick.pick)) return null;
+  if (available.some((p) => p.lock === pick.pick && lockHolds(p))) return null;
   const best = available.slice().sort((a, b) => expertValue(a) - expertValue(b)).slice(0, 3);
   const seen = new Set();                                              // each team only with its very next pick
   for (const later of draftOrder) {
