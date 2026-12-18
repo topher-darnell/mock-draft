@@ -3428,9 +3428,9 @@ def home_feature():
         cells = [
             f'<td class="mt-n">{sl["pick"]}</td>',
             f'<td class="mt-tm"><a href="teams/{slug(sl["team"])}.html" style="background:{TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[0]};box-shadow:inset 0 0 0 3px {TEAM_COL.get(ab(sl["team"]), ("#1F2A37", "#2A3644"))[1]}">{esc(ab(sl["team"]))}</a></td>',
-            f'<td class="mt-pl">{name_html}<small>{esc(pl["position"])} · {esc(pl["college"])}</small>'
-            + (f'<em class="mt-chip">⇄ From {esc(ab(sl["trade"]["from"]))} for {", ".join("#" + str(g) for g in sl["trade"]["gave"])}</em>' if sl.get("trade") else "")
-            + (f'<em class="mt-chip mt-chip-via">⇄ Via {esc(ab(sl["sent"]["from"]))}</em>' if sl.get("sent") else "") + '</td>',
+            f'<td class="mt-pl{" mt-tp" if (sl.get("trade") or sl.get("sent")) else ""}">{name_html}<small>'
+            + (f'<b class="mt-tto">⇄ Traded to {esc(ab(sl["team"]))}</b> · ' if (sl.get("trade") or sl.get("sent")) else "")
+            + f'{esc(pl["position"])} · {esc(pl["college"])}</small></td>',
             f'<td>{P.get("rank", "–")}</td>',
             f'<td class="mt-hot">{f"{pc:.0f}%" if pc else "–"}</td>',
             f'<td class="mt-alt">{esc(alt[0]) + f" <small>{alt[2]:.0f}%</small>" if alt else "–"}</td>',

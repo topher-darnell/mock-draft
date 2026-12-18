@@ -5608,3 +5608,7 @@ body.st-open .st-music { display: none; }
 .mt .mt-pl .mt-chip { display: table; margin-top: 4px; padding: 1px 7px; line-height: 1.5; font-size: 10.5px; border-radius: 6px; }
 .mt .mt-pl .mt-chip { min-height: 0; height: auto; }
 @media (max-width: 599px) { .mt .mt-pl .mt-chip { white-space: normal; } }
+/* trades: one line, same row height */
+.mt .mt-pl .mt-tto { color: #F2A93B; font-weight: 800; }
+.mt td.mt-tp small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt tr.mt-traded td.mt-n { box-shadow: none; }
