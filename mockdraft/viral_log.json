@@ -3,7 +3,8 @@
  "team_next": 1,
  "guess_used": [
   "Josh Allen",
-  "Tom Brady"
+  "Tom Brady",
+  "Ja'Marr Chase"
  ],
  "take_next": 0,
  "posted": [
@@ -31,6 +32,11 @@
    "date": "2026-12-18",
    "kind": "story",
    "key": "2"
+  },
+  {
+   "date": "2026-12-19",
+   "kind": "guess",
+   "key": "Ja'Marr Chase"
   }
  ]
 }
