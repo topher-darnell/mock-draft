@@ -6,7 +6,7 @@
   "Tom Brady",
   "Ja'Marr Chase"
  ],
- "take_next": 0,
+ "take_next": 1,
  "posted": [
   {
    "date": "2026-12-16",
@@ -37,6 +37,11 @@
    "date": "2026-12-19",
    "kind": "guess",
    "key": "Ja'Marr Chase"
+  },
+  {
+   "date": "2026-12-19",
+   "kind": "take",
+   "key": "sleepers"
   }
  ]
 }
