@@ -1,364 +1,362 @@
 rank,name,position,college,drafted_pct,avg_pick,earliest,latest,top_team,top_team_pct
-1,Jeremiah Smith,WR,Ohio State,100.0,1.8,1,8,Miami Dolphins,53.4
-2,Leonard Moore,CB,Notre Dame,100.0,5.1,1,11,New Orleans Saints,35.1
-3,Colin Simmons,EDGE,Texas,100.0,2.8,1,13,Tennessee Titans,67.6
-4,Dylan Stewart,EDGE,South Carolina,100.0,6.0,3,14,New Orleans Saints,31.3
+1,Jeremiah Smith,WR,Ohio State,100.0,1.7,1,8,Miami Dolphins,54.1
+2,Leonard Moore,CB,Notre Dame,100.0,5.0,2,11,New Orleans Saints,32.7
+3,Colin Simmons,EDGE,Texas,100.0,3.0,1,11,Tennessee Titans,62.8
+4,Dylan Stewart,EDGE,South Carolina,100.0,6.1,3,13,Philadelphia Eagles,33.9
 5,Jordan Seaton,OT,LSU,100.0,5.2,2,11,Atlanta Falcons,85.8
-6,Charlie Becker,WR,Indiana,100.0,6.2,3,16,Los Angeles Chargers,45.2
-7,Will Echoles,IDL,Ole Miss,100.0,9.6,4,21,New York Jets,42.8
-8,Drew Mestemaker,QB,Oklahoma State,100.0,4.2,1,14,New York Jets,54.2
-9,Cam Coleman,WR,Texas,100.0,15.2,10,32,Las Vegas Raiders,21.8
-10,Ellis Robinson IV,CB,Georgia,100.0,9.7,7,20,Baltimore Ravens,56.1
-11,Jadan Baugh,RB,Florida,100.0,19.3,11,36,Houston Texans,33.7
-12,Xavier Gilliam,IDL,Tennessee,100.0,10.1,4,24,New York Jets,48.6
-13,Ashton Hampton,CB,Clemson,100.0,12.8,4,22,Washington Commanders,33.0
-14,Chris Cole,LB,Georgia,100.0,12.8,6,30,New York Jets,43.8
-15,Jamari Johnson,TE,Oregon,100.0,26.5,15,44,Detroit Lions,29.7
-16,Greg Johnson,IOL,Minnesota,100.0,21.8,8,35,Carolina Panthers,27.8
-17,Trinidad Chambliss,QB,Ole Miss,100.0,22.7,12,44,Minnesota Vikings,55.8
-18,Arch Manning,QB,Texas,100.0,13.8,6,36,Pittsburgh Steelers,52.8
-19,Kelley Jones,CB,Mississippi State,100.0,22.1,12,40,Dallas Cowboys,17.2
-20,Trevor Goosby,OT,Texas,100.0,19.7,8,40,Houston Texans,22.8
-21,David Stone,IDL,Oklahoma,100.0,26.5,12,42,New York Giants,26.3
-22,CJ Carr,QB,Notre Dame,100.0,14.8,5,37,New York Jets,30.2
-23,Yhonzae Pierre,EDGE,Alabama,100.0,25.7,13,44,Cleveland Browns,28.4
-24,KJ Bolden,S,Georgia,100.0,28.6,16,49,Cincinnati Bengals,45.5
-25,Nick Marsh,WR,Indiana,100.0,21.9,13,44,New England Patriots,17.1
-26,A'Mauri Washington,IDL,Oregon,100.0,31.6,15,50,Tennessee Titans,29.1
-27,Jackson Harris,WR,LSU,100.0,19.0,10,40,Las Vegas Raiders,34.5
-28,Darian Mensah,QB,Miami (FL),100.0,23.0,9,48,Arizona Cardinals,28.9
-29,Tae Johnson,S,Notre Dame,100.0,35.7,22,56,Buffalo Bills,16.2
-30,Kade Pieper,IOL,Iowa,100.0,28.5,16,47,New England Patriots,21.2
-31,Kyngstonn Viliamu-Asa,LB,Notre Dame,100.0,34.3,17,51,Denver Broncos,12.2
-32,Lance Heard,OT,Kentucky,100.0,30.5,19,50,Tennessee Titans,26.0
-33,Carter Smith,IOL,Indiana,100.0,38.0,22,52,Philadelphia Eagles,13.4
-34,Austin Simmons,QB,Missouri,100.0,23.1,6,54,Cleveland Browns,20.1
-35,Ahmad Moten Sr.,IDL,Miami (FL),100.0,42.6,28,63,Baltimore Ravens,11.1
-36,Trevor Lauck,OT,Iowa,100.0,27.6,19,50,Philadelphia Eagles,21.0
-37,Kewan Lacy,RB,Ole Miss,100.0,46.3,30,63,Green Bay Packers,9.2
-38,Kingston Lopa,S,California,100.0,42.9,27,59,New England Patriots,10.4
-39,Cayden Green,IOL,Missouri,100.0,42.4,28,59,New York Jets,12.7
-40,Justin Scott,IDL,Miami (FL),100.0,47.7,33,65,Los Angeles Rams,11.0
-41,Trey'Dez Green,TE,LSU,100.0,35.6,24,55,Denver Broncos,21.8
-42,Ryan Coleman-Williams,WR,Alabama,100.0,41.0,26,54,Arizona Cardinals,14.1
-43,KJ Duff,WR,Rutgers,100.0,46.0,33,61,Arizona Cardinals,14.1
-44,Zereoue Williams,OT,Utah,100.0,30.5,21,51,Philadelphia Eagles,19.3
-45,Matayo Uiagalelei,EDGE,Oregon,100.0,50.5,37,73,Arizona Cardinals,12.9
-46,Reed Harris,WR,Arizona State,100.0,37.4,24,54,Kansas City Chiefs,12.3
-47,Zabien Brown,CB,Alabama,100.0,47.9,37,67,Carolina Panthers,10.2
-48,Kenyatta Jackson Jr.,EDGE,Ohio State,100.0,53.1,38,73,Carolina Panthers,8.6
-49,Devan Thompkins,IDL,Alabama,100.0,46.1,34,65,Las Vegas Raiders,9.0
-50,Sammy Brown,LB,Clemson,100.0,56.6,40,78,New England Patriots,13.2
-51,Anthonie Knapp,IOL,Notre Dame,100.0,41.6,31,62,New York Jets,12.0
-52,Ryan Williams,WR,Alabama,100.0,57.8,41,84,Kansas City Chiefs,10.7
-53,Ahmad Hardy,RB,Missouri,100.0,59.6,44,82,Tennessee Titans,19.1
-54,Clev Lubin,EDGE,Louisville,100.0,51.8,39,71,Arizona Cardinals,11.0
-55,Tavion Gadson,IDL,Kentucky,100.0,61.4,44,83,Atlanta Falcons,7.1
-56,Quincy Rhodes Jr.,EDGE,Arkansas,100.0,60.1,45,83,Atlanta Falcons,9.8
-57,Wyatt Young,WR,Oklahoma State,100.0,62.5,46,95,Tennessee Titans,7.9
-58,Jaylen McClain,S,Ohio State,100.0,62.4,48,84,Atlanta Falcons,11.5
-59,Boubacar Traore,EDGE,Notre Dame,100.0,39.7,32,60,Atlanta Falcons,13.3
-60,Deuce Alexander,WR,Ole Miss,100.0,65.8,49,94,Tennessee Titans,9.5
-61,AJ Holmes Jr.,IDL,Texas Tech,100.0,44.2,35,65,Tennessee Titans,9.6
-62,Melvin Siani,OT,Texas,100.0,65.1,50,88,Tennessee Titans,11.9
-63,Koi Perich,S,Oregon,100.0,66.6,53,92,Tennessee Titans,10.5
-64,Jelani McDonald,S,Texas,100.0,61.9,48,82,Atlanta Falcons,11.1
-65,Ryan Wingo,WR,Texas,100.0,71.2,55,97,Indianapolis Colts,9.7
-66,Will Heldt,EDGE,Clemson,100.0,55.5,43,77,Seattle Seahawks,8.4
-67,Princewill Umanmielen,EDGE,LSU,100.0,70.3,56,99,Indianapolis Colts,6.9
-68,Audavion Collins,CB,Penn State,100.0,61.1,51,86,Tennessee Titans,11.8
-69,Damon Wilson II,EDGE,Miami (FL),100.0,72.2,57,98,Indianapolis Colts,6.6
-70,Luke Reynolds,TE,Virginia Tech,100.0,64.1,52,87,Tennessee Titans,11.5
-71,Brice Pollock,CB,Texas Tech,100.0,71.6,58,95,Tennessee Titans,13.8
-72,Samson Okunlola,IOL,Miami (FL),100.0,64.8,54,87,Tennessee Titans,12.8
-73,Tony Rojas,LB,Penn State,100.0,77.1,59,104,Houston Texans,7.9
-74,John Henry Daley,EDGE,Michigan,100.0,76.6,60,108,Kansas City Chiefs,8.3
-75,Vicari Swain,CB,South Carolina,100.0,75.5,61,98,Tennessee Titans,9.1
-76,Bryant Wesco Jr.,WR,Clemson,100.0,81.3,62,123,Indianapolis Colts,9.7
-77,Bray Hubbard,S,Alabama,100.0,79.7,64,109,Pittsburgh Steelers,9.3
-78,OJ Frederique Jr.,CB,Miami (FL),100.0,79.8,66,107,Las Vegas Raiders,8.5
-79,Jide Abasiri,IDL,USC,100.0,81.9,67,112,Indianapolis Colts,9.6
-80,Bear Alexander,IDL,Oregon,100.0,83.1,68,112,Pittsburgh Steelers,8.1
-81,DJ McKinney,CB,Notre Dame,100.0,83.0,70,106,Pittsburgh Steelers,9.0
-82,Mario Craver,WR,Texas A&M,100.0,87.6,71,131,Indianapolis Colts,7.3
-83,Jackson Bennee,S,Utah,100.0,86.6,72,116,Pittsburgh Steelers,10.9
-84,Jamari Sharpe,CB,Indiana,100.0,85.9,73,110,Kansas City Chiefs,8.9
-85,Jordan Ross,EDGE,LSU,100.0,76.8,63,113,Indianapolis Colts,7.7
-86,Zach Lutmer,S,Iowa,100.0,89.4,75,120,Pittsburgh Steelers,9.0
-87,Omarion Miller,WR,Arizona State,100.0,93.9,76,132,Green Bay Packers,8.1
-88,Ty Benefield,S,LSU,100.0,77.0,65,111,Pittsburgh Steelers,8.7
-89,Jayden Maiava,QB,USC,100.0,94.6,69,135,Seattle Seahawks,30.3
-90,LJ Martin,RB,BYU,100.0,92.9,78,123,Cincinnati Bengals,10.0
-91,Iapani Laloulu,IOL,Oregon,100.0,91.9,80,119,Green Bay Packers,10.2
-92,Jacarrius Peak,OT,South Carolina,100.0,93.2,81,122,Kansas City Chiefs,14.5
-93,Rasheem Biles,LB,Texas,100.0,95.1,82,123,Kansas City Chiefs,10.8
-94,Junior Sherrill,WR,Vanderbilt,100.0,101.0,83,139,Philadelphia Eagles,8.5
-95,Nate Frazier,RB,Georgia,100.0,97.2,84,126,Cincinnati Bengals,8.8
-96,Anthony Smith,EDGE,Minnesota,100.0,100.8,85,137,Las Vegas Raiders,8.2
-97,Jalen Mayo,CB,Houston,100.0,97.5,86,128,Cincinnati Bengals,11.4
-98,Teitum Tuioti,EDGE,Oregon,100.0,103.2,87,136,Green Bay Packers,8.0
-99,Ben Roberts,LB,Texas Tech,100.0,100.8,88,129,Cincinnati Bengals,10.6
-100,Amare Thomas,WR,Houston,100.0,92.1,77,127,Green Bay Packers,9.8
-101,Evan Tengesdahl,IOL,Cincinnati,100.0,101.6,89,129,Los Angeles Chargers,11.1
-102,PJ Williams,OT,SMU,100.0,103.8,90,142,Green Bay Packers,10.2
-103,Emmanuel Oyebadejo,IDL,Florida,100.0,105.3,91,137,Los Angeles Chargers,14.2
-104,Isaac Brown,RB,Louisville,100.0,105.4,92,134,Los Angeles Chargers,11.8
-105,Mark Fletcher Jr.,RB,Miami (FL),100.0,106.6,93,140,Los Angeles Chargers,11.9
-106,Suntarine Perkins,LB,Ole Miss,100.0,107.7,94,143,Arizona Cardinals,10.6
-107,Taylor Wein,EDGE,Oklahoma,100.0,112.4,95,158,Green Bay Packers,10.1
-108,Mateen Ibirogba,IDL,Texas Tech,100.0,110.2,96,137,Los Angeles Chargers,12.5
-109,T.J. Moore,WR,Clemson,100.0,115.8,97,152,Green Bay Packers,9.0
-110,Niki Prongos,OT,Stanford,100.0,110.6,98,140,Arizona Cardinals,15.7
-111,Jyaire Hill,CB,Michigan,100.0,111.1,99,140,Los Angeles Chargers,11.6
-112,Luke Montgomery,IOL,Ohio State,100.0,111.5,100,135,Los Angeles Chargers,11.0
-113,Austin Siereveld,IOL,Ohio State,100.0,112.5,101,141,Arizona Cardinals,10.6
-114,Wayshawn Parker,RB,Utah,100.0,113.7,102,143,Arizona Cardinals,9.8
-115,Marquise Lightfoot,EDGE,Miami (FL),100.0,120.0,103,156,Indianapolis Colts,10.8
-116,Sammy Omosigho,LB,UCLA,100.0,86.8,79,121,Kansas City Chiefs,15.8
-117,Sahir West,EDGE,UCLA,100.0,121.3,104,151,Indianapolis Colts,8.7
-118,Kayin Lee,CB,Tennessee,100.0,118.1,105,150,Arizona Cardinals,11.7
-119,Terrance Carter Jr.,TE,Texas Tech,100.0,117.2,106,145,Arizona Cardinals,11.0
-120,Jordan Faison,WR,Notre Dame,100.0,124.7,107,169,Cleveland Browns,10.5
-121,Brandon Baker,IOL,Texas,100.0,119.5,108,152,Cleveland Browns,13.5
-122,Jayden Jackson,IDL,Oklahoma,100.0,122.1,109,153,Cleveland Browns,17.0
-123,Whit Weeks,LB,LSU,100.0,122.6,110,149,Cleveland Browns,14.2
-124,Anto Saka,EDGE,Texas A&M,100.0,127.3,111,163,Buffalo Bills,9.2
-125,Christian Alliegro,LB,Ohio State,100.0,124.4,112,153,Cleveland Browns,12.4
-126,Amare Ferrell,S,Indiana,100.0,126.3,113,157,Cleveland Browns,15.7
-127,Drake Lindsey,QB,Minnesota,100.0,148.3,116,194,Indianapolis Colts,21.4
-128,Duce Robinson,WR,Florida State,100.0,132.4,115,184,Cleveland Browns,10.8
-129,Cooper Barkate,WR,Miami (FL),100.0,133.8,116,177,Buffalo Bills,12.3
-130,Peyton Bowen,S,Oklahoma,100.0,129.0,117,164,Cleveland Browns,15.5
-131,Andrew Rappleyea,TE,Penn State,100.0,127.4,118,158,Cleveland Browns,21.9
-132,Xavier Atkins,LB,Auburn,100.0,130.8,119,164,Cleveland Browns,17.6
-133,Brendan Sorsby,QB,Texas Tech,100.0,153.8,122,195,Indianapolis Colts,18.7
-134,Justice Haynes,RB,Georgia Tech,100.0,132.4,121,163,Cleveland Browns,17.1
-135,Nyck Harbor,WR,South Carolina,100.0,140.6,122,177,Buffalo Bills,11.4
-136,Hollywood Smothers,RB,Texas,100.0,134.1,123,162,Cleveland Browns,12.8
-137,DeSean Bishop,RB,Tennessee,100.0,135.7,124,168,Buffalo Bills,10.5
-138,Chris Peal,CB,Syracuse,100.0,135.7,125,171,Buffalo Bills,15.2
-139,Peter Clarke,TE,Temple,100.0,135.5,126,161,Los Angeles Chargers,13.0
-140,Sam Leavitt,QB,LSU,100.0,163.7,133,201,New Orleans Saints,14.0
-141,Raleek Brown,RB,Texas,100.0,139.5,128,171,Buffalo Bills,10.3
-142,Adam Trick,EDGE,Texas Tech,100.0,144.3,129,191,Buffalo Bills,16.4
-143,Isaiah Sategna III,WR,Oklahoma,100.0,148.8,130,205,Buffalo Bills,10.8
-144,Elijah Paige,OT,USC,100.0,78.3,74,100,Baltimore Ravens,18.1
-145,Adon Shuler,S,Notre Dame,100.0,142.1,131,176,Los Angeles Chargers,15.2
-146,Raylen Wilson,LB,Georgia,100.0,143.1,132,178,Buffalo Bills,16.6
-147,Luke Talich,S,Notre Dame,100.0,144.3,133,189,Philadelphia Eagles,10.6
-148,Wendell Gregory,EDGE,Kansas State,100.0,149.7,134,199,Buffalo Bills,10.6
-149,Maraad Watson,IDL,Texas,100.0,146.5,135,180,Buffalo Bills,14.0
-150,DJ Vonnahme,TE,Iowa,100.0,145.1,136,175,Buffalo Bills,13.1
-151,Antwan Raymond,RB,Rutgers,100.0,148.2,137,184,Philadelphia Eagles,12.8
-152,Aidan Banfield,IOL,North Carolina,100.0,148.5,138,180,Indianapolis Colts,8.0
-153,Earnest Greene III,OT,Georgia,100.0,149.0,139,184,Los Angeles Chargers,9.1
-154,Christian Gray,CB,Notre Dame,100.0,153.5,140,215,Miami Dolphins,11.3
-155,CJ Bailey,QB,NC State,100.0,176.4,142,210,New Orleans Saints,11.4
-156,Jermaine Mathews Jr.,CB,Ohio State,100.0,155.5,142,203,Minnesota Vikings,9.7
-157,Lawson Luckie,TE,Georgia,100.0,151.7,143,178,Philadelphia Eagles,22.7
-158,Austin Romaine,LB,Texas Tech,100.0,154.2,144,188,Philadelphia Eagles,19.7
-159,Zeke Berry,CB,Michigan,100.0,159.9,145,218,Indianapolis Colts,12.4
-160,Mario Landino,IDL,Indiana,100.0,157.6,146,194,Philadelphia Eagles,16.0
-161,Corey Myrick,S,Clemson,100.0,157.2,147,197,Philadelphia Eagles,21.3
-162,Jayden Bellamy,CB,UCF,100.0,162.1,148,201,Minnesota Vikings,9.1
-163,Jamal Roberts,RB,Missouri,100.0,159.6,149,191,Minnesota Vikings,15.0
-164,Elijah Green,CB,Tulsa,100.0,164.6,150,211,Minnesota Vikings,9.5
-165,Francis Brewu,IDL,Notre Dame,100.0,162.2,151,203,Minnesota Vikings,12.7
-166,J'Mond Tapp,EDGE,Memphis,100.0,168.1,152,224,Minnesota Vikings,16.5
-167,Andrew Marshall,CB,Nebraska,100.0,168.6,153,216,Minnesota Vikings,12.4
-168,Dom Nichols,EDGE,Michigan,100.0,170.1,154,220,Minnesota Vikings,13.6
-169,Drew Azzopardi,OT,Washington,100.0,164.6,155,206,Green Bay Packers,15.8
-170,Justin Evans,IOL,Nebraska,100.0,165.9,156,209,Minnesota Vikings,16.2
-171,Nico Iamaleava,QB,UCLA,100.0,189.0,157,225,New England Patriots,15.5
-172,Elliot Washington II,CB,Clemson,100.0,172.2,158,233,Minnesota Vikings,11.5
-173,Desmeal Leigh,OT,Youngstown State,100.0,167.7,159,205,Indianapolis Colts,12.5
-174,Cade Uluave,LB,BYU,100.0,170.2,160,225,Green Bay Packers,11.1
-175,Drayk Bowen,LB,Notre Dame,100.0,171.3,161,217,Green Bay Packers,11.3
-176,Xavier Scott,CB,Illinois,100.0,177.2,162,231,Indianapolis Colts,10.2
-177,Alani Noa,IOL,USC,100.0,173.0,163,222,Indianapolis Colts,10.9
-178,Coleton Price,IOL,Kentucky,100.0,175.0,164,210,Indianapolis Colts,14.4
-179,Braelin Moore,IOL,LSU,100.0,175.1,165,222,Indianapolis Colts,15.5
-180,AJ Green,EDGE,Louisville,100.0,181.8,166,242,New England Patriots,11.8
-181,Conner Weigman,QB,Houston,100.0,193.4,168,240,New England Patriots,16.4
-182,Eric Singleton Jr.,WR,Florida,100.0,184.9,168,241,Green Bay Packers,11.0
-183,Anthony Boswell,IOL,Houston,100.0,180.6,169,218,Seattle Seahawks,11.3
-184,Evan Johnson,CB,BYU,100.0,186.8,170,240,Buffalo Bills,10.7
-185,Tyrique Tucker,IDL,Indiana,100.0,181.5,171,229,Green Bay Packers,20.1
-186,Chris Marshall,WR,Arkansas,100.0,188.9,172,242,Green Bay Packers,14.6
-187,Tobi Osunsanmi,EDGE,Indiana,100.0,190.2,173,254,Baltimore Ravens,11.3
-188,Melkart Abou-Jaoude,EDGE,North Carolina,100.0,191.1,174,251,New England Patriots,10.0
-189,Ezra Christensen,IDL,Colorado,100.0,186.6,175,229,Seattle Seahawks,15.0
-190,Keon Sabb,S,Alabama,100.0,185.7,176,230,Seattle Seahawks,20.6
-191,Joe Cotton,OT,Cincinnati,100.0,185.1,177,214,Baltimore Ravens,15.0
-192,Cole Sullivan,LB,Oklahoma,100.0,188.4,178,242,Seattle Seahawks,10.1
-193,Arion Carter,LB,Tennessee,100.0,189.6,179,241,Baltimore Ravens,9.8
-194,Bryce Thornton,S,Florida,100.0,191.1,180,245,Indianapolis Colts,10.3
-195,Griffin Wilde,WR,Northwestern,100.0,201.8,181,255,New York Jets,10.5
-196,Horace Lockett,IDL,UCF,100.0,195.8,182,246,New England Patriots,15.8
-197,Mike Matthews,WR,Tennessee,99.6,204.3,183,254,Minnesota Vikings,9.7
-198,Anthony Donkoh,IOL,Penn State,100.0,196.5,184,251,New York Jets,9.6
-199,Frederick Williams,OT,California,100.0,192.8,185,225,Indianapolis Colts,17.6
-200,Eli Bowen,CB,Oklahoma,99.8,205.2,186,253,New England Patriots,9.7
-201,Ore Adeyi,CB,Northwestern,100.0,205.5,187,257,Houston Texans,9.7
-202,Will Henderson III,RB,UTSA,100.0,198.2,189,237,New England Patriots,18.2
-203,Earl Little Jr.,CB,Ohio State,99.6,208.2,190,256,New York Giants,10.1
-204,Khalil Barnes,S,Clemson,100.0,202.6,191,249,Green Bay Packers,10.3
-205,Kemari Copeland,IDL,Virginia Tech,100.0,205.8,192,246,New England Patriots,13.8
-206,Leon Bell,OT,Colorado,100.0,201.4,193,245,New England Patriots,24.0
-207,Faletau Satuala,S,BYU,100.0,205.8,194,243,Green Bay Packers,15.6
-208,Tre Richardson,WR,Louisville,98.5,216.5,195,257,Atlanta Falcons,9.6
-209,Myles Graham,LB,Florida,100.0,207.7,196,249,New York Giants,14.1
-210,Braydon Nelson,IOL,Oklahoma State,99.9,208.3,197,254,New York Giants,15.8
-211,Marcus Neal,S,Penn State,100.0,211.9,198,257,New York Giants,9.7
-212,Devin McCuin,WR,Ohio State,97.9,220.6,199,257,Atlanta Falcons,11.2
-213,Tyler Thompson,EDGE,Louisville,98.3,220.0,200,257,Pittsburgh Steelers,9.5
-214,Carlos Hernandez,WR,Wake Forest,96.9,221.9,201,257,Atlanta Falcons,9.5
-215,Owen Chambliss,LB,Nebraska,100.0,213.9,202,253,Detroit Lions,9.7
-216,Robert Fitzgerald,S,Northwestern,99.8,216.2,203,256,Detroit Lions,10.4
-217,Williams Nwaneri,EDGE,Nebraska,97.2,223.7,204,257,Denver Broncos,8.2
-218,Miles Capers,EDGE,Vanderbilt,96.2,225.4,205,257,Detroit Lions,10.7
-219,Stanton Ramil,OT,Auburn,99.8,216.5,206,253,Detroit Lions,14.7
-220,Brett Norfleet,TE,Missouri,100.0,213.4,207,243,New England Patriots,24.4
-221,Keyjuan Brown,RB,Louisville,100.0,216.7,208,255,New England Patriots,13.4
-222,Drew Bobo,IOL,Georgia,99.1,223.2,209,257,Kansas City Chiefs,11.7
-223,Cael Winter,IOL,Iowa,98.9,224.0,210,257,Kansas City Chiefs,10.0
-224,Joshua Sales Jr.,OT,Austin Peay,99.7,222.4,211,255,Jacksonville Jaguars,12.5
-225,Blake Frazier,OT,Michigan,99.6,223.5,212,256,Detroit Lions,13.1
-226,Tellek Lockette,IOL,Maryland,97.1,227.4,213,257,Detroit Lions,9.8
-227,Sheridan Wilson,IOL,Texas Tech,97.0,228.4,214,257,Atlanta Falcons,9.7
-228,Chris Corbo,TE,Georgia Tech,100.0,221.3,215,254,Green Bay Packers,23.6
-229,Waymond Jordan,RB,USC,99.7,225.4,216,257,Atlanta Falcons,18.2
-230,Nathan Hayes,QB,North Dakota State,97.0,230.0,217,257,Atlanta Falcons,24.6
-231,Abu Kamara,S,Yale,97.3,230.6,218,257,Baltimore Ravens,13.6
-232,Ricky Fletcher,CB,California,88.8,234.4,219,257,Atlanta Falcons,18.2
-233,Shadre Hurst,IOL,Houston,96.5,233.1,220,257,Pittsburgh Steelers,9.5
-234,Jordan Hall,IDL,Georgia,100.0,198.3,188,235,New England Patriots,11.7
-235,DJ Lagway,QB,Baylor,94.6,232.9,221,257,Atlanta Falcons,17.9
-236,Moshood Giwa,OT,Rutgers,98.2,233.2,222,257,Pittsburgh Steelers,9.6
-237,James Smith,IDL,Ohio State,97.5,234.4,223,257,Detroit Lions,14.3
-238,Dashawn Spears,CB,LSU,83.3,239.2,224,257,Arizona Cardinals,9.8
-239,Alex Honig,TE,Northwestern,99.4,232.5,225,255,New England Patriots,13.7
-240,Tao Johnson,S,UCLA,92.6,237.7,226,257,Cleveland Browns,8.7
-241,Luke Hasz,TE,Ole Miss,99.4,234.2,227,257,New England Patriots,14.6
-242,Santana Hopper,IDL,Colorado,94.2,239.3,228,257,Cleveland Browns,10.1
-243,Rolijah Hardy,LB,Indiana,95.4,239.5,229,257,Carolina Panthers,12.2
-244,Jayce Brown,WR,LSU,59.9,245.1,230,257,Cleveland Browns,9.8
-245,Wayne Knight,RB,UCLA,95.7,240.7,231,257,Green Bay Packers,7.7
-246,Cam Cook,RB,West Virginia,95.2,241.6,232,257,Green Bay Packers,7.8
-247,Nic Anderson,WR,Kentucky,55.3,245.8,233,257,Cleveland Browns,8.1
-248,Patrick Overmyer,TE,Houston,97.3,240.4,234,257,Cleveland Browns,17.3
-249,Alex McLaughlin,S,Washington,80.2,243.8,235,257,Philadelphia Eagles,9.5
-250,Hunter Zambrano,IOL,Texas Tech,75.4,245.7,236,257,Miami Dolphins,12.7
-251,McKale Boley,IOL,Virginia,69.3,246.3,237,257,Miami Dolphins,15.9
-252,Jeremiah Hasley,TE,Duke,95.3,244.3,238,257,Seattle Seahawks,12.2
-253,CJ Campbell Jr.,RB,Duke,86.8,246.4,239,257,Miami Dolphins,11.8
-254,Kam Shanks,WR,Wake Forest,42.5,249.0,240,257,Detroit Lions,13.2
-255,DJ Hicks,IDL,Texas A&M,79.6,248.0,241,257,Detroit Lions,13.9
-256,Ian Strong,WR,California,35.7,249.7,242,257,Detroit Lions,12.9
-257,Isaac Smith,S,Mississippi State,60.6,249.7,243,257,Detroit Lions,12.2
-258,Tayon Holloway,CB,Louisville,40.4,250.5,244,257,Jacksonville Jaguars,11.1
-259,Xavier Chaplin,OT,Florida State,72.7,250.2,245,257,Detroit Lions,15.4
-260,Brady Small,IOL,Army,44.4,250.9,246,257,Chicago Bears,14.6
-261,Kanye Udoh,RB,Liberty,71.5,251.4,247,257,Detroit Lions,19.4
-262,Ja'son Prevard,CB,Kansas State,31.6,253.1,248,257,Kansas City Chiefs,17.4
-263,Eli Holstein,QB,Virginia,38.9,254.1,250,257,Detroit Lions,32.9
-264,Terry Moore,S,Ohio State,39.0,253.4,250,257,Arizona Cardinals,19.5
-265,Byrum Brown,QB,Auburn,33.6,254.9,251,257,Detroit Lions,38.4
-266,Carson Hinzman,IOL,Ohio State,22.8,254.6,252,257,Miami Dolphins,24.6
-267,Jojo Johnson,IDL,Texas Tech,36.3,254.7,253,257,Detroit Lions,25.9
-268,JK Johnson,CB,Florida Atlantic,14.1,255.6,254,257,Kansas City Chiefs,34.8
-269,Josiah Freeman,WR,Fresno State,5.3,256.1,255,257,New England Patriots,41.5
-270,Roderick Kearney,IOL,Florida,7.4,256.4,256,257,Kansas City Chiefs,58.1
-271,Hero Kanu,IDL,Texas,4.4,257.0,257,257,New England Patriots,100.0
-272,Paul Oyewale,EDGE,TCU,0.0,,,,,
-273,Kip Lewis,LB,Oklahoma,0.0,,,,,
-274,Justin Flowe,LB,UNLV,0.0,,,,,
-275,Sam Huard,QB,USC,0.0,,,,,
-276,Toby Anene,EDGE,Colorado,0.0,,,,,
-277,Josh Hoover,QB,Indiana,0.0,,,,,
-278,AJ Harris,CB,Indiana,0.0,,,,,
-279,Andrew Sprague,OT,Michigan,0.0,,,,,
-280,Ty Bryant,S,Kentucky,0.0,,,,,
-281,Luke Dehnicke,TE,Northwestern,0.0,,,,,
-282,Jimarion McCrimon,OT,NC State,0.0,,,,,
-283,Ja'bril Rawls,CB,Florida State,0.0,,,,,
-284,Kerry Brown,S,Minnesota,0.0,,,,,
-285,Jared Richardson,WR,Duke,0.0,,,,,
-286,Caleb Woodson,LB,Alabama,0.0,,,,,
-287,Darius Taylor,RB,Minnesota,0.0,,,,,
-288,Smith Snowden,CB,Michigan,0.0,,,,,
-289,Eddy Pierre-Louis,IOL,Oklahoma,0.0,,,,,
-290,Jayden Virgin-Morgan,EDGE,Boise State,0.0,,,,,
-291,Hayden Hansen,TE,Oklahoma,0.0,,,,,
-292,Jahlil Florence,CB,Missouri,0.0,,,,,
-293,Quintrevion Wisner,RB,Florida State,0.0,,,,,
-294,Ikenna Ezeogu,IDL,Penn State,0.0,,,,,
-295,Braylon Staley,WR,Tennessee,0.0,,,,,
-296,Lyndon Cooper,IOL,Vanderbilt,0.0,,,,,
-297,Charles Jagusah,IOL,Notre Dame,0.0,,,,,
-298,Dontay Joyner,CB,Maryland,0.0,,,,,
-299,Ashton Stamps,CB,Arizona State,0.0,,,,,
-300,Dave Iuli,IOL,Oregon,0.0,,,,,
-301,Jonathan Maldonado,EDGE,Ole Miss,0.0,,,,,
-302,Fluff Bothwell,RB,Mississippi State,0.0,,,,,
-303,Markis Deal,IDL,TCU,0.0,,,,,
-304,Trell Harris,WR,Oklahoma,0.0,,,,,
-305,Eryx Daugherty,IOL,Louisville,0.0,,,,,
-306,Elinneus Davis,IDL,Washington,0.0,,,,,
-307,Bryson Washington,RB,Auburn,0.0,,,,,
-308,Jahiem Johnson,CB,Arkansas,0.0,,,,,
-309,TJ Metcalf,CB,Tennessee,0.0,,,,,
-310,Alvin Ebosele,OT,Houston,0.0,,,,,
-311,Keanu Tanuvasa,IDL,BYU,0.0,,,,,
-312,Amare Campbell,LB,Tennessee,0.0,,,,,
-313,Edrees Farooq,S,Tennessee,0.0,,,,,
-314,Wilkin Formby,OT,Texas A&M,0.0,,,,,
-315,Ben Murawski,OT,Michigan State,0.0,,,,,
-316,Dorian Thomas,TE,California,0.0,,,,,
-317,Jordan Davis,IOL,UCLA,0.0,,,,,
-318,Langden Kitchen,EDGE,Missouri,0.0,,,,,
-319,Malachi Breland,IOL,Arkansas,0.0,,,,,
-320,Que'Sean Brown,WR,Duke,0.0,,,,,
-321,Zach Cochnauer,IOL,Nevada,0.0,,,,,
-322,Ethan Davis,TE,Tennessee,0.0,,,,,
-323,John Mateer,QB,Oklahoma,0.0,,,,,
-324,DeAndre Moore Jr.,WR,Colorado,0.0,,,,,
-325,Davaughn Patterson,S,Wake Forest,0.0,,,,,
-326,Jaquez White,CB,Virginia Tech,0.0,,,,,
-327,Decker DeGraaf,TE,Washington,0.0,,,,,
-328,Evan Stewart,WR,Oregon,0.0,,,,,
-329,Daniel Harris,CB,California,0.0,,,,,
-330,John Curry,LB,Texas Tech,0.0,,,,,
-331,C.J. Baxter,RB,Kentucky,0.0,,,,,
-332,Jontez Williams,CB,USC,0.0,,,,,
-333,Tyree Adams,OT,Texas A&M,0.0,,,,,
-334,Garrett Oakley,TE,Kansas State,0.0,,,,,
-335,Kenny Johnson,WR,Texas Tech,0.0,,,,,
-336,Theo Melin Ohrstrom,TE,SMU,0.0,,,,,
-337,Demond Williams,QB,Washington,0.0,,,,,
-338,Micahi Danzy,WR,Florida State,0.0,,,,,
-339,Owen Heinecke,LB,Oklahoma,0.0,,,,,
-340,Ryan Baer,OT,Pittsburgh,0.0,,,,,
-341,Isaiah Horton,WR,Texas A&M,0.0,,,,,
-342,Jeremiah Cooper,CB,Penn State,0.0,,,,,
-343,Jaden Craig,QB,TCU,0.0,,,,,
-344,DJ Barksdale,CB,UCLA,0.0,,,,,
-345,Ben Taylor-Whitfield,OT,TCU,0.0,,,,,
-346,Joe Brunner,IOL,Indiana,0.0,,,,,
-347,Ray Coney,LB,Texas A&M,0.0,,,,,
-348,Jaden Greathouse,WR,Notre Dame,0.0,,,,,
-349,Javan Robinson,CB,Wisconsin,0.0,,,,,
-350,Antonio Watts,LB,Louisville,0.0,,,,,
-351,Issa Ouattara,IDL,Vanderbilt,0.0,,,,,
-352,Dezz Ricks,CB,Texas A&M,0.0,,,,,
-353,Brody Foley,TE,Louisville,0.0,,,,,
-354,Makhi Hughes,RB,Houston,0.0,,,,,
-355,Dalton Brooks,S,Texas A&M,0.0,,,,,
-356,Elijah Pritchett,OT,Nebraska,0.0,,,,,
-357,Stephiylan Green,IDL,LSU,0.0,,,,,
-358,Judge Collier,CB,South Carolina,0.0,,,,,
-359,Braydon Brus,LB,Northwestern,0.0,,,,,
-360,Zion Tracy,CB,Penn State,0.0,,,,,
-361,Lincoln Kienholz,QB,Louisville,0.0,,,,,
-362,Ricardo Jones,S,Vanderbilt,0.0,,,,,
-363,Isaiah Glasker,LB,BYU,0.0,,,,,
+6,Charlie Becker,WR,Indiana,100.0,6.0,3,15,Los Angeles Chargers,49.1
+7,Will Echoles,IDL,Ole Miss,100.0,9.5,4,21,New York Jets,44.5
+8,Drew Mestemaker,QB,Oklahoma State,100.0,4.2,1,13,New York Jets,54.3
+9,Cam Coleman,WR,Texas,100.0,15.4,10,32,Las Vegas Raiders,20.6
+10,Ellis Robinson IV,CB,Georgia,100.0,9.9,7,21,Baltimore Ravens,54.3
+11,Jadan Baugh,RB,Florida,100.0,19.5,11,37,Houston Texans,32.7
+12,Xavier Gilliam,IDL,Tennessee,100.0,10.3,4,24,New York Jets,48.9
+13,Ashton Hampton,CB,Clemson,100.0,12.8,4,23,Washington Commanders,31.1
+14,Chris Cole,LB,Georgia,100.0,12.7,6,32,New York Jets,44.6
+15,Jamari Johnson,TE,Oregon,100.0,26.7,15,44,Denver Broncos,30.6
+16,Greg Johnson,IOL,Minnesota,100.0,21.8,8,36,Carolina Panthers,27.6
+17,Trinidad Chambliss,QB,Ole Miss,100.0,22.8,9,40,Minnesota Vikings,53.6
+18,Arch Manning,QB,Texas,100.0,13.9,6,35,Pittsburgh Steelers,53.8
+19,Kelley Jones,CB,Mississippi State,100.0,22.3,9,40,Detroit Lions,19.0
+20,Trevor Goosby,OT,Texas,100.0,19.7,8,42,Houston Texans,25.4
+21,David Stone,IDL,Oklahoma,100.0,26.4,12,41,New York Giants,27.9
+22,CJ Carr,QB,Notre Dame,100.0,14.9,5,37,Cleveland Browns,30.8
+23,Yhonzae Pierre,EDGE,Alabama,100.0,25.4,13,46,Cleveland Browns,28.8
+24,KJ Bolden,S,Georgia,100.0,28.4,16,46,Cincinnati Bengals,45.2
+25,Nick Marsh,WR,Indiana,100.0,21.6,13,43,New England Patriots,19.7
+26,A'Mauri Washington,IDL,Oregon,100.0,31.3,16,49,Tennessee Titans,25.2
+27,Jackson Harris,WR,LSU,100.0,18.7,10,43,Las Vegas Raiders,35.7
+28,Darian Mensah,QB,Miami (FL),100.0,23.0,9,44,Arizona Cardinals,29.4
+29,Tae Johnson,S,Notre Dame,100.0,36.1,22,53,Buffalo Bills,17.8
+30,Kade Pieper,IOL,Iowa,100.0,28.8,17,46,New England Patriots,20.3
+31,Kyngstonn Viliamu-Asa,LB,Notre Dame,100.0,34.8,17,50,New York Jets,13.6
+32,Lance Heard,OT,Kentucky,100.0,30.5,19,49,Tennessee Titans,28.8
+33,Carter Smith,IOL,Indiana,100.0,38.3,22,58,Philadelphia Eagles,13.1
+34,Austin Simmons,QB,Missouri,100.0,23.0,6,44,Cleveland Browns,19.0
+35,Ahmad Moten Sr.,IDL,Miami (FL),100.0,42.6,28,60,Baltimore Ravens,12.3
+36,Trevor Lauck,OT,Iowa,100.0,27.4,19,50,Philadelphia Eagles,26.9
+37,Kewan Lacy,RB,Ole Miss,100.0,46.2,30,61,Green Bay Packers,9.1
+38,Kingston Lopa,S,California,100.0,42.9,27,59,New England Patriots,11.4
+39,Cayden Green,IOL,Missouri,100.0,42.1,28,58,New York Jets,11.9
+40,Justin Scott,IDL,Miami (FL),100.0,47.4,33,67,Las Vegas Raiders,11.2
+41,Trey'Dez Green,TE,LSU,100.0,35.5,24,59,Denver Broncos,20.3
+42,Ryan Coleman-Williams,WR,Alabama,100.0,41.1,26,58,Arizona Cardinals,15.5
+43,KJ Duff,WR,Rutgers,100.0,46.0,31,62,Arizona Cardinals,14.5
+44,Zereoue Williams,OT,Utah,100.0,30.2,21,48,Philadelphia Eagles,18.1
+45,Matayo Uiagalelei,EDGE,Oregon,100.0,51.0,37,68,Arizona Cardinals,11.3
+46,Reed Harris,WR,Arizona State,100.0,37.1,24,57,Kansas City Chiefs,14.2
+47,Zabien Brown,CB,Alabama,100.0,47.8,36,63,Las Vegas Raiders,9.5
+48,Kenyatta Jackson Jr.,EDGE,Ohio State,100.0,53.0,40,74,Seattle Seahawks,10.3
+49,Devan Thompkins,IDL,Alabama,100.0,45.9,34,63,Baltimore Ravens,9.9
+50,Sammy Brown,LB,Clemson,100.0,56.7,40,79,Cincinnati Bengals,10.8
+51,Anthonie Knapp,IOL,Notre Dame,100.0,41.2,31,60,New York Jets,11.7
+52,Ryan Williams,WR,Alabama,100.0,57.5,41,78,Kansas City Chiefs,10.2
+53,Ahmad Hardy,RB,Missouri,100.0,59.6,43,81,Tennessee Titans,18.7
+54,Clev Lubin,EDGE,Louisville,100.0,52.1,39,72,Carolina Panthers,10.4
+55,Tavion Gadson,IDL,Kentucky,100.0,61.8,45,84,Tennessee Titans,7.7
+56,Quincy Rhodes Jr.,EDGE,Arkansas,100.0,60.3,45,82,Chicago Bears,10.4
+57,Wyatt Young,WR,Oklahoma State,100.0,62.5,46,88,Tennessee Titans,9.8
+58,Jaylen McClain,S,Ohio State,100.0,62.0,47,86,Denver Broncos,11.3
+59,Boubacar Traore,EDGE,Notre Dame,100.0,40.1,32,57,Arizona Cardinals,12.2
+60,Deuce Alexander,WR,Ole Miss,100.0,65.6,49,91,Kansas City Chiefs,8.7
+61,AJ Holmes Jr.,IDL,Texas Tech,100.0,44.2,35,65,Baltimore Ravens,11.0
+62,Melvin Siani,OT,Texas,100.0,65.0,50,89,Tennessee Titans,11.5
+63,Koi Perich,S,Oregon,100.0,66.7,53,88,Minnesota Vikings,10.3
+64,Jelani McDonald,S,Texas,100.0,61.5,49,83,Denver Broncos,10.9
+65,Ryan Wingo,WR,Texas,100.0,71.5,55,99,Indianapolis Colts,8.2
+66,Will Heldt,EDGE,Clemson,100.0,55.2,43,79,Cleveland Browns,9.1
+67,Princewill Umanmielen,EDGE,LSU,100.0,70.6,56,96,Los Angeles Chargers,8.2
+68,Audavion Collins,CB,Penn State,100.0,61.4,51,87,Tennessee Titans,10.7
+69,Damon Wilson II,EDGE,Miami (FL),100.0,71.7,57,94,Los Angeles Chargers,7.9
+70,Luke Reynolds,TE,Virginia Tech,100.0,64.4,52,88,Tennessee Titans,12.3
+71,Brice Pollock,CB,Texas Tech,100.0,71.8,58,97,Tennessee Titans,13.6
+72,Samson Okunlola,IOL,Miami (FL),100.0,64.9,54,87,Atlanta Falcons,13.1
+73,Tony Rojas,LB,Penn State,100.0,76.7,59,102,Houston Texans,8.3
+74,John Henry Daley,EDGE,Michigan,100.0,76.8,60,107,Indianapolis Colts,7.0
+75,Vicari Swain,CB,South Carolina,100.0,75.8,61,108,Tennessee Titans,8.8
+76,Bryant Wesco Jr.,WR,Clemson,100.0,80.8,62,110,Indianapolis Colts,8.5
+77,Bray Hubbard,S,Alabama,100.0,80.0,64,106,Pittsburgh Steelers,7.8
+78,OJ Frederique Jr.,CB,Miami (FL),100.0,79.4,66,104,Pittsburgh Steelers,8.9
+79,Jide Abasiri,IDL,USC,100.0,82.2,67,111,Pittsburgh Steelers,8.6
+80,Bear Alexander,IDL,Oregon,100.0,83.4,68,112,Kansas City Chiefs,9.0
+81,DJ McKinney,CB,Notre Dame,100.0,82.6,70,109,Las Vegas Raiders,8.7
+82,Mario Craver,WR,Texas A&M,100.0,88.5,71,120,Indianapolis Colts,7.3
+83,Jackson Bennee,S,Utah,100.0,87.1,72,117,Pittsburgh Steelers,9.9
+84,Jamari Sharpe,CB,Indiana,100.0,86.0,74,112,Pittsburgh Steelers,8.5
+85,Jordan Ross,EDGE,LSU,100.0,76.4,63,99,Indianapolis Colts,6.9
+86,Zach Lutmer,S,Iowa,100.0,89.9,75,123,Pittsburgh Steelers,9.4
+87,Omarion Miller,WR,Arizona State,100.0,93.2,76,133,Cincinnati Bengals,8.3
+88,Ty Benefield,S,LSU,100.0,76.7,65,102,Pittsburgh Steelers,9.6
+89,Jayden Maiava,QB,USC,100.0,95.1,69,143,Seattle Seahawks,29.0
+90,LJ Martin,RB,BYU,100.0,92.9,79,117,Cincinnati Bengals,9.8
+91,Iapani Laloulu,IOL,Oregon,100.0,92.1,80,122,Green Bay Packers,10.1
+92,Jacarrius Peak,OT,South Carolina,100.0,93.4,81,119,Kansas City Chiefs,10.1
+93,Rasheem Biles,LB,Texas,100.0,94.9,82,122,Kansas City Chiefs,11.5
+94,Junior Sherrill,WR,Vanderbilt,100.0,101.1,83,135,Philadelphia Eagles,8.8
+95,Nate Frazier,RB,Georgia,100.0,97.5,84,123,Cincinnati Bengals,9.7
+96,Anthony Smith,EDGE,Minnesota,100.0,101.0,85,136,Las Vegas Raiders,9.9
+97,Jalen Mayo,CB,Houston,100.0,97.5,86,124,Cincinnati Bengals,11.6
+98,Teitum Tuioti,EDGE,Oregon,100.0,103.0,87,136,Las Vegas Raiders,9.6
+99,Ben Roberts,LB,Texas Tech,100.0,100.7,88,131,Cincinnati Bengals,10.7
+100,Amare Thomas,WR,Houston,100.0,92.4,77,133,Green Bay Packers,8.2
+101,Evan Tengesdahl,IOL,Cincinnati,100.0,101.7,89,134,Los Angeles Chargers,9.9
+102,PJ Williams,OT,SMU,100.0,103.5,90,131,Green Bay Packers,11.4
+103,Emmanuel Oyebadejo,IDL,Florida,100.0,105.5,91,136,Los Angeles Chargers,14.5
+104,Isaac Brown,RB,Louisville,100.0,105.4,92,134,Los Angeles Chargers,12.0
+105,Mark Fletcher Jr.,RB,Miami (FL),100.0,106.2,93,138,Los Angeles Chargers,10.7
+106,Taylor Wein,EDGE,Oklahoma,100.0,110.9,94,145,Green Bay Packers,7.8
+107,Mateen Ibirogba,IDL,Texas Tech,100.0,109.3,95,138,Los Angeles Chargers,12.8
+108,T.J. Moore,WR,Clemson,100.0,114.7,96,156,Green Bay Packers,10.0
+109,Niki Prongos,OT,Stanford,100.0,109.2,97,139,Arizona Cardinals,15.8
+110,Jyaire Hill,CB,Michigan,100.0,109.3,98,140,Los Angeles Chargers,13.4
+111,Luke Montgomery,IOL,Ohio State,100.0,110.8,99,150,Los Angeles Chargers,11.3
+112,Austin Siereveld,IOL,Ohio State,100.0,111.7,100,144,Arizona Cardinals,9.5
+113,Wayshawn Parker,RB,Utah,100.0,113.3,101,149,Arizona Cardinals,10.3
+114,Marquise Lightfoot,EDGE,Miami (FL),100.0,118.8,102,153,Green Bay Packers,8.7
+115,Sammy Omosigho,LB,UCLA,100.0,85.9,78,109,Kansas City Chiefs,16.6
+116,Sahir West,EDGE,UCLA,100.0,119.9,103,156,Green Bay Packers,7.1
+117,Kayin Lee,CB,Tennessee,100.0,116.6,104,147,Green Bay Packers,10.2
+118,Terrance Carter Jr.,TE,Texas Tech,100.0,116.0,105,149,Cleveland Browns,11.2
+119,Jordan Faison,WR,Notre Dame,100.0,125.0,106,164,Cleveland Browns,11.0
+120,Brandon Baker,IOL,Texas,100.0,118.5,107,153,Cleveland Browns,12.8
+121,Whit Weeks,LB,LSU,100.0,120.6,108,156,Cleveland Browns,12.0
+122,Anto Saka,EDGE,Texas A&M,100.0,125.1,109,160,Indianapolis Colts,9.3
+123,Christian Alliegro,LB,Ohio State,100.0,122.2,110,155,Cleveland Browns,15.0
+124,Amare Ferrell,S,Indiana,100.0,123.2,111,152,Cleveland Browns,15.6
+125,Drake Lindsey,QB,Minnesota,100.0,147.6,112,195,Indianapolis Colts,20.7
+126,Duce Robinson,WR,Florida State,100.0,131.0,113,170,Cleveland Browns,13.5
+127,Cooper Barkate,WR,Miami (FL),100.0,131.5,114,169,Cleveland Browns,12.5
+128,Peyton Bowen,S,Oklahoma,100.0,127.4,115,165,Cleveland Browns,17.1
+129,Andrew Rappleyea,TE,Penn State,100.0,126.1,116,158,Cleveland Browns,16.9
+130,Xavier Atkins,LB,Auburn,100.0,129.0,117,162,Cleveland Browns,15.3
+131,Brendan Sorsby,QB,Texas Tech,100.0,153.3,118,199,Indianapolis Colts,17.8
+132,Justice Haynes,RB,Georgia Tech,100.0,131.4,119,162,Cleveland Browns,15.2
+133,Nyck Harbor,WR,South Carolina,100.0,137.6,120,179,Buffalo Bills,12.1
+134,Hollywood Smothers,RB,Texas,100.0,132.7,121,172,Cleveland Browns,16.0
+135,DeSean Bishop,RB,Tennessee,100.0,133.5,122,176,Cleveland Browns,14.3
+136,Chris Peal,CB,Syracuse,100.0,133.0,123,169,Cleveland Browns,15.0
+137,Peter Clarke,TE,Temple,100.0,133.3,124,166,Los Angeles Chargers,11.1
+138,Sam Leavitt,QB,LSU,100.0,159.5,126,198,Tampa Bay Buccaneers,13.0
+139,Raleek Brown,RB,Texas,100.0,137.3,126,169,Buffalo Bills,11.1
+140,Adam Trick,EDGE,Texas Tech,100.0,142.5,127,187,Buffalo Bills,14.4
+141,Isaiah Sategna III,WR,Oklahoma,100.0,145.9,128,187,Buffalo Bills,12.0
+142,Elijah Paige,OT,USC,100.0,77.3,73,96,Indianapolis Colts,16.9
+143,Adon Shuler,S,Notre Dame,100.0,140.1,129,176,Los Angeles Chargers,11.8
+144,Raylen Wilson,LB,Georgia,100.0,140.0,130,170,Buffalo Bills,14.2
+145,Luke Talich,S,Notre Dame,100.0,142.3,131,175,Los Angeles Chargers,14.0
+146,Wendell Gregory,EDGE,Kansas State,100.0,147.8,132,193,Buffalo Bills,13.6
+147,Maraad Watson,IDL,Texas,100.0,144.4,133,180,Buffalo Bills,14.9
+148,DJ Vonnahme,TE,Iowa,100.0,144.0,134,174,Buffalo Bills,12.2
+149,Antwan Raymond,RB,Rutgers,100.0,146.9,135,186,Philadelphia Eagles,11.2
+150,Aidan Banfield,IOL,North Carolina,100.0,146.5,136,185,Buffalo Bills,11.8
+151,Earnest Greene III,OT,Georgia,100.0,146.7,137,178,Buffalo Bills,10.8
+152,Christian Gray,CB,Notre Dame,100.0,151.0,138,199,Miami Dolphins,10.2
+153,CJ Bailey,QB,NC State,100.0,175.0,140,216,New Orleans Saints,11.8
+154,Jermaine Mathews Jr.,CB,Ohio State,100.0,153.8,140,210,Miami Dolphins,10.5
+155,Lawson Luckie,TE,Georgia,100.0,149.8,141,177,Philadelphia Eagles,21.6
+156,Austin Romaine,LB,Texas Tech,100.0,152.2,142,189,Philadelphia Eagles,16.5
+157,Zeke Berry,CB,Michigan,100.0,157.5,143,201,Minnesota Vikings,10.9
+158,Mario Landino,IDL,Indiana,100.0,154.8,144,196,Philadelphia Eagles,19.3
+159,Corey Myrick,S,Clemson,100.0,155.0,145,192,Philadelphia Eagles,22.6
+160,Jayden Bellamy,CB,UCF,100.0,161.9,146,213,Indianapolis Colts,10.8
+161,Jamal Roberts,RB,Missouri,100.0,156.9,147,186,Philadelphia Eagles,17.3
+162,Elijah Green,CB,Tulsa,100.0,163.7,148,216,Minnesota Vikings,11.1
+163,Francis Brewu,IDL,Notre Dame,100.0,159.8,149,200,Cleveland Browns,16.2
+164,J'Mond Tapp,EDGE,Memphis,100.0,166.6,150,207,Minnesota Vikings,15.7
+165,Andrew Marshall,CB,Nebraska,100.0,167.0,151,218,Minnesota Vikings,10.5
+166,Dom Nichols,EDGE,Michigan,100.0,168.7,152,209,Minnesota Vikings,17.0
+167,Drew Azzopardi,OT,Washington,100.0,162.0,153,197,Green Bay Packers,11.8
+168,Justin Evans,IOL,Nebraska,100.0,164.5,154,201,Minnesota Vikings,12.6
+169,Nico Iamaleava,QB,UCLA,100.0,187.1,155,226,New England Patriots,14.8
+170,Elliot Washington II,CB,Clemson,100.0,170.7,156,226,Minnesota Vikings,12.1
+171,Desmeal Leigh,OT,Youngstown State,100.0,166.3,157,197,Green Bay Packers,16.7
+172,Cade Uluave,LB,BYU,100.0,168.7,158,202,Minnesota Vikings,15.8
+173,Drayk Bowen,LB,Notre Dame,100.0,169.0,159,212,Indianapolis Colts,11.6
+174,Xavier Scott,CB,Illinois,100.0,174.5,160,233,Seattle Seahawks,10.6
+175,Alani Noa,IOL,USC,100.0,170.7,161,204,Indianapolis Colts,12.7
+176,Coleton Price,IOL,Kentucky,100.0,171.8,162,211,Indianapolis Colts,12.5
+177,Braelin Moore,IOL,LSU,100.0,173.0,163,209,Indianapolis Colts,15.8
+178,AJ Green,EDGE,Louisville,100.0,180.4,164,245,New England Patriots,11.3
+179,Conner Weigman,QB,Houston,100.0,193.2,165,233,New England Patriots,17.7
+180,Eric Singleton Jr.,WR,Florida,100.0,182.2,166,245,Minnesota Vikings,11.5
+181,Anthony Boswell,IOL,Houston,100.0,177.5,167,223,Baltimore Ravens,9.9
+182,Evan Johnson,CB,BYU,100.0,183.6,168,250,New England Patriots,12.4
+183,Tyrique Tucker,IDL,Indiana,100.0,178.5,169,225,Green Bay Packers,18.0
+184,Chris Marshall,WR,Arkansas,100.0,188.8,170,257,Green Bay Packers,12.2
+185,Tobi Osunsanmi,EDGE,Indiana,100.0,189.5,171,251,Baltimore Ravens,10.3
+186,Melkart Abou-Jaoude,EDGE,North Carolina,100.0,190.3,172,243,Baltimore Ravens,10.6
+187,Ezra Christensen,IDL,Colorado,100.0,183.5,173,231,Green Bay Packers,15.5
+188,Keon Sabb,S,Alabama,100.0,183.1,174,235,Seattle Seahawks,17.7
+189,Joe Cotton,OT,Cincinnati,100.0,183.3,175,221,Seattle Seahawks,18.6
+190,Cole Sullivan,LB,Oklahoma,100.0,185.7,176,229,Seattle Seahawks,19.4
+191,Arion Carter,LB,Tennessee,100.0,187.1,177,235,Baltimore Ravens,15.6
+192,Bryce Thornton,S,Florida,100.0,187.7,178,234,Seattle Seahawks,13.5
+193,Griffin Wilde,WR,Northwestern,100.0,200.2,179,254,Pittsburgh Steelers,8.6
+194,Horace Lockett,IDL,UCF,100.0,193.5,180,247,New England Patriots,13.4
+195,Mike Matthews,WR,Tennessee,99.8,202.9,181,255,Minnesota Vikings,9.1
+196,Anthony Donkoh,IOL,Penn State,100.0,193.5,182,249,Pittsburgh Steelers,9.9
+197,Frederick Williams,OT,California,100.0,191.3,183,236,New England Patriots,19.7
+198,Eli Bowen,CB,Oklahoma,99.9,203.2,184,257,New England Patriots,11.6
+199,Ore Adeyi,CB,Northwestern,99.9,204.8,185,257,Atlanta Falcons,8.3
+200,Will Henderson III,RB,UTSA,100.0,195.5,187,237,New England Patriots,15.4
+201,Earl Little Jr.,CB,Ohio State,99.9,207.2,188,254,Houston Texans,8.9
+202,Khalil Barnes,S,Clemson,100.0,201.1,189,243,New England Patriots,10.6
+203,Kemari Copeland,IDL,Virginia Tech,100.0,202.9,190,250,New England Patriots,13.8
+204,Leon Bell,OT,Colorado,100.0,199.7,191,244,New England Patriots,19.8
+205,Faletau Satuala,S,BYU,100.0,204.7,192,245,Green Bay Packers,12.9
+206,Tre Richardson,WR,Louisville,98.2,215.3,193,256,Detroit Lions,7.5
+207,Myles Graham,LB,Florida,100.0,204.5,194,249,New York Giants,11.8
+208,Braydon Nelson,IOL,Oklahoma State,99.9,207.8,195,250,New York Giants,15.9
+209,Marcus Neal,S,Penn State,100.0,208.5,196,255,Green Bay Packers,12.6
+210,Devin McCuin,WR,Ohio State,98.2,218.7,197,257,Atlanta Falcons,9.9
+211,Tyler Thompson,EDGE,Louisville,98.8,216.7,198,257,New York Giants,9.9
+212,Carlos Hernandez,WR,Wake Forest,97.0,220.6,199,257,Atlanta Falcons,9.6
+213,Owen Chambliss,LB,Nebraska,100.0,210.8,200,247,Detroit Lions,10.4
+214,Robert Fitzgerald,S,Northwestern,99.9,214.8,201,256,Detroit Lions,9.7
+215,Williams Nwaneri,EDGE,Nebraska,97.8,221.7,202,257,Pittsburgh Steelers,10.4
+216,Miles Capers,EDGE,Vanderbilt,97.3,222.9,203,257,Detroit Lions,10.0
+217,Stanton Ramil,OT,Auburn,100.0,213.8,204,257,New York Jets,14.1
+218,Brett Norfleet,TE,Missouri,100.0,211.8,205,246,New England Patriots,24.6
+219,Keyjuan Brown,RB,Louisville,100.0,215.1,206,256,New England Patriots,14.6
+220,Drew Bobo,IOL,Georgia,98.9,221.9,207,256,Detroit Lions,13.0
+221,Cael Winter,IOL,Iowa,99.2,223.2,208,256,Kansas City Chiefs,10.4
+222,Joshua Sales Jr.,OT,Austin Peay,99.8,220.4,209,257,Detroit Lions,12.1
+223,Blake Frazier,OT,Michigan,99.7,221.9,210,257,Detroit Lions,12.0
+224,Tellek Lockette,IOL,Maryland,98.9,225.8,211,257,Kansas City Chiefs,12.1
+225,Sheridan Wilson,IOL,Texas Tech,98.6,226.7,212,257,Pittsburgh Steelers,8.9
+226,Chris Corbo,TE,Georgia Tech,100.0,219.2,213,247,Seattle Seahawks,18.4
+227,Waymond Jordan,RB,USC,99.9,222.9,214,253,Atlanta Falcons,15.0
+228,Nathan Hayes,QB,North Dakota State,96.6,227.2,215,257,Atlanta Falcons,25.5
+229,Abu Kamara,S,Yale,97.5,228.9,216,257,Atlanta Falcons,10.5
+230,Ricky Fletcher,CB,California,92.5,233.0,217,257,Atlanta Falcons,22.6
+231,Shadre Hurst,IOL,Houston,96.5,232.1,218,257,Baltimore Ravens,8.9
+232,Jordan Hall,IDL,Georgia,100.0,196.4,186,230,Houston Texans,12.7
+233,DJ Lagway,QB,Baylor,96.0,232.1,219,257,Atlanta Falcons,19.0
+234,Moshood Giwa,OT,Rutgers,98.5,231.2,220,257,Indianapolis Colts,11.2
+235,James Smith,IDL,Ohio State,99.4,231.6,221,257,Atlanta Falcons,17.5
+236,Dashawn Spears,CB,LSU,86.8,238.4,222,257,Kansas City Chiefs,7.8
+237,Alex Honig,TE,Northwestern,99.8,230.2,223,256,Tennessee Titans,12.7
+238,Tao Johnson,S,UCLA,93.2,236.5,224,257,Arizona Cardinals,9.1
+239,Luke Hasz,TE,Ole Miss,99.9,232.4,225,257,New England Patriots,13.4
+240,Santana Hopper,IDL,Colorado,97.9,236.5,226,257,Cleveland Browns,11.8
+241,Rolijah Hardy,LB,Indiana,97.7,237.4,227,257,Carolina Panthers,9.7
+242,Jayce Brown,WR,LSU,62.4,244.6,228,257,Detroit Lions,8.8
+243,Wayne Knight,RB,UCLA,95.9,239.1,229,257,Carolina Panthers,12.8
+244,Cam Cook,RB,West Virginia,95.5,239.7,230,257,Kansas City Chiefs,8.2
+245,Nic Anderson,WR,Kentucky,57.6,245.5,231,257,Detroit Lions,10.2
+246,Patrick Overmyer,TE,Houston,98.5,238.5,232,257,Cleveland Browns,14.3
+247,Alex McLaughlin,S,Washington,86.2,242.4,233,257,Cleveland Browns,12.5
+248,Hunter Zambrano,IOL,Texas Tech,75.2,244.1,234,257,Miami Dolphins,11.8
+249,McKale Boley,IOL,Virginia,76.3,244.5,235,257,Miami Dolphins,11.4
+250,Jeremiah Hasley,TE,Duke,96.9,242.4,236,257,Green Bay Packers,13.3
+251,CJ Campbell Jr.,RB,Duke,89.2,245.2,237,257,Miami Dolphins,11.2
+252,Kam Shanks,WR,Wake Forest,42.0,247.8,238,257,Detroit Lions,10.5
+253,DJ Hicks,IDL,Texas A&M,88.0,246.3,239,257,Detroit Lions,13.9
+254,Ian Strong,WR,California,40.2,248.9,240,257,Detroit Lions,16.7
+255,Isaac Smith,S,Mississippi State,67.0,248.0,241,257,Miami Dolphins,15.4
+256,Tayon Holloway,CB,Louisville,48.7,250.4,242,257,Detroit Lions,10.9
+257,Xavier Chaplin,OT,Florida State,82.6,248.5,243,257,Pittsburgh Steelers,12.7
+258,Brady Small,IOL,Army,50.0,250.6,244,257,Chicago Bears,11.2
+259,Kanye Udoh,RB,Liberty,75.2,250.6,245,257,Detroit Lions,16.4
+260,Ja'son Prevard,CB,Kansas State,37.0,252.0,246,257,Arizona Cardinals,11.9
+261,Eli Holstein,QB,Virginia,52.9,252.0,247,257,Detroit Lions,41.8
+262,Terry Moore,S,Ohio State,46.8,252.5,248,257,Arizona Cardinals,17.3
+263,Byrum Brown,QB,Auburn,42.1,253.8,250,257,Detroit Lions,31.4
+264,Carson Hinzman,IOL,Ohio State,31.0,253.2,250,257,Chicago Bears,18.7
+265,Jojo Johnson,IDL,Texas Tech,49.2,253.9,251,257,Detroit Lions,24.2
+266,JK Johnson,CB,Florida Atlantic,21.7,254.6,252,257,Kansas City Chiefs,25.3
+267,Josiah Freeman,WR,Fresno State,8.2,255.4,253,257,New England Patriots,28.0
+268,Roderick Kearney,IOL,Florida,16.4,255.5,254,257,Miami Dolphins,43.3
+269,Hero Kanu,IDL,Texas,21.0,255.7,255,257,Miami Dolphins,44.8
+270,Paul Oyewale,EDGE,TCU,6.1,256.6,256,257,New England Patriots,59.0
+271,Kip Lewis,LB,Oklahoma,6.3,257.0,257,257,New England Patriots,100.0
+272,Justin Flowe,LB,UNLV,0.0,,,,,
+273,Sam Huard,QB,USC,0.0,,,,,
+274,Toby Anene,EDGE,Colorado,0.0,,,,,
+275,Josh Hoover,QB,Indiana,0.0,,,,,
+276,AJ Harris,CB,Indiana,0.0,,,,,
+277,Andrew Sprague,OT,Michigan,0.0,,,,,
+278,Ty Bryant,S,Kentucky,0.0,,,,,
+279,Luke Dehnicke,TE,Northwestern,0.0,,,,,
+280,Jimarion McCrimon,OT,NC State,0.0,,,,,
+281,Ja'bril Rawls,CB,Florida State,0.0,,,,,
+282,Kerry Brown,S,Minnesota,0.0,,,,,
+283,Jared Richardson,WR,Duke,0.0,,,,,
+284,Caleb Woodson,LB,Alabama,0.0,,,,,
+285,Darius Taylor,RB,Minnesota,0.0,,,,,
+286,Smith Snowden,CB,Michigan,0.0,,,,,
+287,Eddy Pierre-Louis,IOL,Oklahoma,0.0,,,,,
+288,Jayden Virgin-Morgan,EDGE,Boise State,0.0,,,,,
+289,Hayden Hansen,TE,Oklahoma,0.0,,,,,
+290,Jahlil Florence,CB,Missouri,0.0,,,,,
+291,Quintrevion Wisner,RB,Florida State,0.0,,,,,
+292,Ikenna Ezeogu,IDL,Penn State,0.0,,,,,
+293,Braylon Staley,WR,Tennessee,0.0,,,,,
+294,Lyndon Cooper,IOL,Vanderbilt,0.0,,,,,
+295,Charles Jagusah,IOL,Notre Dame,0.0,,,,,
+296,Dontay Joyner,CB,Maryland,0.0,,,,,
+297,Ashton Stamps,CB,Arizona State,0.0,,,,,
+298,Dave Iuli,IOL,Oregon,0.0,,,,,
+299,Jonathan Maldonado,EDGE,Ole Miss,0.0,,,,,
+300,Fluff Bothwell,RB,Mississippi State,0.0,,,,,
+301,Markis Deal,IDL,TCU,0.0,,,,,
+302,Trell Harris,WR,Oklahoma,0.0,,,,,
+303,Eryx Daugherty,IOL,Louisville,0.0,,,,,
+304,Elinneus Davis,IDL,Washington,0.0,,,,,
+305,Bryson Washington,RB,Auburn,0.0,,,,,
+306,Jahiem Johnson,CB,Arkansas,0.0,,,,,
+307,TJ Metcalf,CB,Tennessee,0.0,,,,,
+308,Alvin Ebosele,OT,Houston,0.0,,,,,
+309,Keanu Tanuvasa,IDL,BYU,0.0,,,,,
+310,Amare Campbell,LB,Tennessee,0.0,,,,,
+311,Edrees Farooq,S,Tennessee,0.0,,,,,
+312,Wilkin Formby,OT,Texas A&M,0.0,,,,,
+313,Ben Murawski,OT,Michigan State,0.0,,,,,
+314,Dorian Thomas,TE,California,0.0,,,,,
+315,Jordan Davis,IOL,UCLA,0.0,,,,,
+316,Langden Kitchen,EDGE,Missouri,0.0,,,,,
+317,Malachi Breland,IOL,Arkansas,0.0,,,,,
+318,Que'Sean Brown,WR,Duke,0.0,,,,,
+319,Zach Cochnauer,IOL,Nevada,0.0,,,,,
+320,Ethan Davis,TE,Tennessee,0.0,,,,,
+321,John Mateer,QB,Oklahoma,0.0,,,,,
+322,DeAndre Moore Jr.,WR,Colorado,0.0,,,,,
+323,Davaughn Patterson,S,Wake Forest,0.0,,,,,
+324,Jaquez White,CB,Virginia Tech,0.0,,,,,
+325,Decker DeGraaf,TE,Washington,0.0,,,,,
+326,Evan Stewart,WR,Oregon,0.0,,,,,
+327,Daniel Harris,CB,California,0.0,,,,,
+328,John Curry,LB,Texas Tech,0.0,,,,,
+329,C.J. Baxter,RB,Kentucky,0.0,,,,,
+330,Jontez Williams,CB,USC,0.0,,,,,
+331,Tyree Adams,OT,Texas A&M,0.0,,,,,
+332,Garrett Oakley,TE,Kansas State,0.0,,,,,
+333,Kenny Johnson,WR,Texas Tech,0.0,,,,,
+334,Theo Melin Ohrstrom,TE,SMU,0.0,,,,,
+335,Demond Williams,QB,Washington,0.0,,,,,
+336,Micahi Danzy,WR,Florida State,0.0,,,,,
+337,Owen Heinecke,LB,Oklahoma,0.0,,,,,
+338,Ryan Baer,OT,Pittsburgh,0.0,,,,,
+339,Isaiah Horton,WR,Texas A&M,0.0,,,,,
+340,Jeremiah Cooper,CB,Penn State,0.0,,,,,
+341,Jaden Craig,QB,TCU,0.0,,,,,
+342,DJ Barksdale,CB,UCLA,0.0,,,,,
+343,Ben Taylor-Whitfield,OT,TCU,0.0,,,,,
+344,Joe Brunner,IOL,Indiana,0.0,,,,,
+345,Ray Coney,LB,Texas A&M,0.0,,,,,
+346,Jaden Greathouse,WR,Notre Dame,0.0,,,,,
+347,Javan Robinson,CB,Wisconsin,0.0,,,,,
+348,Antonio Watts,LB,Louisville,0.0,,,,,
+349,Issa Ouattara,IDL,Vanderbilt,0.0,,,,,
+350,Dezz Ricks,CB,Texas A&M,0.0,,,,,
+351,Brody Foley,TE,Louisville,0.0,,,,,
+352,Makhi Hughes,RB,Houston,0.0,,,,,
+353,Dalton Brooks,S,Texas A&M,0.0,,,,,
+354,Elijah Pritchett,OT,Nebraska,0.0,,,,,
+355,Stephiylan Green,IDL,LSU,0.0,,,,,
+356,Judge Collier,CB,South Carolina,0.0,,,,,
+357,Braydon Brus,LB,Northwestern,0.0,,,,,
+358,Zion Tracy,CB,Penn State,0.0,,,,,
+359,Lincoln Kienholz,QB,Louisville,0.0,,,,,
+360,Ricardo Jones,S,Vanderbilt,0.0,,,,,
+361,Isaiah Glasker,LB,BYU,0.0,,,,,
