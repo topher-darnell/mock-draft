@@ -1,6 +1,6 @@
 {
  "story_next": 3,
- "team_next": 1,
+ "team_next": 2,
  "guess_used": [
   "Josh Allen",
   "Tom Brady",
@@ -48,6 +48,11 @@
    "date": "2026-12-20",
    "kind": "guess",
    "key": "Larry Fitzgerald"
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "team",
+   "key": "Tennessee Titans"
   }
  ]
 }
