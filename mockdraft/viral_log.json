@@ -4,7 +4,8 @@
  "guess_used": [
   "Josh Allen",
   "Tom Brady",
-  "Ja'Marr Chase"
+  "Ja'Marr Chase",
+  "Larry Fitzgerald"
  ],
  "take_next": 1,
  "posted": [
@@ -42,6 +43,11 @@
    "date": "2026-12-19",
    "kind": "take",
    "key": "sleepers"
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "guess",
+   "key": "Larry Fitzgerald"
   }
  ]
 }
