@@ -1,3 +1,7 @@
 team,opp,week,sacks,int,fum_rec,safety,td,blocks,pts_allowed
+BUF,CHI,15,5.0,0,0,0,0,0,28
+CHI,BUF,15,3.0,1,0,0,0,0,34
 LAC,SF,15,2.0,1,1,0,1,1,31
+PHI,SEA,15,2.0,0,0,0,0,0,25
+SEA,PHI,15,4.0,1,0,0,0,0,17
 SF,LAC,15,4.0,0,2,0,0,0,21
