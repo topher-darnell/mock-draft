@@ -224,6 +224,12 @@ def build():
                     lead["def"].append({"n": r["athlete_name"], "line": ", ".join(bits), "p": tag(r["athlete_name"])})
                 t["leaders"] = lead
                 t["prospects"] = sorted({(v["rank"], r["athlete_name"], v["pos"], v["slug"]) for r in mine for v in [tag(r["athlete_name"])] if v})
+        if g["status"] == "Live" and not live:
+            # the GitHub files only catch a game partway through: show it as in progress, not a stale score
+            g["detail"] = "In progress"
+            for t in g["teams"]:
+                for k in ("score", "stats", "leaders", "prospects"):
+                    t.pop(k, None)
         out.append(g)
     champ = winner.get("ncg")
     data = {"games": out, "champion": SEEDS[champ][1] if champ else None, "updated": max((r["game_date"] for r in post), default="")}
@@ -252,6 +258,8 @@ def card(g):
     inner = (f'<div class="cf-meta"><span>{sub}</span><span>{top}</span></div>' + "".join(team_row(t) for t in g["teams"])
              + (f'<div class="cf-tv">{esc(g["tv"])}</div>' if st == "Scheduled" and g["tv"] else ""))
     if st != "Scheduled":
+        if "stats" not in g["teams"][0]:
+            return f'<div class="cf-g">{inner}</div>'
         return f'<a class="cf-g" href="#g-{g["id"]}" onclick="var d=document.getElementById(\'g-{g["id"]}\');if(d)d.open=true">{inner}<span class="cf-more">Box score ›</span></a>'
     return f'<div class="cf-g">{inner}</div>'
 
