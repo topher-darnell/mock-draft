@@ -5626,3 +5626,53 @@ body.st-open .st-music { display: none; }
   .mt-wrap { margin: 0 -4px; }
 }
 @media (max-width: 599px) { .mt td.mt-pl > a, .mt td.mt-pl > small { max-width: 108px; } }
+/* College Football Playoff bracket (cfp.html) */
+.cf-byes { color: #9AA6B6; font-size: 14px; margin: 0 0 14px; }
+.cf-bracket { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.cf-col h2 { margin: 0 0 10px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #F2A93B; }
+.cf-col { scroll-snap-align: start; }
+.cf-stack { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; height: calc(100% - 28px); }
+.cf-g { display: block; padding: 10px 12px; border-radius: 14px; background: #121A23; border: 1px solid #202A36; color: var(--text); text-decoration: none; }
+a.cf-g:hover { border-color: #F2A93B; }
+.cf-meta { display: flex; justify-content: space-between; gap: 8px; color: #8C98A8; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.cf-live { color: #FF5A5A; }
+.cf-t { display: flex; align-items: center; gap: 8px; padding: 4px 0; color: #AEB8C5; }
+.cf-t b { margin-left: auto; font-size: 17px; font-weight: 900; color: #AEB8C5; min-width: 24px; text-align: right; }
+.cf-t.cf-won, .cf-t.cf-won b { color: var(--text); }
+.cf-t.cf-won .cf-nm { font-weight: 900; }
+.cf-nm { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-nm i { font-style: normal; color: #8C98A8; font-size: 12px; margin-right: 2px; }
+.cf-dot { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.6); background: #1F2A37; }
+.cf-tbd .cf-nm { color: #6F7B8A; font-weight: 600; font-size: 13px; }
+.cf-tv { color: #6F7B8A; font-size: 11px; margin-top: 4px; }
+.cf-more { display: block; margin-top: 6px; color: #F2A93B; font-size: 12px; font-weight: 800; }
+.cf-champ { text-align: center; padding: 14px; border-radius: 14px; background: rgba(242,169,59,.12); border: 1px solid rgba(242,169,59,.5); color: #F2A93B; font-weight: 900; font-size: 18px; }
+.cf-box { margin: 0 0 18px; padding: 16px; border-radius: 16px; background: #121A23; border: 1px solid #202A36; scroll-margin-top: 90px; }
+.cf-eye { margin: 0; color: #F2A93B; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.cf-box h3 { margin: 4px 0 12px; font-size: 22px; }
+.cf-ts { width: 100%; max-width: 560px; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+.cf-ts th, .cf-ts td { padding: 7px 8px; border-bottom: 1px solid #1C2530; text-align: center; }
+.cf-ts tbody th { color: #8C98A8; font-weight: 600; font-size: 13px; }
+.cf-ts thead th { color: #F2A93B; font-size: 12px; letter-spacing: .06em; }
+.cf-ts td { font-weight: 800; width: 30%; }
+.cf-leads { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cf-lead h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
+.cf-lead h5 { margin: 10px 0 4px; color: #8C98A8; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.cf-lead ul { list-style: none; margin: 0; padding: 0; }
+.cf-lead li { display: flex; flex-direction: column; padding: 5px 0; border-bottom: 1px solid #1A222C; font-size: 14px; }
+.cf-lead li span { font-weight: 800; }
+.cf-lead li a { color: var(--text); text-decoration: none; border-bottom: 1px dashed #F2A93B; }
+.cf-lead li small { color: #9AA6B6; font-size: 12.5px; }
+.cf-pr { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 6px; background: rgba(242,169,59,.15); color: #F2A93B; font-size: 11px; font-weight: 900; }
+.cf-pros { margin: 14px 0 0; color: #C3CBD6; font-size: 14px; line-height: 1.5; }
+.cf-pros a { color: #F2A93B; }
+@media (max-width: 699px) {
+  .cf-bracket { grid-template-columns: repeat(4, 78vw); margin: 0 -16px; padding: 0 16px 8px; }
+  .cf-leads { grid-template-columns: 1fr; }
+  .cf-box h3 { font-size: 19px; }
+}
+.cf-box summary { list-style: none; cursor: pointer; position: relative; padding-right: 30px; }
+.cf-box summary::-webkit-details-marker { display: none; }
+.cf-box summary::after { content: "+"; position: absolute; right: 4px; top: 8px; color: #F2A93B; font-size: 24px; font-weight: 900; }
+.cf-box[open] summary::after { content: "–"; }
+.cf-box:not([open]) h3 { margin-bottom: 0; }

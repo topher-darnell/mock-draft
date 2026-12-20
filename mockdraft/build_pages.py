@@ -64,7 +64,7 @@ NAV_GROUPS = [
     ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
                ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
-    ("Scores & News", [("scores.html", "Scores"), ("bets.html", "Best bets & parlays"), ("news.html", "News"), ("awards.html", "Award odds")]),
+    ("Scores & News", [("scores.html", "Scores"), ("cfp.html", "College Football Playoff 🏈"), ("bets.html", "Best bets & parlays"), ("news.html", "News"), ("awards.html", "Award odds")]),
 ]
 NAV_JS = ("<script data-nav>(function(){var n=document.currentScript.previousElementSibling;if(!n||n.dataset.ready)return;n.dataset.ready=1;"
           "function close(x){n.querySelectorAll('.nav-g[aria-expanded=true]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}});}"
@@ -4073,7 +4073,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "cfp.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -4091,6 +4091,12 @@ def main():
     write("fantasy-draft.html", fantasy_draft_page())
     write("fantasy-trade.html", fantasy_trade_page())
     write("trade-machine.html", trade_machine_page())
+    try:  # the playoff bracket from its last saved data (cfp.py fetches new scores)
+        import cfp
+        with open(os.path.join(DOCS, "data", "cfp.json"), encoding="utf-8") as fh:
+            write("cfp.html", cfp.page_html(json.load(fh)))
+    except FileNotFoundError:
+        pass
     write("fantasy-ros.html", fantasy_ros_page())
     write("fantasy-start-sit.html", fantasy_startsit_page())
     write("fantasy-start-em-sit-em.html", fantasy_startem_page())

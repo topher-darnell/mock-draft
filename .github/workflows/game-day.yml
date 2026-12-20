@@ -1,6 +1,7 @@
 # Game-day updates for bigheadgm.com and the app.
 # Every 15 minutes in the afternoon and evening (ET): checks ESPN's scoreboard, sends alerts for 30+ PPR games
 # and final scores (mockdraft/live_alerts.py), and puts new final scores on the Scores page right away.
+# Also refreshes the College Football Playoff bracket and box scores (mockdraft/cfp.py).
 # Once a day (5:17 AM ET): pulls the full stats from nflverse and rebuilds the site.
 # Run it by hand from the Actions tab: "Game day" → Run workflow (tick "dry run" to only print).
 name: Game day
@@ -54,6 +55,11 @@ jobs:
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then python3 mockdraft/live_alerts.py --dry-run
           else python3 mockdraft/live_alerts.py; fi
+
+      - name: College Football Playoff bracket (cfp.html)
+        continue-on-error: true
+        if: inputs.dry_run != true
+        run: python3 mockdraft/cfp.py
 
       - name: Best bets and parlays
         continue-on-error: true
