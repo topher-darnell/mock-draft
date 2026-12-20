@@ -394,7 +394,7 @@ def th_team_targets():
 
 def th_startsit():
     import fantasy
-    p = fantasy.weekly_picks()
+    p = fantasy.weekly_picks(per_pos=5, fill=5)      # 5 starts + 5 sits per position fills the slide
     wk = p["week"]
     note = f"PPR projections · Week {wk} · {today()}"
     def rows(lst, call):

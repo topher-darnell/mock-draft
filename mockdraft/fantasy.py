@@ -901,7 +901,8 @@ TEAM_NAME = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bill
              "TEN": "Titans", "WAS": "Commanders"}
 
 
-def weekly_picks(per_pos=2):
+def weekly_picks(per_pos=2, fill=0):
+    """fill: top each list up to this many with the next-best matchups (for the start/sit carousel)"""
     ros = rest_of_season()
     trend = trends()
     hot = {r["n"]: r for r in trend["players"]} if trend["ready"] else {}
@@ -974,6 +975,13 @@ def weekly_picks(per_pos=2):
         pool = [r for r in rows if r["p"] == pos and lo <= r["rank"] <= hi]
         cands = sorted(pool, key=lambda r: (r["proj"] / r["avg"] - 1))
         picks["sit"][pos] = [r for r in cands if r["proj"] / r["avg"] <= 0.92 and ok_sit(r) and reasons(r, "sit")][:per_pos]
+        if fill:
+            for call, lo_hi, good, ok in (("start", START_POOL[pos], lambda r: r["proj"] / r["avg"] >= 1.03, ok_start),
+                                          ("sit", SIT_POOL[pos], lambda r: r["proj"] / r["avg"] <= 0.97, ok_sit)):
+                have = {r["n"] for r in picks[call][pos]}
+                pool = sorted((r for r in rows if r["p"] == pos and lo_hi[0] <= r["rank"] <= lo_hi[1] and r["n"] not in have and good(r) and ok(r)),
+                              key=lambda r: (-1 if call == "start" else 1) * (r["proj"] / r["avg"]))
+                picks[call][pos] = picks[call][pos] + pool[:max(0, fill - len(picks[call][pos]))]
 
     # hand-picked additions or overrides for this week
     if os.path.exists(os.path.join(HERE, "fantasy_picks.csv")):
