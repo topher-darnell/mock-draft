@@ -22,7 +22,7 @@
   const WORDS = {
     EMAIL_EXISTS: "That email already has an account. Sign in instead.",
     EMAIL_NOT_FOUND: "No account with that email.", INVALID_PASSWORD: "Wrong password.",
-    INVALID_LOGIN_CREDENTIALS: "Wrong email or password.", INVALID_EMAIL: "That email doesn't look right.",
+    INVALID_LOGIN_CREDENTIALS: "Wrong password, or there's no account with this email yet. On the device you signed up on, My GM shows the email you're signed in with. Or tap Forgot password.", INVALID_EMAIL: "That email doesn't look right.",
     MISSING_PASSWORD: "Type a password.", WEAK_PASSWORD: "Use at least 6 characters for your password.",
     TOO_MANY_ATTEMPTS_TRY_LATER: "Too many tries. Wait a minute and try again.", USER_DISABLED: "This account is turned off.",
     OPERATION_NOT_ALLOWED: "Accounts are still being switched on. Try again in a few minutes.",
@@ -144,11 +144,11 @@
   }
 
   // ---------- the sign-up / sign-in form (used by the welcome and by My GM) ----------
-  function formHTML(mode) {
+  function formHTML(mode, email) {
     const up = mode !== "in";
     return `<form class="ac-form" data-mode="${up ? "up" : "in"}" novalidate>
-      <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
-      <label>Password<input type="password" name="pw" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" value="${esc(email || "")}" required></label>
+      <label>Password<span class="ac-pw"><input type="password" name="pw" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" data-ac="show" aria-label="Show password">Show</button></span></label>
       <p class="ac-err" role="alert"></p>
       <button class="ac-go" type="submit">${up ? "Create account" : "Sign in"}</button>
       <p class="ac-swap">${up ? `Have an account? <button type="button" data-ac="in">Sign in</button>` : `New here? <button type="button" data-ac="up">Create an account</button> · <button type="button" data-ac="reset">Forgot password</button>`}</p>
@@ -159,13 +159,18 @@
       const b = e.target.closest("[data-ac]");
       if (!b) return;
       const f = box.querySelector(".ac-form");
+      if (b.dataset.ac === "show") {
+        const show = f.pw.type === "password";
+        f.pw.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        return;
+      }
       if (b.dataset.ac === "reset") {
         const em = f.email.value.trim(), err = f.querySelector(".ac-err");
         if (!em) { err.textContent = "Type your email first, then tap Forgot password."; return; }
-        try { await reset(em); err.textContent = "Check your email for a link to set a new password."; } catch (x) { err.textContent = x.message; }
+        try { await reset(em); err.textContent = "If that email has an account, a link to set a new password is on its way. Check spam too. No email? There's no account yet, so tap Create an account."; } catch (x) { err.textContent = x.message; }
         return;
       }
-      if (b.dataset.ac === "up" || b.dataset.ac === "in") { f.outerHTML = formHTML(b.dataset.ac); }
+      if (b.dataset.ac === "up" || b.dataset.ac === "in") { f.outerHTML = formHTML(b.dataset.ac, f.email.value.trim()); }
     });
     box.addEventListener("submit", async (e) => {
       e.preventDefault();

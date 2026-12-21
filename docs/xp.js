@@ -349,7 +349,7 @@
     const greet = !p.onboarded && !navigator.webdriver && window.top === window.self && !/\/(privacy|support)\.html/.test(location.pathname);
     if (!signed && !greet) return;
     const s = document.createElement("script");
-    s.src = ROOT + "account.js?v=2"; s.async = true;
+    s.src = ROOT + "account.js?v=3"; s.async = true;
     s.onload = () => {
       if (!greet || !window.BHGACCT) return;
       const go = () => {                             // wait for the app's intro to finish

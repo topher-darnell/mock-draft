@@ -5984,3 +5984,6 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 @keyframes xpc-pop { 40% { transform: scale(1.18); } }
 @media (max-width: 600px) { .xp-coins { height: 30px; font-size: 13px; padding: 0 8px 0 5px; } .xp-coins .coin { width: 18px; height: 18px; } .xp-coins + .xp-chip { margin-left: 8px; } }
 @media (max-width: 390px) { .xp-coins { padding: 0 7px 0 4px; font-size: 12.5px; gap: 0; } .xp-coins .coin { width: 16px; height: 16px; } .xp-coins + .xp-chip { margin-left: 6px; } }
+.ac-pw { position: relative; display: block; }
+.ac-pw input { padding-right: 64px; }
+.ac-pw button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #F2A93B; font: inherit; font-size: 14px; font-weight: 700; padding: 10px; cursor: pointer; }

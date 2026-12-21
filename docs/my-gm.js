@@ -113,7 +113,7 @@ function myGM() {
   top(); tabs(); options(); how();
   window.BHGMyGM = { refresh() { top(); options(); how(); } };
   // the account box (account.js): sign up, sign in, sign out, delete
-  if (!window.BHGACCT) { const sc = document.createElement("script"); sc.src = X.ROOT + "account.js?v=2"; document.head.appendChild(sc); }
+  if (!window.BHGACCT) { const sc = document.createElement("script"); sc.src = X.ROOT + "account.js?v=3"; document.head.appendChild(sc); }
   else BHGACCT.panel();
 }
 // xp.js loads after this file, so wait for the page
