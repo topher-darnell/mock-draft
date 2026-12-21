@@ -5841,3 +5841,11 @@ a.cf-g:hover { border-color: #F2A93B; }
 .mg-av .bhg-av { border-radius: 28px; filter: drop-shadow(0 8px 20px rgba(0,0,0,.4)); }
 .mg-prev .bhg-av { border-radius: 12px; }
 @media (max-width: 600px) { .xp-chip .bhg-av { width: 34px !important; height: 34px !important; } }
+/* closet: coins and prices */
+.mg-coins { margin: 6px 0 0; font-size: 17px; color: #C9D1DB; }
+.mg-coins b { color: #F2A93B; font-size: 22px; font-weight: 900; }
+.mg-sub { margin: -6px 0 12px; color: #9AA6B6; }
+.mg-opt em.mg-price { color: #9AA6B6; font-style: normal; font-weight: 800; }
+.mg-opt em.mg-price.can { color: #F2A93B; }
+.mg-tier { display: block; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.t-common { color: #9AA6B6; } .t-rare { color: #5FB3F9; } .t-epic { color: #C79BFF; } .t-legendary { color: #F2A93B; }

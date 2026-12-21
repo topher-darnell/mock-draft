@@ -65,6 +65,9 @@
       { n: "Big Head suit", v: 4, lv: 8 }, { n: "Track jacket", v: 5, lv: 12 }, { n: "Hoodie", v: 6, lv: 13 }, { n: "Letterman", v: 7, lv: 16 }] },
     { id: "bg", name: "Background", opts: [{ n: "Night", v: "night" }, { n: "Slate", v: "slate" }, { n: "Orange", v: "orange" }, { n: "Field", v: "field", lv: 6 }, { n: "Stadium lights", v: "lights", streak: 7 }, { n: "On fire", v: "fire", streak: 14 }, { n: "Confetti", v: "confetti", lv: 22 }, { n: "Lightning", v: "bolt", streak: 30 }, { n: "Solid gold", v: "goldbg", lv: 50 }] },
   ];
+  // the closet: items with a level now cost coins (rarer = pricier); streak items are earned, not bought
+  const TIER = (lv) => (lv <= 4 ? ["Common", 250] : lv <= 10 ? ["Rare", 750] : lv <= 20 ? ["Epic", 2000] : ["Legendary", 5000]);
+  for (const sl of SLOTS) for (const o of sl.opts) if (o.lv) { const [t, c] = TIER(o.lv); o.tier = t; o.price = c; }
   const DEFAULT = [1, 0, 0, 0, 3, 0, 0, 0, 0];      // skin, top, eyes, brows, mouth, beard, glasses, outfit, background
 
   // ---------- saved profile ----------
@@ -80,6 +83,19 @@
       p.lookV = 2;
     }
     p.look = Array.isArray(p.look) && p.look.length === SLOTS.length ? p.look : DEFAULT.slice();
+    p.owned = p.owned && typeof p.owned === "object" ? p.owned : {};
+    p.coins = +p.coins || 0;
+    if (p.walletV !== 1) {          // the coin wallet starts: keep what your level already unlocked, start with half your XP as coins, bring in Juke footballs
+      const L = levelOf(p.xp).level;
+      SLOTS.forEach((sl) => sl.opts.forEach((o, i) => { if (o.lv && o.lv <= L) (p.owned[sl.id] = p.owned[sl.id] || []).push(i); }));
+      p.coins += Math.floor(p.xp / 2);
+      try {
+        const j = JSON.parse(localStorage.getItem("bhg-juke-save"));
+        if (j && j.coins > 0) { p.coins += Math.floor(j.coins); j.coins = 0; localStorage.setItem("bhg-juke-save", JSON.stringify(j)); }
+      } catch (e) { /* no Juke save */ }
+      p.walletV = 1;
+      try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* private window */ }
+    }
     p.streak = p.streak || { n: 0, best: 0, last: "" };
     p.today = p.today || { day: "", n: {} };
     p.log = Array.isArray(p.log) ? p.log : [];
@@ -88,13 +104,34 @@
   function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* ignore */ } }
   const dayKey = (d) => { d = d || new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
+  function owns(slot, i, p) { p = p || load(); return (p.owned[slot] || []).includes(i); }
   function unlocked(opt, p) {
     p = p || load();
-    if (opt.lv && levelOf(p.xp).level < opt.lv) return false;
-    if (opt.streak && (p.streak.best || 0) < opt.streak) return false;
+    if (opt.streak) return (p.streak.best || 0) >= opt.streak;
+    if (opt.price) {
+      const sl = SLOTS.find((x) => x.opts.includes(opt)), i = sl.opts.indexOf(opt);
+      return owns(sl.id, i, p);
+    }
     return true;
   }
-  const needText = (o) => o.streak ? `${o.streak}-day streak` : o.lv ? `Level ${o.lv}` : "";
+  const needText = (o) => o.streak ? `${o.streak}-day streak` : o.price ? `${o.price.toLocaleString()} coins` : "";
+  // ---------- coins: one wallet for every game ----------
+  function coins() { return load().coins; }
+  function setCoins(n) { const p = load(); p.coins = Math.max(0, Math.round(n)); save(p); chip(); }
+  function addCoins(n, label, quiet) {
+    if (!(n > 0)) return;
+    const p = load(); p.coins += Math.round(n); save(p);
+    if (!quiet) coinToast(n, label);
+    chip();
+  }
+  function buy(slot, i) {
+    const p = load(), sl = SLOTS.find((x) => x.id === slot), o = sl && sl.opts[i];
+    if (!o || !o.price || owns(slot, i, p) || p.coins < o.price) return false;
+    p.coins -= o.price;
+    (p.owned[slot] = p.owned[slot] || []).push(i);
+    save(p); chip();
+    return true;
+  }
   function unlocksAt(level) {                 // what you get at exactly this level
     const out = [];
     for (const s of SLOTS) for (const o of s.opts) if (o.lv === level) out.push(o.n);
@@ -105,11 +142,12 @@
   function add(p, xp, label) {
     const before = levelOf(p.xp).level;
     p.xp += xp;
+    p.coins = (+p.coins || 0) + xp;
     p.log.unshift({ t: Date.now(), xp, label });
     p.log = p.log.slice(0, 25);
     const after = levelOf(p.xp).level;
     const got = [];
-    for (let L = before + 1; L <= after; L++) got.push(...unlocksAt(L));
+    for (let L = before + 1; L <= after; L++) { p.coins += 100 * L; got.push(`${(100 * L).toLocaleString()} bonus coins`); }
     return { before, after, got };
   }
   function roll(p) {                           // a new day: reset today's caps
@@ -159,8 +197,8 @@
     const up = res && res.after > res.before;
     toastBox.classList.toggle("lvl", !!up);
     toastBox.innerHTML = `<span class="xp-toast-av">${svg(p.look, 44)}</span><span class="xp-toast-t">` +
-      (up ? `<b>LEVEL ${res.after}!</b><span>${res.got.length ? "Unlocked: " + res.got.join(", ") : "Your GM leveled up"}</span>`
-          : `<b>+${xp} XP</b><span>${esc(label)}</span>`) +
+      (up ? `<b>LEVEL ${res.after}!</b><span>${res.got.length ? "+" + res.got.join(", +") : "Your GM leveled up"}</span>`
+          : `<b>+${xp} XP · +${xp} 🪙</b><span>${esc(label)}</span>`) +
       `<i><u style="width:${Math.round(100 * lv.into / lv.next)}%"></u></i></span>`;
     toastBox.classList.remove("show");
     void toastBox.offsetWidth;
@@ -169,6 +207,16 @@
     toastTimer = setTimeout(() => toastBox.classList.remove("show"), up ? 4200 : 2600);
     chip();
     try { const C = window.Capacitor && Capacitor.Plugins; up && C && C.Haptics && C.Haptics.notification({ type: "SUCCESS" }); } catch (e) { /* ignore */ }
+  }
+  function coinToast(n, label) {
+    if (!document.body) return;
+    const p = load();
+    if (!toastBox) { toastBox = document.createElement("a"); toastBox.className = "xp-toast"; toastBox.href = ROOT + "my-gm.html"; document.body.appendChild(toastBox); }
+    toastBox.classList.remove("lvl");
+    toastBox.innerHTML = `<span class="xp-toast-av">${svg(p.look, 44)}</span><span class="xp-toast-t"><b>+${Math.round(n).toLocaleString()} 🪙</b><span>${esc(label || "Coins")} · ${p.coins.toLocaleString()} total</span></span>`;
+    toastBox.classList.remove("show"); void toastBox.offsetWidth; toastBox.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastBox.classList.remove("show"), 2600);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -326,7 +374,7 @@
     const a = s.slice(2).split(".").map(Number);
     return a.length === SLOTS.length && a.every((n) => n >= 0 && n < 20) ? a : DEFAULT.slice();
   };
-  window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, unlocked, needText, code, decode, RULES, ROOT, chip, toast };
+  window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, unlocked, needText, code, decode, RULES, ROOT, chip, toast, coins, setCoins, addCoins, buy, owns };
 
   function boot() { chip(); visit(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

@@ -1420,9 +1420,9 @@ def games_pages():
       <div class="jk-frame">
         <canvas id="jk-canvas" width="360" height="560" aria-label="Juke: dodge the big-headed GMs"></canvas>
         <div class="jk-overlay jk-menu" id="jk-start">
-          <div class="jk-wallet"><span>🏈 <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
+          <div class="jk-wallet"><span>🪙 <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
           <h2>Run through 32 angry GMs</h2>
-          <p><b>Swipe</b> or tap a side to change lanes. Footballs are yours to keep: spend them in the shop.</p>
+          <p><b>Swipe</b> or tap a side to change lanes. Every football is a coin: spend coins here or on your GM's closet.</p>
           <label class="jk-hs" id="jk-headstart" hidden><input type="checkbox" id="jk-use-start" checked> Start with a helmet (<span id="jk-headstart-n">0</span> left)</label>
           <button class="start" id="jk-go">Start running</button>
           <div class="jk-nav">
@@ -1433,18 +1433,18 @@ def games_pages():
           <p class="in-note" id="jk-best"></p>
         </div>
         <div class="jk-overlay jk-menu jk-scroll" id="jk-shop" hidden>
-          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🏈 <b class="jk-coins">0</b></span></div>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🪙 <b class="jk-coins">0</b></span></div>
           <h2>Shop</h2>
           <p class="jk-sub">Skins</p>
           <ul class="jk-skins" id="jk-skins"></ul>
           <p class="jk-sub">Power-ups <small>last longer each level</small></p>
           <ul class="jk-ups" id="jk-ups"></ul>
           <p class="jk-sub">Mystery box</p>
-          <div class="jk-box"><span>🎁</span><p>Footballs, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy">🏈 500</button></div>
+          <div class="jk-box"><span>🎁</span><p>Coins, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy">🪙 500</button></div>
           <p class="in-note" id="jk-shop-note" role="status"></p>
         </div>
         <div class="jk-overlay jk-menu" id="jk-daily" hidden>
-          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🏈 <b class="jk-coins">0</b></span></div>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🪙 <b class="jk-coins">0</b></span></div>
           <h2>Daily reward</h2>
           <ol class="jk-days" id="jk-days"></ol>
           <button class="start" id="jk-claim">Claim today's reward</button>
@@ -1453,7 +1453,7 @@ def games_pages():
         </div>
         <div class="jk-overlay" id="jk-revive" hidden>
           <h2>Keep running?</h2>
-          <p>Spend 🏈 <b id="jk-revive-cost">300</b> to shake off the tackle.</p>
+          <p>Spend 🪙 <b id="jk-revive-cost">300</b> to shake off the tackle.</p>
           <span class="jk-timer" id="jk-revive-time">4</span>
           <div class="bz-buttons">
             <button class="secondary" id="jk-revive-no">No thanks</button>
@@ -1478,7 +1478,7 @@ def games_pages():
     </div>"""
     write("games/juke.html", page("games/juke.html", "Juke: Dodge 32 Big-Headed GMs · Big Head GM",
           "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, collect footballs, unlock skins and power-ups, finish missions and claim daily rewards.",
-          juke, nav="games/", scripts=("games/juke.js?v=3",), body_class="info-page game-page"))
+          juke, nav="games/", scripts=("games/juke.js?v=4",), body_class="info-page game-page"))
 
     franchise = f"""
     <div class="gm-shell fr-shell">
@@ -4027,7 +4027,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "4"
+XP_V = "5"
 PROCESS_V = "7"
 COLLEGE_V = "42"
 STORY_V = "42"
@@ -4043,23 +4043,25 @@ def my_gm_page():
         <h1 id="mg-lv">Level 1</h1>
         <div class="mg-track"><u id="mg-bar"></u></div>
         <p class="mg-xp" id="mg-xp"></p>
+        <p class="mg-coins" id="mg-coins"></p>
         <p class="mg-streak" id="mg-streak"></p>
         <p class="mg-next" id="mg-next"></p>
         <button class="mg-random" id="mg-random">🎲 Random look</button>
       </div>
     </section>
-    <h2 class="mg-h2">Make your GM</h2>
+    <h2 class="mg-h2">Your closet</h2>
+    <p class="mg-sub">Every game pays coins. Spend them here on new looks for your GM.</p>
     <div class="in-chips mg-tabs" id="mg-tabs"></div>
     <div class="mg-opts" id="mg-opts"></div>
     <div class="mg-cols">
-      <section><h2 class="mg-h2">How to earn XP</h2><ul class="mg-how" id="mg-how"></ul></section>
+      <section><h2 class="mg-h2">How to earn coins and XP</h2><ul class="mg-how" id="mg-how"></ul></section>
       <section><h2 class="mg-h2">Recent XP</h2><ul class="mg-log" id="mg-log"></ul>
-        <p class="mg-note">Your GM and XP are saved on this device. Level up to unlock new gear. Keep your streak alive for the rarest backgrounds.</p></section>
+        <p class="mg-note">Your GM, coins and XP are saved on this device. Every XP you earn also pays the same in coins, every level-up pays a bonus, and Juke footballs are coins too. Keep your streak alive for the backgrounds coins can't buy.</p></section>
     </div>"""
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=2",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=3",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():

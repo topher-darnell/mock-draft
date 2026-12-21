@@ -96,6 +96,18 @@
 
   try { best = Number(localStorage.getItem(SAVE_KEY)) || 0; } catch (e) { best = 0; }
   S = loadSave();
+  // footballs are site coins: Juke reads and spends the shared wallet (xp.js loads right after this file)
+  function useWallet() {
+    if (!(window.BHGXP && BHGXP.coins) || S.walletHooked) return;
+    let left = 0;                               // anything still in Juke's own save moves over once (xp.js may already have moved it)
+    try { left = +(JSON.parse(localStorage.getItem(STORE)) || {}).coins || 0; } catch (e) { left = 0; }
+    Object.defineProperty(S, "coins", { enumerable: false, configurable: true, get: () => BHGXP.coins(), set: (v) => BHGXP.setCoins(v) });
+    Object.defineProperty(S, "walletHooked", { value: true, enumerable: false });
+    if (left > 0) { BHGXP.setCoins(BHGXP.coins() + left); store(); }
+    renderWallet();
+  }
+  useWallet();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", useWallet); else setTimeout(useWallet, 0);
   const skin = () => SKINS.find((k) => k.id === S.skin) || SKINS[0];
   const dur = (p) => POWERS[p].base + POWERS[p].per * (S.up[p] - 1);
 
@@ -324,7 +336,7 @@
     $("jk-over-title").textContent = record && sc > 0 ? "New high score!" : "Tackled!";
     const who = short ? `The ${short} GM got you` : "They got you";
     $("jk-over-text").textContent = `${who} after ${total} yards and ${g.tds} touchdown${g.tds === 1 ? "" : "s"}.`;
-    $("jk-over-score").innerHTML = `<span><b>${fmt(sc)}</b>score (${total} × ${S.mult})</span><span><b>+${fmt(g.coins)}</b>footballs</span><span><b>${fmt(S.bestScore)}</b>best</span>`;
+    $("jk-over-score").innerHTML = `<span><b>${fmt(sc)}</b>score (${total} × ${S.mult})</span><span><b>+${fmt(g.coins)}</b>coins</span><span><b>${fmt(S.bestScore)}</b>best</span>`;
     $("jk-over-missions").innerHTML = missionList(finished);
     $("jk-share-note").textContent = "";
     $("jk-over").hidden = false;
@@ -359,7 +371,7 @@
 
   function missionList(fin) {
     let head = "";
-    if (fin && fin.setDone) head = `<p class="jk-set">Mission set complete! Multiplier is now <b>x${S.mult}</b> and you got <b>${fmt(S.lastSet.pay)}</b> footballs.</p>`;
+    if (fin && fin.setDone) head = `<p class="jk-set">Mission set complete! Multiplier is now <b>x${S.mult}</b> and you got <b>${fmt(S.lastSet.pay)}</b> coins.</p>`;
     else if (fin && fin.done.length) head = `<p class="jk-set">Mission done: ${fin.done.map((m) => esc(MISSION[m.k].text(m.goal))).join(", ")}</p>`;
     return head + `<ul class="jk-ms">` + S.missions.map((m) =>
       `<li class="${m.done ? "done" : ""}"><span>${m.done ? "✓" : ""}</span><b>${esc(MISSION[m.k].text(m.goal))}</b><i>${m.done ? "Done" : `${fmt(Math.min(m.prog, m.goal))}/${fmt(m.goal)}`}</i></li>`).join("") + `</ul>`;
@@ -533,7 +545,7 @@
     ctx.textAlign = "left";
     ctx.fillText(`SCORE · x${S.mult}`, 24, 32);
     ctx.textAlign = "right";
-    ctx.fillText("FOOTBALLS", W - 24, 32);
+    ctx.fillText("COINS", W - 24, 32);
     ctx.fillStyle = "#FFFFFF";
     ctx.font = 'italic 900 26px Inter, sans-serif';
     ctx.textAlign = "left";
@@ -624,14 +636,14 @@
     k.innerHTML = SKINS.map((s) => {
       const own = S.owned.includes(s.id), on = S.skin === s.id;
       const btn = on ? `<span class="jk-on">Wearing</span>` : own ? `<button class="secondary" data-wear="${s.id}">Wear</button>`
-        : `<button class="${S.coins >= s.price ? "start" : "secondary"}" data-buy="${s.id}" ${S.coins >= s.price ? "" : "disabled"}>🏈 ${fmt(s.price)}</button>`;
+        : `<button class="${S.coins >= s.price ? "start" : "secondary"}" data-buy="${s.id}" ${S.coins >= s.price ? "" : "disabled"}>🪙 ${fmt(s.price)}</button>`;
       return `<li class="${on ? "on" : ""}"><span class="jk-sw" style="--j:${s.jersey};--p:${s.pants};--r:${s.ring}"><i></i></span><b>${esc(s.name)}</b>${s.trail ? `<small>${esc(s.trail)} trail</small>` : "<small>&nbsp;</small>"}${btn}</li>`;
     }).join("");
     $("jk-ups").innerHTML = Object.entries(POWERS).map(([id, p]) => {
       const lv = S.up[id], cost = UPGRADE[lv];
       const bars = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("");
       return `<li><span class="jk-pw" style="background:${p.color}">${p.icon}</span><span class="jk-up-t"><b>${esc(p.name)}</b><small>${esc(p.what)} · ${dur(id)}s</small><span class="jk-bars">${bars}</span></span>` +
-        (cost == null ? `<span class="jk-on">Max</span>` : `<button class="${S.coins >= cost ? "start" : "secondary"}" data-up="${id}" ${S.coins >= cost ? "" : "disabled"}>🏈 ${fmt(cost)}</button>`) + `</li>`;
+        (cost == null ? `<span class="jk-on">Max</span>` : `<button class="${S.coins >= cost ? "start" : "secondary"}" data-up="${id}" ${S.coins >= cost ? "" : "disabled"}>🪙 ${fmt(cost)}</button>`) + `</li>`;
     }).join("");
     $("jk-box-buy").disabled = S.coins < BOX_PRICE;
     $("jk-box-buy").className = S.coins >= BOX_PRICE ? "start" : "secondary";
@@ -653,7 +665,7 @@
     } else {
       const c = [150, 200, 300, 400, 750, 1000][Math.floor(Math.random() ** 1.6 * 6)];
       S.coins += c;
-      msg = `🏈 ${fmt(c)} footballs!`;
+      msg = `🪙 ${fmt(c)} coins!`;
     }
     store();
     return msg;
@@ -667,7 +679,7 @@
       : (S.daily.last && dayGap(S.daily.last, t) === 1 ? S.daily.streak % 7 : 0);
     $("jk-days").innerHTML = DAILY.map((v, i) => {
       const cls = i < cur ? "got" : (ready && i === cur ? "next" : "");
-      return `<li class="${cls}"><small>Day ${i + 1}</small><b>${v === "box" ? "🎁" : "🏈"}</b><span>${v === "box" ? "Mystery box" : fmt(v)}</span></li>`;
+      return `<li class="${cls}"><small>Day ${i + 1}</small><b>${v === "box" ? "🎁" : "🪙"}</b><span>${v === "box" ? "Mystery box" : fmt(v)}</span></li>`;
     }).join("");
     $("jk-claim").hidden = !ready;
     $("jk-daily-note").textContent = ready ? "Come back every day: miss a day and the streak starts over." : "Got today's reward. Come back tomorrow for the next one.";
@@ -681,7 +693,7 @@
     const v = DAILY[(S.daily.streak - 1) % 7];
     let msg;
     if (v === "box") msg = "Mystery box: " + openBox();
-    else { S.coins += v; msg = `🏈 ${fmt(v)} footballs!`; }
+    else { S.coins += v; msg = `🪙 ${fmt(v)} coins!`; }
     store();
     renderDaily();
     renderWallet();
