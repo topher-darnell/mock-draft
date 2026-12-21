@@ -74,7 +74,7 @@
       const a = await token();
       if (!a) return false;
       const p = X.load();
-      const keepKeys = ["xp", "coins", "look", "lookV", "owned", "walletV", "freeV", "team", "streak", "log", "name", "onboarded", "t", "refund", "refundSeen"];
+      const keepKeys = ["xp", "coins", "look", "lookV", "owned", "walletV", "freeV", "team", "streak", "log", "name", "onboarded", "t", "refund", "refundSeen", "paid"];
       const out = {}; keepKeys.forEach((k) => { if (p[k] !== undefined) out[k] = p[k]; });
       out.log = (out.log || []).slice(0, 10);
       const write = {
@@ -90,13 +90,22 @@
   function queue() { if (!me()) return; clearTimeout(timer); timer = setTimeout(push, 2500); }
   addEventListener("pagehide", () => { if (timer) { clearTimeout(timer); timer = null; push(); } });
 
+  // bought coins the other copy had and this one didn't: never lose what someone paid for
+  function absorbPaid(p, other) {
+    p.paid = Object.assign({}, p.paid);
+    let add = 0;
+    for (const id in (other && other.paid) || {}) { const d = other.paid[id] - (p.paid[id] || 0); if (d > 0) { add += d; p.paid[id] = other.paid[id]; } }
+    p.coins = (p.coins || 0) + add;
+    return add;
+  }
   // first sign-in on a device that already has progress: keep the best of both
   function merge(cloud, local) {
     if (!cloud || cloud.none) return local;
     const hi = (cloud.xp || 0) >= (local.xp || 0) ? cloud : local;
     const m = Object.assign({}, local, cloud, { look: hi.look, name: cloud.name || local.name });
     m.xp = Math.max(cloud.xp || 0, local.xp || 0);
-    m.coins = Math.max(cloud.coins || 0, local.coins || 0);
+    const rich = (cloud.coins || 0) >= (local.coins || 0) ? cloud : local;
+    m.coins = rich.coins || 0; m.paid = rich.paid; absorbPaid(m, rich === cloud ? local : cloud);
     m.owned = {};
     for (const src of [cloud.freeV === 2 ? cloud.owned || {} : {}, local.freeV === 2 ? local.owned || {} : {}]) for (const k in src) m.owned[k] = [...new Set([...(m.owned[k] || []), ...src[k]])];
     m.streak = (cloud.streak && (!local.streak || (cloud.streak.last || "") >= (local.streak.last || ""))) ? cloud.streak : local.streak;
@@ -125,8 +134,8 @@
     const cloud = await pull().catch(() => null);
     if (!cloud) return;
     const local = X.load();
-    if (cloud.none || (local.t || 0) > (cloud.t || 0)) { push(); return; }
-    if ((cloud.t || 0) > (local.t || 0)) { writeLocal(cloud); document.dispatchEvent(new CustomEvent("bhg-account")); }
+    if (cloud.none || (local.t || 0) > (cloud.t || 0)) { if (!cloud.none && absorbPaid(local, cloud)) writeLocal(local); push(); return; }
+    if ((cloud.t || 0) > (local.t || 0)) { if (absorbPaid(cloud, local)) { cloud.t = Date.now(); queue(); } writeLocal(cloud); document.dispatchEvent(new CustomEvent("bhg-account")); }
   }
 
   async function signUp(email, pw) { keep(await call("accounts:signUp", { email, password: pw, returnSecureToken: true }), email); count("account-signup", "Made an account"); await afterSignIn(); }

@@ -144,6 +144,15 @@
     if (!quiet) coinToast(n, label);
     chip();
   }
+  // bought coins (store.js): total = every coin this buyer id has ever bought. Adds what this wallet hasn't had; a refund takes it back.
+  function credit(id, total) {
+    const p = load(); p.paid = p.paid || {};
+    const d = Math.round(total) - (p.paid[id] || 0);
+    if (!d) return 0;
+    p.coins = Math.max(0, p.coins + d); p.paid[id] = Math.round(total); save(p); chip();
+    if (d > 0) coinToast(d, "Coins bought");
+    return d;
+  }
   function buy(slot, i) {
     const p = load(), sl = SLOTS.find((x) => x.id === slot), o = sl && sl.opts[i];
     if (!o || !o.price || owns(slot, i, p) || p.coins < o.price) return false;
@@ -338,7 +347,7 @@
     const a = s.slice(2).split(".").map(Number);
     return a.length === SLOTS.length && a.every((n, i) => n >= 0 && n < SLOTS[i].opts.length) ? a : DEFAULT.slice();
   };
-  window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, lookObj, unlocked, needText, code, decode, RULES, ROOT, chip, toast, coins, setCoins, addCoins, buy, owns };
+  window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, lookObj, unlocked, needText, code, decode, RULES, ROOT, chip, toast, coins, setCoins, addCoins, credit, buy, owns };
 
   // accounts (account.js): loaded when you're signed in, or for the first-visit welcome
   const isNew = (() => { try { return !localStorage.getItem(KEY); } catch (e) { return false; } })();
@@ -349,7 +358,7 @@
     const greet = !p.onboarded && !navigator.webdriver && window.top === window.self && !/\/(privacy|support)\.html/.test(location.pathname);
     if (!signed && !greet) return;
     const s = document.createElement("script");
-    s.src = ROOT + "account.js?v=4"; s.async = true;
+    s.src = ROOT + "account.js?v=5"; s.async = true;
     s.onload = () => {
       if (!greet || !window.BHGACCT) return;
       const go = () => {                             // wait for the app's intro to finish

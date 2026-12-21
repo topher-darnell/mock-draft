@@ -258,3 +258,34 @@ The new BIG HEAD GM icon (the words stacked on navy, GM in orange), a matching l
 ```
 
 **Review notes:** none needed (no new permissions or data).
+
+## Version 1.6 (buy coins)
+
+Build **1.6 (16)**: `cd ~/mock-draft/ios-app && bash ship-1.6.sh`. Adds RevenueCat's purchases plugin and puts the breaking-news alerts plugin back.
+
+**In-app purchases** (App Store Connect → your app → In-App Purchases → +, type **Consumable**). Attach all four to version 1.6 before submitting.
+
+| Reference name / Display name | Product ID | Price | Description |
+|---|---|---|---|
+| 500 Coins | coins_500 | $0.99 | Unlock looks for your GM |
+| 2,000 Coins | coins_2000 | $2.99 | Unlock looks for your GM |
+| 4,000 Coins | coins_4000 | $4.99 | Unlock looks for your GM |
+| 10,000 Coins | coins_10000 | $9.99 | Unlock looks for your GM |
+
+Review screenshot for each: `ios-app/store-1.6/iap-review.png`
+
+**What's New in This Version**
+
+```
+• New: get coins to unlock hair, hats, outfits and shoes for your GM. You can still earn them free by playing.
+• In Juke, you now run as your own GM.
+• A simpler tab bar: Home, Draft, Play, Fantasy and News.
+```
+
+**Review notes**
+
+```
+Coins are consumable in-app purchases. To find them: tap the avatar at the top right (My GM), then "+ Get" next to the coin total. No account is needed to buy. Coins only unlock cosmetic items and game extras. They can't be traded, cashed out or bet, and no random item is sold for coins.
+```
+
+**App Privacy:** add Purchases → Purchase History, and Identifiers → User ID, for App Functionality. Linked to the user, not used for tracking. (Email Address too, from accounts.)

@@ -2,7 +2,7 @@
 // Three lanes. Swipe, tap a side, or use the arrow keys to change lanes.
 // Keep-coming-back stuff (like Subway Surfers): footballs are coins you keep, a shop with runner skins and
 // power-up upgrades, 3 missions at a time that raise your score multiplier, a daily reward streak,
-// mystery boxes, power-ups on the field, and a paid "keep running" after a tackle.
+// a free mystery box in the daily reward (never sold: coins can be bought), power-ups on the field, and a paid "keep running" after a tackle.
 // Everything saves in this browser (localStorage, "bhg-juke-save").
 
 (function () {
@@ -49,7 +49,6 @@
     turbo: { name: "Turbo", what: "Run through everyone", base: 3, per: 1, color: "#F2A93B", icon: "T" },
   };
   const UPGRADE = [0, 500, 1200, 2500, 5000];      // cost to reach level 2..5
-  const BOX_PRICE = 500;
   const DAILY = [50, 100, 150, 200, 300, 500, "box"];
   const REVIVE = [300, 800];                       // a second and third life, per run
 
@@ -705,8 +704,6 @@
       return `<li><span class="jk-pw" style="background:${p.color}">${p.icon}</span><span class="jk-up-t"><b>${esc(p.name)}</b><small>${esc(p.what)} · ${dur(id)}s</small><span class="jk-bars">${bars}</span></span>` +
         (cost == null ? `<span class="jk-on">Max</span>` : `<button class="${S.coins >= cost ? "start" : "secondary"}" data-up="${id}" ${S.coins >= cost ? "" : "disabled"}><i class="coin" aria-hidden="true"></i> ${fmt(cost)}</button>`) + `</li>`;
     }).join("");
-    $("jk-box-buy").disabled = S.coins < BOX_PRICE;
-    $("jk-box-buy").className = S.coins >= BOX_PRICE ? "start" : "secondary";
     $("jk-shop-note").textContent = "";
     renderWallet();
   }
@@ -835,14 +832,6 @@
     $("jk-revive-yes").addEventListener("click", revive);
     $("jk-revive-no").addEventListener("click", () => { clearInterval(g.reviveTimer); $("jk-revive").hidden = true; endRun(); });
     $("jk-claim").addEventListener("click", claimDaily);
-    $("jk-box-buy").addEventListener("click", () => {
-      if (S.coins < BOX_PRICE) return;
-      S.coins -= BOX_PRICE;
-      const msg = openBox();
-      renderShop();
-      $("jk-shop-note").innerHTML = msg;
-      count("juke-box", "Opened a Juke mystery box");
-    });
     document.addEventListener("click", (e) => {
       const nav = e.target.closest("[data-jk]");
       if (nav) { panel(nav.dataset.jk); return; }

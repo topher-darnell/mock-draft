@@ -1441,8 +1441,6 @@ def games_pages():
           <ul class="jk-skins" id="jk-skins"></ul>
           <p class="jk-sub">Power-ups <small>last longer each level</small></p>
           <ul class="jk-ups" id="jk-ups"></ul>
-          <p class="jk-sub">Mystery box</p>
-          <div class="jk-box"><span>🎁</span><p>Coins, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy"><i class="coin" aria-hidden="true"></i> 500</button></div>
           <p class="in-note" id="jk-shop-note" role="status"></p>
         </div>
         <div class="jk-overlay jk-menu" id="jk-daily" hidden>
@@ -1480,7 +1478,7 @@ def games_pages():
     </div>"""
     write("games/juke.html", page("games/juke.html", "Juke: Dodge 32 Big-Headed GMs · Big Head GM",
           "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, collect footballs, unlock skins and power-ups, finish missions and claim daily rewards.",
-          juke, nav="games/", scripts=("games/juke.js?v=7",), body_class="info-page game-page"))
+          juke, nav="games/", scripts=("games/juke.js?v=8",), body_class="info-page game-page"))
 
     franchise = f"""
     <div class="gm-shell fr-shell">
@@ -3030,7 +3028,7 @@ def tab_of(path):
     """which tab a page lights up"""
     if path in ("", "index.html"):
         return "home"
-    if path.startswith("games/") or path == "my-gm.html":
+    if path.startswith("games/") or path in ("my-gm.html", "coins.html"):
         return "games"
     if path.startswith(("players/", "teams/")) or path in ("draft.html", "contest.html", "experts.html", "odds.html", "insights.html", "trade-machine.html"):
         return "draft"
@@ -3433,7 +3431,7 @@ def privacy_page():
       <p>The iPhone app can remind you when a new daily Fantasle and Prospectle is ready. The reminder is scheduled on your phone itself, so we don't collect a device ID and there's no notification server. It's off until you turn it on, and you can turn it off anytime in the app or in iPhone Settings.</p>
       <p>Game-day alerts on My Team (a Sunday lineup check and a Tuesday waiver reminder) work the same way: scheduled on your phone, no server.</p>
       <p><b>Big Head GM accounts</b> are optional. If you make one, your email and a password go to Google's Firebase Authentication to sign you in, and your GM (name, look, level, XP, coins and closet) is saved to your account in Firebase so it follows you to other devices. Only you can read it. We don't send marketing email or sell anything. Delete your account any time on <a href="my-gm.html">My GM</a>: that removes the account and the GM saved to it. Guests' GMs stay on their own device. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
-      <p><b>Breaking news on your players</b> (app version 1.1 and later) is also off until you turn it on. When you do, your phone gets an alert ID from Apple and Google's Firebase Cloud Messaging, and follows the players on your My Team, so an alert about a player goes only to people who have him. Firebase sees that alert ID and the player names you follow; it doesn't get your name, email or location, and we don't keep a list of who you are. Turn it off in the app or in iPhone Settings anytime. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
+      <p><b>Breaking news on your players</b> (app version 1.1 and later) is also off until you turn it on. When you do, your phone gets an alert ID from Apple and Google's Firebase Cloud Messaging, and follows the players on your My Team, so an alert about a player goes only to people who have him. Firebase sees that alert ID and the player names you follow; it doesn't get your name, email or location, and we don't keep a list of who you are. Turn it off in the app or in iPhone Settings anytime. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>{purchases_privacy()}
 
       <h2>What we never do</h2>
       <ul>
@@ -3451,6 +3449,73 @@ def privacy_page():
     return page("privacy.html", "Privacy Policy · Big Head GM",
                 "Big Head GM privacy policy: accounts are optional, no ads, no selling data. What we count, what stays on your phone, and how to reach us.",
                 body, crumbs=[("Privacy", "privacy.html")])
+
+
+def store_cfg():
+    with open(os.path.join(HERE, "store.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def store_button():
+    """the "Get coins" button on My GM: only where the store is open (the app needs the version with the purchases plugin)"""
+    c = store_cfg()
+    ios, web = bool(c["ios_live"] and c["ios_key"]), bool(c["web_live"] and c["web_key"])
+    if not (ios or web):
+        return ""
+    return (f'<a class="mg-get" href="coins.html" id="mg-get" hidden>+ Get</a><script>(function(){{var c=window.Capacitor,n=!!(c&&c.isNativePlatform&&c.isNativePlatform());'
+            f'if(n?({str(ios).lower()}&&c.isPluginAvailable&&c.isPluginAvailable("Purchases")):{str(web).lower()})document.getElementById("mg-get").hidden=false;}})();</script>')
+
+
+def coins_page():
+    c = store_cfg()
+    data = json.dumps({k: v for k, v in c.items() if not k.startswith("_")}, separators=(",", ":")).replace("<", "\\u003c")
+    body = f"""
+    <div id="cs" class="cs">
+      <p class="eyebrow">COIN STORE</p>
+      <h1 class="in-title">Get coins</h1>
+      <p class="in-sub">You have <i class="coin" aria-hidden="true"></i><b id="cs-have">0</b>. Coins unlock looks in your closet and gear in Juke. You can always earn them free by playing.</p>
+      <div id="cs-closed" class="cs-closed" hidden></div>
+      <div id="cs-shop">
+        <ul class="cs-packs" id="cs-packs"></ul>
+        <p class="cs-note" id="cs-note" role="status"></p>
+        <p class="cs-fine" id="cs-guest" hidden>You're playing as a guest, so coins you buy stay on this phone. <a href="my-gm.html#mg-account">Make a free account</a> to keep them if you change phones.</p>
+        <p class="cs-fine">One-time purchase, no subscription. Coins never expire, have no cash value, and can't be traded or bet. Under 18? Ask a parent first. <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Help</a></p>
+      </div>
+    </div>
+    <script type="application/json" id="cs-data">{data}</script>"""
+    return page("coins.html", "Get Coins · Big Head GM", "Buy coins for your Big Head GM's closet.", body,
+                crumbs=[("My GM", "my-gm.html"), ("Get coins", "coins.html")], nav="games/", scripts=("store.js?v=1",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+
+
+def terms_page():
+    body = f"""
+    <article class="lg-page">
+      <p class="eyebrow">BIG HEAD GM</p>
+      <h1 class="in-title">Terms for coins</h1>
+      <p class="in-sub">The short version: coins are for fun inside Big Head GM. They aren't money.</p>
+      <h2>What coins are</h2>
+      <p>Coins unlock looks and game extras in Big Head GM. You earn them by playing, and you can buy more. Buying coins gives you permission to use them here. It doesn't give you anything you can sell, trade, give away, bet or turn into cash. Coins you buy never expire.</p>
+      <h2>Buying</h2>
+      <p>Each pack is a one-time purchase, not a subscription. The price is shown before you pay. In the iPhone app, Apple takes the payment. On the website, cards are handled by Stripe through RevenueCat. We never see your full card number.</p>
+      <p>If you're under 18, ask a parent or guardian before you buy.</p>
+      <h2>Refunds</h2>
+      <p>For purchases in the iPhone app, ask Apple at <a href="https://reportaproblem.apple.com" rel="noopener">reportaproblem.apple.com</a>. For purchases on the website, contact us at {contact_html()}. If coins you paid for never showed up, we'll add them or refund you. Nothing here takes away refund rights the law gives you. If a purchase is refunded, its coins are taken back.</p>
+      <h2>Keeping your coins</h2>
+      <p>Coins on an account follow you to any device you sign in on. If you play as a guest, they're saved only on that device, and we can't bring them back if the app is deleted or the browser's data is cleared.</p>
+      <h2>Changes</h2>
+      <p>We may add items, change what things cost in coins, or fix mistakes in the store. If someone cheats or uses a stolen card, we can remove those coins.</p>
+      <p>Questions? Reach us at {contact_html()}.</p>
+    </article>"""
+    return page("terms.html", "Terms for Coins · Big Head GM", "How coins work in Big Head GM: buying, refunds and keeping them.", body, crumbs=[("Terms for coins", "terms.html")])
+
+
+def purchases_privacy():
+    """shown on the privacy page once the store is open"""
+    c = store_cfg()
+    if not (c["ios_live"] or c["web_live"]):
+        return ""
+    return """
+      <p><b>Buying coins</b> is optional. RevenueCat keeps a record of what was bought and an ID for you (your account ID, or a random one if you're a guest). In the app, Apple takes the payment. On the website, Stripe takes your card and email for the payment and receipt. We don't get your full card number. <a href="https://www.revenuecat.com/privacy" rel="noopener nofollow">RevenueCat privacy</a> · <a href="https://stripe.com/privacy" rel="noopener nofollow">Stripe privacy</a>.</p>"""
 
 
 def support_page():
@@ -4049,7 +4114,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "11"
+XP_V = "12"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"
@@ -4069,7 +4134,7 @@ def my_gm_page():
         <div class="mg-track" aria-hidden="true"><u id="mg-bar"></u></div>
         <p class="mg-xp" id="mg-xp"></p>
         <div class="mg-stats">
-          <div class="mg-stat mg-wallet"><i class="coin coin-lg" aria-hidden="true"></i><div><b id="mg-coins">0</b><span>coins</span></div></div>
+          <div class="mg-stat mg-wallet"><i class="coin coin-lg" aria-hidden="true"></i><div><b id="mg-coins">0</b><span>coins</span></div>""" + store_button() + """</div>
           <div class="mg-stat mg-fire"><span class="mg-flame" aria-hidden="true">🔥</span><div><b id="mg-streak">0</b><span id="mg-best">day streak</span></div></div>
         </div>
         <div class="mg-nextcard" id="mg-next"></div>
@@ -4094,7 +4159,7 @@ def my_gm_page():
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=10",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=11",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():
@@ -4258,6 +4323,8 @@ def main():
         json.dump({slug(r["n"]): r["t"] for r in fantasy.leaders()}, f, separators=(",", ":"))
     write("app.html", app_page())
     write("privacy.html", privacy_page())
+    write("coins.html", coins_page())
+    write("terms.html", terms_page())
     write("support.html", support_page())
     write("news.html", news_page())
     write("draft.html", draft_home_page())

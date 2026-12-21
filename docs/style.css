@@ -5992,7 +5992,20 @@ html.ac-open, html.ac-open body { overflow: hidden; }
   .fw-tools a { padding: 13px 14px; } .fw-tools b { font-size: 15.5px; }
 }
 .info-page a.dh-start, .info-page a.dh-start b, .info-page a.dh-start small { color: #14100A; }
-@media (max-width: 350px) { .site-header .header-cta { padding-left: 9px; padding-right: 9px; font-size: 12.5px; } .xp-coins { padding: 0 6px 0 3px; } .site-header .header-row { gap: 6px; } }
 .info-page a.dh-tm { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .jk-me { width: 67px; height: 96px; }
 .jk-skins small a { color: #F2A93B; text-transform: none; }
+
+/* ---------- coin store ---------- */
+.cs-packs { list-style: none; margin: 20px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cs-packs li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 20px 12px 12px; border-radius: 18px; background: linear-gradient(160deg, #2A2112, #161D28 60%); border: 1px solid #4A3A1A; }
+.cs-packs .coin { width: 48px; height: 48px; margin: 0 0 6px; } .cs-packs b { font-size: 26px; font-weight: 900; color: #FFC94D; } .cs-packs small { color: #A9B4C2; font-size: 13px; }
+.cs-packs button { width: 100%; margin-top: 12px; min-height: 46px; font-size: 17px; } .cs-packs button:disabled { opacity: .5; cursor: default; }
+.cs-note { min-height: 1.5em; margin: 0 0 10px; font-weight: 700; color: #34D399; } .cs-note.bad { color: #F2876B; }
+.cs-fine { color: #A9B4C2; font-size: 13.5px; line-height: 1.5; max-width: 640px; }
+.cs-closed { margin: 18px 0; padding: 18px; border-radius: 16px; background: #161D28; border: 1px solid #252F3D; } .cs-closed p { margin: 0 0 12px; } .cs-closed p:last-child { margin: 0; }
+.cs-in { display: inline-block; text-decoration: none; } .info-page a.cs-in { color: #14100A; }
+.mg-get { margin-left: auto; padding: 8px 12px; border-radius: 12px; background: #F2A93B; font-weight: 900; font-size: 14px; text-decoration: none; white-space: nowrap; } .info-page a.mg-get { color: #14100A; } .mg-get[hidden] { display: none; }
+@media (max-width: 700px) { .cs-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* phones: the Draft tab is one tap away, so the header keeps just the logo, coins and your GM (same as the app) */
+@media (max-width: 480px) { body:has(.gd-tabs) .site-header .header-cta { display: none; } }
