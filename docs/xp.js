@@ -248,7 +248,20 @@
       const cta = row.lastElementChild;
       if (cta && cta !== row.firstElementChild) row.insertBefore(a, cta); else row.appendChild(a);
     }
-    const p = load();
+    // your coins, right beside your GM
+    let c = row.querySelector(".xp-coins");
+    if (!c) {
+      c = document.createElement("a");
+      c.className = "xp-coins";
+      c.href = ROOT + "my-gm.html#mg-closet";
+      row.insertBefore(c, a);
+    }
+    const p = load(), n = p.coins || 0;
+    const short = n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e5 ? Math.round(n / 1e3) + "K" : n.toLocaleString();
+    c.innerHTML = `<i class="coin" aria-hidden="true"></i><b>${short}</b>`;
+    c.setAttribute("aria-label", `${n.toLocaleString()} coins`);
+    if (c.dataset.n && n > +c.dataset.n) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }   // a little bounce when you earn
+    c.dataset.n = n;
     a.innerHTML = `${svg(p.look, 38)}<b>${levelOf(p.xp).level}</b>`;
     if (AV && AV.ready() && !chipCache(p.look)) {
       try { localStorage.setItem(CHIP_KEY, JSON.stringify({ code: p.look.join("."), url: AV.render(lookObj(p.look), { head: true, scale: 0.26 }) })); } catch (e) { /* full */ }
