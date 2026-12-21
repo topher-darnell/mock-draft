@@ -5,7 +5,8 @@
   "Josh Allen",
   "Tom Brady",
   "Ja'Marr Chase",
-  "Larry Fitzgerald"
+  "Larry Fitzgerald",
+  "Josh Sweat"
  ],
  "take_next": 1,
  "posted": [
@@ -53,6 +54,11 @@
    "date": "2026-12-20",
    "kind": "team",
    "key": "Tennessee Titans"
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "guess",
+   "key": "Josh Sweat"
   }
  ]
 }
