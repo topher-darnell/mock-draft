@@ -5763,3 +5763,72 @@ a.cf-g:hover { border-color: #F2A93B; }
 .p17-era button.on { border-color: #F2A93B; background: rgba(242,169,59,.12); }
 .p17-era button.on b { color: #F2A93B; }
 .p17-era-note { margin: 0 0 10px; }
+/* Juke: shop, missions, daily reward */
+.jk-menu { justify-content: flex-start; gap: 8px; padding-top: 16px; }
+.jk-scroll, .jk-menu { overflow-y: auto; }
+.jk-wallet { width: 100%; max-width: 330px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #C9D1DB; }
+.jk-wallet b { color: #F2A93B; font-size: 18px; font-weight: 900; }
+.jk-wallet .text-button { color: #F2A93B; font-weight: 800; padding: 0; min-height: 0; }
+.jk-menu h2 { font-size: 26px; }
+.jk-nav { display: flex; gap: 8px; width: 100%; max-width: 300px; }
+.jk-nav button { flex: 1; min-height: 44px; }
+#jk-open-daily.ready { border-color: #F2A93B; color: #F2A93B; animation: jkpulse 1.4s ease-in-out infinite; }
+@keyframes jkpulse { 50% { box-shadow: 0 0 0 4px rgba(242,169,59,.25); } }
+.jk-hs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #C9D1DB; }
+.jk-hs[hidden] { display: none; }
+.jk-ms-box { width: 100%; max-width: 330px; text-align: left; }
+.jk-ms-h { margin: 6px 0 4px !important; font-weight: 900; color: #fff !important; font-size: 14px !important; }
+.jk-ms-h small { color: #8C98A8; font-weight: 600; }
+.jk-ms { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.jk-ms li { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: 13px; line-height: 1.3; }
+.jk-ms li b { font-weight: 700; color: #E9EDF2; }
+.jk-ms li i { font-style: normal; color: #F2A93B; font-weight: 800; font-size: 12px; }
+.jk-ms li.done { background: rgba(59,191,122,.14); }
+.jk-ms li.done span, .jk-ms li.done i { color: #3BBF7A; }
+.jk-set { color: #F2A93B !important; font-weight: 800; font-size: 14px !important; margin: 0 0 6px !important; max-width: none !important; }
+.jk-score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 330px; }
+.jk-score span { padding: 8px 4px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: 11px; color: #9AA6B4; line-height: 1.2; }
+.jk-score b { display: block; color: #fff; font-size: 19px; font-weight: 900; }
+.jk-sub { width: 100%; max-width: 330px; text-align: left; font-weight: 900; color: #fff !important; margin: 6px 0 0 !important; }
+.jk-sub small { color: #8C98A8; font-weight: 600; }
+.jk-skins { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 330px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.jk-skins li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid transparent; line-height: 1.2; }
+.jk-skins li.on { border-color: #F2A93B; }
+.jk-skins b { font-size: 14px; }
+.jk-skins small { color: #8C98A8; font-size: 11px; text-transform: capitalize; }
+.jk-skins button { margin-top: 4px; min-height: 36px; padding: 4px 10px; font-size: 13px; width: 100%; }
+.jk-skins button:disabled, .jk-ups button:disabled, #jk-box-buy:disabled { opacity: .55; cursor: not-allowed; }
+.jk-on { margin-top: 4px; font-size: 12px; font-weight: 900; color: #F2A93B; padding: 8px 0; }
+.jk-sw { position: relative; width: 46px; height: 46px; border-radius: 50%; background: var(--r); }
+.jk-sw::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--j); }
+.jk-sw i { position: absolute; left: 50%; bottom: -4px; width: 22px; height: 10px; margin-left: -11px; border-radius: 4px; background: var(--p); }
+.jk-ups { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 330px; display: grid; gap: 6px; }
+.jk-ups li { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.06); text-align: left; line-height: 1.25; }
+.jk-pw { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font: italic 900 13px Inter, sans-serif; }
+.jk-up-t { flex: 1; min-width: 0; }
+.jk-up-t b { display: block; font-size: 14px; }
+.jk-up-t small { color: #8C98A8; font-size: 11.5px; }
+.jk-bars { display: flex; gap: 3px; margin-top: 4px; }
+.jk-bars i { width: 14px; height: 5px; border-radius: 3px; background: #2A3644; }
+.jk-bars i.on { background: #F2A93B; }
+.jk-ups button { flex: none; min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.jk-box { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 330px; padding: 10px; border-radius: 14px; background: rgba(242,169,59,.12); border: 1px solid rgba(242,169,59,.4); text-align: left; }
+.jk-box > span { font-size: 28px; line-height: 1; }
+.jk-box p { flex: 1; font-size: 13px !important; }
+.jk-box button { flex: none; width: auto !important; margin: 0 !important; min-height: 40px; padding: 6px 12px; }
+.jk-days { list-style: none; margin: 4px 0; padding: 0; width: 100%; max-width: 330px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.jk-days li { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid transparent; line-height: 1.2; }
+.jk-days li:last-child { grid-column: span 2; }
+.jk-days small { color: #8C98A8; font-size: 11px; }
+.jk-days b { font-size: 22px; }
+.jk-days span { font-size: 12px; font-weight: 800; }
+.jk-days li.got { background: rgba(59,191,122,.14); }
+.jk-days li.got span { color: #3BBF7A; }
+.jk-days li.next { border-color: #F2A93B; background: rgba(242,169,59,.14); }
+.jk-timer { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #F2A93B; font: italic 900 30px Inter, sans-serif; color: #F2A93B; }
+.jk-overlay.jk-menu > .secondary, .jk-overlay.jk-menu > .start { flex: none; width: 100%; max-width: 300px; min-height: 48px; }
+.jk-overlay .jk-ups button, .jk-overlay .jk-ups button.start { width: auto; max-width: none; margin: 0; flex: none; white-space: nowrap; }
+.jk-overlay .jk-skins button, .jk-overlay .jk-skins button.start { width: 100%; max-width: none; margin-top: 4px; }
+.jk-overlay .jk-box button.start { width: auto; max-width: none; }
+.jk-menu .jk-tackler { flex: none; width: 84px; height: 84px; }
+.jk-menu .jk-tackler .gm { width: 84px; height: 100px; }

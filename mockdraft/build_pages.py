@@ -1337,7 +1337,7 @@ def games_pages():
       <a class="gh-card" href="juke.html">
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Chicago Bears", "trade", 60, "gh-gm")}{gm_tag("New York Jets", "trade", 60, "gh-gm")}{gm_tag("Dallas Cowboys", "trade", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Juke</b>
-          <span>Run the ball through 32 angry big-headed GMs. Swipe to dodge, grab footballs, and see how many yards you can get.</span>
+          <span>Run the ball through 32 angry big-headed GMs. Collect footballs, unlock skins and power-ups, finish missions and claim a daily reward.</span>
           <span class="pg-go">Play →</span></span>
       </a>
     </div>
@@ -1419,29 +1419,66 @@ def games_pages():
       </div>
       <div class="jk-frame">
         <canvas id="jk-canvas" width="360" height="560" aria-label="Juke: dodge the big-headed GMs"></canvas>
-        <div class="jk-overlay" id="jk-start">
+        <div class="jk-overlay jk-menu" id="jk-start">
+          <div class="jk-wallet"><span>🏈 <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
           <h2>Run through 32 angry GMs</h2>
-          <p><b>Swipe</b> or tap the left and right side to change lanes. On a keyboard, use the arrow keys.</p>
-          <p>Grab footballs for bonus yards. It gets faster every touchdown.</p>
+          <p><b>Swipe</b> or tap a side to change lanes. Footballs are yours to keep: spend them in the shop.</p>
+          <label class="jk-hs" id="jk-headstart" hidden><input type="checkbox" id="jk-use-start" checked> Start with a helmet (<span id="jk-headstart-n">0</span> left)</label>
           <button class="start" id="jk-go">Start running</button>
+          <div class="jk-nav">
+            <button class="secondary" data-jk="jk-shop">🛒 Shop</button>
+            <button class="secondary" id="jk-open-daily" data-jk="jk-daily">🎁 Daily reward</button>
+          </div>
+          <div class="jk-ms-box"><p class="jk-ms-h">Missions <small>finish all 3 to raise your multiplier</small></p><div id="jk-start-ms"></div></div>
           <p class="in-note" id="jk-best"></p>
         </div>
-        <div class="jk-overlay" id="jk-over" hidden>
+        <div class="jk-overlay jk-menu jk-scroll" id="jk-shop" hidden>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🏈 <b class="jk-coins">0</b></span></div>
+          <h2>Shop</h2>
+          <p class="jk-sub">Skins</p>
+          <ul class="jk-skins" id="jk-skins"></ul>
+          <p class="jk-sub">Power-ups <small>last longer each level</small></p>
+          <ul class="jk-ups" id="jk-ups"></ul>
+          <p class="jk-sub">Mystery box</p>
+          <div class="jk-box"><span>🎁</span><p>Footballs, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy">🏈 500</button></div>
+          <p class="in-note" id="jk-shop-note" role="status"></p>
+        </div>
+        <div class="jk-overlay jk-menu" id="jk-daily" hidden>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🏈 <b class="jk-coins">0</b></span></div>
+          <h2>Daily reward</h2>
+          <ol class="jk-days" id="jk-days"></ol>
+          <button class="start" id="jk-claim">Claim today's reward</button>
+          <p class="in-note" id="jk-daily-note" role="status"></p>
+          <button class="secondary" data-jk="jk-start">Play</button>
+        </div>
+        <div class="jk-overlay" id="jk-revive" hidden>
+          <h2>Keep running?</h2>
+          <p>Spend 🏈 <b id="jk-revive-cost">300</b> to shake off the tackle.</p>
+          <span class="jk-timer" id="jk-revive-time">4</span>
+          <div class="bz-buttons">
+            <button class="secondary" id="jk-revive-no">No thanks</button>
+            <button class="start" id="jk-revive-yes">Keep running</button>
+          </div>
+        </div>
+        <div class="jk-overlay jk-menu jk-scroll" id="jk-over" hidden>
           <span class="jk-tackler" id="jk-tackler"></span>
           <h2 id="jk-over-title">Tackled!</h2>
           <p id="jk-over-text"></p>
+          <div class="jk-score" id="jk-over-score"></div>
+          <div class="jk-ms-box" id="jk-over-missions"></div>
           <div class="bz-buttons">
             <button class="secondary" id="jk-share">Share</button>
             <button class="start" id="jk-retry">Run it back</button>
           </div>
+          <div class="jk-nav"><button class="secondary" data-jk="jk-shop">🛒 Shop</button><button class="secondary" data-jk="jk-start">Menu</button></div>
           <p class="in-note" id="jk-share-note" role="status"></p>
         </div>
       </div>
       <p class="in-note jk-help">Swipe or tap left/right · arrow keys on a computer · P to pause</p>
     </div>"""
     write("games/juke.html", page("games/juke.html", "Juke: Dodge 32 Big-Headed GMs · Big Head GM",
-          "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, grab footballs and see how many yards you can run.",
-          juke, nav="games/", scripts=("games/juke.js?v=2",), body_class="info-page game-page"))
+          "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, collect footballs, unlock skins and power-ups, finish missions and claim daily rewards.",
+          juke, nav="games/", scripts=("games/juke.js?v=3",), body_class="info-page game-page"))
 
     franchise = f"""
     <div class="gm-shell fr-shell">
