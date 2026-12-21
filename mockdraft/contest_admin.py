@@ -156,6 +156,15 @@ def setup():
     print("Email sign-in on:" if e.ok else "Email sign-in failed (turn it on in Firebase console > Authentication > Sign-in method > Email/Password):",
           e.status_code, e.text[:300])
     ok &= e.ok
+    # 4) the "forgot password" email: our own layout (reset_email.html), subject and sender name
+    t = "notification.sendEmail.resetPasswordTemplate"
+    body = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "reset_email.html"), encoding="utf-8").read()
+    m = s.patch(f"https://identitytoolkit.googleapis.com/admin/v2/projects/{pid}/config?updateMask={t}.subject,{t}.senderDisplayName,{t}.body,{t}.bodyFormat",
+                json={"notification": {"sendEmail": {"resetPasswordTemplate": {
+                    "subject": "Reset your Big Head GM password", "senderDisplayName": "Big Head GM", "body": body, "bodyFormat": "HTML"}}}})
+    now = m.json().get("notification", {}).get("sendEmail", {}).get("resetPasswordTemplate", {}) if m.ok else {}
+    print("Reset email:", m.status_code, "layout saved" if now.get("body", "").strip() == body.strip() else "layout NOT saved",
+          "| subject:", now.get("subject"), "| from:", now.get("senderDisplayName"), "" if m.ok else m.text[:300])
     if not ok:
         sys.exit(1)
 
