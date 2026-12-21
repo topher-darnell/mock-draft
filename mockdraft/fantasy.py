@@ -23,18 +23,58 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FORMATS = [("std", "Standard"), ("half", "Half PPR"), ("ppr", "PPR"), ("tep", "TE Premium")]
 PER_CATCH = {"std": 0, "half": 0.5, "ppr": 1, "tep": 1}
 TE_BONUS = {"tep": 0.5}                       # TE Premium: an extra half point per tight end catch
-STATS_AS_OF = "through Week 11 of the 2026 season"
+
+
+def _last_full_week():
+    try:
+        with open(os.path.join(HERE, "fantasy_weekly.csv"), newline="", encoding="utf-8") as fh:
+            return max(int(r["week"]) for r in csv.DictReader(fh))
+    except (OSError, ValueError):
+        return 11
+
+
+STATS_AS_OF = f"through Week {_last_full_week()} of the 2026 season"
 
 
 def read(name):
     with open(os.path.join(HERE, name), newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if name == "fantasy_stats.csv":
+        season_totals(rows)
         rows += missing_players({_key(r["name"]) for r in rows})
         teams = current_teams()
         for r in rows:
             r["team"] = teams.get(_key(r["name"]), r["team"])
     return rows
+
+
+STAT_COLS = ("pass_yds", "pass_td", "int", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td")
+
+
+def season_totals(rows):
+    """
+    fantasy_stats.csv was typed in from FFToday through Week 11. The weekly stats (nflverse, fetch_weekly.py)
+    match it exactly through Week 11 and keep going, so every player in them gets his totals added up from
+    those weeks: the leaders stay current on their own.
+    """
+    path = os.path.join(HERE, "fantasy_weekly.csv")
+    if not os.path.exists(path):
+        return
+    with open(path, newline="", encoding="utf-8") as fh:
+        weekly = list(csv.DictReader(fh))
+    sums = {}
+    for r in weekly:
+        t = sums.setdefault(_key(r["name"]), {"games": 0, **{c: 0.0 for c in STAT_COLS}})
+        t["games"] += 1
+        for c in STAT_COLS:
+            t[c] += f(r[c])
+    for r in rows:
+        t = sums.get(_key(r["name"]))
+        if t:
+            r["games"] = str(t["games"])
+            for c in STAT_COLS:
+                r[c] = str(int(t[c])) if t[c] == int(t[c]) else f"{t[c]:.1f}"
+            r["fftoday_half"] = ""
 
 
 ADD_MIN_TOTAL = 15.0      # PPR points this season, or...
@@ -901,16 +941,20 @@ TEAM_NAME = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bill
              "TEN": "Titans", "WAS": "Commanders"}
 
 
-def weekly_picks(per_pos=2, fill=0):
-    """fill: top each list up to this many with the next-best matchups (for the start/sit carousel)"""
+def weekly_picks(per_pos=2, fill=0, ahead=False):
+    """fill: top each list up to this many with the next-best matchups (for the start/sit carousel).
+    ahead: next week's calls (for when this week's games are nearly all played)"""
     ros = rest_of_season()
     trend = trends()
     hot = {r["n"]: r for r in trend["players"]} if trend["ready"] else {}
-    week = ros["from"]
-    played = week_points(week)[1]                            # teams whose game this week is already over
+    idx = 1 if ahead else 0
+    week = ros["from"] + idx
+    played = set() if ahead else week_points(week)[1]        # teams whose game this week is already over
     rows = []
     for r in ros["players"]:
-        w, opp, m, a, q = r["sched"][0]
+        if len(r["sched"]) <= idx:
+            continue
+        w, opp, m, a, q = r["sched"][idx]
         if not opp or a == 0 or r["out"] or r["g"] < 4 or r["t"] in played:
             continue                                         # bye, out, not playing lately, or already played
         t = hot.get(r["n"])

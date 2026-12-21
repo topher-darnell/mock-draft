@@ -1114,6 +1114,73 @@ def trending_intro(trend):
             f'don\'t drag anyone down. Game-by-game stats from <a href="https://github.com/nflverse" rel="noopener nofollow">nflverse</a>.</p>')
 
 
+def ff_week_hub():
+    """Fantasy page design A: the week on top, then this week's calls, the best adds and every tool."""
+    try:
+        picks = fantasy.weekly_picks(per_pos=2, fill=2)
+        n = sum(len(v) for c in ("start", "sit") for v in picks[c].values())
+        if n < 6:                                            # this week is nearly over: show next week's calls
+            nxt = fantasy.weekly_picks(per_pos=2, fill=2, ahead=True)
+            if sum(len(v) for c in ("start", "sit") for v in nxt[c].values()) > n:
+                picks = nxt
+        ww = fantasy.waiver_wire()
+    except Exception as e:  # the page still builds without this week's data
+        print("fantasy week hub skipped:", e)
+        return FF_CTAS
+    wk = picks["week"]
+    games = read_csv("fantasy_schedule.csv")
+    left = sorted((g for g in games if int(g["week"]) == wk and not g.get("home_score")), key=lambda g: (g["day"], g.get("time", "")))
+    when = ""
+    if left:
+        g = left[0]
+        try:
+            d = datetime.date.fromisoformat(g["day"])
+            tm = ""
+            if g.get("time"):
+                hh, mm = (int(x) for x in g["time"].split(":")[:2])
+                tm = f' · {(hh - 1) % 12 + 1}:{mm:02d} {"PM" if hh >= 12 else "AM"} ET'
+            when = f'Next kickoff: {d.strftime("%a, %b")} {d.day}{tm} ({esc(g["away"])} at {esc(g["home"])})'
+        except ValueError:
+            when = ""
+    label = f"Week {wk}" + (" · Fantasy playoffs" if wk in fantasy.PLAYOFF_WEEKS else "")
+    away = {g["away"] for g in games if int(g["week"]) == wk}
+
+    def row(r, call):
+        d = r["proj"] - r["avg"]
+        tag = {"start": ("START", "st"), "sit": ("SIT", "si")}[call]
+        nm = f'<a href="fantasy/{slug(r["n"])}.html">{esc(r["n"])}</a>'
+        opp = f'{"at" if r["t"] in away else "vs"} {esc(r["opp"])}'
+        return (f'<li><i class="fw-{tag[1]}">{tag[0]}</i><span>{nm}<small>{esc(r["p"])} · {esc(r["t"])} {opp}</small></span>'
+                f'<em class="{"up" if d >= 0 else "dn"}">{d:+.1f}</em></li>')
+    starts = sorted((r for v in picks["start"].values() for r in v), key=lambda r: -(r["proj"] - r["avg"]))[:4]
+    sits = sorted((r for v in picks["sit"].values() for r in v), key=lambda r: (r["proj"] - r["avg"]))[:3]
+    ss = "".join(row(r, "start") for r in starts) + "".join(row(r, "sit") for r in sits)
+    if not ss:
+        ss = f'<li class="fw-none">Week {wk} calls come out once this week\'s games are done.</li>'
+    adds = []
+    for pos in ("QB", "RB", "WR", "TE"):
+        for r in (ww.get("pos") or {}).get(pos, [])[:2]:
+            adds.append(r)
+    adds = sorted(adds, key=lambda r: -r.get("ppg", 0))[:4] if adds else []
+    wl = "".join(f'<li><i class="fw-ad">ADD</i><span><a href="fantasy/{slug(r["n"])}.html">{esc(r["n"])}</a>'
+                 f'<small>{esc(r["p"])} · {esc(r["t"])} · {esc((r.get("why") or [""])[0].split(":")[0])}</small></span><em>{r.get("ppg", 0):.1f}</em></li>' for r in adds)
+    tools = [("fantasy-start-sit.html", "Start / sit", "Pick between two"), ("fantasy-waiver-wire.html", "Waiver wire", "Every position"),
+             ("fantasy-ros.html", "Rankings", "Rest of season"), ("fantasy-trade.html", "Trade analyzer", "Who wins it"),
+             ("fantasy-draft.html", "Mock draft", "Fantasy, vs. bots"), ("my-team.html", "My Team", "Your lineup")]
+    tl = "".join(f'<a href="{h}"><b>{t}</b><small>{s_}</small></a>' for h, t, s_ in tools)
+    return f"""
+    <div class="fw">
+      <a class="fw-week" href="my-team.html"><span><b>{label}</b><small>{when or "Set your lineup before kickoff"}</small></span><span class="fw-go">My team ›</span></a>
+      <div class="fw-grid">
+        <section class="fw-card"><div class="fw-h"><h2>Start / sit · Week {wk}</h2><a href="fantasy-start-em-sit-em.html">All calls ›</a></div>
+          <ul class="fw-list">{ss}</ul><p class="fw-note">Number = projected PPR points vs. his usual.</p></section>
+        <section class="fw-card"><div class="fw-h"><h2>Waiver wire</h2><a href="fantasy-waiver-wire.html">Every position ›</a></div>
+          <ul class="fw-list">{wl or '<li class="fw-none">No adds this week.</li>'}</ul><p class="fw-note">Number = PPR points a game.</p></section>
+      </div>
+      <nav class="fw-tools" aria-label="Fantasy tools">{tl}</nav>
+    </div>"""
+
+
 def fantasy_page():
     lead = fantasy.leaders()
     rook = fantasy.rookies()
@@ -1132,9 +1199,10 @@ def fantasy_page():
     r1 = max(rook, key=lambda r: r["dyn"]["ppr"])
     body = f"""
     <p class="eyebrow">FANTASY FOOTBALL</p>
-    <h1 class="in-title">Fantasy leaders and 2027 rookie rankings</h1>
-    <p class="in-sub">Who's scoring the most fantasy points in 2026, and which 2027 rookies to target, for next season and for dynasty. Pick your league's scoring and everything on the page updates.</p>
-    {FF_CTAS}
+    <h1 class="in-title">Fantasy football</h1>
+    <p class="in-sub">This week's calls, the best pickups, and who's leading in 2026. Pick your league's scoring and the leaders update.</p>
+    {ff_week_hub()}
+    <h2 class="home-h2 fw-lead-h">Leaders and rookies</h2>
 
     <div class="ff-tabs" id="ff-tabs" role="tablist" aria-label="Show">
       <a href="#leaders" role="tab" data-tab="leaders" class="active" aria-selected="true">2026 leaders</a><a href="#trending" role="tab" data-tab="trending" aria-selected="false">Trending</a><a href="#next-year" role="tab" data-tab="next-year" aria-selected="false">Rookies for next season</a><a href="#dynasty" role="tab" data-tab="dynasty" aria-selected="false">Dynasty rookies</a>
