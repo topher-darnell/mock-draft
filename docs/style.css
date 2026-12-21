@@ -5832,3 +5832,12 @@ a.cf-g:hover { border-color: #F2A93B; }
 .jk-overlay .jk-box button.start { width: auto; max-width: none; }
 .jk-menu .jk-tackler { flex: none; width: 84px; height: 84px; }
 .jk-menu .jk-tackler .gm { width: 84px; height: 100px; }
+/* GM avatar: Career mode art (xp.js) */
+.bhg-av { position: relative; display: inline-block; flex: none; overflow: hidden; border-radius: 22%; background: #1A2B44; vertical-align: middle; }
+.bhg-av.nobg { background: transparent; border-radius: 0; }
+.bhg-av-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bhg-av img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.xp-chip .bhg-av { width: 40px !important; height: 40px !important; border-radius: 12px; }
+.mg-av .bhg-av { border-radius: 28px; filter: drop-shadow(0 8px 20px rgba(0,0,0,.4)); }
+.mg-prev .bhg-av { border-radius: 12px; }
+@media (max-width: 600px) { .xp-chip .bhg-av { width: 34px !important; height: 34px !important; } }

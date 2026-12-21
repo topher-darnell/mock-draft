@@ -9,7 +9,7 @@ function myGM() {
 
   function top() {
     const p = X.load(), lv = X.levelOf(p.xp);
-    $("mg-av").innerHTML = X.svg(p.look, 220);
+    $("mg-av").innerHTML = X.svg(p.look, 200, false, true);
     $("mg-lv").textContent = `Level ${lv.level}`;
     $("mg-bar").style.width = `${Math.round(100 * lv.into / lv.next)}%`;
     $("mg-xp").textContent = `${lv.into} / ${lv.next} XP to level ${lv.level + 1} · ${p.xp.toLocaleString()} XP total`;

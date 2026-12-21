@@ -48,19 +48,24 @@
   }
 
   // ---------- your GM: slots, options, and what unlocks them ----------
-  const SUITS = { navy: "#1F3A5F", black: "#1B1B1F", gray: "#5E6673", brown: "#6B4A2E", orange: "#F2A93B", white: "#E9E9EC", gold: "#D4AF37", letter: "#7A1F2B" };
+  // the same drawn parts as Career mode (games/career-art.webp): face drawn in code, hair, hats, beards, glasses, outfits from the sheet
   const SLOTS = [
-    { id: "skin", name: "Skin", opts: [["Light", "#F7D2B6"], ["Peach", "#F1C08F"], ["Tan", "#D9A066"], ["Brown", "#A9713F"], ["Deep", "#7A4A28"], ["Dark", "#4E2E19"]].map(([n, c]) => ({ n, c })) },
-    { id: "hair", name: "Hair", opts: [{ n: "Bald", v: "none" }, { n: "Short", v: "short" }, { n: "Swoop", v: "swoop" }, { n: "Curly", v: "curly" }, { n: "Buzz", v: "buzz" }, { n: "Long", v: "long" }, { n: "Mohawk", v: "mohawk", lv: 9 }] },
-    { id: "hc", name: "Hair color", opts: [["Black", "#1C1A19"], ["Brown", "#5A3A22"], ["Blonde", "#E3C16F"], ["Red", "#B4532A"], ["Gray", "#9A9A9A"], ["Frosted", "#F3E9C6", 17]].map(([n, c, lv]) => ({ n, c, lv })) },
-    { id: "face", name: "Face", opts: [{ n: "Nothing", v: "none" }, { n: "Beard", v: "beard" }, { n: "Reading glasses", v: "readers" }, { n: "Sunglasses", v: "shades", lv: 2 }, { n: "Mustache", v: "stache", lv: 6 }, { n: "Eye black", v: "eyeblack", lv: 11 }, { n: "Gold shades", v: "goldshades", lv: 18 }] },
-    { id: "hat", name: "Hat", opts: [{ n: "No hat", v: "none" }, { n: "Beanie", v: "beanie" }, { n: "Ball cap", v: "cap", lv: 3 }, { n: "Headset", v: "headset", lv: 4 }, { n: "Visor", v: "visor", lv: 7 }, { n: "Cowboy hat", v: "cowboy", lv: 14 }, { n: "Crown", v: "crown", lv: 40 }] },
-    { id: "suit", name: "Suit", opts: [{ n: "Navy", v: "navy" }, { n: "Black", v: "black" }, { n: "Gray", v: "gray" }, { n: "Brown", v: "brown" }, { n: "Big Head orange", v: "orange", lv: 8 }, { n: "Letterman jacket", v: "letter", lv: 12 }, { n: "White suit", v: "white", lv: 13 }, { n: "Gold suit", v: "gold", lv: 30 }] },
-    { id: "tie", name: "Tie", opts: [["Red", "#C8312B"], ["Blue", "#2F6FD1"], ["Green", "#2F8F4E"], ["Black", "#151515"], ["No tie", ""], ["Bow tie", "#C8312B", 5, "bow"], ["Gold tie", "#E8C15A", 10]].map(([n, c, lv, k]) => ({ n, c, lv, k })) },
-    { id: "extra", name: "Extras", opts: [{ n: "Nothing", v: "none" }, { n: "Clipboard", v: "clipboard", lv: 15 }, { n: "Draft card", v: "card", lv: 16 }, { n: "Gold chain", v: "chain", lv: 20 }, { n: "Super Bowl ring", v: "ring", lv: 25 }, { n: "Trophy", v: "trophy", lv: 35 }] },
+    { id: "skin", name: "Skin", opts: [["Light", "#fdce95"], ["Peach", "#eab986"], ["Tan", "#ca874c"], ["Brown", "#9b5e34"], ["Deep", "#583216"], ["Dark", "#362419"]].map(([n, c]) => ({ n, c })) },
+    { id: "top", name: "Hair & hats", opts: [
+      { n: "Messy", v: ["hair", 0] }, { n: "Short curls", v: ["hair", 1] }, { n: "Wavy", v: ["hair", 2] }, { n: "Locs", v: ["hair", 3] },
+      { n: "Flat top", v: ["hair", 4] }, { n: "Braids", v: ["hair", 5] }, { n: "Big curls", v: ["hair", 6] }, { n: "Low cut", v: ["hair", 7] },
+      { n: "Spiky", v: ["hair", 8] }, { n: "Beanie", v: ["hat", 2] }, { n: "Ball cap", v: ["hat", 1], lv: 3 }, { n: "Backwards cap", v: ["hat", 0], lv: 4 },
+      { n: "Headband", v: ["hat", 3], lv: 7 }, { n: "Durag", v: ["hat", 5], lv: 9 }, { n: "Cowboy hat", v: ["hat", 4], lv: 14 }] },
+    { id: "eyes", name: "Eyes", opts: ["Normal", "Sleepy", "Tired", "Wide", "Side-eye", "Squint"].map((n, i) => ({ n, v: i, lv: i >= 4 ? 5 : 0 })) },
+    { id: "brows", name: "Brows", opts: ["Soft", "Mad", "Raised", "Thick", "Worried"].map((n, i) => ({ n, v: i })) },
+    { id: "mouth", name: "Mouth", opts: ["Flat", "Big smile", "Shocked", "Smile", "Gritted", "Frown"].map((n, i) => ({ n, v: i, lv: i === 4 ? 6 : 0 })) },
+    { id: "beard", name: "Beard", opts: [{ n: "None", v: 0 }, { n: "Stubble", v: 1 }, { n: "Mustache", v: 2, lv: 6 }, { n: "Goatee", v: 3, lv: 10 }, { n: "Short beard", v: 4, lv: 15 }, { n: "Full beard", v: 5, lv: 20 }] },
+    { id: "glasses", name: "Glasses", opts: [{ n: "None", v: 0 }, { n: "Clear frames", v: 3 }, { n: "Sunglasses", v: 2, lv: 2 }, { n: "Sport shades", v: 4, lv: 11 }, { n: "Gold aviators", v: 1, lv: 18 }] },
+    { id: "outfit", name: "Outfit", opts: [{ n: "Navy suit", v: 0 }, { n: "Red suit", v: 1 }, { n: "Green suit", v: 2 }, { n: "Purple suit", v: 3 },
+      { n: "Big Head suit", v: 4, lv: 8 }, { n: "Track jacket", v: 5, lv: 12 }, { n: "Hoodie", v: 6, lv: 13 }, { n: "Letterman", v: 7, lv: 16 }] },
     { id: "bg", name: "Background", opts: [{ n: "Night", v: "night" }, { n: "Slate", v: "slate" }, { n: "Orange", v: "orange" }, { n: "Field", v: "field", lv: 6 }, { n: "Stadium lights", v: "lights", streak: 7 }, { n: "On fire", v: "fire", streak: 14 }, { n: "Confetti", v: "confetti", lv: 22 }, { n: "Lightning", v: "bolt", streak: 30 }, { n: "Solid gold", v: "goldbg", lv: 50 }] },
   ];
-  const DEFAULT = [1, 1, 1, 0, 0, 0, 0, 0, 0];
+  const DEFAULT = [1, 0, 0, 0, 3, 0, 0, 0, 0];      // skin, top, eyes, brows, mouth, beard, glasses, outfit, background
 
   // ---------- saved profile ----------
   function load() {
@@ -68,6 +73,12 @@
     try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private mode */ }
     if (!p || typeof p !== "object") p = {};
     p.xp = +p.xp || 0;
+    if (p.lookV !== 2) {            // the old cartoon GM: start the new one from the same skin tone
+      const old = Array.isArray(p.look) ? p.look : [];
+      p.look = DEFAULT.slice();
+      if (old.length === 9) { p.look[0] = Math.min(5, +old[0] || 0); p.look[8] = +old[8] || 0; }
+      p.lookV = 2;
+    }
     p.look = Array.isArray(p.look) && p.look.length === SLOTS.length ? p.look : DEFAULT.slice();
     p.streak = p.streak || { n: 0, best: 0, last: "" };
     p.today = p.today || { day: "", n: {} };
@@ -178,69 +189,108 @@
     a.innerHTML = `${svg(p.look, 38)}<b>${levelOf(p.xp).level}</b>`;
   }
 
-  // ---------- drawing the GM (an original big-head cartoon, all code) ----------
+  // ---------- drawing the GM: the Career mode character art ----------
+  // parts sheet: every part on the same 200x290 frame, 8 per row, at 2x
+  const ART = { w: 200, h: 290, k: 2, cols: 8, img: null, cache: {}, base: { outfit: 0, hair: 8, hat: 17, beard: 23, glasses: 28 },
+    n: { outfit: 8, hair: 9, hat: 6, beard: 5, glasses: 4 } };
+  const INK = "#161616";
+  const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+  const shade = (hex, f) => "#" + hex.slice(1).match(/\w\w/g).map((h) => Math.round(parseInt(h, 16) * f).toString(16).padStart(2, "0")).join("");
   let gid = 0;
   function pick(slot, i) { const s = SLOTS.find((x) => x.id === slot); return s.opts[i] || s.opts[0]; }
-  function svg(look, size, noBg) {
-    look = look || DEFAULT;
-    const id = "x" + (++gid);
-    const skin = pick("skin", look[0]).c, hair = pick("hair", look[1]).v, hc = pick("hc", look[2]).c;
-    const face = pick("face", look[3]).v, hat = pick("hat", look[4]).v, suitV = pick("suit", look[5]).v;
-    const tie = pick("tie", look[6]), extra = pick("extra", look[7]).v, bg = pick("bg", look[8]).v;
-    const suit = SUITS[suitV] || SUITS.navy;
-    const O = 'stroke="#111" stroke-width="3" stroke-linejoin="round"';
-    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="${size}" height="${Math.round(size * 1.1)}" aria-hidden="true">`;
-    s += `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9C7A1C"/></linearGradient>` +
-      `<clipPath id="${id}c"><rect width="200" height="220" rx="30"/></clipPath></defs>`;
-    const gold = `url(#${id}g)`;
-    if (!noBg) s += `<g clip-path="url(#${id}c)">${background(bg, gold)}</g>`;
-    // body
-    const suitFill = suitV === "gold" ? gold : suit;
-    s += `<path d="M38 222 L46 180 Q100 160 154 180 L162 222 Z" fill="${suitFill}" ${O}/>`;
-    if (suitV === "letter") s += `<path d="M46 184 L40 222 M154 184 L160 222" stroke="#F1E6C8" stroke-width="9"/><path d="M58 200 h18" stroke="#F1E6C8" stroke-width="5"/>`;
-    s += `<path d="M82 171 L100 204 L118 171 Q100 166 82 171 Z" fill="#fff" ${O}/>`;
-    s += `<path d="M82 171 L96 196 M118 171 L104 196" stroke="#111" stroke-width="2.5" fill="none"/>`;
-    if (tie.c && tie.k === "bow") s += `<path d="M100 180 L86 172 L86 188 Z M100 180 L114 172 L114 188 Z" fill="${tie.c}" ${O}/><circle cx="100" cy="180" r="4" fill="${tie.c}" ${O}/>`;
-    else if (tie.c) s += `<path d="M95 174 L105 174 L107 181 L103 204 L97 204 L93 181 Z" fill="${tie.n === "Gold tie" ? gold : tie.c}" ${O}/>`;
-    if (extra === "chain") s += `<path d="M74 176 Q100 214 126 176" fill="none" stroke="${gold}" stroke-width="5"/><circle cx="100" cy="200" r="7" fill="${gold}" stroke="#111" stroke-width="2"/>`;
-    // hands (and what's in them)
-    if (extra === "clipboard") s += `<rect x="134" y="168" width="34" height="44" rx="4" fill="#B7854C" ${O}/><rect x="139" y="176" width="24" height="30" fill="#fff" stroke="#111" stroke-width="2"/><path d="M143 184h16M143 191h16M143 198h10" stroke="#666" stroke-width="2"/><rect x="144" y="164" width="14" height="7" rx="2" fill="#999" stroke="#111" stroke-width="2"/>`;
-    if (extra === "card") s += `<rect x="136" y="162" width="32" height="42" rx="4" fill="#fff" ${O} transform="rotate(10 152 183)"/><text x="152" y="191" font-size="20" font-weight="900" text-anchor="middle" fill="#F2A93B" font-family="Inter,Arial,sans-serif" transform="rotate(10 152 183)">1</text>`;
-    if (extra === "trophy") s += `<path d="M140 160 h28 v8 q0 18 -14 22 q-14 -4 -14 -22 Z" fill="${gold}" ${O}/><rect x="150" y="190" width="8" height="10" fill="${gold}" stroke="#111" stroke-width="2"/><rect x="143" y="199" width="22" height="7" rx="2" fill="${gold}" ${O}/>`;
-    s += `<circle cx="40" cy="206" r="14" fill="${skin}" ${O}/><circle cx="160" cy="206" r="14" fill="${skin}" ${O}/>`;
-    if (extra === "ring") s += `<circle cx="47" cy="200" r="6" fill="${gold}" stroke="#111" stroke-width="2"/><path d="M47 186 v6 M41 189 l3 4 M53 189 l-3 4" stroke="#FFF3B0" stroke-width="2.5"/>`;
-    // head
-    if (hair === "long") s += `<path d="M22 124 Q12 26 100 20 Q188 26 178 124 L164 122 Q168 64 100 56 Q32 64 36 122 Z" fill="${hc}" ${O}/>`;
-    s += `<ellipse cx="100" cy="98" rx="80" ry="76" fill="${skin}" ${O}/>`;
-    if (face === "beard") s += `<path d="M24 104 Q28 172 100 176 Q172 172 176 104 Q164 148 126 146 Q100 160 74 146 Q36 148 24 104 Z" fill="${hc}" ${O}/>`;
-    // eyes
-    s += `<ellipse cx="79" cy="96" rx="20" ry="22" fill="#fff" ${O}/><ellipse cx="121" cy="96" rx="20" ry="22" fill="#fff" ${O}/>`;
-    s += `<circle cx="84" cy="99" r="4.5" fill="#111"/><circle cx="116" cy="99" r="4.5" fill="#111"/>`;
-    s += `<path d="M62 68 Q78 60 92 68 M108 68 Q122 60 138 68" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-    // mouth
-    s += `<path d="M76 128 Q100 160 124 128 Q100 136 76 128 Z" fill="#4A1010" ${O}/><path d="M81 131 Q100 137 119 131 L117 136 Q100 141 83 136 Z" fill="#fff"/>`;
-    if (face === "stache") s += `<path d="M76 124 Q88 112 100 121 Q112 112 124 124 Q112 120 100 126 Q88 120 76 124 Z" fill="${hc}" ${O}/>`;
-    if (face === "eyeblack") s += `<rect x="64" y="119" width="28" height="6" rx="3" fill="#111"/><rect x="108" y="119" width="28" height="6" rx="3" fill="#111"/>`;
-    if (face === "readers") s += `<circle cx="79" cy="98" r="17" fill="none" stroke="#3A2A1A" stroke-width="4"/><circle cx="121" cy="98" r="17" fill="none" stroke="#3A2A1A" stroke-width="4"/><path d="M96 96 h8" stroke="#3A2A1A" stroke-width="4"/>`;
-    if (face === "shades" || face === "goldshades") {
-      const fr = face === "goldshades" ? gold : "#111";
-      s += `<path d="M56 86 h44 v10 q-2 20 -22 20 q-20 0 -22 -20 Z M100 86 h44 v10 q-2 20 -22 20 q-20 0 -22 -20 Z" fill="#141414" stroke="${fr}" stroke-width="4" stroke-linejoin="round"/><path d="M64 92 l10 0" stroke="#fff" stroke-width="3" opacity=".5"/>`;
+  (function loadArt() {
+    const im = new Image();
+    im.onload = () => { ART.img = im; fillWaiting(); };
+    im.src = ROOT + "games/career-art.webp?v=3";
+  })();
+  function fillWaiting() {
+    for (const el of document.querySelectorAll(".bhg-av[data-av]")) {
+      const look = el.dataset.av.split(".").map(Number);
+      el.outerHTML = svg(look, +el.dataset.size, el.dataset.nobg === "1", el.dataset.full === "1");
     }
-    // hair
-    if (hair === "short" || hair === "long") s += `<path d="M24 92 Q24 20 100 18 Q176 20 176 92 Q162 56 100 50 Q38 56 24 92 Z" fill="${hc}" ${O}/>`;
-    if (hair === "swoop") s += `<path d="M22 94 Q18 18 104 16 Q180 20 178 86 Q152 40 96 60 Q60 72 22 94 Z" fill="${hc}" ${O}/>`;
-    if (hair === "buzz") s += `<path d="M26 82 Q30 24 100 22 Q170 24 174 82 Q160 50 100 46 Q40 50 26 82 Z" fill="${hc}" opacity=".85" stroke="#111" stroke-width="2"/>`;
-    if (hair === "curly") { let c = ""; for (let a = 0; a <= 12; a++) { const t = Math.PI * (1.05 + a * 0.9 / 12); c += `<circle cx="${(100 + 74 * Math.cos(t)).toFixed(1)}" cy="${(92 + 70 * Math.sin(t)).toFixed(1)}" r="17" fill="${hc}" ${O}/>`; } s += c + `<ellipse cx="100" cy="40" rx="56" ry="20" fill="${hc}"/>`; }
-    if (hair === "mohawk") s += `<path d="M84 46 L88 4 L96 26 L100 0 L104 26 L112 4 L116 46 Q100 40 84 46 Z" fill="${hc}" ${O}/>`;
-    // hats
-    const hatC = suitV === "white" || suitV === "gold" ? "#C8312B" : suitFill;
-    if (hat === "beanie") s += `<path d="M20 90 Q16 8 100 8 Q184 8 180 90 Z" fill="${hatC}" ${O}/><path d="M18 66 Q100 50 182 66 L182 92 Q100 76 18 92 Z" fill="${hatC}" ${O}/><path d="M40 62 Q100 48 160 62" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/>`;
-    if (hat === "cap") s += `<path d="M24 80 Q26 12 100 12 Q174 12 176 80 Q100 62 24 80 Z" fill="${hatC}" ${O}/><path d="M24 80 Q100 62 176 80 Q190 88 196 98 Q100 76 30 90 Z" fill="${hatC}" ${O}/><circle cx="100" cy="14" r="6" fill="${hatC}" ${O}/>`;
-    if (hat === "visor") s += `<path d="M22 70 Q100 52 178 70 L178 82 Q100 64 22 82 Z" fill="${hatC}" ${O}/><path d="M30 80 Q100 64 170 80 Q190 90 194 100 Q100 78 30 92 Z" fill="${hatC}" ${O}/>`;
-    if (hat === "headset") s += `<path d="M24 98 Q20 6 100 8 Q180 6 176 98" fill="none" stroke="#222" stroke-width="10"/><rect x="10" y="84" width="22" height="34" rx="9" fill="#333" ${O}/><rect x="168" y="84" width="22" height="34" rx="9" fill="#333" ${O}/><path d="M22 116 Q34 146 70 140" fill="none" stroke="#222" stroke-width="5"/><circle cx="72" cy="140" r="6" fill="#333" ${O}/>`;
-    if (hat === "cowboy") s += `<ellipse cx="100" cy="58" rx="98" ry="18" fill="#8A5A2B" ${O}/><path d="M50 58 Q48 6 100 10 Q152 6 150 58 Q100 46 50 58 Z" fill="#9C6A36" ${O}/><path d="M52 48 Q100 38 148 48" stroke="#5A3A1A" stroke-width="7" fill="none"/>`;
-    if (hat === "crown") s += `<path d="M44 54 L40 8 L66 30 L84 2 L100 26 L116 2 L134 30 L160 8 L156 54 Q100 42 44 54 Z" fill="${gold}" ${O}/><circle cx="100" cy="40" r="6" fill="#C8312B" stroke="#111" stroke-width="2"/><circle cx="70" cy="44" r="4" fill="#2F6FD1"/><circle cx="130" cy="44" r="4" fill="#2F6FD1"/>`;
-    return s + "</svg>";
+  }
+  function drawFace(x, L) {
+    const skin = L.skinC, lid = shade(skin, 0.9);
+    const line = (w) => { x.lineWidth = w; x.strokeStyle = INK; x.lineCap = "round"; x.lineJoin = "round"; };
+    const ell = (cx, cy, rx, ry) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); };
+    for (const [cx, cy, r] of [[40, 208, 13.5], [163, 208, 13.5]]) {     // hands
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = skin; x.fill(); x.lineWidth = 2; x.strokeStyle = INK; x.stroke();
+    }
+    ell(100, 112, 66, 66); x.fillStyle = skin; x.fill(); line(2.4); x.stroke();
+    const EY = 121, ER = [20.5, 23];
+    const eye = (cx, sgn) => {
+      const big = L.eyes === 3, rx = big ? 22 : ER[0], ry = big ? 25 : ER[1];
+      if (L.eyes === 5) { line(3); x.beginPath(); x.moveTo(cx - 9 * sgn, EY - 8); x.lineTo(cx + 8 * sgn, EY); x.lineTo(cx - 9 * sgn, EY + 8); x.stroke(); return; }
+      ell(cx, EY, rx, ry); x.fillStyle = "#fff"; x.fill();
+      if (L.eyes === 1 || L.eyes === 2) {
+        x.save(); ell(cx, EY, rx, ry); x.clip(); x.fillStyle = lid; x.fillRect(cx - rx - 2, EY - ry - 2, rx * 2 + 4, ry + (L.eyes === 2 ? 6 : -2)); x.restore();
+        line(2.2); x.beginPath(); x.moveTo(cx - rx + 1, EY + (L.eyes === 2 ? 4 : -4)); x.lineTo(cx + rx - 1, EY + (L.eyes === 2 ? 4 : -4)); x.stroke();
+      }
+      ell(cx, EY, rx, ry); line(2); x.stroke();
+      const px = L.eyes === 4 ? cx + 7 : cx + 4 * sgn, py = L.eyes === 2 ? EY + 9 : L.eyes === 1 ? EY + 5 : EY + 1;
+      ell(px, py, L.eyes === 3 ? 2.8 : 3.4, L.eyes === 3 ? 2.8 : 3.4); x.fillStyle = INK; x.fill();
+    };
+    eye(79.5, 1); eye(120.5, -1);
+    const by = 90;
+    const brow = (sgn) => {
+      const o = (v) => 100 - (100 - v) * sgn;
+      x.beginPath();
+      if (L.brows === 0) { line(3.4); x.moveTo(o(66), by + 2); x.quadraticCurveTo(o(79), by - 6, o(93), by + 1); x.stroke(); }
+      else if (L.brows === 1) { line(5.5); x.moveTo(o(67), by - 6); x.lineTo(o(94), by + 4); x.stroke(); }
+      else if (L.brows === 2) { line(3.2); x.moveTo(o(67), by - 4); x.quadraticCurveTo(o(80), by - 15, o(93), by - 5); x.stroke(); }
+      else if (L.brows === 3) { line(7.5); x.moveTo(o(68), by + 1); x.quadraticCurveTo(o(80), by - 5, o(92), by); x.stroke(); }
+      else { line(4.4); x.moveTo(o(68), by + 2); x.lineTo(o(93), by - 4); x.stroke(); }
+    };
+    brow(1); brow(-1);
+    const my = 156;
+    x.beginPath();
+    if (L.mouth === 0) { line(3.2); x.moveTo(87, my); x.lineTo(113, my); x.stroke(); }
+    else if (L.mouth === 1) {
+      x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); x.closePath();
+      x.fillStyle = INK; x.fill();
+      x.save(); x.clip(); x.fillStyle = "#fff"; x.fillRect(80, my - 6, 40, 6.5); x.fillStyle = "#e0565b"; ell(100, my + 15, 10, 6); x.fill(); x.restore();
+      x.beginPath(); x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); line(2); x.stroke();
+    } else if (L.mouth === 2) { ell(100, my + 2, 5.5, 7.5); x.fillStyle = INK; x.fill(); }
+    else if (L.mouth === 3) { line(3.2); x.moveTo(85, my - 3); x.quadraticCurveTo(100, my + 9, 115, my - 3); x.stroke(); }
+    else if (L.mouth === 4) {
+      const w = 34, h = 15, x0 = 100 - w / 2, y0 = my - 6;
+      x.beginPath(); x.roundRect ? x.roundRect(x0, y0, w, h, 6) : x.rect(x0, y0, w, h); x.fillStyle = "#fff"; x.fill(); line(2); x.stroke();
+      x.beginPath(); x.moveTo(x0 + 1, y0 + h / 2); x.lineTo(x0 + w - 1, y0 + h / 2);
+      for (let i = 1; i < 5; i++) { x.moveTo(x0 + i * w / 5, y0 + 1); x.lineTo(x0 + i * w / 5, y0 + h - 1); }
+      line(1.4); x.stroke();
+    } else { line(3.2); x.moveTo(86, my + 5); x.quadraticCurveTo(100, my - 7, 114, my + 5); x.stroke(); }
+  }
+  function lookURL(look, full) {
+    const key = look.join(".") + (full ? "f" : "h");
+    if (ART.cache[key]) return ART.cache[key];
+    const L = { skinC: pick("skin", look[0]).c, top: pick("top", look[1]).v, eyes: pick("eyes", look[2]).v, brows: pick("brows", look[3]).v,
+      mouth: pick("mouth", look[4]).v, beard: pick("beard", look[5]).v, glasses: pick("glasses", look[6]).v, outfit: pick("outfit", look[7]).v };
+    const K = ART.k, c = document.createElement("canvas"); c.width = ART.w * K; c.height = ART.h * K;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    const part = (k, i) => {
+      const j = ART.base[k] + clampN(i, 0, ART.n[k] - 1);
+      x.drawImage(ART.img, (j % ART.cols) * ART.w * K, Math.floor(j / ART.cols) * ART.h * K, ART.w * K, ART.h * K, 0, 0, ART.w * K, ART.h * K);
+    };
+    part("outfit", L.outfit);
+    x.save(); x.scale(K, K); drawFace(x, L); x.restore();
+    if (L.beard > 0) part("beard", L.beard - 1);
+    part(L.top[0], L.top[1]);
+    if (L.glasses > 0) part("glasses", L.glasses - 1);
+    let out = c;
+    if (!full) {                                           // a square head-and-shoulders crop
+      out = document.createElement("canvas"); out.width = out.height = 200 * K;
+      out.getContext("2d").drawImage(c, 0, 20 * K, 200 * K, 200 * K, 0, 0, 200 * K, 200 * K);
+    }
+    return (ART.cache[key] = out.toDataURL("image/png"));
+  }
+  // the GM as HTML: background + picture. full = the whole body (taller), otherwise a square head and shoulders.
+  function svg(look, size, noBg, full) {
+    look = look || DEFAULT;
+    const w = size, h = Math.round(full ? size * 1.45 : size);
+    const bg = noBg ? "" : `<svg class="bhg-av-bg" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${background(pick("bg", look[8]).v, "#D4AF37")}</svg>`;
+    const box = `class="bhg-av${noBg ? " nobg" : ""}" style="width:${w}px;height:${h}px"`;
+    if (!ART.img) return `<span ${box} data-av="${look.join(".")}" data-size="${size}" data-nobg="${noBg ? 1 : 0}" data-full="${full ? 1 : 0}">${bg}</span>`;
+    return `<span ${box}>${bg}<img src="${lookURL(look, full)}" alt="" width="${w}" height="${h}"></span>`;
   }
   function background(v, gold) {
     switch (v) {
@@ -268,8 +318,14 @@
     });
   } catch (e) { /* old browser: no XP from events */ }
 
-  const code = (look) => (look || load().look).join(".");
-  const decode = (s) => { const a = String(s || "").split(".").map(Number); return a.length === SLOTS.length && a.every((n) => n >= 0 && n < 20) ? a : DEFAULT.slice(); };
+  // shared looks (leaderboards): "2." + the look; older codes were the old cartoon, so they show the default GM
+  const code = (look) => "2." + (look || load().look).join(".");
+  const decode = (s) => {
+    s = String(s || "");
+    if (!s.startsWith("2.")) return DEFAULT.slice();
+    const a = s.slice(2).split(".").map(Number);
+    return a.length === SLOTS.length && a.every((n) => n >= 0 && n < 20) ? a : DEFAULT.slice();
+  };
   window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, unlocked, needText, code, decode, RULES, ROOT, chip, toast };
 
   function boot() { chip(); visit(); }
