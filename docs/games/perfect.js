@@ -6,12 +6,13 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const DATA = JSON.parse($("p17-data").textContent);
-  const OPP_MEAN = DATA.opp, OPP_SD = 20, SWING = 0.45;
+  let OPP_MEAN = DATA.opp; const OPP_SD = 20, SWING = 0.45;
   const SLOTS = ["QB", "RB", "RB", "WR", "WR", "TE", "FLEX"];
   const FLEX_OK = ["RB", "WR", "TE"];
   const START = Date.UTC(2026, 10, 10);
   const URL = "bigheadgm.com/games/17-0.html";
-  const KEY = "bhg-17-daily", STATS = "bhg-17-stats";
+  const KEY0 = "bhg-17-daily", STATS = "bhg-17-stats";
+  const dailyKey = () => (era === "all" ? "bhg-17-daily-all" : KEY0);   // the homepage "Today" box reads the 2026 one
   // the leaderboard lives in Supabase (free plan). Empty = leaderboard turned off.
   const SUPA_URL = "https://xlybkkhxllgypmuakicp.supabase.co";
   const SUPA_KEY = "sb_publishable_zIGg0KqSR-XqGU48bRwYrQ_03MUQL9s";   // publishable: safe to be public
@@ -19,10 +20,27 @@
   const count = (path, title) => window.BHG && window.BHG.countEvent(path, title);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const players = DATA.players.map((r) => ({ n: r[0], slug: r[1], t: r[2], team: r[3], p: r[4], ppg: r[5], gp: r[6], tg: r[7] }));
-  const TEAMS = [...new Set(players.map((p) => p.t))].sort();
-  const teamName = Object.fromEntries(players.map((p) => [p.t, p.team]));
-  const short = (t) => teamName[t].split(" ").pop();
+  // two sets of players: this season (in the page) and All-time (1999-2025, loaded when picked)
+  const NOW = (() => {
+    const players = DATA.players.map((r) => ({ n: r[0], slug: r[1], t: r[2], team: r[3], p: r[4], ppg: r[5], gp: r[6], tg: r[7] }));
+    const teamName = Object.fromEntries(players.map((p) => [p.t, p.team]));
+    return { era: "now", opp: DATA.opp, players, teamName, gmName: teamName, TEAMS: [...new Set(players.map((p) => p.t))].sort() };
+  })();
+  let ALL = null;
+  async function loadAll() {
+    if (ALL) return ALL;
+    const d = await (await fetch("17-0-alltime.json?v=1")).json();
+    const players = d.players.map((r) => ({ n: r[0], slug: "", t: r[1], p: r[2], ppg: r[3], gp: r[4], tg: r[5] }));
+    const teamName = Object.fromEntries(Object.entries(d.teams).map(([k, v]) => [k, v[0]]));
+    const gmName = Object.fromEntries(Object.entries(d.teams).map(([k, v]) => [k, v[1]]));
+    ALL = { era: "all", opp: d.opp, players, teamName, gmName, TEAMS: Object.keys(d.teams).sort(), from: d.from, to: d.to };
+    return ALL;
+  }
+  let E = NOW, era = "now";
+  let players = E.players, TEAMS = E.TEAMS, teamName = E.teamName;
+  function useEra(x) { E = x; players = x.players; TEAMS = x.TEAMS; teamName = x.teamName; OPP_MEAN = x.opp; }
+  // "2007 Patriots" for All-time, "Patriots" for this season
+  const short = (t) => (E.era === "all" ? teamName[t].split(" ")[0] + " " + teamName[t].split(" ").pop() : teamName[t].split(" ").pop());
 
   function seeded(seed) {
     return function () {
@@ -50,8 +68,8 @@
 
   function newGame(mode) {
     const day = dayNumber();
-    const rng = mode === "daily" ? seeded(day * 7919 + 17) : Math.random;
-    return { mode, day, rng, lineup: SLOTS.map(() => null), round: 0, team: null, respins: 1, used: [], weeks: null };
+    const rng = mode === "daily" ? seeded(day * 7919 + 17 + (era === "all" ? 500009 : 0)) : Math.random;
+    return { mode, era, day, rng, lineup: SLOTS.map(() => null), round: 0, team: null, respins: 1, used: [], weeks: null };
   }
 
   function openSlots() { return SLOTS.map((s, i) => (g.lineup[i] ? null : s)).filter(Boolean); }
@@ -92,7 +110,7 @@
     $("p17-team-name").textContent = teamName[g.team];
     const gm = $("p17-gm");
     gm.innerHTML = "";
-    gm.dataset.gm = teamName[g.team];
+    gm.dataset.gm = E.gmName[g.team];
     gm.dataset.mood = "focused";
     gm.dataset.size = "56";
     if (window.BHG) window.BHG.paintGMs(gm.parentNode);
@@ -139,7 +157,7 @@
 
   // ---------- the season ----------
   function simulate() {
-    const rng = g.mode === "daily" ? seeded(g.day * 104729 + 3) : Math.random;
+    const rng = g.mode === "daily" ? seeded(g.day * 104729 + 3 + (g.era === "all" ? 700001 : 0)) : Math.random;
     const opps = TEAMS.filter((t) => !g.lineup.some((p) => p.t === t));
     const weeks = [];
     for (let w = 1; w <= 17; w++) {
@@ -212,7 +230,7 @@
     s.played++; if (w === 17) s.perfect++; s.best = Math.max(s.best, w);
     save(STATS, s);
     $("p17-best").textContent = `Best: ${s.best}-${17 - s.best} · Perfect seasons: ${s.perfect}`;
-    if (g.mode === "daily") save(KEY, { day: g.day, lineup: g.lineup.map((p) => p.n), weeks: g.weeks, w, l });
+    if (g.mode === "daily") save(dailyKey(), { day: g.day, lineup: g.lineup.map((p) => p.n + "|" + p.t), weeks: g.weeks, w, l });
     offerPost(w);
     count(`17-0-${g.mode}-${w}`, "17-0 season");
   }
@@ -221,7 +239,7 @@
 
   $("p17-share").addEventListener("click", async () => {
     const w = g.weeks.filter((x) => x.me > x.opp).length;
-    const head = g.mode === "daily" ? `17-0 Daily #${g.day}` : "17-0";
+    const head = (g.mode === "daily" ? `17-0 Daily #${g.day}` : "17-0") + (g.era === "all" ? " All-time" : "");
     const text = `${head}: I went ${w}-${17 - w} ${w === 17 ? "🏆" : "🏈"}\n${squares()}\n${URL}`;
     try {
       if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) await navigator.share({ text });
@@ -237,12 +255,16 @@
     for (const s of ["p17-intro", "p17-draft", "p17-season"]) $(s).hidden = s !== id;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function start(mode) {
+  async function start(mode) {
+    if (era === "all") {
+      try { useEra(await loadAll()); }
+      catch (e) { $("p17-intro-best").textContent = "Couldn't load the all-time players. Check your connection and try again."; return; }
+    } else useEra(NOW);
     g = newGame(mode);
     if (mode === "daily") {
-      const done = load(KEY, null);
+      const done = load(dailyKey(), null);
       if (done && done.day === g.day) {
-        g.lineup = done.lineup.map((n) => players.find((p) => p.n === n)).filter(Boolean);
+        g.lineup = done.lineup.map((k) => { const [n, t] = k.split("|"); return players.find((p) => p.n === n && (!t || p.t === t)); }).filter(Boolean);
         if (g.lineup.length === 7) {
           g.weeks = done.weeks;
           show("p17-season");
@@ -264,13 +286,23 @@
         g = newGame(mode);
       }
     }
-    $("p17-eyebrow").textContent = mode === "daily" ? `DAILY #${g.day}` : "FREE PLAY";
+    $("p17-eyebrow").textContent = (mode === "daily" ? `DAILY #${g.day}` : "FREE PLAY") + (era === "all" ? " · ALL-TIME" : "");
     $("p17-round").textContent = "Round 1 of 7";
     show("p17-draft");
     drawLineup();
     spin();
     count(`17-0-start-${mode}`, "17-0 started");
   }
+  $("p17-era").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-era]");
+    if (!b) return;
+    era = b.dataset.era;
+    for (const x of $("p17-era").querySelectorAll("[data-era]")) { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); }
+    $("p17-era-note").hidden = era !== "all";
+    try { localStorage.setItem("bhg-17-era", era); } catch (er) { /* private */ }
+    if (era === "all") loadAll().catch(() => {});
+  });
+  try { if (localStorage.getItem("bhg-17-era") === "all") $("p17-era").querySelector('[data-era="all"]').click(); } catch (er) { /* private */ }
   $("p17-daily").addEventListener("click", () => start("daily"));
   $("p17-free").addEventListener("click", () => start("free"));
   $("p17-again").addEventListener("click", () => start("free"));
@@ -304,6 +336,11 @@
   const teamPPG = () => Math.round(g.lineup.reduce((a, p) => a + p.ppg, 0) * 10) / 10;
 
   function offerPost(w) {
+    if (g.era === "all") {                           // the leaderboards are for 2026 teams
+      $("p17-post").hidden = true;
+      $("p17-post-note").textContent = "Leaderboards are for 2026 teams for now.";
+      return;
+    }
     if (!BOARD) return;
     const posted = g.mode === "daily" ? load(POSTED, 0) === g.day : !!g.posted;
     $("p17-post").hidden = posted;

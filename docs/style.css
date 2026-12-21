@@ -5755,3 +5755,11 @@ a.cf-g:hover { border-color: #F2A93B; }
   .ss-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ss-call-v { font-size: 34px; }
 }
+/* 17-0: 2026 / All-time switch */
+.p17-era { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.p17-era button { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid #2A3644; background: #0F151D; color: var(--text); font: inherit; cursor: pointer; }
+.p17-era button b { display: block; font-size: 16px; font-weight: 900; }
+.p17-era button span { color: #8C98A8; font-size: 13px; }
+.p17-era button.on { border-color: #F2A93B; background: rgba(242,169,59,.12); }
+.p17-era button.on b { color: #F2A93B; }
+.p17-era-note { margin: 0 0 10px; }

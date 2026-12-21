@@ -1304,7 +1304,7 @@ def games_pages():
       <a class="gh-card" href="17-0.html">
         <span class="gh-art gh-p17" aria-hidden="true"><b>17-0</b><span>🟩🟩🟩🟩🟩🟩🟩🟩🟩</span></span>
         <span class="gh-text"><b>17-0</b>
-          <span>Draft a PPR lineup one random team at a time, then play a 17-week season. Can you go undefeated? New teams every day.</span>
+          <span>Draft a PPR lineup one random team at a time, then play a 17-week season. Use 2026 teams or any team since 1999. Can you go undefeated?</span>
           <span class="pg-go">Play →</span></span>
       </a>
     </div>
@@ -3903,10 +3903,15 @@ def perfect_page():
 
       <section class="gm-panel" id="p17-intro">
         <p class="pg-text">Build a PPR fantasy lineup one random NFL team at a time, then see if it can go <b>17-0</b>.</p>
+        <div class="p17-era" id="p17-era" role="tablist" aria-label="Which players">
+          <button class="on" data-era="now" role="tab" aria-selected="true"><b>2026 season</b><span>This year's teams</span></button>
+          <button data-era="all" role="tab" aria-selected="false"><b>All-time <em class="fx-new">NEW</em></b><span>Any team, 1999 to 2025</span></button>
+        </div>
+        <p class="in-note p17-era-note" id="p17-era-note" hidden>Each round spins a team and a year, like the 2007 Patriots or the 2013 Broncos. Every player's real PPR points per game from that season.</p>
         <ul class="gm-rules">
           <li>Each round spins a team. Take <b>one player</b> from it for an open spot: QB, RB, RB, WR, WR, TE and FLEX (RB, WR or TE).</li>
           <li>Each player shows his <b>PPR points per game</b> and games played. Pick smart: a big average from a guy who keeps missing games can cost you. You get <b>one re-spin</b>.</li>
-          <li>Your season uses each player's real 2026 PPR points per game, with good and bad weeks. Players who've missed games this year can miss games for you too.</li>
+          <li>Your season uses each player's real PPR points per game from that season, with good and bad weeks. Players who missed games that year can miss games for you too.</li>
         </ul>
         <button class="start gm-wide" id="p17-daily">Play today's draft</button>
         <button class="secondary gm-wide" id="p17-free">Free play</button>
@@ -3971,8 +3976,8 @@ def perfect_page():
     </div>
     <script type="application/json" id="p17-data">{data}</script>"""
     write("games/17-0.html", page("games/17-0.html", "17-0: Draft a Fantasy Team and Go Undefeated · Big Head GM",
-          "17-0 is a free fantasy football game. Draft a PPR lineup one random NFL team at a time, then play a 17-week season with real 2026 stats. Can you go undefeated?",
-          body, nav="games/", scripts=("games/perfect.js?v=7",), body_class="info-page game-page", og_title="17-0: can your fantasy team go undefeated?"))
+          "17-0 is a free fantasy football game. Draft a PPR lineup one random NFL team at a time, then play a 17-week season with real stats. Play with 2026 teams or any team since 1999. Can you go undefeated?",
+          body, nav="games/", scripts=("games/perfect.js?v=8",), body_class="info-page game-page", og_title="17-0: can your fantasy team go undefeated?"))
 
 
 # ---------- sitemap ----------
