@@ -4065,7 +4065,7 @@ def my_gm_page():
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=5",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=6",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():
