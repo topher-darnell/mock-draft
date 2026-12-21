@@ -6,6 +6,7 @@ function myGM() {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let slot = 0;
+  const FULL = ["outfit", "shoes", "col"];      // these show the whole body
 
   function top() {
     const p = X.load(), lv = X.levelOf(p.xp);
@@ -19,6 +20,11 @@ function myGM() {
     const next = [];
     for (const s of X.SLOTS) for (const o of s.opts) if (!X.unlocked(o, p) && o.price) next.push(o);
     next.sort((a, b) => a.price - b.price);
+    if (p.refund > 0 && !p.refundSeen) {          // first visit after the new art: say what happened to the old closet
+      $("mg-next").innerHTML = `Your GM got the new look! Every item from the old closet was paid back: <b>+${p.refund.toLocaleString()} coins</b>.`;
+      const q = X.load(); q.refundSeen = 1; X.save(q);
+      return;
+    }
     $("mg-next").innerHTML = next.length ? (p.coins >= next[0].price ? `You can buy <b>${esc(next[0].n)}</b> now (${next[0].price.toLocaleString()} coins)` : `Next: <b>${esc(next[0].n)}</b> for ${next[0].price.toLocaleString()} coins`) : "You own everything. Legend.";
   }
 
@@ -32,7 +38,7 @@ function myGM() {
       const look = p.look.slice(); look[slot] = i;
       const open = X.unlocked(o, p), on = p.look[slot] === i;
       return `<button class="mg-opt${on ? " on" : ""}${open ? "" : " locked"}" data-opt="${i}" ${open || o.price ? "" : 'aria-disabled="true"'}${!open && o.price ? ` aria-label="Buy ${esc(o.n)} for ${o.price} coins"` : ""}>
-        <span class="mg-prev">${X.svg(look, 84, slot !== 8)}</span><b>${esc(o.n)}</b>${open ? (o.tier ? `<small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : "") : o.price ? `<em class="mg-price${p.coins >= o.price ? " can" : ""}">🪙 ${o.price.toLocaleString()}</em><small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : `<em>🔒 ${esc(X.needText(o))}</em>`}</button>`;
+        <span class="mg-prev${FULL.includes(s.id) ? " full" : ""}">${FULL.includes(s.id) ? X.svg(look, 62, true, true) : X.svg(look, 84, s.id !== "bg")}</span><b>${esc(o.n)}</b>${open ? (o.tier ? `<small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : "") : o.price ? `<em class="mg-price${p.coins >= o.price ? " can" : ""}">🪙 ${o.price.toLocaleString()}</em><small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : `<em>🔒 ${esc(X.needText(o))}</em>`}</button>`;
     }).join("");
   }
 

@@ -319,12 +319,12 @@
     try { st = JSON.parse(localStorage.getItem("bhg-story-save") || "null"); } catch (e) { st = null; }
     return `<div class="cr-menu cr-choose"><span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">College or Pro?</h2>
       <a class="cr-choice cr-choice-st" href="story.html"><img class="cr-choice-img" src="story/cover-sm.webp?v=1" alt="" width="640" height="360"><span class="cr-choice-ico">📖</span><b>Story Mode <em class="st-new">NEW</em></b><span>Play as Tyrese Omah (#25) and Thomas Robinson (#6), freshmen at Pohama High. The story is still being written.</span></a>
-      <a class="cr-choice cr-choice-col" href="college.html"><img class="cr-choice-img" src="college-cover.webp?v=2" srcset="college-cover-sm.webp?v=1 480w, college-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="800"><span class="cr-choice-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
-      <button class="cr-choice cr-choice-pro" id="cr-pro"><img class="cr-choice-img" src="pro-cover.webp?v=2" srcset="pro-cover-sm.webp?v=1 640w, pro-cover.webp?v=2 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="673"><span class="cr-choice-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
+      <a class="cr-choice cr-choice-col" href="college.html"><img class="cr-choice-img" src="college-cover.webp?v=3" srcset="college-cover-sm.webp?v=3 480w, college-cover.webp?v=3 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="800"><span class="cr-choice-ico">🎓</span><b>College</b><span>Start as a high school recruit. Pick your school, chase the Heisman and the national title, then declare for the draft and take him pro.${live ? `<em>▶ Continue: ${esc(col.me.name)}</em>` : ""}</span></a>
+      <button class="cr-choice cr-choice-pro" id="cr-pro"><img class="cr-choice-img" src="pro-cover.webp?v=3" srcset="pro-cover-sm.webp?v=3 640w, pro-cover.webp?v=3 1200w" sizes="(min-width: 900px) 490px, 100vw" alt="" width="1200" height="673"><span class="cr-choice-ico">🏈</span><b>Pro</b><span>Create a player, get drafted and play a whole NFL career. Chase real records and the Hall of Fame.${S && S.me ? `<em>▶ Continue: ${esc(S.me.name)}</em>` : ""}</span></button></div>`;
   }
   function menuView() {
     const l = idx();
-    return `<div class="cr-menu"><img src="pro-cover.webp?v=2" alt="A receiver in a blue helmet making a one-handed catch over a defender" width="1200" height="673" class="cr-procover">
+    return `<div class="cr-menu"><img src="pro-cover.webp?v=3" alt="A rookie in a navy and orange uniform between two pros" width="1200" height="673" class="cr-procover">
       <span class="fr-eyebrow">CAREER MODE</span><h2 class="fr-big">Chase the GOAT</h2><p class="in-note">Create a player, get drafted and play out a whole NFL career.</p>
       ${S && S.me ? `<button class="fh-go cr-menub" id="cr-cont">▶ Continue: ${esc(S.me.name)}<small>${esc(S.me.pos)}${S.me.team ? ` · ${esc(short(S.me.team))}` : ""}${S.year ? ` · ${S.year}` : ""}</small></button>` : ""}
       <button class="${S && S.me ? "cr-menub alt" : "fh-go cr-menub"}" id="cr-newc">➕ Start a new career</button>
@@ -1376,113 +1376,31 @@
   }
 
 
-  // =================== your character (art: career-art.webp, every part on the same 200x290 frame) ===================
-  const ART = { w: 200, h: 290, k: 2, cols: 8, img: null, cache: {},
-    base: { outfit: 0, hair: 8, hat: 17, beard: 23, glasses: 28 },
-    n: { outfit: 8, hair: 9, hat: 6, beard: 5, glasses: 4 },
-    skin: ["#fdce95", "#eab986", "#ca874c", "#9b5e34", "#583216", "#362419"] };
-  const TOPS = [...Array.from({ length: 9 }, (_, i) => ["hair", i]), ...Array.from({ length: 6 }, (_, i) => ["hat", i])];
-  const LOOK_OPTS = [["top", "Hair/hat", TOPS.length], ["eyes", "Eyes", 6], ["brows", "Brows", 5], ["mouth", "Mouth", 6], ["beard", "Beard", 6], ["glasses", "Glasses", 5], ["outfit", "Outfit", 8]];
-  const randLook = (older) => ({ skin: ri(0, 5), top: ri(0, TOPS.length - 1), eyes: pick([0, 0, 1, 3, 4]), brows: ri(0, 4), mouth: pick([0, 1, 3, 3]),
-    beard: older ? ri(1, 5) : pick([0, 0, 0, 1, 2, 3]), glasses: pick([0, 0, 0, 0, 1, 2, 3]), outfit: ri(0, 7) });
-  const DEFAULT_LOOK = { skin: 0, top: 0, eyes: 0, brows: 0, mouth: 3, beard: 0, glasses: 0, outfit: 0 };
-  function moodLook(L, mood) {
-    const x = Object.assign({}, DEFAULT_LOOK, L);
-    if (mood === "happy") x.mouth = 1;
-    else if (mood === "sad") { x.mouth = 5; x.brows = 4; }
-    else if (mood === "mad") { x.mouth = 4; x.brows = 1; }
-    else if (mood === "shocked") { x.mouth = 2; x.eyes = 3; }
-    return x;
+  // =================== your character (avatar.js: the same drawn parts as the GMs and My GM) ===================
+  const AV = window.BHGAV;
+  const ART = { get img() { return AV && AV.ready(); } };
+  // the look editor: [key, label]
+  const LOOK_OPTS = [["face", "Face"], ["hair", "Hair"], ["beard", "Beard"], ["extra", "Extras"], ["glasses", "Glasses"], ["hat", "Hat"], ["outfit", "Outfit"], ["shoes", "Shoes"], ["col", "Colors"]];
+  const randLook = (older) => Object.assign({ v: 2 }, AV.randomLook(null, older));
+  const DEFAULT_LOOK = Object.assign({ v: 2 }, AV.DEFAULT);
+  // older saves used the old art: swap the look over in place (same skin tone, closest hair, beard and glasses)
+  function upgrade(L) {
+    if (!L || L.v === 2) return L;
+    const n = AV.fromOld(L);
+    for (const k of Object.keys(L)) delete L[k];
+    return Object.assign(L, n);
   }
-  function loadArt() {
-    const im = new Image();
-    im.onload = () => { ART.img = im; if (S || ui.f) render(); };
-    im.src = `career-art.webp?v=${app.dataset.art || 3}`;
+  function loadArt() { AV.load(() => { if (S || ui.f) render(); }); }
+  function teamColors(look) {
+    const t = S && S.me && look === S.me.look && S.me.team;
+    const c = t && AV.COLORS[AV.TEAM_COL[t]];
+    return c ? { c1: c[1], c2: c[2] } : {};
   }
-  // ---- the face, drawn in code so it stays sharp (head 100,112 r66 on a 200x290 frame) ----
-  const INK = "#161616";
-  const shade = (hex, f) => "#" + hex.slice(1).match(/\w\w/g).map((h) => Math.round(parseInt(h, 16) * f).toString(16).padStart(2, "0")).join("");
-  function drawFace(x, L) {
-    const skin = ART.skin[L.skin] || ART.skin[0], lid = shade(skin, 0.9);
-    const line = (w) => { x.lineWidth = w; x.strokeStyle = INK; x.lineCap = "round"; x.lineJoin = "round"; };
-    const ell = (cx, cy, rx, ry) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); };
-    // head
-    ell(100, 112, 66, 66); x.fillStyle = skin; x.fill(); line(2.4); x.stroke();
-    // eyes
-    const EY = 121, ER = [20.5, 23];
-    const eye = (cx, sgn) => {
-      const big = L.eyes === 3, rx = big ? 22 : ER[0], ry = big ? 25 : ER[1];
-      if (L.eyes === 5) { line(3); x.beginPath(); x.moveTo(cx - 9 * sgn, EY - 8); x.lineTo(cx + 8 * sgn, EY); x.lineTo(cx - 9 * sgn, EY + 8); x.stroke(); return; }
-      ell(cx, EY, rx, ry); x.fillStyle = "#fff"; x.fill();
-      if (L.eyes === 1 || L.eyes === 2) {                     // sleepy lids
-        x.save(); ell(cx, EY, rx, ry); x.clip(); x.fillStyle = lid; x.fillRect(cx - rx - 2, EY - ry - 2, rx * 2 + 4, ry + (L.eyes === 2 ? 6 : -2)); x.restore();
-        line(2.2); x.beginPath(); x.moveTo(cx - rx + 1, EY + (L.eyes === 2 ? 4 : -4)); x.lineTo(cx + rx - 1, EY + (L.eyes === 2 ? 4 : -4)); x.stroke();
-      }
-      ell(cx, EY, rx, ry); line(2); x.stroke();
-      const px = L.eyes === 4 ? cx + 7 : cx + 4 * sgn, py = L.eyes === 2 ? EY + 9 : L.eyes === 1 ? EY + 5 : EY + 1;
-      ell(px, py, L.eyes === 3 ? 2.8 : 3.4, L.eyes === 3 ? 2.8 : 3.4); x.fillStyle = INK; x.fill();
-    };
-    eye(79.5, 1); eye(120.5, -1);
-    // brows
-    const by = 90;
-    x.fillStyle = INK;
-    const brow = (sgn) => {
-      const c = 100 - 21 * sgn, o = (v) => 100 - (100 - v) * sgn;    // mirror for the right brow
-      x.beginPath();
-      if (L.brows === 0) { line(3.4); x.moveTo(o(66), by + 2); x.quadraticCurveTo(o(79), by - 6, o(93), by + 1); x.stroke(); }
-      else if (L.brows === 1) { line(5.5); x.moveTo(o(67), by - 6); x.lineTo(o(94), by + 4); x.stroke(); }
-      else if (L.brows === 2) { line(3.2); x.moveTo(o(67), by - 4); x.quadraticCurveTo(o(80), by - 15, o(93), by - 5); x.stroke(); }
-      else if (L.brows === 3) { line(7.5); x.moveTo(o(68), by + 1); x.quadraticCurveTo(o(80), by - 5, o(92), by); x.stroke(); }
-      else { line(4.4); x.moveTo(o(68), by + 2); x.lineTo(o(93), by - 4); x.stroke(); }
-      return c;
-    };
-    brow(1); brow(-1);
-    // mouth
-    const my = 156;
-    x.beginPath();
-    if (L.mouth === 0) { line(3.2); x.moveTo(87, my); x.lineTo(113, my); x.stroke(); }
-    else if (L.mouth === 1) {
-      x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); x.closePath();
-      x.fillStyle = INK; x.fill();
-      x.save(); x.clip(); x.fillStyle = "#fff"; x.fillRect(80, my - 6, 40, 6.5); x.fillStyle = "#e0565b"; ell(100, my + 15, 10, 6); x.fill(); x.restore();
-      x.beginPath(); x.moveTo(82, my - 5); x.lineTo(118, my - 5); x.quadraticCurveTo(116, my + 16, 100, my + 16); x.quadraticCurveTo(84, my + 16, 82, my - 5); line(2); x.stroke();
-    } else if (L.mouth === 2) { ell(100, my + 2, 5.5, 7.5); x.fillStyle = INK; x.fill(); }
-    else if (L.mouth === 3) { line(3.2); x.moveTo(85, my - 3); x.quadraticCurveTo(100, my + 9, 115, my - 3); x.stroke(); }
-    else if (L.mouth === 4) {
-      const w = 34, h = 15, x0 = 100 - w / 2, y0 = my - 6;
-      x.beginPath(); x.roundRect ? x.roundRect(x0, y0, w, h, 6) : x.rect(x0, y0, w, h); x.fillStyle = "#fff"; x.fill(); line(2); x.stroke();
-      x.beginPath(); x.moveTo(x0 + 1, y0 + h / 2); x.lineTo(x0 + w - 1, y0 + h / 2);
-      for (let i = 1; i < 5; i++) { x.moveTo(x0 + i * w / 5, y0 + 1); x.lineTo(x0 + i * w / 5, y0 + h - 1); }
-      line(1.4); x.stroke();
-    } else { line(3.2); x.moveTo(86, my + 5); x.quadraticCurveTo(100, my - 7, 114, my + 5); x.stroke(); }
-  }
-  function drawHands(x, L) {
-    const skin = ART.skin[L.skin] || ART.skin[0];
-    for (const [cx, cy, r] of [[40, 208, 13.5], [163, 208, 13.5]]) {
-      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = skin; x.fill(); x.lineWidth = 2; x.strokeStyle = INK; x.stroke();
-    }
-  }
-  function avatarURL(look, mood, head) {
-    if (!ART.img) return null;
-    const L = moodLook(look, mood), key = JSON.stringify(L) + (head ? "h" : "f");
-    if (ART.cache[key]) return ART.cache[key];
-    const K = ART.k, c = document.createElement("canvas"); c.width = ART.w * K; c.height = ART.h * K;
-    const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
-    const part = (k, i) => {
-      const j = ART.base[k] + clamp(i, 0, ART.n[k] - 1);
-      x.drawImage(ART.img, (j % ART.cols) * ART.w * K, Math.floor(j / ART.cols) * ART.h * K, ART.w * K, ART.h * K, 0, 0, ART.w * K, ART.h * K);
-    };
-    part("outfit", L.outfit);
-    x.save(); x.scale(K, K); drawHands(x, L); drawFace(x, L); x.restore();
-    if (L.beard > 0) part("beard", L.beard - 1);
-    const top = TOPS[L.top] || TOPS[0]; part(top[0], top[1]);
-    if (L.glasses > 0) part("glasses", L.glasses - 1);
-    if (head) {                                   // tight crop around the head
-      const h = document.createElement("canvas"); h.width = h.height = 168 * K;
-      h.getContext("2d").drawImage(c, 16 * K, 22 * K, 168 * K, 168 * K, 0, 0, 168 * K, 168 * K);
-      return (ART.cache[key] = h.toDataURL("image/png"));
-    }
-    return (ART.cache[key] = c.toDataURL("image/png"));
+  function avatarURL(look, mood, head, size) {
+    if (!AV.ready()) return null;
+    upgrade(look);
+    const scale = Math.min(1.3, Math.max(0.2, Math.ceil(((size || 120) * 2.2) / (head ? 374 : 612) * 10) / 10));
+    return AV.render(Object.assign({}, look, teamColors(look)), { mood, head, scale });
   }
   // head: a square head-and-shoulders crop; otherwise the whole body
   // Story Mode: Tyrese and Thomas wear their own drawings: his NFL team's jersey, else his college look
@@ -1500,27 +1418,32 @@
   function avatar(look, mood, size, head, fallback) {
     const sp = S && S.storyKey && look === S.me.look ? storyPic(head) : null;
     if (sp) return `<img class="cr-av story${head ? " head" : ""}" src="${sp}" alt="" width="${head ? size : Math.round(size * 420 / 474)}" height="${size}">`;
-    const u = look && avatarURL(look, mood, head);
+    const u = look && avatarURL(look, mood, head, size);
     if (!u) return fallback || "";
-    return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * ART.w / ART.h)}" height="${size}">`;
+    return `<img class="cr-av${head ? " head" : ""}" src="${u}" alt="" width="${head ? size : Math.round(size * 500 / 720)}" height="${size}">`;
   }
   function lookEditor(L) {
-    const val = (k) => (k === "top" ? L.top : L[k]);
+    upgrade(L);
+    const name = (k) => { const o = AV.opts(k)[L[k] || 0]; return o ? o.n : "–"; };
     return `<div class="cr-look">
       <div class="cr-look-prev">${avatar(L, "neutral", 190, false, '<div class="cr-look-wait">Loading…</div>')}</div>
       <div class="cr-look-ctl">
         <p class="cr-lab">Skin tone</p>
-        <div class="cr-skins">${ART.skin.map((c, i) => `<button class="cr-skin${L.skin === i ? " on" : ""}" style="background:${c}" data-skin="${i}" aria-label="Skin tone ${i + 1}"></button>`).join("")}</div>
-        ${LOOK_OPTS.map(([k, l, n]) => `<div class="cr-pick"><span>${l}</span><button data-lk="${k}" data-d="-1" aria-label="Previous">‹</button><b>${(k === "beard" || k === "glasses") && val(k) === 0 ? "None" : `${val(k) + ((k === "beard" || k === "glasses") ? 0 : 1)}/${(k === "beard" || k === "glasses") ? n - 1 : n}`}</b><button data-lk="${k}" data-d="1" aria-label="Next">›</button></div>`).join("")}
+        <div class="cr-skins">${AV.opts("skin").map((o, i) => `<button class="cr-skin${L.skin === i ? " on" : ""}" style="background:${o.c}" data-skin="${i}" aria-label="Skin tone ${i + 1}"></button>`).join("")}</div>
+        ${LOOK_OPTS.map(([k, l]) => `<div class="cr-pick"><span>${l}</span><button data-lk="${k}" data-d="-1" aria-label="Previous">‹</button><b>${name(k)}</b><button data-lk="${k}" data-d="1" aria-label="Next">›</button></div>`).join("")}
         <button class="cr-link" data-lk="random">🎲 Random look</button>
       </div></div>`;
   }
+  function stepLook(L, k, d) {
+    upgrade(L);
+    if (k === "random") { Object.assign(L, randLook()); return; }
+    const n = AV.opts(k).length || 1;
+    L[k] = ((L[k] || 0) + d + n) % n;
+  }
   function bindLook(L) {
-    app.querySelectorAll("[data-skin]").forEach((el) => el.addEventListener("click", () => { L.skin = Number(el.dataset.skin); if (S) save(); render(); }));
+    app.querySelectorAll("[data-skin]").forEach((el) => el.addEventListener("click", () => { upgrade(L); L.skin = Number(el.dataset.skin); if (S) save(); render(); }));
     app.querySelectorAll("[data-lk]").forEach((el) => el.addEventListener("click", () => {
-      const k = el.dataset.lk;
-      if (k === "random") Object.assign(L, randLook());
-      else { const n = LOOK_OPTS.find((o) => o[0] === k)[2]; L[k] = (L[k] + Number(el.dataset.d) + n) % n; }
+      stepLook(L, el.dataset.lk, Number(el.dataset.d || 0));
       if (S) save(); render();
     }));
   }

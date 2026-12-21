@@ -35,13 +35,14 @@ DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "7", "2"
+AV_V = "1"   # docs/avatar.js + docs/gms/avatar-parts.*
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
-CAREER_V = "87"
+CAREER_V = "88"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
 FRANCHISE_V = "56"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
-ICON_V = "7"
+ICON_V = "8"
 TODAY = datetime.date.today()
 
 POS_NAME = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end",
@@ -286,6 +287,7 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   </footer>
 
   {gd_tabs(root, path)}
+  <script src="{root}avatar.js?v={AV_V}"></script>
   <script src="{root}gm.js?v={GM_V}"></script>
   <script src="{root}site.js?v={SITE_JS_V}"></script>
   <script src="{root}newsletter.js?v=1"></script>
@@ -1311,7 +1313,7 @@ def games_pages():
     <h2 class="home-h2 gh-h2">More games</h2>
     <div class="gh-grid">
       <a class="gh-card" href="process.html">
-        <span class="gh-art gh-pr" aria-hidden="true"><img src="process-cover.webp?v=2" srcset="process-cover-sm.webp?v=1 480w, process-cover.webp?v=2 1200w" sizes="(min-width: 900px) 480px, 100vw" alt="" width="1200" height="800" loading="lazy"></span>
+        <span class="gh-art gh-pr" aria-hidden="true"><img src="process-cover.webp?v=3" srcset="process-cover-sm.webp?v=3 480w, process-cover.webp?v=3 1200w" sizes="(min-width: 900px) 480px, 100vw" alt="" width="1200" height="800" loading="lazy"></span>
         <span class="gh-text"><b>The Process <em class="fx-new">NEW</em></b>
           <span>College football dynasty: take over a program, win the 12-team playoff, send stars to the NFL Draft, then recruit and work the transfer portal. Don't get fired.</span>
           <span class="pg-go">Play →</span></span>
@@ -1478,7 +1480,7 @@ def games_pages():
     </div>"""
     write("games/juke.html", page("games/juke.html", "Juke: Dodge 32 Big-Headed GMs · Big Head GM",
           "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, collect footballs, unlock skins and power-ups, finish missions and claim daily rewards.",
-          juke, nav="games/", scripts=("games/juke.js?v=4",), body_class="info-page game-page"))
+          juke, nav="games/", scripts=("games/juke.js?v=5",), body_class="info-page game-page"))
 
     franchise = f"""
     <div class="gm-shell fr-shell">
@@ -1760,7 +1762,7 @@ def goatle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/goatle.html", page("games/goatle.html", "GOATle: Guess the NFL Legend · Big Head GM",
           "GOATle is a free daily NFL legends guessing game. Guess the mystery all-time great in 6 tries from his position, team, jersey number, all-time rank, rings, era and All-Pros. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/mystery.js?v=3", f"games/goatle.js?v={GOATLE_V}"), body_class="info-page game-page", og_title="GOATle: guess today's mystery NFL legend"))
+          body, nav="games/", scripts=("games/mystery.js?v=4", f"games/goatle.js?v={GOATLE_V}"), body_class="info-page game-page", og_title="GOATle: guess today's mystery NFL legend"))
 
 
 # ---------- Prospectle (the daily guess-the-prospect game) ----------
@@ -1867,7 +1869,7 @@ def prospectle_page():
     <script type="application/json" id="pl-colors">{colors}</script>"""
     write("games/prospectle.html", page("games/prospectle.html", "Prospectle: Guess the 2027 NFL Draft Prospect · Big Head GM",
           "Prospectle is a free daily NFL draft guessing game. Guess the mystery 2027 prospect in 8 tries using his school, conference, position, size, class and projected pick. Play daily or unlimited.",
-          body, nav="games/", scripts=("games/mystery.js?v=3", "games/prospectle.js?v=9"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
+          body, nav="games/", scripts=("games/mystery.js?v=4", "games/prospectle.js?v=9"), body_class="info-page game-page", og_title="Prospectle: guess today's mystery 2027 NFL Draft prospect"))
 
 
 # ---------- NFL fantasy player profiles (docs/fantasy/<player>.html) ----------
@@ -3296,7 +3298,7 @@ def fantasle_page():
     <script type="application/json" id="pl-data">{data}</script>"""
     write("games/fantasle.html", page("games/fantasle.html", "Fantasle: Guess the NFL Fantasy Player · Big Head GM",
           "Fantasle is a free daily NFL fantasy football guessing game. Guess the mystery player in 8 tries from his team, division, position, PPR points per game, touchdowns, yards and catches.",
-          body, nav="games/", scripts=("games/mystery.js?v=3", "games/fantasle.js?v=11"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
+          body, nav="games/", scripts=("games/mystery.js?v=4", "games/fantasle.js?v=11"), body_class="info-page game-page", og_title="Fantasle: guess today's mystery NFL fantasy player"))
 
 
 # ---------- home page: today's games and fantasy leaders ----------
@@ -3619,7 +3621,7 @@ def home_feature():
           <a class="ha-mode" href="games/story.html"><span class="ha-art"><img src="games/story/ch1/04.webp?v=1" alt="" loading="lazy"></span><span class="ha-tag">NEW</span><b>Story Mode</b><small>Tyrese and Thomas, from Pohama High to the NFL.</small></a>
           <a class="ha-mode" href="games/franchise.html"><span class="ha-art ha-gms"><img src="gms/kc-happy.webp" alt="" loading="lazy"><img src="gms/chi-neutral.webp" alt="" loading="lazy"><img src="gms/phi-angry.webp" alt="" loading="lazy"></span><span class="ha-tag">GM</span><b>Franchise</b><small>Draft any NFL player, play the season and playoffs.</small></a>
           <a class="ha-mode" href="games/career.html"><span class="ha-art ha-gms"><img src="gms/dal-happy.webp" alt="" loading="lazy"><img src="gms/det-happy.webp" alt="" loading="lazy"><img src="gms/gb-shocked.webp" alt="" loading="lazy"></span><span class="ha-tag">PLAYER</span><b>Career</b><small>College or straight to the pros. Chase the Hall.</small></a>
-          <a class="ha-mode" href="games/process.html"><span class="ha-art"><img src="games/process-cover.webp?v=2" alt="" loading="lazy"></span><span class="ha-tag">COACH</span><b>The Process</b><small>Take over a college program and build a dynasty.</small></a>
+          <a class="ha-mode" href="games/process.html"><span class="ha-art"><img src="games/process-cover.webp?v=3" alt="" loading="lazy"></span><span class="ha-tag">COACH</span><b>The Process</b><small>Take over a college program and build a dynasty.</small></a>
         </div>
         <div class="ha-three">
           <div class="ha-card"><h2 class="ha-h2">Fantasy{f' · Week {wk}' if wk else ''}</h2>
@@ -4027,9 +4029,9 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "5"
+XP_V = "6"
 PROCESS_V = "7"
-COLLEGE_V = "42"
+COLLEGE_V = "43"
 STORY_V = "42"
 
 
@@ -4061,7 +4063,7 @@ def my_gm_page():
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=3",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=4",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():
