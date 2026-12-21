@@ -977,7 +977,12 @@ def awards_page():
 
     def source(rs):
         r = rs[0]
-        return f'{esc(r["book"])} as of {nice_date(r["as_of"])}, reported by <a href="{esc(r["url"])}" rel="noopener nofollow">{esc(r["reported_by"])}</a>'
+        seen, by_ = [], []
+        for x in rs:                                   # every outlet the numbers came from
+            if x["url"] not in seen:
+                seen.append(x["url"])
+                by_.append(f'<a href="{esc(x["url"])}" rel="noopener nofollow">{esc(x["reported_by"])}</a>')
+        return f'{esc(r["book"])} as of {nice_date(r["as_of"])}, reported by {" and ".join(by_)}'
 
     by = {}
     for r in rows:
@@ -992,8 +997,11 @@ def awards_page():
     for n in names:
         name, tm = who(n)
         cell = lambda d: f'{esc(d[n])}<span>{pct(implied(d[n]))}</span>' if n in d else "—"
-        mrows += f'<tr><th scope="row">{name}<span>{tm}</span></th><td>{cell(dk)}</td><td>{cell(fd)}</td></tr>'
+        mrows += f'<tr><th scope="row">{name}<span>{tm}</span></th><td>{cell(dk)}</td>' + (f'<td>{cell(fd)}</td>' if fd else "") + '</tr>'
     fav = names[0] if names else ""
+    mvp_asof = nice_date(max(r["as_of"] for v in mvp.values() for r in v)) if mvp else ""
+    fav_line = (f"{esc(fav)} is the favorite at both sportsbooks as of {mvp_asof}." if fd else
+                f"{esc(fav)} is the big favorite at DraftKings as of {mvp_asof}" + (f" ({esc(dk[fav])})." if fav in dk else "."))
     mvp_src = " · ".join(source(v) for v in mvp.values())
 
     cards = ""
@@ -1022,10 +1030,10 @@ def awards_page():
 
     <section class="pg-section" id="mvp">
       <h2 class="home-h2">MVP</h2>
-      <p class="pg-text">{esc(fav)} is the favorite at both sportsbooks after Week 10.</p>
+      <p class="pg-text">{fav_line}</p>
       <div class="od-wrap">
         <table class="od-table aw-mvp">
-          <thead><tr><th scope="col">Player</th><th scope="col">DraftKings</th><th scope="col">FanDuel</th></tr></thead>
+          <thead><tr><th scope="col">Player</th><th scope="col">DraftKings</th>{'<th scope="col">FanDuel</th>' if fd else ""}</tr></thead>
           <tbody>{mrows}</tbody>
         </table>
       </div>
@@ -1036,7 +1044,7 @@ def awards_page():
 
     <p class="od-fine">Big Head GM is not a sportsbook and does not take bets. Odds are shown for information only, change often, and may differ by sportsbook and state. Sports betting is for adults 21 and over where legal. If you or someone you know has a gambling problem, call 1-800-GAMBLER.</p>"""
     return page("awards.html", "2026 NFL Award Odds: MVP, OPOY, DPOY, Rookie of the Year · Big Head GM",
-                f"2026 NFL award odds after Week 10: MVP from DraftKings and FanDuel, plus Offensive and Defensive Player of the Year, both Rookie of the Year awards and Coach of the Year. {fav} leads the MVP race.",
+                f"2026 NFL award odds as of {mvp_asof}: MVP from {'DraftKings and FanDuel' if fd else 'DraftKings'}, plus Offensive and Defensive Player of the Year, both Rookie of the Year awards and Coach of the Year. {fav} leads the MVP race.",
                 body, crumbs=[("Award odds", "awards.html")], nav="awards.html")
 
 
