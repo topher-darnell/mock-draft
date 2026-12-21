@@ -941,6 +941,13 @@ TEAM_NAME = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bill
              "TEN": "Titans", "WAS": "Commanders"}
 
 
+def picks_now(per_pos=2, fill=0):
+    """this week's start/sit calls, or next week's once this week's games are nearly all played (Monday night)"""
+    week = rest_of_season()["from"]
+    ahead = len(week_points(week)[1]) >= 24
+    return weekly_picks(per_pos=per_pos, fill=fill, ahead=ahead)
+
+
 def weekly_picks(per_pos=2, fill=0, ahead=False):
     """fill: top each list up to this many with the next-best matchups (for the start/sit carousel).
     ahead: next week's calls (for when this week's games are nearly all played)"""

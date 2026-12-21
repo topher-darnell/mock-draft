@@ -1063,7 +1063,7 @@ FF_ROS_CTA = ('<a class="ff-cta" href="fantasy-ros.html">'
               '<span class="ff-cta-go">See rankings →</span></a>')
 FF_SS_CTA = ('<a class="ff-cta" href="fantasy-start-sit.html">'
              '<span class="ff-cta-text"><span class="ff-cta-tag">NEW</span><b class="ff-cta-title">Start or sit?</b>'
-             '<span class="ff-cta-sub">Stuck between two players? Get a call for this week.</span></span>'
+             '<span class="ff-cta-sub">Look up any player and get a start or sit call for this week.</span></span>'
              '<span class="ff-cta-go">Who do I start? →</span></a>')
 FF_WW_CTA = ('<a class="ff-cta" href="fantasy-waiver-wire.html">'
              '<span class="ff-cta-text"><span class="ff-cta-tag">NEW</span><b class="ff-cta-title">Waiver wire pickups</b>'
@@ -1117,12 +1117,7 @@ def trending_intro(trend):
 def ff_week_hub():
     """Fantasy page design A: the week on top, then this week's calls, the best adds and every tool."""
     try:
-        picks = fantasy.weekly_picks(per_pos=2, fill=2)
-        n = sum(len(v) for c in ("start", "sit") for v in picks[c].values())
-        if n < 6:                                            # this week is nearly over: show next week's calls
-            nxt = fantasy.weekly_picks(per_pos=2, fill=2, ahead=True)
-            if sum(len(v) for c in ("start", "sit") for v in nxt[c].values()) > n:
-                picks = nxt
+        picks = fantasy.picks_now(per_pos=2, fill=2)
         ww = fantasy.waiver_wire()
     except Exception as e:  # the page still builds without this week's data
         print("fantasy week hub skipped:", e)
@@ -1164,7 +1159,7 @@ def ff_week_hub():
     adds = sorted(adds, key=lambda r: -r.get("ppg", 0))[:4] if adds else []
     wl = "".join(f'<li><i class="fw-ad">ADD</i><span><a href="fantasy/{slug(r["n"])}.html">{esc(r["n"])}</a>'
                  f'<small>{esc(r["p"])} · {esc(r["t"])} · {esc((r.get("why") or [""])[0].split(":")[0])}</small></span><em>{r.get("ppg", 0):.1f}</em></li>' for r in adds)
-    tools = [("fantasy-start-sit.html", "Start / sit", "Pick between two"), ("fantasy-waiver-wire.html", "Waiver wire", "Every position"),
+    tools = [("fantasy-start-sit.html", "Start / sit", "Look up any player"), ("fantasy-waiver-wire.html", "Waiver wire", "Every position"),
              ("fantasy-ros.html", "Rankings", "Rest of season"), ("fantasy-trade.html", "Trade analyzer", "Who wins it"),
              ("fantasy-draft.html", "Mock draft", "Fantasy, vs. bots"), ("my-team.html", "My Team", "Your lineup")]
     tl = "".join(f'<a href="{h}"><b>{t}</b><small>{s_}</small></a>' for h, t, s_ in tools)
@@ -2451,14 +2446,21 @@ def fantasy_startsit_page():
     ros = fantasy.rest_of_season()
     trend = fantasy.trends()
     recent = {r["n"]: r for r in trend["players"]} if trend["ready"] else {}
-    days = sorted(g["day"] for g in fantasy.read("fantasy_schedule.csv") if int(g["week"]) == ros["from"])
+    played = fantasy.week_points(ros["from"])[1]
+    idx = 1 if len(played) >= 24 else 0          # this week's games are nearly all done: look ahead to next week
+    week = ros["from"] + idx
+    games = [g for g in fantasy.read("fantasy_schedule.csv") if int(g["week"]) == week]
+    days = sorted(g["day"] for g in games)
     when = ""
     if days:
         d0, d1 = datetime.date.fromisoformat(days[0]), datetime.date.fromisoformat(days[-1])
         when = f'{d0.strftime("%b")} {d0.day}–{d1.day}' if d0.month == d1.month else f'{d0.strftime("%b")} {d0.day}–{d1.strftime("%b")} {d1.day}'
+    away = sorted({g["away"] for g in games})
     rows = []
     for r in ros["players"]:
-        w, opp, m, avail, qm = r["sched"][0]
+        if len(r["sched"]) <= idx:
+            continue
+        w, opp, m, avail, qm = r["sched"][idx]
         t = recent.get(r["n"])
         rows.append({"n": r["n"], "t": r["t"], "p": r["p"], "slug": slug(r["n"]), "ppg": r["ppg"], "opp": opp, "m": m,
                      "sd": r["sd"], "out": r["out"], "a": avail, "q": qm, "inj": r.get("inj"), "qb": r.get("qb"), "fill": (r.get("fill") or {}).get(w),
@@ -2466,43 +2468,37 @@ def fantasy_startsit_page():
                      "use": [round(t["tgt"][0] + (t["car"][0] if r["p"] == "RB" else 0), 1),
                              round(t["tgt"][1] + (t["car"][1] if r["p"] == "RB" else 0), 1)] if t and t["g0"] >= 2 and t["gw"] >= 2 and r["p"] != "QB" else None})
     for r in fantasy.kd_rest_of_season():                  # kickers and defenses: no trends, a wider range
-        w, opp, m, avail, qm = r["sched"][0]
+        if len(r["sched"]) <= idx:
+            continue
+        w, opp, m, avail, qm = r["sched"][idx]
         rows.append({"n": r["n"], "t": r["t"], "p": r["p"], "slug": slug(r["n"]), "ppg": r["ppg"], "opp": opp, "m": m,
                      "sd": 0.55, "out": False, "a": 1.0, "q": 1.0, "inj": None, "qb": None, "fill": None, "hot": None, "use": None})
-    data = json.dumps({"week": ros["from"], "when": when, "span": [trend.get("from"), trend.get("to")], "players": rows},
+    data = json.dumps({"week": week, "when": when, "away": away, "span": [trend.get("from"), trend.get("to")], "players": rows},
                       separators=(",", ":")).replace("</", "<\\/")
     fmt_btns = "".join(f'<button class="filter{" active" if k == "ppr" else ""}" data-fmt="{k}" aria-pressed="{"true" if k == "ppr" else "false"}">{label}</button>'
                        for k, label in fantasy.FORMATS)
     body = f"""
     <div class="ss" id="ss">
-      <p class="eyebrow">FANTASY FOOTBALL · WEEK {ros["from"]}{(" · " + when.upper()) if when else ""}</p>
+      <p class="eyebrow">FANTASY FOOTBALL · WEEK {week}{(" · " + when.upper()) if when else ""}</p>
       <h1 class="in-title">Start or sit?</h1>
-      <p class="in-sub">Add the players you're deciding between. We'll tell you who to start this week, based on his scoring, how he's played lately and who he's facing.</p>
+      <p class="in-sub">Look up any player and get a call for Week {week}: start, flex or sit, with his projection, his matchup and how he's played lately.</p>
 
-      <div class="ft-settings">
-        <div class="ft-set"><span class="fd-h">Scoring</span><div class="in-chips" id="ss-fmt">{fmt_btns}</div></div>
-        <div class="ft-set"><span class="fd-h">How many do you start?</span><div class="in-chips" id="ss-n">
-          <button class="filter active" data-n="1" aria-pressed="true">1</button><button class="filter" data-n="2" aria-pressed="false">2</button><button class="filter" data-n="3" aria-pressed="false">3</button></div></div>
-      </div>
-
-      <p class="ft-example" id="ss-example" hidden>This is an example. Remove players or tap <b>Clear</b> to check your own.</p>
-      <div class="ss-verdict" id="ss-verdict" aria-live="polite"></div>
-      <ol class="ss-cards" id="ss-cards"></ol>
-      <div class="mt-mine" id="ss-mine" hidden></div>
-      <div class="ft-search ss-search">
-        <label class="sr-only" for="ss-q">Add a player</label>
-        <input id="ss-q" type="search" placeholder="+ Add a player (up to 6)" autocomplete="off" spellcheck="false">
+      <div class="ss-look">
+        <label class="sr-only" for="ss-q">Look up a player</label>
+        <input id="ss-q" type="search" placeholder="Look up any player, kicker or defense" autocomplete="off" spellcheck="false">
         <ul class="ft-sug" id="ss-sug" role="listbox" hidden></ul>
       </div>
-      <div class="ft-actions">
-        <button class="secondary" id="ss-clear">Clear</button>
-        <button class="start" id="ss-share">Copy link to ask your league</button>
-      </div>
+      <div class="ss-try" id="ss-try"></div>
+      <div class="mt-mine" id="ss-mine" hidden></div>
+      <div class="ss-result" id="ss-result" aria-live="polite"></div>
+      <div class="ft-set ss-fmtrow"><span class="fd-h">Scoring</span><div class="in-chips" id="ss-fmt">{fmt_btns}</div></div>
+      <div class="ft-actions"><button class="start" id="ss-share">Copy link to this call</button></div>
       <p class="in-note" id="ss-share-note" role="status"></p>
       <div class="ss-picks">{home_startem()}</div>
 
       <h2 class="home-h2">How we decide</h2>
       <ul class="gm-rules">
+        <li><b>Start</b> means his projection this week is in the top 12 quarterbacks, 24 running backs, 30 receivers, 12 tight ends, 12 kickers or 12 defenses. <b>Flex</b> is the next group: fine in a flex spot or a deep league. Below that is <b>sit</b>.</li>
         <li><b>Projection</b> = his points per game (season average with extra weight on his last 3 games) times this week's matchup: how many fantasy points his opponent gives up to his position compared with an average defense.</li>
         <li><b>Range</b> is a normal bad week to a normal good week, from how much his scoring has swung this season.</li>
         <li><b>Lately</b> compares his last 3 games with the rest of the season. <b>Touches</b> are targets, plus carries for running backs.</li>
@@ -2510,15 +2506,15 @@ def fantasy_startsit_page():
         <li><b>Injuries</b> come from the official NFL injury report and the latest news: out means 0, doubtful counts a quarter, questionable a little less than normal. Weather and late news aren't counted, so check before kickoff.</li>
       </ul>
       <div class="ff-ctas">{FF_ROS_CTA}{FF_TRADE_CTA}{FF_CTA}</div>
-      <p class="od-fine">Stats and schedule: <a href="https://github.com/nflverse" rel="noopener nofollow">nflverse</a> and FFToday, {esc(fantasy.STATS_AS_OF)}. Updated every Tuesday.</p>
+      <p class="od-fine">Stats and schedule: <a href="https://github.com/nflverse" rel="noopener nofollow">nflverse</a>, {esc(fantasy.STATS_AS_OF)}.</p>
     </div>
     <script type="application/json" id="ss-data">{data}</script>
     {signup("fantasy-startsit")}"""
-    desc = (f"Free fantasy football start/sit tool for Week {ros['from']} of 2026, plus this week's start 'em, sit 'em picks. "
-            "Compare players and see who to start, with projections, matchups and recent form in PPR, Half PPR, Standard or TE Premium.")
-    return page("fantasy-start-sit.html", f"Who Should I Start? Week {ros['from']} Start/Sit Tool + Start 'Em Sit 'Em Picks · Big Head GM", desc, body,
+    desc = (f"Should I start or sit him? Look up any player for Week {week} of 2026 and get a start, flex or sit call with his projection, "
+            "matchup and recent form in PPR, Half PPR, Standard or TE Premium.")
+    return page("fantasy-start-sit.html", f"Start or Sit? Week {week} Player Lookup + Start 'Em Sit 'Em Picks · Big Head GM", desc, body,
                 crumbs=[("Fantasy", "fantasy.html"), ("Start/sit", "fantasy-start-sit.html")], nav="fantasy.html",
-                scripts=("fantasy-start-sit.js?v=9",))
+                scripts=("fantasy-start-sit.js?v=10",))
 
 
 POS_FULL = {"QB": "Quarterbacks", "RB": "Running backs", "WR": "Wide receivers", "TE": "Tight ends", "DEF": "Defenses to stream", "K": "Kickers to stream"}
@@ -2563,8 +2559,8 @@ def fantasy_startem_page():
       <h1 class="in-title">Week {p["week"]} start 'em, sit 'em</h1>
       <p class="in-sub">Players you might be on the fence about. Starts have a better week than usual coming; sits face a tough one. Every pick says why. PPR scoring.</p>
       {sections}
-      <a class="ff-cta se-tool" href="fantasy-start-sit.html"><span class="ff-cta-text"><b class="ff-cta-title">Deciding between your own players?</b>
-        <span class="ff-cta-sub">Put them in the start/sit tool and get a call in seconds.</span></span><span class="ff-cta-go">Who do I start? →</span></a>
+      <a class="ff-cta se-tool" href="fantasy-start-sit.html"><span class="ff-cta-text"><b class="ff-cta-title">Not sure about one of your players?</b>
+        <span class="ff-cta-sub">Look him up and get a start or sit call in seconds.</span></span><span class="ff-cta-go">Who do I start? →</span></a>
       <h2 class="home-h2">How we pick</h2>
       <ul class="gm-rules">
         <li>We skip the obvious studs and focus on borderline players: the ones people actually ask about.</li>
@@ -2779,7 +2775,7 @@ def fantasy_waiver_page():
 
 def home_startem():
     """home page block: one start and one sit per position"""
-    p = fantasy.weekly_picks(per_pos=1)
+    p = fantasy.picks_now(per_pos=1)
     st = [r for pos in ("QB", "RB", "WR", "TE") for r in p["start"][pos]]
     si = [r for pos in ("QB", "RB", "WR", "TE") for r in p["sit"][pos]]
     when = startsit_when(p["week"])
@@ -2941,7 +2937,7 @@ def gd_tools():
           <h2 class="gd-h" id="gd-tools-h">Tools</h2>
           <div class="gd-tools">
             <a class="gd-card gd-tool" href="fantasy-trade.html"><b>Trade analyzer</b><span>Who wins the deal?</span></a>
-            <a class="gd-card gd-tool" href="fantasy-start-sit.html"><b>Start or sit</b><span>Pick between two</span></a>
+            <a class="gd-card gd-tool" href="fantasy-start-sit.html"><b>Start or sit</b><span>Look up any player</span></a>
             <a class="gd-card gd-tool" href="fantasy-ros.html"><b>Rest of season</b><span>Playoff schedules</span></a>
             <a class="gd-card gd-tool" href="fantasy-waiver-wire.html"><b>Waiver wire</b><span>Week {fantasy.waiver_wire()["week"]} pickups</span></a>
             <a class="gd-card gd-tool" href="fantasy-draft.html"><b>Fantasy mock</b><span>Practice your draft</span></a>
@@ -2962,7 +2958,7 @@ def my_team_page():
       {lineup_card(ups=4, title="Your team this week")}
       <h2 class="home-h2">Your team in every tool</h2>
       <div class="gd-tools mt-tools">
-        <a class="gd-card gd-tool" href="fantasy-start-sit.html"><b>Start or sit</b><span>Tap your players to compare</span></a>
+        <a class="gd-card gd-tool" href="fantasy-start-sit.html"><b>Start or sit</b><span>Look up any player</span></a>
         <a class="gd-card gd-tool" href="fantasy-trade.html"><b>Trade analyzer</b><span>Your players one tap away</span></a>
         <a class="gd-card gd-tool" href="fantasy-ros.html#mine"><b>Rest of season</b><span>Your players' schedules</span></a>
         <a class="gd-card gd-tool" href="news.html"><b>News</b><span>Your players are marked</span></a>
