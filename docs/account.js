@@ -74,7 +74,7 @@
       const a = await token();
       if (!a) return false;
       const p = X.load();
-      const keepKeys = ["xp", "coins", "look", "lookV", "owned", "walletV", "freeV", "streak", "log", "name", "onboarded", "t", "refund", "refundSeen"];
+      const keepKeys = ["xp", "coins", "look", "lookV", "owned", "walletV", "freeV", "team", "streak", "log", "name", "onboarded", "t", "refund", "refundSeen"];
       const out = {}; keepKeys.forEach((k) => { if (p[k] !== undefined) out[k] = p[k]; });
       out.log = (out.log || []).slice(0, 10);
       const write = {
@@ -98,10 +98,13 @@
     m.xp = Math.max(cloud.xp || 0, local.xp || 0);
     m.coins = Math.max(cloud.coins || 0, local.coins || 0);
     m.owned = {};
-    for (const src of [cloud.owned || {}, local.owned || {}]) for (const k in src) m.owned[k] = [...new Set([...(m.owned[k] || []), ...src[k]])];
+    for (const src of [cloud.freeV === 2 ? cloud.owned || {} : {}, local.freeV === 2 ? local.owned || {} : {}]) for (const k in src) m.owned[k] = [...new Set([...(m.owned[k] || []), ...src[k]])];
     m.streak = (cloud.streak && (!local.streak || (cloud.streak.last || "") >= (local.streak.last || ""))) ? cloud.streak : local.streak;
     if (m.streak) m.streak.best = Math.max((cloud.streak || {}).best || 0, (local.streak || {}).best || 0);
     m.onboarded = 1;
+    // after the closet reset: keep what was bought since; an older copy's look gets the reset (xp.js) when it loads
+    const v2 = [cloud, local].filter((x) => x.freeV === 2);
+    if (v2.length) { m.freeV = 2; if (hi.freeV !== 2) { m.look = v2[0].look; m.team = v2[0].team; } } else m.freeV = 0;
     return m;
   }
   function writeLocal(p) { p.t = p.t || Date.now(); try { localStorage.setItem("bhg-xp", JSON.stringify(p)); } catch (e) { /* full */ } X.chip(); }
@@ -235,7 +238,7 @@
       const saveLook = () => {
         const q = X.load();
         q.look = look.slice(); q.name = name.trim().slice(0, 20);
-        if (team) { const o = q.owned.col = q.owned.col || []; if (!o.includes(team)) o.push(team); }
+        if (team) { const o = q.owned.col = q.owned.col || []; if (!o.includes(team)) o.push(team); q.team = team; }
         X.save(q);
       };
       el.querySelector("#ac-next").addEventListener("click", () => { saveLook(); step2(); });

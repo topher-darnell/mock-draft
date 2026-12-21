@@ -4030,7 +4030,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "7"
+XP_V = "8"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"
@@ -4075,7 +4075,7 @@ def my_gm_page():
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=7",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=8",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():

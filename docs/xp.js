@@ -92,9 +92,14 @@
       p.coins += back; p.refund = back; p.lookV = 3;
       try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* private window */ }
     }
-    if (p.freeV !== 1 && p.lookV === 3) {          // the 2-free closet: whatever you're wearing now stays yours
-      SLOTS.forEach((sl, i) => { const j = +p.look[i] || 0, o = sl.opts[j]; if (o && o.price && !(p.owned[sl.id] || []).includes(j)) (p.owned[sl.id] = p.owned[sl.id] || []).push(j); });
-      p.freeV = 1;
+    if (p.freeV !== 2 && p.lookV === 3) {          // everyone buys everything except the starter items: clear the closet, swap anything locked for a free pick
+      const keep = p.team ? { col: [p.team] } : {};     // the team colors picked when you made your GM stay yours
+      p.owned = keep;
+      SLOTS.forEach((sl, i) => {
+        const j = +p.look[i] || 0, o = sl.opts[j];
+        if (o && (o.price || o.streak) && !(keep[sl.id] || []).includes(j) && !(o.streak && (p.streak || {}).best >= o.streak)) p.look[i] = DEFAULT[i];
+      });
+      p.freeV = 2;
       try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* private window */ }
     }
     if (p.walletV !== 1) {          // the coin wallet starts: half your XP as coins, bring in Juke footballs
@@ -344,7 +349,7 @@
     const greet = !p.onboarded && !navigator.webdriver && window.top === window.self && !/\/(privacy|support)\.html/.test(location.pathname);
     if (!signed && !greet) return;
     const s = document.createElement("script");
-    s.src = ROOT + "account.js?v=1"; s.async = true;
+    s.src = ROOT + "account.js?v=2"; s.async = true;
     s.onload = () => {
       if (!greet || !window.BHGACCT) return;
       const go = () => {                             // wait for the app's intro to finish
