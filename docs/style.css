@@ -5892,3 +5892,86 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .ac-btn { border: 1px solid #2A3644; background: #1E2836; color: #E9EEF5; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
 .ac-danger { color: #F2876B; border-color: #5A2A22; }
 @media (max-width: 440px) { .ac-build { grid-template-columns: 1fr; } .ac-prev { position: static; } .ac-card h2 { font-size: 26px; } }
+
+/* ---------- the Big Head coin (replaces the 🪙 emoji, which is silver on iPhone) ---------- */
+.coin { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-right: .18em; flex: none; font-style: normal;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFE89A'/%3E%3Cstop offset='.55' stop-color='%23FBC23E'/%3E%3Cstop offset='1' stop-color='%23E39A12'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23E8A320'/%3E%3Cstop offset='1' stop-color='%23FFD45E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16.8' r='15' fill='%23A8650A'/%3E%3Ccircle cx='16' cy='15.4' r='14.6' fill='url(%23a)'/%3E%3Ccircle cx='16' cy='15.4' r='10.6' fill='url(%23b)' stroke='%23C17D0C' stroke-width='1.4'/%3E%3Cellipse cx='16' cy='15.4' rx='6.6' ry='4.2' transform='rotate(-35 16 15.4)' fill='%23A8650A'/%3E%3Cpath d='M13.3 17.6l5.4-4.4M14.5 14.6l1 1.2M15.7 13.6l1 1.2M16.9 12.6l1 1.2M13.3 15.6l1 1.2' stroke='%23FFE89A' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M7.6 10.6a10 10 0 0 1 6.2-5' stroke='%23FFF7D6' stroke-width='1.6' stroke-linecap='round' fill='none' opacity='.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.coin-lg { width: 1.6em; height: 1.6em; vertical-align: middle; }
+
+/* ---------- My GM (redesign) ---------- */
+.mg-top { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 14px 0 8px; align-items: center; }
+@media (min-width: 760px) { .mg-top { grid-template-columns: minmax(260px, 340px) 1fr; gap: 34px; } }
+.mg-stage { position: relative; width: min(300px, 76vw); margin: 0 auto; }
+.mg-stage::before { content: ""; position: absolute; inset: -8% -14% -4%; background: radial-gradient(closest-side, rgba(242,169,59,.28), transparent 72%); z-index: -1; }
+.mg-stage .bhg-av { width: 100% !important; height: auto !important; aspect-ratio: 220 / 317; border-radius: 30px; box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08); filter: none; }
+.mg-stage .bhg-av img { width: 100%; height: 100%; }
+.mg-lvbadge { position: absolute; right: -10px; bottom: -10px; min-width: 64px; height: 64px; padding: 0 8px; box-sizing: border-box; border-radius: 32px;
+  display: grid; place-items: center; font: 900 28px/1 "Space Grotesk", Inter, sans-serif; color: #1A1206;
+  background: linear-gradient(180deg, #FFE08A, #F2A93B 60%, #D98A14); box-shadow: 0 0 0 4px #0F141C, 0 8px 18px rgba(0,0,0,.5); }
+.mg-info { min-width: 0; }
+.mg-info .eyebrow { margin: 0; }
+.mg-info h1 { font-family: "Space Grotesk", Inter, sans-serif; font-size: 44px; line-height: 1; margin: 6px 0 12px; letter-spacing: -.02em; }
+.mg-track { height: 12px; border-radius: 6px; background: #0E1319; box-shadow: inset 0 0 0 1px #222C38; }
+.mg-track u { background: linear-gradient(90deg, #F2A93B, #FFD27A); }
+.mg-xp { margin: 8px 0 14px; color: #8C98A8; font-size: 13.5px; }
+.mg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mg-stat { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: #161D28; border: 1px solid #252F3D; min-width: 0; }
+.mg-stat > div { display: flex; flex-direction: column; min-width: 0; }
+.mg-stat b { font: 900 26px/1.05 "Space Grotesk", Inter, sans-serif; color: #F4F6F9; }
+.mg-stat span { color: #8C98A8; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-wallet { background: linear-gradient(135deg, #2A2112, #161D28 70%); border-color: #4A3A1A; }
+.mg-wallet b { color: #FFC94D; }
+.mg-wallet .coin-lg { font-size: 22px; filter: drop-shadow(0 3px 6px rgba(242,169,59,.35)); }
+.mg-flame { font-size: 30px; line-height: 1; }
+.mg-nextcard { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 12px; border-radius: 18px; background: #161D28; border: 1px solid #252F3D; }
+.mg-nextcard:empty { display: none; }
+.mg-nx-av .bhg-av { border-radius: 14px; }
+.mg-nx-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mg-nx-t small { color: #8C98A8; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.mg-nx-t > b { font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mg-nx-t > b em { font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: #222C38; }
+.mg-nx-t > span { color: #B5BFCC; font-size: 13.5px; }
+.mg-nx-t > span b { color: #FFC94D; }
+.mg-nx-bar { height: 8px; border-radius: 4px; background: #0E1319; overflow: hidden; margin: 3px 0 2px; }
+.mg-nx-bar u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #E39A12, #FFD45E); }
+.mg-nx-buy { flex: none; border: 0; border-radius: 12px; padding: 10px 16px; background: #F2A93B; color: #111; font: inherit; font-weight: 900; cursor: pointer; }
+.mg-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.mg-actions .mg-random { margin: 0; }
+.mg-toclo { color: #F2A93B; font-weight: 700; text-decoration: none; }
+.mg-account { margin: 22px 0 8px; }
+.mg-closet { margin-top: 18px; }
+.mg-closet-head { position: sticky; top: 0; z-index: 5; background: linear-gradient(#0F141C 82%, rgba(15,20,28,0)); padding: 6px 0 10px; }
+.mg-closet .mg-h2 { margin: 6px 0 4px; font-size: 24px; }
+.mg-closet .mg-sub { margin: 0 0 8px; font-size: 14px; }
+.mg-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; font-size: 11.5px; font-weight: 800; }
+.mg-legend span { padding: 3px 9px; border-radius: 999px; background: #161D28; border: 1px solid currentColor; display: inline-flex; align-items: center; gap: 2px; }
+.mg-legend .coin { margin-left: 3px; }
+.t-free { color: #34D399; } .t-common { color: #A9B4C2; } .t-rare { color: #5AB0FF; } .t-epic { color: #B58CFF; } .t-legendary { color: #FFC94D; }
+.mg-opts { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.mg-opt { position: relative; border: 1px solid #252F3D; background: #161D28; border-radius: 16px; padding: 10px 6px 9px; gap: 3px; overflow: hidden; transition: transform .12s; }
+.mg-opt::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: currentColor; opacity: .9; }
+.mg-opt.t-free::before { opacity: 0; }
+.mg-opt:active { transform: scale(.97); }
+.mg-opt.on { border-color: #F2A93B; background: linear-gradient(180deg, #2A2112, #161D28); box-shadow: 0 0 0 2px #F2A93B inset; }
+.mg-opt b { color: #E9EEF5; }
+.mg-opt.locked .mg-prev { opacity: .5; filter: grayscale(.85); }
+.mg-opt.locked::after { content: "🔒"; position: absolute; top: 8px; right: 8px; font-size: 12px; opacity: .8; }
+.mg-opt em.mg-price { display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: #8C98A8; }
+.mg-opt em.mg-price.can { color: #FFC94D; }
+.mg-opt .mg-tier { font-size: 9.5px; }
+.mg-cols { margin-top: 12px; }
+.xp-toast-t b .coin { vertical-align: -0.2em; }
+/* My GM: phone sizing */
+.mg-stage { width: min(230px, 62vw); }
+.mg-closet-head { position: static; background: none; padding: 0; }
+.mg-closet .mg-tabs { position: sticky; top: 0; z-index: 5; background: #0F141C; padding: 8px 0; margin: 0 0 2px; box-shadow: 0 8px 10px -8px rgba(0,0,0,.6); }
+.mg-legend { font-size: 11px; }
+@media (max-width: 560px) {
+  .mg-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mg-opt { padding: 8px 4px 7px; }
+  .mg-opt .mg-prev .bhg-av { width: 74px !important; height: 74px !important; }
+  .mg-opt .mg-prev.full .bhg-av { width: 54px !important; height: 78px !important; }
+  .mg-info { text-align: left; }
+  .mg-info h1 { font-size: 38px; }
+}
+.mg-stat span { white-space: normal; line-height: 1.25; }

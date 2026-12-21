@@ -213,7 +213,7 @@
     toastBox.classList.toggle("lvl", !!up);
     toastBox.innerHTML = `<span class="xp-toast-av">${svg(p.look, 44)}</span><span class="xp-toast-t">` +
       (up ? `<b>LEVEL ${res.after}!</b><span>${res.got.length ? "+" + res.got.join(", +") : "Your GM leveled up"}</span>`
-          : `<b>+${xp} XP · +${xp} 🪙</b><span>${esc(label)}</span>`) +
+          : `<b>+${xp} XP · +${xp} <i class="coin" aria-hidden="true"></i></b><span>${esc(label)}</span>`) +
       `<i><u style="width:${Math.round(100 * lv.into / lv.next)}%"></u></i></span>`;
     toastBox.classList.remove("show");
     void toastBox.offsetWidth;
@@ -228,7 +228,7 @@
     const p = load();
     if (!toastBox) { toastBox = document.createElement("a"); toastBox.className = "xp-toast"; toastBox.href = ROOT + "my-gm.html"; document.body.appendChild(toastBox); }
     toastBox.classList.remove("lvl");
-    toastBox.innerHTML = `<span class="xp-toast-av">${svg(p.look, 44)}</span><span class="xp-toast-t"><b>+${Math.round(n).toLocaleString()} 🪙</b><span>${esc(label || "Coins")} · ${p.coins.toLocaleString()} total</span></span>`;
+    toastBox.innerHTML = `<span class="xp-toast-av">${svg(p.look, 44)}</span><span class="xp-toast-t"><b>+${Math.round(n).toLocaleString()} <i class="coin" aria-hidden="true"></i></b><span>${esc(label || "Coins")} · ${p.coins.toLocaleString()} total</span></span>`;
     toastBox.classList.remove("show"); void toastBox.offsetWidth; toastBox.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastBox.classList.remove("show"), 2600);

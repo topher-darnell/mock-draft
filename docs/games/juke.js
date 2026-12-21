@@ -636,14 +636,14 @@
     k.innerHTML = SKINS.map((s) => {
       const own = S.owned.includes(s.id), on = S.skin === s.id;
       const btn = on ? `<span class="jk-on">Wearing</span>` : own ? `<button class="secondary" data-wear="${s.id}">Wear</button>`
-        : `<button class="${S.coins >= s.price ? "start" : "secondary"}" data-buy="${s.id}" ${S.coins >= s.price ? "" : "disabled"}>🪙 ${fmt(s.price)}</button>`;
+        : `<button class="${S.coins >= s.price ? "start" : "secondary"}" data-buy="${s.id}" ${S.coins >= s.price ? "" : "disabled"}><i class="coin" aria-hidden="true"></i> ${fmt(s.price)}</button>`;
       return `<li class="${on ? "on" : ""}"><span class="jk-sw" style="--j:${s.jersey};--p:${s.pants};--r:${s.ring}"><i></i></span><b>${esc(s.name)}</b>${s.trail ? `<small>${esc(s.trail)} trail</small>` : "<small>&nbsp;</small>"}${btn}</li>`;
     }).join("");
     $("jk-ups").innerHTML = Object.entries(POWERS).map(([id, p]) => {
       const lv = S.up[id], cost = UPGRADE[lv];
       const bars = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("");
       return `<li><span class="jk-pw" style="background:${p.color}">${p.icon}</span><span class="jk-up-t"><b>${esc(p.name)}</b><small>${esc(p.what)} · ${dur(id)}s</small><span class="jk-bars">${bars}</span></span>` +
-        (cost == null ? `<span class="jk-on">Max</span>` : `<button class="${S.coins >= cost ? "start" : "secondary"}" data-up="${id}" ${S.coins >= cost ? "" : "disabled"}>🪙 ${fmt(cost)}</button>`) + `</li>`;
+        (cost == null ? `<span class="jk-on">Max</span>` : `<button class="${S.coins >= cost ? "start" : "secondary"}" data-up="${id}" ${S.coins >= cost ? "" : "disabled"}><i class="coin" aria-hidden="true"></i> ${fmt(cost)}</button>`) + `</li>`;
     }).join("");
     $("jk-box-buy").disabled = S.coins < BOX_PRICE;
     $("jk-box-buy").className = S.coins >= BOX_PRICE ? "start" : "secondary";
@@ -665,7 +665,7 @@
     } else {
       const c = [150, 200, 300, 400, 750, 1000][Math.floor(Math.random() ** 1.6 * 6)];
       S.coins += c;
-      msg = `🪙 ${fmt(c)} coins!`;
+      msg = `<i class="coin" aria-hidden="true"></i> ${fmt(c)} coins!`;
     }
     store();
     return msg;
@@ -679,7 +679,7 @@
       : (S.daily.last && dayGap(S.daily.last, t) === 1 ? S.daily.streak % 7 : 0);
     $("jk-days").innerHTML = DAILY.map((v, i) => {
       const cls = i < cur ? "got" : (ready && i === cur ? "next" : "");
-      return `<li class="${cls}"><small>Day ${i + 1}</small><b>${v === "box" ? "🎁" : "🪙"}</b><span>${v === "box" ? "Mystery box" : fmt(v)}</span></li>`;
+      return `<li class="${cls}"><small>Day ${i + 1}</small><b>${v === "box" ? "🎁" : '<i class="coin coin-lg" aria-hidden="true"></i>'}</b><span>${v === "box" ? "Mystery box" : fmt(v)}</span></li>`;
     }).join("");
     $("jk-claim").hidden = !ready;
     $("jk-daily-note").textContent = ready ? "Come back every day: miss a day and the streak starts over." : "Got today's reward. Come back tomorrow for the next one.";
@@ -693,11 +693,11 @@
     const v = DAILY[(S.daily.streak - 1) % 7];
     let msg;
     if (v === "box") msg = "Mystery box: " + openBox();
-    else { S.coins += v; msg = `🪙 ${fmt(v)} coins!`; }
+    else { S.coins += v; msg = `<i class="coin" aria-hidden="true"></i> ${fmt(v)} coins!`; }
     store();
     renderDaily();
     renderWallet();
-    $("jk-daily-note").textContent = msg;
+    $("jk-daily-note").innerHTML = msg;
     count("juke-daily", "Claimed the Juke daily reward");
   }
 
@@ -780,7 +780,7 @@
       S.coins -= BOX_PRICE;
       const msg = openBox();
       renderShop();
-      $("jk-shop-note").textContent = msg;
+      $("jk-shop-note").innerHTML = msg;
       count("juke-box", "Opened a Juke mystery box");
     });
     document.addEventListener("click", (e) => {

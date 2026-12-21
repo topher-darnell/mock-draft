@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=8">
   <meta name="theme-color" content="#10151C">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=9d93248b">
+  <link rel="stylesheet" href="style.css?v=6e3622e5">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Big Head GM", "item": "https://bigheadgm.com/"}, {"@type": "ListItem", "position": 2, "name": "My GM", "item": "https://bigheadgm.com/my-gm.html"}]}</script>
   <script>try{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro/.test(location.search);if(a)document.documentElement.classList.add("in-app");if(a&&!sessionStorage.getItem("bhg-intro")){document.documentElement.classList.add("intro-pending");setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)}}catch(e){}</script>
 </head>
@@ -40,24 +40,34 @@
   <main class="wrap pg-main">
     <nav class="pg-crumbs" aria-label="You are here"><a href="./">Home</a> <span>›</span> <b>My GM</b></nav>
 <main class="wrap mg">
-    <section class="mg-hero">
-      <div class="mg-av" id="mg-av"></div>
+    <section class="mg-top">
+      <div class="mg-stage">
+        <div class="mg-av" id="mg-av"></div>
+        <span class="mg-lvbadge" id="mg-lvb" aria-hidden="true">1</span>
+      </div>
       <div class="mg-info">
         <p class="eyebrow" id="mg-name">YOUR BIG HEAD GM</p>
         <h1 id="mg-lv">Level 1</h1>
-        <div class="mg-track"><u id="mg-bar"></u></div>
+        <div class="mg-track" aria-hidden="true"><u id="mg-bar"></u></div>
         <p class="mg-xp" id="mg-xp"></p>
-        <p class="mg-coins" id="mg-coins"></p>
-        <p class="mg-streak" id="mg-streak"></p>
-        <p class="mg-next" id="mg-next"></p>
-        <button class="mg-random" id="mg-random">🎲 Random look</button>
+        <div class="mg-stats">
+          <div class="mg-stat mg-wallet"><i class="coin coin-lg" aria-hidden="true"></i><div><b id="mg-coins">0</b><span>coins</span></div></div>
+          <div class="mg-stat mg-fire"><span class="mg-flame" aria-hidden="true">🔥</span><div><b id="mg-streak">0</b><span id="mg-best">day streak</span></div></div>
+        </div>
+        <div class="mg-nextcard" id="mg-next"></div>
+        <div class="mg-actions"><button class="mg-random" id="mg-random">🎲 Random look</button><a class="mg-toclo" href="#mg-closet">Open the closet ↓</a></div>
       </div>
     </section>
     <section class="mg-account" id="mg-account"></section>
-    <h2 class="mg-h2">Your closet</h2>
-    <p class="mg-sub">You start with 2 of every style and every skin tone. Every game pays coins and every level pays more: spend them here on the rest.</p>
-    <div class="in-chips mg-tabs" id="mg-tabs"></div>
-    <div class="mg-opts" id="mg-opts"></div>
+    <section class="mg-closet" id="mg-closet">
+      <div class="mg-closet-head">
+        <h2 class="mg-h2">Your closet</h2>
+        <p class="mg-sub">You start with 2 of every style and every skin tone. Every game pays coins and every level pays more.</p>
+        <p class="mg-legend"><span class="t-free">Free</span><span class="t-common">Common <i class="coin" aria-hidden="true"></i>250</span><span class="t-rare">Rare <i class="coin" aria-hidden="true"></i>750</span><span class="t-epic">Epic <i class="coin" aria-hidden="true"></i>2,000</span><span class="t-legendary">Legendary <i class="coin" aria-hidden="true"></i>5,000</span></p>
+        <div class="in-chips mg-tabs" id="mg-tabs"></div>
+      </div>
+      <div class="mg-opts" id="mg-opts"></div>
+    </section>
     <div class="mg-cols">
       <section><h2 class="mg-h2">How to earn coins and XP</h2><ul class="mg-how" id="mg-how"></ul></section>
       <section><h2 class="mg-h2">Recent XP</h2><ul class="mg-log" id="mg-log"></ul>
@@ -83,7 +93,7 @@
   <script src="newsletter.js?v=1"></script>
   <script src="getapp.js?v=16"></script>
   <script src="appfeel.js?v=4"></script>
-  <script src="my-gm.js?v=6"></script>
+  <script src="my-gm.js?v=7"></script>
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script src="xp.js?v=6"></script>
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

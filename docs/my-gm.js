@@ -9,25 +9,36 @@ function myGM() {
   const FULL = ["outfit", "shoes", "col"];      // these show the whole body
   const BY_RARITY = ["hair", "beard", "extra"];
 
+  const COIN = '<i class="coin" aria-hidden="true"></i>';
   function top() {
     const p = X.load(), lv = X.levelOf(p.xp);
     $("mg-name").textContent = p.name ? p.name : "YOUR BIG HEAD GM";
-    $("mg-av").innerHTML = X.svg(p.look, 200, false, true);
+    $("mg-av").innerHTML = X.svg(p.look, 220, false, true);
     $("mg-lv").textContent = `Level ${lv.level}`;
+    $("mg-lvb").textContent = lv.level;
     $("mg-bar").style.width = `${Math.round(100 * lv.into / lv.next)}%`;
-    $("mg-xp").textContent = `${lv.into} / ${lv.next} XP to level ${lv.level + 1} · ${p.xp.toLocaleString()} XP total`;
-    $("mg-coins").innerHTML = `🪙 <b>${(p.coins || 0).toLocaleString()}</b> coins`;
-    $("mg-streak").innerHTML = `🔥 <b>${p.streak.n || 0}</b>-day streak <span>· best ${p.streak.best || 0}</span>`;
-    // the cheapest thing you can't buy yet
-    const next = [];
-    for (const s of X.SLOTS) for (const o of s.opts) if (!X.unlocked(o, p) && o.price) next.push(o);
-    next.sort((a, b) => a.price - b.price);
+    $("mg-xp").textContent = `${lv.into.toLocaleString()} / ${lv.next.toLocaleString()} XP to level ${lv.level + 1} · ${p.xp.toLocaleString()} XP total`;
+    $("mg-coins").textContent = (p.coins || 0).toLocaleString();
+    $("mg-streak").textContent = p.streak.n || 0;
+    $("mg-best").textContent = `day streak · best ${p.streak.best || 0}`;
     if (p.refund > 0 && !p.refundSeen) {          // first visit after the new art: say what happened to the old closet
-      $("mg-next").innerHTML = `Your GM got the new look! Every item from the old closet was paid back: <b>+${p.refund.toLocaleString()} coins</b>.`;
+      $("mg-next").innerHTML = `<div class="mg-nx-t"><b>Your GM got the new look!</b><span>Every item from the old closet was paid back: ${COIN}<b>+${p.refund.toLocaleString()}</b></span></div>`;
       const q = X.load(); q.refundSeen = 1; X.save(q);
       return;
     }
-    $("mg-next").innerHTML = next.length ? (p.coins >= next[0].price ? `You can buy <b>${esc(next[0].n)}</b> now (${next[0].price.toLocaleString()} coins)` : `Next: <b>${esc(next[0].n)}</b> for ${next[0].price.toLocaleString()} coins`) : "You own everything. Legend.";
+    // the cheapest thing you can't buy yet, with a bar toward it
+    const next = [];
+    X.SLOTS.forEach((s, si) => s.opts.forEach((o, i) => { if (!X.unlocked(o, p) && o.price) next.push([o, si, i]); }));
+    next.sort((a, b) => a[0].price - b[0].price);
+    if (!next.length) { $("mg-next").innerHTML = `<div class="mg-nx-t"><b>You own everything.</b><span>Legend.</span></div>`; return; }
+    const [o, si, i] = next[0], look = p.look.slice(); look[si] = i;
+    if (X.SLOTS[si].id === "hair") look[X.SLOTS.findIndex((x) => x.id === "hat")] = 0;
+    const can = p.coins >= o.price, pct = Math.min(100, Math.round(100 * p.coins / o.price));
+    $("mg-next").innerHTML = `<span class="mg-nx-av">${X.svg(look, 56)}</span>
+      <div class="mg-nx-t"><small>${can ? "Ready to unlock" : "Next unlock"}</small><b>${esc(o.n)} <em class="t-${o.tier.toLowerCase()}">${o.tier}</em></b>
+        <div class="mg-nx-bar"><u style="width:${pct}%"></u></div>
+        <span>${can ? `You have enough: ${COIN}${o.price.toLocaleString()}` : `${COIN}${(p.coins || 0).toLocaleString()} / ${o.price.toLocaleString()}`}</span></div>
+      ${can ? `<button class="mg-nx-buy" data-buy="${si}.${i}">Buy</button>` : ""}`;
   }
 
   function tabs() {
@@ -43,8 +54,9 @@ function myGM() {
       const look = p.look.slice(); look[slot] = i;
       if (s.id === "hair") look[X.SLOTS.findIndex((x) => x.id === "hat")] = 0;     // show the hair, not the hat
       const open = X.unlocked(o, p), on = p.look[slot] === i;
-      return `<button class="mg-opt${on ? " on" : ""}${open ? "" : " locked"}" data-opt="${i}" ${open || o.price ? "" : 'aria-disabled="true"'}${!open && o.price ? ` aria-label="Buy ${esc(o.n)} for ${o.price} coins"` : ""}>
-        <span class="mg-prev${FULL.includes(s.id) ? " full" : ""}">${FULL.includes(s.id) ? X.svg(look, 62, true, true) : X.svg(look, 84, s.id !== "bg")}</span><b>${esc(o.n)}</b>${open ? (o.tier ? `<small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : "") : o.price ? `<em class="mg-price${p.coins >= o.price ? " can" : ""}">🪙 ${o.price.toLocaleString()}</em><small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : `<em>🔒 ${esc(X.needText(o))}</em>`}</button>`;
+      const tier = o.tier ? o.tier.toLowerCase() : "free";
+      return `<button class="mg-opt t-${tier}${on ? " on" : ""}${open ? "" : " locked"}" data-opt="${i}" ${open || o.price ? "" : 'aria-disabled="true"'}${!open && o.price ? ` aria-label="Buy ${esc(o.n)} for ${o.price} coins"` : ""}>
+        <span class="mg-prev${FULL.includes(s.id) ? " full" : ""}">${FULL.includes(s.id) ? X.svg(look, 62, true, true) : X.svg(look, 84, s.id !== "bg")}</span><b>${esc(o.n)}</b>${open ? (o.tier ? `<small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : "") : o.price ? `<em class="mg-price${p.coins >= o.price ? " can" : ""}">${COIN}${o.price.toLocaleString()}</em><small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : `<em>🔒 ${esc(X.needText(o))}</em>`}</button>`;
     }).join("");
   }
 
@@ -65,6 +77,14 @@ function myGM() {
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.buy) {
+      const [si, i] = b.dataset.buy.split(".").map(Number), o = X.SLOTS[si].opts[i];
+      if (X.buy(X.SLOTS[si].id, i)) {
+        const q = X.load(); q.look[si] = i; X.save(q); slot = si; top(); tabs(); options(); X.chip();
+        try { window.BHG && BHG.countEvent("closet-buy", `Bought ${o.n}`); } catch (er) { /* ignore */ }
+      }
+      return;
+    }
     if (b.dataset.slot) { slot = +b.dataset.slot; tabs(); options(); return; }
     if (b.dataset.opt) {
       const p = X.load(), o = X.SLOTS[slot].opts[+b.dataset.opt];
@@ -76,7 +96,7 @@ function myGM() {
           return;
         }
         b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400);
-        if (o.price) $("mg-next").innerHTML = `You need <b>${(o.price - p.coins).toLocaleString()}</b> more coins for ${esc(o.n)}. Play a game to earn them.`;
+        if (o.price) $("mg-next").innerHTML = `<div class="mg-nx-t"><b>${esc(o.n)}</b><span>You need ${COIN}<b>${(o.price - p.coins).toLocaleString()}</b> more coins. Play a game to earn them.</span></div>`;
         return;
       }
       p.look[slot] = +b.dataset.opt;

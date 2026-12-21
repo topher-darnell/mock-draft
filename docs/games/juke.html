@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=8">
   <meta name="theme-color" content="#10151C">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,900;1,900&family=Space+Grotesk:wght@600;700&display=swap">
-  <link rel="stylesheet" href="../style.css?v=9d93248b">
+  <link rel="stylesheet" href="../style.css?v=6e3622e5">
   
   <script>try{var a=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/[?&]intro/.test(location.search);if(a)document.documentElement.classList.add("in-app");if(a&&!sessionStorage.getItem("bhg-intro")){document.documentElement.classList.add("intro-pending");setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)}}catch(e){}</script>
 </head>
@@ -48,7 +48,7 @@
       <div class="jk-frame">
         <canvas id="jk-canvas" width="360" height="560" aria-label="Juke: dodge the big-headed GMs"></canvas>
         <div class="jk-overlay jk-menu" id="jk-start">
-          <div class="jk-wallet"><span>🪙 <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
+          <div class="jk-wallet"><span><i class="coin" aria-hidden="true"></i> <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
           <h2>Run through 32 angry GMs</h2>
           <p><b>Swipe</b> or tap a side to change lanes. Every football is a coin: spend coins here or on your GM's closet.</p>
           <label class="jk-hs" id="jk-headstart" hidden><input type="checkbox" id="jk-use-start" checked> Start with a helmet (<span id="jk-headstart-n">0</span> left)</label>
@@ -61,18 +61,18 @@
           <p class="in-note" id="jk-best"></p>
         </div>
         <div class="jk-overlay jk-menu jk-scroll" id="jk-shop" hidden>
-          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🪙 <b class="jk-coins">0</b></span></div>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span><i class="coin" aria-hidden="true"></i> <b class="jk-coins">0</b></span></div>
           <h2>Shop</h2>
           <p class="jk-sub">Skins</p>
           <ul class="jk-skins" id="jk-skins"></ul>
           <p class="jk-sub">Power-ups <small>last longer each level</small></p>
           <ul class="jk-ups" id="jk-ups"></ul>
           <p class="jk-sub">Mystery box</p>
-          <div class="jk-box"><span>🎁</span><p>Coins, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy">🪙 500</button></div>
+          <div class="jk-box"><span>🎁</span><p>Coins, helmet starts, or a new skin.</p><button class="start" id="jk-box-buy"><i class="coin" aria-hidden="true"></i> 500</button></div>
           <p class="in-note" id="jk-shop-note" role="status"></p>
         </div>
         <div class="jk-overlay jk-menu" id="jk-daily" hidden>
-          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span>🪙 <b class="jk-coins">0</b></span></div>
+          <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span><i class="coin" aria-hidden="true"></i> <b class="jk-coins">0</b></span></div>
           <h2>Daily reward</h2>
           <ol class="jk-days" id="jk-days"></ol>
           <button class="start" id="jk-claim">Claim today's reward</button>
@@ -81,7 +81,7 @@
         </div>
         <div class="jk-overlay" id="jk-revive" hidden>
           <h2>Keep running?</h2>
-          <p>Spend 🪙 <b id="jk-revive-cost">300</b> to shake off the tackle.</p>
+          <p>Spend <i class="coin" aria-hidden="true"></i> <b id="jk-revive-cost">300</b> to shake off the tackle.</p>
           <span class="jk-timer" id="jk-revive-time">4</span>
           <div class="bz-buttons">
             <button class="secondary" id="jk-revive-no">No thanks</button>
@@ -124,7 +124,7 @@
   <script src="../newsletter.js?v=1"></script>
   <script src="../getapp.js?v=16"></script>
   <script src="../appfeel.js?v=4"></script>
-  <script src="../games/juke.js?v=5"></script>
+  <script src="../games/juke.js?v=6"></script>
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script src="../xp.js?v=6"></script>
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
