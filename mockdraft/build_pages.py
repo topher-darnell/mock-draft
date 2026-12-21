@@ -34,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
-GM_V, SITE_JS_V = "6", "2"
+GM_V, SITE_JS_V = "7", "2"
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
 CAREER_V = "87"

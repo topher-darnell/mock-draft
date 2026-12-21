@@ -1061,7 +1061,7 @@
   // the site's moods -> the five drawn faces
   const FACE = { neutral: "neutral", focused: "neutral", happy: "happy", sad: "disappointed", trade: "shocked",
                  angry: "angry", shocked: "shocked", disappointed: "disappointed" };
-  const CARTOON_V = "1";
+  const CARTOON_V = "2";
   const CW = 400, CH = 480;
   function cartoonUrl(teamName, mood) {
     return BASE + "gms/" + ABBR[teamName] + "-" + (FACE[mood] || "neutral") + ".webp?v=" + CARTOON_V;
