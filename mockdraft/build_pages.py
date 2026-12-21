@@ -3014,47 +3014,71 @@ def my_team_page():
                 crumbs=[("Fantasy", "fantasy.html"), ("My Team", "my-team.html")], nav="my-team.html")
 
 
-TAB_OF = {"my-team.html": "team", "": "home", "games/": "games", "news.html": "news", "scores.html": "news", "bets.html": "news", "players/": "draft", "teams/": "draft", "odds.html": "draft", "insights.html": "draft", "awards.html": "news", "experts.html": "draft", "contest.html": "draft", "my-gm.html": "games"}
-
-
+# the phone tab bar: five plain links, each to its section's home page. Every page in a section must be linked from that home page,
+# because phones don't show the site menu. (key, label, home page)
+TABS = [("home", "Home", ""), ("draft", "Draft", "draft.html"), ("games", "Play", "games/"), ("fantasy", "Fantasy", "fantasy.html"), ("news", "News", "news.html")]
 TAB_ICON = {
     "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     "draft": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
     "fantasy": '<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
-    "team": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-    "games": '<rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/>',
+    "games": '<path d="M7.5 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4a1 1 0 0 0-1.5.86z" fill="currentColor" stroke="none"/>',
     "news": '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/>',
 }
-TAB_KEY = {"Home": "home", "Draft": "draft", "Fantasy": "fantasy", "My Team": "team", "Games": "games", "Scores & News": "news"}
-TAB_LABEL = {"Scores & News": "Scores"}
-TABS_JS = ("<script data-tabs>(function(){var n=document.currentScript.previousElementSibling.previousElementSibling;if(!n||n.dataset.ready)return;n.dataset.ready=1;"
-           "function close(x){n.querySelectorAll('button[aria-expanded=true]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}});"
-           "document.documentElement.classList.toggle('tabs-open',!!x);}"
-           "n.querySelectorAll('button[aria-controls]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();"
-           "var m=document.getElementById(b.getAttribute('aria-controls')),open=b.getAttribute('aria-expanded')!=='true';close(open?b:null);b.setAttribute('aria-expanded',open?'true':'false');m.hidden=!open;});});"
-           "document.addEventListener('click',function(e){if(!e.target.closest('.tab-sheet-card'))close();});"
-           "document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});addEventListener('pageshow',function(){close();});})();</script>")
+
+
+def tab_of(path):
+    """which tab a page lights up"""
+    if path in ("", "index.html"):
+        return "home"
+    if path.startswith("games/") or path == "my-gm.html":
+        return "games"
+    if path.startswith(("players/", "teams/")) or path in ("draft.html", "contest.html", "experts.html", "odds.html", "insights.html", "trade-machine.html"):
+        return "draft"
+    if path.startswith("fantasy") or path == "my-team.html":
+        return "fantasy"
+    if path in ("news.html", "scores.html", "cfp.html", "bets.html", "awards.html"):
+        return "news"
+    return ""
 
 
 def gd_tabs(root="", path="index.html"):
-    """phone tab bar on every page: the same groups as the site menu (NAV_GROUPS). Groups open a menu above the bar."""
-    cur = nav_current(path)
-    href = lambda h: (root + h) if h else (root or "./")
-    icon = lambda k: f'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{TAB_ICON[k]}</svg>'
-    bar, sheets = [], []
-    for i, (a, b) in enumerate(NAV_GROUPS):
-        if isinstance(b, list):
-            k = TAB_KEY.get(a, "home")
-            on = any(h == cur for h, _ in b)
-            mid = f"tab-m{i}"
-            bar.append(f'<button type="button" class="t-{k}" aria-expanded="false" aria-controls="{mid}"{" aria-current=\"page\"" if on else ""}>{icon(k)}{esc(TAB_LABEL.get(a, a))}</button>')
-            links = "".join(f'<a href="{href(h)}"' + (' aria-current="page"' if h == cur else "") + f">{esc(l)}</a>" for h, l in b)
-            sheets.append(f'<div class="tab-sheet" id="{mid}" hidden><div class="tab-sheet-card"><p class="tab-sheet-h">{esc(a)}</p>{links}</div></div>')
-        else:
-            k = TAB_KEY.get(b, "home")
-            bar.append(f'<a class="t-{k}" href="{href(a)}"{" aria-current=\"page\"" if a == cur else ""}>{icon(k)}{esc(b)}</a>')
-    return (f'<nav class="gd-tabs" aria-label="Sections">{"".join(bar)}</nav>'
-            f'<div class="tab-sheets">{"".join(sheets)}</div><!--/tabs-->{TABS_JS}')
+    """phone tab bar on every page"""
+    on = tab_of(path)
+    bar = ""
+    for k, label, h in TABS:
+        big = k == "games"
+        size = 28 if big else 22
+        svg = f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{TAB_ICON[k]}</svg>'
+        if big:
+            svg = f'<span class="t-ball">{svg}</span>'
+        bar += f'<a class="t-{k}" href="{(root + h) if h else (root or "./")}"' + (' aria-current="page"' if k == on else "") + f">{svg}{label}</a>"
+    return f'<nav class="gd-tabs" aria-label="Sections">{bar}</nav>'
+
+
+def draft_home_page():
+    """the Draft tab's home: start a mock, the top of ours, and every draft page"""
+    first = [(sl, pl) for sl, pl in MOCK_LIST if sl["round"] == 1][:5]
+    ab = lambda team: next((a for a, n in FF_TEAM.items() if team.endswith(" " + n)), team[:3].upper())
+    def li(sl, pl):
+        a = ab(sl["team"]); c = TEAM_COL.get(a, ("#1F2A37", "#2A3644"))
+        return (f'<li><i>{sl["pick"]}</i><a class="dh-tm" href="teams/{slug(sl["team"])}.html" style="background:{c[0]};box-shadow:inset 0 0 0 3px {c[1]}" aria-label="{esc(sl["team"])}">{a}</a>'
+                f'<span><a href="players/{slug(pl["name"])}.html">{esc(pl["name"])}</a><small>{esc(pl["position"])} · {esc(pl["college"])}</small></span></li>')
+    tiles = [("players/", "Big board", "Every prospect, ranked"), ("teams/", "Team mocks", "All 7 rounds for your team"),
+             ("trade-machine.html", "Trade machine", "Real players and picks"), ("contest.html", "Lock your mock", "Enter the contest"),
+             ("experts.html", "Expert mocks", "What the experts say"), ("odds.html", "#1 pick odds", "Who goes first"),
+             ("insights.html", "1,000 drafts", "What our sims say")]
+    tl = "".join(f'<a href="{h}"><b>{t}</b><small>{x}</small></a>' for h, t, x in tiles)
+    body = f"""
+    <p class="eyebrow">2027 NFL DRAFT</p>
+    <h1 class="in-title">Draft</h1>
+    <p class="in-sub">Run your own mock, or see how we think all 7 rounds go.</p>
+    <a class="dh-start" href="./?start=1"><b>Start a mock draft</b><small>Pick your team and make the calls</small></a>
+    <nav class="fw-tools dh-tools" aria-label="Draft pages">{tl}</nav>
+    <section class="fw-card dh-mock"><div class="fw-h"><h2>Our mock draft</h2><a href="./">All 7 rounds ›</a></div>
+      <ol class="dh-list">{"".join(li(*x) for x in first)}</ol></section>"""
+    return page("draft.html", "2027 NFL Draft: Mock Draft Simulator, Big Board and Team Mocks · Big Head GM",
+                "Everything for the 2027 NFL Draft: a free 7-round mock draft simulator, the big board, team mocks, expert mocks, #1 pick odds and a trade machine.",
+                body, crumbs=[("Draft", "draft.html")], nav="draft.html")
 
 
 def refresh_css_v():
@@ -3145,8 +3169,7 @@ def news_page():
       <p class="eyebrow">NFL NEWS</p>
       <h1 class="in-title">Quick hits</h1>
       <p class="in-sub">Short NFL news that matters for fantasy and the draft: injuries, returns, trades and new starters. Each one links to the source.</p>
-      <a class="sc-link" href="scores.html">This week's scores and fantasy stats →</a>
-      <a class="sc-link" href="awards.html">2026 NFL award odds: MVP, OPOY, rookies →</a>
+      <nav class="fw-tools nw-tools" aria-label="Scores and news pages"><a href="scores.html"><b>Scores</b><small>Games and fantasy stats</small></a><a href="cfp.html"><b>College Playoff 🏈</b><small>Bracket and box scores</small></a><a href="bets.html"><b>Best bets</b><small>Picks and parlays</small></a><a href="awards.html"><b>Award odds</b><small>MVP, OPOY, rookies</small></a></nav>
       <ol class="nw-list">{"".join(news_li(r) for r in items)}</ol>
       <div class="ff-ctas">{FF_SS_CTA}{FF_ROS_CTA}</div>
     </div>"""
@@ -4203,7 +4226,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "cfp.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "draft.html", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "cfp.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -4241,6 +4264,7 @@ def main():
     write("privacy.html", privacy_page())
     write("support.html", support_page())
     write("news.html", news_page())
+    write("draft.html", draft_home_page())
     write("my-team.html", my_team_page())
     games_pages()
     prospectle_page()
