@@ -4030,7 +4030,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "10"
+XP_V = "11"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"

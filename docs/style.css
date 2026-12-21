@@ -5980,7 +5980,7 @@ html.ac-open, html.ac-open body { overflow: hidden; }
   background: linear-gradient(135deg, #2A2112, #171E29); border: 1px solid #4A3A1A; color: #FFC94D; text-decoration: none; font-weight: 900; font-size: 14px; font-variant-numeric: tabular-nums; }
 .xp-coins .coin { width: 20px; height: 20px; margin-right: 3px; }
 .xp-coins + .xp-chip { margin-left: 10px; }
-.xp-coins.pop { animation: xpc-pop .5s cubic-bezier(.2,1.6,.4,1); }
+.xp-coins.earned { animation: xpc-pop .5s cubic-bezier(.2,1.6,.4,1); }
 @keyframes xpc-pop { 40% { transform: scale(1.18); } }
 @media (max-width: 600px) { .xp-coins { height: 30px; font-size: 13px; padding: 0 8px 0 5px; } .xp-coins .coin { width: 18px; height: 18px; } .xp-coins + .xp-chip { margin-left: 8px; } }
 @media (max-width: 390px) { .xp-coins { padding: 0 7px 0 4px; font-size: 12.5px; gap: 0; } .xp-coins .coin { width: 16px; height: 16px; } .xp-coins + .xp-chip { margin-left: 6px; } }

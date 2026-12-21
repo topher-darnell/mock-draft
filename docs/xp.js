@@ -265,7 +265,7 @@
     const short = n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e5 ? Math.round(n / 1e3) + "K" : n.toLocaleString();
     c.innerHTML = `<i class="coin" aria-hidden="true"></i><b>${short}</b>`;
     c.setAttribute("aria-label", `${n.toLocaleString()} coins`);
-    if (c.dataset.n && n > +c.dataset.n) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }   // a little bounce when you earn
+    if (c.dataset.n && n > +c.dataset.n) { c.classList.remove("earned"); void c.offsetWidth; c.classList.add("earned"); }   // a little bounce when you earn
     c.dataset.n = n;
     a.innerHTML = `${svg(p.look, 38)}<b>${levelOf(p.xp).level}</b>`;
     if (AV && AV.ready() && !chipCache(p.look)) {
