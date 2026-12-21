@@ -164,7 +164,7 @@ def setup():
                     "subject": "Reset your Big Head GM password", "senderDisplayName": "Big Head GM", "body": body, "bodyFormat": "HTML"}}}})
     now = m.json().get("notification", {}).get("sendEmail", {}).get("resetPasswordTemplate", {}) if m.ok else {}
     print("Reset email:", m.status_code, "layout saved" if now.get("body", "").strip() == body.strip() else "layout NOT saved",
-          "| subject:", now.get("subject"), "| from:", now.get("senderDisplayName"), "" if m.ok else m.text[:300])
+          "| subject:", now.get("subject"), "| from:", now.get("senderDisplayName"), "" if m.ok else m.json().get("error", {}).get("message", "")[:300])
     if not ok:
         sys.exit(1)
 
