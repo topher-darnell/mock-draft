@@ -133,9 +133,15 @@
   async function signIn(email, pw) { keep(await call("accounts:signInWithPassword", { email, password: pw, returnSecureToken: true }), email); count("account-signin", "Signed in"); await afterSignIn(); }
   async function reset(email) { await call("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email }); }
   function signOut() { store.set(KEY, null); store.set(PULLED, null); document.dispatchEvent(new CustomEvent("bhg-account")); }
-  async function remove() {
-    const a = await token();
-    if (!a) throw new Error("Sign in again first.");
+  // Google only deletes an account right after a sign-in, so this signs in again with the password first
+  async function remove(pw) {
+    const old = me();
+    if (!old) throw new Error("Sign in again first.");
+    let j;
+    try { j = await call("accounts:signInWithPassword", { email: old.email, password: pw, returnSecureToken: true }); }
+    catch (x) { throw new Error(x.message === WORDS.INVALID_LOGIN_CREDENTIALS ? "Wrong password. Nothing was deleted." : x.message); }
+    const a = keep(j, old.email);
+    clearTimeout(timer); timer = null;
     const r = await fetch(`${BASE}/users/${a.uid}`, { method: "DELETE", headers: { Authorization: "Bearer " + a.token } });
     if (!r.ok && r.status !== 404) throw new Error("Couldn't delete your saved GM. Try again.");
     await call("accounts:delete", { idToken: a.token });
@@ -275,14 +281,22 @@
       box.innerHTML = `<h2 class="mg-h2">Your account</h2>
         <p class="ac-who">Signed in as <b>${esc(a.email)}</b>. Your GM, coins and closet are saved to your account.</p>
         <div class="ac-row"><button class="ac-btn" id="ac-out">Sign out</button><button class="ac-btn ac-danger" id="ac-del">Delete account</button></div>
+        <form class="ac-form ac-delform" id="ac-delform" hidden novalidate>
+          <p class="ac-who">This deletes your account and the GM saved to it. Your GM stays on this device as a guest. Type your password to confirm.</p>
+          <input type="email" autocomplete="username" value="${esc(a.email)}" hidden readonly>
+          <label>Password<input type="password" name="pw" autocomplete="current-password" required></label>
+          <button class="ac-btn ac-danger" type="submit">Delete forever</button>
+        </form>
         <p class="ac-err" id="ac-msg" role="alert"></p>`;
       box.querySelector("#ac-out").addEventListener("click", () => { signOut(); panel(); });
-      let armed = false;
-      box.querySelector("#ac-del").addEventListener("click", async (e) => {
-        const b = e.currentTarget, msg = box.querySelector("#ac-msg");
-        if (!armed) { armed = true; b.textContent = "Tap again to delete forever"; msg.textContent = "This deletes your account and the GM saved to it. Your GM stays on this device as a guest."; return; }
-        b.disabled = true;
-        try { await remove(); panel(); } catch (x) { msg.textContent = x.message; b.disabled = false; }
+      const df = box.querySelector("#ac-delform"), msg = box.querySelector("#ac-msg");
+      box.querySelector("#ac-del").addEventListener("click", () => { df.hidden = !df.hidden; msg.textContent = ""; if (!df.hidden) df.pw.focus(); });
+      df.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const b = df.querySelector("button");
+        if (!df.pw.value) { msg.textContent = "Type your password."; return; }
+        b.disabled = true; msg.textContent = "";
+        try { await remove(df.pw.value); panel(); } catch (x) { msg.textContent = x.message; b.disabled = false; }
       });
     } else {
       box.innerHTML = `<h2 class="mg-h2">Save your GM</h2>

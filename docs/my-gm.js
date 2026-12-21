@@ -7,7 +7,6 @@ function myGM() {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let slot = 0;
   const FULL = ["outfit", "shoes", "col"];      // these show the whole body
-  const BY_RARITY = ["hair", "beard", "extra"];
 
   const COIN = '<i class="coin" aria-hidden="true"></i>';
   function top() {
@@ -47,9 +46,9 @@ function myGM() {
 
   function options() {
     const p = X.load(), s = X.SLOTS[slot];
-    // hair, beards and extras: free first, then Common, Rare, Epic, Legendary (cheapest first inside each)
+    // every tab: free first, then Common, Rare, Epic, Legendary (cheapest first inside each)
     const list = s.opts.map((o, i) => [o, i]);
-    if (BY_RARITY.includes(s.id)) list.sort((a, b) => (a[0].streak ? 1e9 : a[0].price || 0) - (b[0].streak ? 1e9 : b[0].price || 0) || a[1] - b[1]);
+    list.sort((a, b) => (a[0].streak ? 1e9 : a[0].price || 0) - (b[0].streak ? 1e9 : b[0].price || 0) || a[1] - b[1]);
     $("mg-opts").innerHTML = list.map(([o, i]) => {
       const look = p.look.slice(); look[slot] = i;
       if (s.id === "hair") look[X.SLOTS.findIndex((x) => x.id === "hat")] = 0;     // show the hair, not the hat
@@ -113,7 +112,7 @@ function myGM() {
   top(); tabs(); options(); how();
   window.BHGMyGM = { refresh() { top(); options(); how(); } };
   // the account box (account.js): sign up, sign in, sign out, delete
-  if (!window.BHGACCT) { const sc = document.createElement("script"); sc.src = X.ROOT + "account.js?v=3"; document.head.appendChild(sc); }
+  if (!window.BHGACCT) { const sc = document.createElement("script"); sc.src = X.ROOT + "account.js?v=4"; document.head.appendChild(sc); }
   else BHGACCT.panel();
 }
 // xp.js loads after this file, so wait for the page

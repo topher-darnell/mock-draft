@@ -5987,3 +5987,6 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .ac-pw { position: relative; display: block; }
 .ac-pw input { padding-right: 64px; }
 .ac-pw button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #F2A93B; font: inherit; font-size: 14px; font-weight: 700; padding: 10px; cursor: pointer; }
+.ac-delform { margin-top: 12px; }
+.ac-delform[hidden] { display: none; }
+.ac-delform .ac-who { margin: 0; }
