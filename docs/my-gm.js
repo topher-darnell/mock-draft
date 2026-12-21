@@ -10,6 +10,7 @@ function myGM() {
 
   function top() {
     const p = X.load(), lv = X.levelOf(p.xp);
+    $("mg-name").textContent = p.name ? p.name : "YOUR BIG HEAD GM";
     $("mg-av").innerHTML = X.svg(p.look, 200, false, true);
     $("mg-lv").textContent = `Level ${lv.level}`;
     $("mg-bar").style.width = `${Math.round(100 * lv.into / lv.next)}%`;
@@ -36,6 +37,7 @@ function myGM() {
     const p = X.load(), s = X.SLOTS[slot];
     $("mg-opts").innerHTML = s.opts.map((o, i) => {
       const look = p.look.slice(); look[slot] = i;
+      if (s.id === "hair") look[X.SLOTS.findIndex((x) => x.id === "hat")] = 0;     // show the hair, not the hat
       const open = X.unlocked(o, p), on = p.look[slot] === i;
       return `<button class="mg-opt${on ? " on" : ""}${open ? "" : " locked"}" data-opt="${i}" ${open || o.price ? "" : 'aria-disabled="true"'}${!open && o.price ? ` aria-label="Buy ${esc(o.n)} for ${o.price} coins"` : ""}>
         <span class="mg-prev${FULL.includes(s.id) ? " full" : ""}">${FULL.includes(s.id) ? X.svg(look, 62, true, true) : X.svg(look, 84, s.id !== "bg")}</span><b>${esc(o.n)}</b>${open ? (o.tier ? `<small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : "") : o.price ? `<em class="mg-price${p.coins >= o.price ? " can" : ""}">🪙 ${o.price.toLocaleString()}</em><small class="mg-tier t-${o.tier.toLowerCase()}">${o.tier}</small>` : `<em>🔒 ${esc(X.needText(o))}</em>`}</button>`;
@@ -85,6 +87,10 @@ function myGM() {
   });
 
   top(); tabs(); options(); how();
+  window.BHGMyGM = { refresh() { top(); options(); how(); } };
+  // the account box (account.js): sign up, sign in, sign out, delete
+  if (!window.BHGACCT) { const sc = document.createElement("script"); sc.src = X.ROOT + "account.js?v=1"; document.head.appendChild(sc); }
+  else BHGACCT.panel();
 }
 // xp.js loads after this file, so wait for the page
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", myGM); else myGM();

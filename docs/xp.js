@@ -61,6 +61,9 @@
   SLOTS.push({ id: "bg", name: "Background", opts: [{ n: "Night", v: "night" }, { n: "Slate", v: "slate" }, { n: "Orange", v: "orange" }, { n: "Field", v: "field", lv: 6 }, { n: "Stadium lights", v: "lights", streak: 7 }, { n: "On fire", v: "fire", streak: 14 }, { n: "Confetti", v: "confetti", lv: 22 }, { n: "Lightning", v: "bolt", streak: 30 }, { n: "Solid gold", v: "goldbg", lv: 50 }] });
   // the closet: items with a level cost coins (rarer = pricier); streak items are earned, not bought
   const TIER = (lv) => (lv <= 4 ? ["Common", 250] : lv <= 10 ? ["Rare", 750] : lv <= 20 ? ["Epic", 2000] : ["Legendary", 5000]);
+  // everyone starts with 2 of each style (plus "None"/bald) and every skin tone; the rest is bought with coins
+  const FREE = { face: [0, 1], hair: [0, 1, 2], beard: [0, 1, 2], extra: [0, 1, 2], glasses: [0, 1, 2], hat: [0, 1, 2], outfit: [0, 1], shoes: [0, 1], col: [0, 33], bg: [0, 1] };
+  for (const sl of SLOTS) if (FREE[sl.id]) sl.opts.forEach((o, i) => { if (FREE[sl.id].includes(i)) delete o.lv; else if (!o.lv && !o.streak) o.lv = 1; });
   for (const sl of SLOTS) for (const o of sl.opts) if (o.lv) { const [t, c] = TIER(o.lv); o.tier = t; o.price = c; }
   const DEFAULT = [1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0];    // skin, face, hair, beard, extras, glasses, hat, outfit, shoes, colors, background
   // the closet before the new art: what each item cost, so it can be paid back in coins
@@ -89,9 +92,12 @@
       p.coins += back; p.refund = back; p.lookV = 3;
       try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* private window */ }
     }
-    if (p.walletV !== 1) {          // the coin wallet starts: keep what your level already unlocked, start with half your XP as coins, bring in Juke footballs
-      const L = levelOf(p.xp).level;
-      SLOTS.forEach((sl) => sl.opts.forEach((o, i) => { if (o.lv && o.lv <= L) (p.owned[sl.id] = p.owned[sl.id] || []).push(i); }));
+    if (p.freeV !== 1 && p.lookV === 3) {          // the 2-free closet: whatever you're wearing now stays yours
+      SLOTS.forEach((sl, i) => { const j = +p.look[i] || 0, o = sl.opts[j]; if (o && o.price && !(p.owned[sl.id] || []).includes(j)) (p.owned[sl.id] = p.owned[sl.id] || []).push(j); });
+      p.freeV = 1;
+      try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* private window */ }
+    }
+    if (p.walletV !== 1) {          // the coin wallet starts: half your XP as coins, bring in Juke footballs
       p.coins += Math.floor(p.xp / 2);
       try {
         const j = JSON.parse(localStorage.getItem("bhg-juke-save"));
@@ -106,7 +112,11 @@
     delete p.__old;
     return p;
   }
-  function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* ignore */ } }
+  function save(p) {
+    p.t = Date.now();                              // newest copy wins when your account syncs
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+    try { window.BHGACCT && BHGACCT.queue(); } catch (e) { /* ignore */ }
+  }
   const dayKey = (d) => { d = d || new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
   function owns(slot, i, p) { p = p || load(); return (p.owned[slot] || []).includes(i); }
@@ -312,6 +322,26 @@
   };
   window.BHGXP = { earn, load, save, levelOf, need, SLOTS, svg, lookObj, unlocked, needText, code, decode, RULES, ROOT, chip, toast, coins, setCoins, addCoins, buy, owns };
 
-  function boot() { chip(); visit(); }
+  // accounts (account.js): loaded when you're signed in, or for the first-visit welcome
+  const isNew = (() => { try { return !localStorage.getItem(KEY); } catch (e) { return false; } })();
+  function accounts() {
+    let signed = false;
+    try { signed = !!localStorage.getItem("bhg-account"); } catch (e) { /* private window */ }
+    const p = load();
+    const greet = !p.onboarded && !navigator.webdriver && window.top === window.self && !/\/(privacy|support)\.html/.test(location.pathname);
+    if (!signed && !greet) return;
+    const s = document.createElement("script");
+    s.src = ROOT + "account.js?v=1"; s.async = true;
+    s.onload = () => {
+      if (!greet || !window.BHGACCT) return;
+      const go = () => {                             // wait for the app's intro to finish
+        if (document.getElementById("bhg-intro") || document.documentElement.classList.contains("intro-pending")) return setTimeout(go, 400);
+        if (!load().onboarded) BHGACCT.welcome(isNew);
+      };
+      setTimeout(go, isNew ? 600 : 1500);
+    };
+    document.head.appendChild(s);
+  }
+  function boot() { chip(); visit(); accounts(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

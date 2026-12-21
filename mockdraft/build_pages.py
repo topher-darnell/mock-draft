@@ -3398,13 +3398,13 @@ def privacy_page():
     <article class="lg-page">
       <p class="eyebrow">BIG HEAD GM</p>
       <h1 class="in-title">Privacy policy</h1>
-      <p class="in-sub">The short version: no accounts, no ads, no selling your data. Effective {nice_date(POLICY_DATE)}. This covers bigheadgm.com and the Big Head GM app for iPhone.</p>
+      <p class="in-sub">The short version: accounts are optional, no ads, no selling your data. Effective {nice_date(POLICY_DATE)}. This covers bigheadgm.com and the Big Head GM app for iPhone.</p>
 
       <h2>What we collect</h2>
       <ul>
         <li><b>Visit counts.</b> We use GoatCounter to count page views. It records the page, the site that sent you, your browser and screen size, and your country. It does not use cookies, does not store your IP address, and does not follow you to other sites. We use it only to see which pages people like.</li>
         <li><b>Your email, only if you sign up for the newsletter.</b> If you type your email into a newsletter box, it goes to Kit, the company that sends our weekly email. We use it only to send that email. Every email has an unsubscribe link, and you can ask us to delete your address at any time.</li>
-        <li><b>That's it.</b> There are no accounts, and we never ask for your name, phone number, contacts, photos or location.</li>
+        <li><b>That's it.</b> Accounts are optional (see below), and we never ask for your phone number, contacts, photos or location.</li>
       </ul>
 
       <h2>What stays on your phone</h2>
@@ -3413,6 +3413,7 @@ def privacy_page():
       <h2>Notifications</h2>
       <p>The iPhone app can remind you when a new daily Fantasle and Prospectle is ready. The reminder is scheduled on your phone itself, so we don't collect a device ID and there's no notification server. It's off until you turn it on, and you can turn it off anytime in the app or in iPhone Settings.</p>
       <p>Game-day alerts on My Team (a Sunday lineup check and a Tuesday waiver reminder) work the same way: scheduled on your phone, no server.</p>
+      <p><b>Big Head GM accounts</b> are optional. If you make one, your email and a password go to Google's Firebase Authentication to sign you in, and your GM (name, look, level, XP, coins and closet) is saved to your account in Firebase so it follows you to other devices. Only you can read it. We don't send marketing email or sell anything. Delete your account any time on <a href="my-gm.html">My GM</a>: that removes the account and the GM saved to it. Guests' GMs stay on their own device. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
       <p><b>Breaking news on your players</b> (app version 1.1 and later) is also off until you turn it on. When you do, your phone gets an alert ID from Apple and Google's Firebase Cloud Messaging, and follows the players on your My Team, so an alert about a player goes only to people who have him. Firebase sees that alert ID and the player names you follow; it doesn't get your name, email or location, and we don't keep a list of who you are. Turn it off in the app or in iPhone Settings anytime. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
 
       <h2>What we never do</h2>
@@ -3429,7 +3430,7 @@ def privacy_page():
       <p>If this policy changes, we'll update it here and change the date at the top. Questions, or want your newsletter email deleted? Reach us at {contact_html()}.</p>
     </article>"""
     return page("privacy.html", "Privacy Policy · Big Head GM",
-                "Big Head GM privacy policy: no accounts, no ads, no selling data. What we count, what stays on your phone, and how to reach us.",
+                "Big Head GM privacy policy: accounts are optional, no ads, no selling data. What we count, what stays on your phone, and how to reach us.",
                 body, crumbs=[("Privacy", "privacy.html")])
 
 
@@ -4041,7 +4042,7 @@ def my_gm_page():
     <section class="mg-hero">
       <div class="mg-av" id="mg-av"></div>
       <div class="mg-info">
-        <p class="eyebrow">YOUR BIG HEAD GM</p>
+        <p class="eyebrow" id="mg-name">YOUR BIG HEAD GM</p>
         <h1 id="mg-lv">Level 1</h1>
         <div class="mg-track"><u id="mg-bar"></u></div>
         <p class="mg-xp" id="mg-xp"></p>
@@ -4051,19 +4052,20 @@ def my_gm_page():
         <button class="mg-random" id="mg-random">🎲 Random look</button>
       </div>
     </section>
+    <section class="mg-account" id="mg-account"></section>
     <h2 class="mg-h2">Your closet</h2>
-    <p class="mg-sub">Every game pays coins. Spend them here on new looks for your GM.</p>
+    <p class="mg-sub">You start with 2 of every style and every skin tone. Every game pays coins and every level pays more: spend them here on the rest.</p>
     <div class="in-chips mg-tabs" id="mg-tabs"></div>
     <div class="mg-opts" id="mg-opts"></div>
     <div class="mg-cols">
       <section><h2 class="mg-h2">How to earn coins and XP</h2><ul class="mg-how" id="mg-how"></ul></section>
       <section><h2 class="mg-h2">Recent XP</h2><ul class="mg-log" id="mg-log"></ul>
-        <p class="mg-note">Your GM, coins and XP are saved on this device. Every XP you earn also pays the same in coins, every level-up pays a bonus, and Juke footballs are coins too. Keep your streak alive for the backgrounds coins can't buy.</p></section>
+        <p class="mg-note">Guests' GMs, coins and XP are saved on this device; with an account they're saved to your account too. Every XP you earn also pays the same in coins, every level-up pays a bonus, and Juke footballs are coins too. Keep your streak alive for the backgrounds coins can't buy.</p></section>
     </div>"""
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=4",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=5",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():

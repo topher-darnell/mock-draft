@@ -5849,3 +5849,46 @@ a.cf-g:hover { border-color: #F2A93B; }
 .mg-opt em.mg-price.can { color: #F2A93B; }
 .mg-tier { display: block; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 .t-common { color: #9AA6B6; } .t-rare { color: #5FB3F9; } .t-epic { color: #C79BFF; } .t-legendary { color: #F2A93B; }
+
+/* ---------- accounts + first-visit welcome (account.js) ---------- */
+html.ac-open, html.ac-open body { overflow: hidden; }
+.ac-wrap { position: fixed; inset: 0; z-index: 10050; background: rgba(5,8,12,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 14px 24px; }
+.ac-card { width: 100%; max-width: 560px; margin: auto 0; background: #151C27; border: 1px solid #2A3644; border-radius: 22px; padding: 22px 18px 18px; color: #E9EEF5; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.ac-card.ac-small { max-width: 420px; text-align: center; }
+.ac-kick { margin: 0; color: #F2A93B; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+.ac-card h2 { margin: 4px 0 6px; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -.01em; }
+.ac-sub { margin: 0 0 14px; color: #A9B4C2; font-size: 15px; line-height: 1.45; }
+.ac-build { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
+.ac-prev { display: flex; justify-content: center; position: sticky; top: 0; }
+.ac-prev .bhg-av { border-radius: 18px; }
+.ac-prev-sm { margin: 0 auto 10px; width: 96px; }
+.ac-ctl { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ac-name, .ac-team, .ac-form label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: #A9B4C2; text-align: left; }
+.ac-team small { font-weight: 500; }
+.ac-name input, .ac-team select, .ac-form input { font: inherit; font-size: 16px; color: #E9EEF5; background: #0F141C; border: 1px solid #2A3644; border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.ac-name input:focus, .ac-team select:focus, .ac-form input:focus { outline: 2px solid #F2A93B; outline-offset: 1px; }
+.ac-skins { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
+.ac-skin { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #2A3644; cursor: pointer; padding: 0; }
+.ac-skin.on { border-color: #F2A93B; box-shadow: 0 0 0 2px #151C27, 0 0 0 4px #F2A93B; }
+.ac-pick { display: grid; grid-template-columns: 62px 34px 1fr 34px; align-items: center; gap: 6px; font-size: 13px; }
+.ac-pick span { color: #A9B4C2; font-weight: 700; }
+.ac-pick b { text-align: center; font-size: 13.5px; line-height: 1.15; }
+.ac-pick button { height: 34px; border-radius: 10px; border: 1px solid #2A3644; background: #1E2836; color: #E9EEF5; font-size: 20px; cursor: pointer; padding: 0; }
+.ac-go { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 14px; padding: 14px; background: #F2A93B; color: #111; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.ac-go:disabled { opacity: .6; }
+.ac-skip { display: block; margin: 10px auto 0; border: 0; background: none; color: #A9B4C2; font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 6px; }
+.ac-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.ac-form .ac-go { margin-top: 4px; }
+.ac-err { min-height: 1em; margin: 0; color: #F2876B; font-size: 14px; }
+.ac-swap { margin: 2px 0 0; font-size: 14px; color: #A9B4C2; text-align: center; }
+.ac-swap button { border: 0; background: none; color: #F2A93B; font: inherit; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+.ac-fine { margin: 10px 0 0; font-size: 12.5px; color: #7F8B9A; line-height: 1.4; }
+.ac-fine a { color: #A9B4C2; }
+.mg-account { margin: 10px 0 26px; padding: 16px; border: 1px solid #2A3644; border-radius: 18px; background: #151C27; max-width: 520px; }
+.mg-account .mg-h2 { margin-top: 0; }
+.ac-who { margin: 0 0 12px; color: #A9B4C2; line-height: 1.45; }
+.ac-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.ac-btn { border: 1px solid #2A3644; background: #1E2836; color: #E9EEF5; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.ac-danger { color: #F2876B; border-color: #5A2A22; }
+@media (max-width: 440px) { .ac-build { grid-template-columns: 1fr; } .ac-prev { position: static; } .ac-card h2 { font-size: 26px; } }

@@ -3,6 +3,7 @@ with the FIREBASE_SERVICE_ACCOUNT secret. Never run it with the key pasted anywh
 
     python3 contest_admin.py setup   adds the contest's security rules to Firestore (keeps every rule already there)
                                      and turns on anonymous sign-in (fans enter without an account)
+                                     and email sign-in (Big Head GM accounts: users/<uid>, see docs/account.js)
     python3 contest_admin.py board   reads every entry, scores it, and writes the public leaderboard to board/all
 
 Scoring, per pick: 5 = right player at the exact pick, 3 = off by 1-2 picks, 2 = off by 3-5, 1 = still went in round 1;
@@ -64,6 +65,15 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
         allow delete: if request.auth != null && request.auth.uid == uid
           && getAfter(cnt()).data.n == get(cnt()).data.n - 1;
       }
+    }
+    // accounts: each fan's saved GM (level, coins, look, closet) as one JSON string; only its owner can read or write it
+    match /users/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['p', 'name', 'updated'])
+        && request.resource.data.p is string && request.resource.data.p.size() < 20000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.updated == request.time;
     }
     // contest:end
 """
@@ -140,6 +150,12 @@ def setup():
     print("Anonymous sign-in on:" if a.ok else "Anonymous sign-in failed (turn it on in Firebase console > Authentication > Sign-in method > Anonymous):",
           a.status_code, a.text[:300])
     ok &= a.ok
+    # 3) email + password sign-in, for Big Head GM accounts (account.js)
+    e = s.patch(f"https://identitytoolkit.googleapis.com/admin/v2/projects/{pid}/config?updateMask=signIn.email.enabled,signIn.email.passwordRequired",
+                json={"signIn": {"email": {"enabled": True, "passwordRequired": True}}})
+    print("Email sign-in on:" if e.ok else "Email sign-in failed (turn it on in Firebase console > Authentication > Sign-in method > Email/Password):",
+          e.status_code, e.text[:300])
+    ok &= e.ok
     if not ok:
         sys.exit(1)
 
