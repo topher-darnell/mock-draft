@@ -3021,7 +3021,7 @@ TAB_ICON = {
     "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     "draft": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
     "fantasy": '<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
-    "games": '<path d="M7.5 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4a1 1 0 0 0-1.5.86z" fill="currentColor" stroke="none"/>',
+    "games": '<path d="M7 4.5v15l12.5-7.5z" stroke-linejoin="round"/>',
     "news": '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/>',
 }
 
@@ -3046,11 +3046,7 @@ def gd_tabs(root="", path="index.html"):
     on = tab_of(path)
     bar = ""
     for k, label, h in TABS:
-        big = k == "games"
-        size = 28 if big else 22
-        svg = f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{TAB_ICON[k]}</svg>'
-        if big:
-            svg = f'<span class="t-ball">{svg}</span>'
+        svg = f'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{TAB_ICON[k]}</svg>'
         bar += f'<a class="t-{k}" href="{(root + h) if h else (root or "./")}"' + (' aria-current="page"' if k == on else "") + f">{svg}{label}</a>"
     return f'<nav class="gd-tabs" aria-label="Sections">{bar}</nav>'
 

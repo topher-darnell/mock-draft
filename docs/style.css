@@ -5969,19 +5969,10 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .ac-delform[hidden] { display: none; }
 .ac-delform .ac-who { margin: 0; }
 
-/* ---------- phone tab bar: Home, Draft, a big Play, Fantasy, News ---------- */
+/* ---------- phone tab bar: Home, Draft, Play, Fantasy, News ---------- */
 @media (max-width: 899px) {
-  .gd-tabs a.t-games { justify-content: flex-end; color: var(--text); font-size: 12px; font-weight: 900; padding-bottom: 5px; }
-  .gd-tabs a.t-games[aria-current="page"] { color: var(--accent); }
-  .t-ball { display: grid; place-items: center; width: 60px; height: 60px; margin-top: -32px; border-radius: 50%; background: linear-gradient(180deg, #FFC45E, #F2A93B 55%, #DE8F1B); color: #14100A; box-shadow: 0 0 0 5px #0C1016, 0 8px 18px rgba(0, 0, 0, .5); }
-  .t-ball svg { margin-left: 1px; }
-  .gd-tabs a:active { opacity: .6; } .gd-tabs a.t-games:active { opacity: 1; } .gd-tabs a.t-games:active .t-ball { transform: scale(.94); }
+  .gd-tabs a:active { opacity: .6; }
   .gd-tabs a:focus-visible { outline: 2px solid #F2A93B; outline-offset: -2px; border-radius: 12px; }
-  /* leave room for the raised button */
-  body:has(.gd-tabs) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  body:has(.gd-tabs) .app-banner { bottom: calc(96px + env(safe-area-inset-bottom)); }
-  body:has(.gd-tabs) .resume, body:has(.gd-tabs) #setup-screen .start { bottom: calc(100px + env(safe-area-inset-bottom)); }
-  body:has(.gd-tabs) .fd-bar { padding-bottom: 34px; }
 }
 /* section home pages: links to everything in the section */
 .fw-tools.dh-tools, .fw-tools.nw-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 14px 0 20px; }
@@ -6001,9 +5992,5 @@ html.ac-open, html.ac-open body { overflow: hidden; }
   .fw-tools a { padding: 13px 14px; } .fw-tools b { font-size: 15.5px; }
 }
 .info-page a.dh-start, .info-page a.dh-start b, .info-page a.dh-start small { color: #14100A; }
-@media (max-width: 899px) {
-  body:has(.gd-tabs) .cr-dock { bottom: calc(88px + env(safe-area-inset-bottom)); }
-  html.has-app-banner body:has(.gd-tabs) .cr-dock { bottom: calc(164px + env(safe-area-inset-bottom)); }
-}
 @media (max-width: 350px) { .site-header .header-cta { padding-left: 9px; padding-right: 9px; font-size: 12.5px; } .xp-coins { padding: 0 6px 0 3px; } .site-header .header-row { gap: 6px; } }
 .info-page a.dh-tm { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
