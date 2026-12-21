@@ -28,9 +28,10 @@
   const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
   // ---------- what you can buy ----------
-  // runner skins: jersey, pants, ring around the head, number color, and an optional trail
+  // the runner is your own GM (avatar.js + the look you picked on My GM). The free one wears his own clothes;
+  // the others put him in a football uniform: jersey color, trim (ring), number color, and an optional trail
   const SKINS = [
-    { id: "rookie", name: "Rookie", price: 0, jersey: "#F2A93B", pants: "#F4F1EA", ring: "#F2A93B", num: "#1B1206" },
+    { id: "rookie", name: "My GM", price: 0, jersey: "#F2A93B", pants: "#F4F1EA", ring: "#F2A93B", num: "#1B1206" },
     { id: "midnight", name: "Midnight", price: 300, jersey: "#1E2A4A", pants: "#0E1422", ring: "#6C8CFF", num: "#FFFFFF" },
     { id: "ice", name: "Ice", price: 600, jersey: "#E8F4FF", pants: "#9CC9F0", ring: "#7FD3FF", num: "#1D4E89", trail: "snow" },
     { id: "lava", name: "Lava", price: 1000, jersey: "#D7261E", pants: "#2A0B08", ring: "#FF7A1A", num: "#FFD27A", trail: "fire" },
@@ -88,7 +89,29 @@
   }
 
   let faces = [];          // { team, tint, pic } for every GM
-  let hero = null;         // the runner's head
+  let hero = null;         // the mascot's head: only until your GM has loaded
+  const JERSEY = 24;       // the football uniform in the closet (avatar.js)
+  const BOX = [-100, -90, 500, 800];                   // the part of the avatar picture we use (feet at 640, middle at 150)
+  const GMS = {};          // your GM drawn once per skin and mood
+  function myLook(k) {
+    const X = window.BHGXP, L = X && X.lookObj ? X.lookObj(X.load().look) : {};
+    return k.id === "rookie" ? L : Object.assign({}, L, { outfit: JERSEY, c1: k.jersey, c2: k.ring });
+  }
+  function myGM(k, mood) {
+    const AV = window.BHGAV;
+    if (!AV || !AV.ready() || !window.BHGXP) return null;
+    const key = k.id + mood;
+    if (!GMS[key]) {
+      const c = GMS[key] = AV.render(myLook(k), { mood, raw: true, scale: 0.75, box: BOX });
+      if (c && k.id !== "rookie") {                    // the number on his chest
+        const x = c.getContext("2d"), u = c.width / BOX[2];
+        x.font = `italic 900 ${Math.round(66 * u)}px Inter, "Arial Black", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillStyle = k.num; x.fillText("1", (150 - BOX[0]) * u, (425 - BOX[1]) * u);
+      }
+    }
+    return GMS[key];
+  }
+  function freshGM() { for (const k in GMS) delete GMS[k]; if (g) draw(); }   // the look changed (signed in on another device)
   let state = "ready";     // ready | running | paused | revive | over
   let g = null;            // the current run
   let last = 0;
@@ -123,7 +146,10 @@
   }
 
   async function loadArt() {
-    hero = await loadImage(root + "icons/mascot-head.png?v=6");
+    if (document.readyState === "loading") await new Promise((ok) => document.addEventListener("DOMContentLoaded", ok));   // xp.js loads after this file
+    const mine = window.BHGAV && window.BHGXP ? new Promise((ok) => { BHGAV.load(ok); setTimeout(ok, 6000); }) : null;
+    if (mine) { mine.then(() => { if (g) draw(); if (!$("jk-shop").hidden) renderShop(); }); document.addEventListener("bhg-account", freshGM); addEventListener("pageshow", (e) => { if (e.persisted) freshGM(); }); }
+    else hero = await loadImage(root + "icons/mascot-head.png?v=6");
     if (!HAS_GM) return;
     const all = await Promise.all(GM.TEAM_NAMES.map(async (team) => ({
       team, tint: GM.tint(team, 0.85, "#20262E"), pic: await GM.picture(team, "trade"),
@@ -137,6 +163,7 @@
     canvas.width = W * scale;
     canvas.height = H * scale;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingQuality = "high";
     draw();
   }
 
@@ -473,8 +500,39 @@
     ctx.rotate(lean);
     if (g.fx.helmet > 0 || g.hitFlash > 0) {            // helmet: a glowing bubble
       ctx.fillStyle = `rgba(108,140,255,${g.hitFlash > 0 ? 0.45 : 0.18})`;
-      ctx.beginPath(); ctx.arc(0, -12, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -34, 52, 78, 0, 0, Math.PI * 2); ctx.fill();
     }
+    const pic = myGM(k, state === "revive" || state === "over" ? "shocked" : "neutral");
+    if (pic) drawMyGM(pic, k); else drawOldRunner(k);
+    ctx.restore();
+  }
+
+  // your GM, running: the picture is split at the knees so each foot can lift on its own
+  function drawMyGM(pic, k) {
+    const z = 0.225, u = pic.width / BOX[2];                                   // z: canvas pixels per avatar unit
+    const X = (v) => (v - 150) * z, Y = (v) => (v - 640) * z + 36;            // avatar units -> canvas, feet on the ground
+    const cut = (x0, y0, x1, y1, lift) => ctx.drawImage(pic, (x0 - BOX[0]) * u, (y0 - BOX[1]) * u, (x1 - x0) * u, (y1 - y0) * u, X(x0), Y(y0) + lift, (x1 - x0) * z, (y1 - y0) * z);
+    const L = BOX[0], R = BOX[0] + BOX[2], T = BOX[1], B = BOX[1] + BOX[3];
+    const s = Math.sin(g.step), bob = -Math.abs(Math.cos(g.step)) * 3;
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.ellipse(0, 36, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+    if (k.id !== "rookie") {                                                   // skins glow at his feet
+      ctx.strokeStyle = k.ring; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.8;
+      ctx.beginPath(); ctx.ellipse(0, 36, 30, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    cut(L, 548, 150, B, -Math.max(0, s) * 11);
+    cut(150, 548, R, B, -Math.max(0, -s) * 11);
+    ctx.save();
+    ctx.rotate(s * 0.035);
+    cut(L, T, R, 566, bob);
+    ctx.fillStyle = "#7A4A22"; ctx.strokeStyle = "#14100A"; ctx.lineWidth = 1.5;          // the football, tucked
+    ctx.beginPath(); ctx.ellipse(X(238), Y(500) + bob, 10, 6.5, -0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#F4F1EA"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(238) - 3, Y(500) + bob + 2.6); ctx.lineTo(X(238) + 3, Y(500) + bob - 2.6); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawOldRunner(k) {                            // only if the avatar can't load
     drawBody(0, 0, k.jersey, k.pants, g.step, false);
     ctx.fillStyle = k.num;                               // jersey number
     ctx.font = 'italic 900 15px Inter, sans-serif';
@@ -498,7 +556,6 @@
     ctx.lineWidth = 3;
     ctx.strokeStyle = k.ring;
     ctx.beginPath(); ctx.arc(0, -40 + bob, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
   }
 
   function drawFootball(f) {
@@ -637,7 +694,10 @@
       const own = S.owned.includes(s.id), on = S.skin === s.id;
       const btn = on ? `<span class="jk-on">Wearing</span>` : own ? `<button class="secondary" data-wear="${s.id}">Wear</button>`
         : `<button class="${S.coins >= s.price ? "start" : "secondary"}" data-buy="${s.id}" ${S.coins >= s.price ? "" : "disabled"}><i class="coin" aria-hidden="true"></i> ${fmt(s.price)}</button>`;
-      return `<li class="${on ? "on" : ""}"><span class="jk-sw" style="--j:${s.jersey};--p:${s.pants};--r:${s.ring}"><i></i></span><b>${esc(s.name)}</b>${s.trail ? `<small>${esc(s.trail)} trail</small>` : "<small>&nbsp;</small>"}${btn}</li>`;
+      const AV = window.BHGAV, u = AV && AV.ready() && window.BHGXP ? AV.render(myLook(s), { scale: 0.42 }) : null;
+      const pic = u ? `<img class="jk-me" src="${u}" alt="" width="67" height="96">` : `<span class="jk-sw" style="--j:${s.jersey};--p:${s.pants};--r:${s.ring}"><i></i></span>`;
+      const note = s.id === "rookie" ? `<a href="../my-gm.html#mg-closet">Change his look</a>` : s.trail ? `${esc(s.trail)} trail` : "Uniform";
+      return `<li class="${on ? "on" : ""}">${pic}<b>${esc(s.name)}</b><small>${note}</small>${btn}</li>`;
     }).join("");
     $("jk-ups").innerHTML = Object.entries(POWERS).map(([id, p]) => {
       const lv = S.up[id], cost = UPGRADE[lv];

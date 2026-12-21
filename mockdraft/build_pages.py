@@ -1339,7 +1339,7 @@ def games_pages():
       <a class="gh-card" href="juke.html">
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Chicago Bears", "trade", 60, "gh-gm")}{gm_tag("New York Jets", "trade", 60, "gh-gm")}{gm_tag("Dallas Cowboys", "trade", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Juke</b>
-          <span>Run the ball through 32 angry big-headed GMs. Collect footballs, unlock skins and power-ups, finish missions and claim a daily reward.</span>
+          <span>Run the ball as your own GM through 32 angry big-headed GMs. Collect footballs, unlock skins and power-ups, finish missions and claim a daily reward.</span>
           <span class="pg-go">Play →</span></span>
       </a>
     </div>
@@ -1424,7 +1424,7 @@ def games_pages():
         <div class="jk-overlay jk-menu" id="jk-start">
           <div class="jk-wallet"><span><i class="coin" aria-hidden="true"></i> <b class="jk-coins">0</b></span><span>Multiplier <b class="jk-mult">x1</b></span></div>
           <h2>Run through 32 angry GMs</h2>
-          <p><b>Swipe</b> or tap a side to change lanes. Every football is a coin: spend coins here or on your GM's closet.</p>
+          <p>You're running as your own GM. <b>Swipe</b> or tap a side to change lanes. Every football is a coin: spend coins here or on your GM's closet.</p>
           <label class="jk-hs" id="jk-headstart" hidden><input type="checkbox" id="jk-use-start" checked> Start with a helmet (<span id="jk-headstart-n">0</span> left)</label>
           <button class="start" id="jk-go">Start running</button>
           <div class="jk-nav">
@@ -1437,7 +1437,7 @@ def games_pages():
         <div class="jk-overlay jk-menu jk-scroll" id="jk-shop" hidden>
           <div class="jk-wallet"><button class="text-button" data-jk="jk-start">‹ Back</button><span><i class="coin" aria-hidden="true"></i> <b class="jk-coins">0</b></span></div>
           <h2>Shop</h2>
-          <p class="jk-sub">Skins</p>
+          <p class="jk-sub">Skins <small>your GM in a football uniform</small></p>
           <ul class="jk-skins" id="jk-skins"></ul>
           <p class="jk-sub">Power-ups <small>last longer each level</small></p>
           <ul class="jk-ups" id="jk-ups"></ul>
@@ -1480,7 +1480,7 @@ def games_pages():
     </div>"""
     write("games/juke.html", page("games/juke.html", "Juke: Dodge 32 Big-Headed GMs · Big Head GM",
           "Juke is a free endless-runner football game. Swipe to dodge 32 big-headed GMs, collect footballs, unlock skins and power-ups, finish missions and claim daily rewards.",
-          juke, nav="games/", scripts=("games/juke.js?v=6",), body_class="info-page game-page"))
+          juke, nav="games/", scripts=("games/juke.js?v=7",), body_class="info-page game-page"))
 
     franchise = f"""
     <div class="gm-shell fr-shell">

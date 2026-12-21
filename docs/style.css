@@ -5994,3 +5994,5 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .info-page a.dh-start, .info-page a.dh-start b, .info-page a.dh-start small { color: #14100A; }
 @media (max-width: 350px) { .site-header .header-cta { padding-left: 9px; padding-right: 9px; font-size: 12.5px; } .xp-coins { padding: 0 6px 0 3px; } .site-header .header-row { gap: 6px; } }
 .info-page a.dh-tm { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.jk-me { width: 67px; height: 96px; }
+.jk-skins small a { color: #F2A93B; text-transform: none; }
