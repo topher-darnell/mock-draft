@@ -1,6 +1,6 @@
 {
  "story_next": 4,
- "team_next": 2,
+ "team_next": 3,
  "guess_used": [
   "Josh Allen",
   "Tom Brady",
@@ -70,6 +70,11 @@
    "date": "2026-12-22",
    "kind": "guess",
    "key": "Trey McBride"
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "team",
+   "key": "Tennessee Titans"
   }
  ]
 }
