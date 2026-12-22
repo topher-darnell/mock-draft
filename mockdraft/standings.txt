@@ -1,15 +1,16 @@
-# 2027 draft order after Week 14 (Dec 14, 2026, incl. MNF JAX 27-9 PIT). Records from nflverse final scores, match NFL.com and CBS Sports (entering Week 15). Ties broken by full-schedule strength of schedule (same convention as before), which matches CBS Sports and Athlon exactly for picks 1-32; NFL.com uses opponents played so far and lists LAC before TEN, BAL IND PHI NYJ ARI and DAL HOU LV TB. GB and LAR are tied on full SOS (120/221); CBS, Athlon and NFL.com all list GB first. Playoff teams (if the season ended today) go after non-playoff teams, in the order CBS Sports and Athlon list them.
+# 2027 draft order after Week 15 (Dec 21, 2026, incl. MNF NE 23-20 KC). Records from nflverse final scores; match CBS Sports (Dec 21) and profootballmania (through Week 15) plus the MNF result. Ties broken by full-schedule strength of schedule (same convention as before); profootballmania's SOS gives the same order within every tie. NE passed CLE for the AFC No. 7 seed after MNF (Athlon, CBS Sports, Dec 22), so CLE moves to the non-playoff group. Playoff teams (if the season ended today) go after non-playoff teams, in profootballmania's order (by record, then SOS); CBS lists DET before DEN.
 MIA
-TEN LAC
-NO ATL
-IND BAL PHI NYJ ARI
-HOU DAL TB LV
+LAC
+TEN
+IND NO PHI ARI ATL
+BAL
+HOU DAL TB LV NYJ
 WAS
-GB LAR NE
-CAR
-NYG
-CLE PIT SEA
-KC CIN JAX
-DET MIN DEN
-CHI BUF
+CLE LAR GB
+CAR NE
+PIT NYG
+CIN KC SEA
+JAX MIN
+DEN DET CHI
+BUF
 SF

@@ -1,61 +1,61 @@
 pick,round,from,to,pct,player,position,gave
-19,1,Carolina Panthers,Minnesota Vikings,21.7,Trinidad Chambliss,QB,28 59
-18,1,New England Patriots,Minnesota Vikings,18.0,Trinidad Chambliss,QB,28 59
-14,1,Las Vegas Raiders,Pittsburgh Steelers,16.2,Arch Manning,QB,22 53 202
-15,1,Washington Commanders,Pittsburgh Steelers,13.4,Arch Manning,QB,22 53
-16,1,Dallas Cowboys,Pittsburgh Steelers,13.2,Arch Manning,QB,22 53
-23,1,Seattle Seahawks,Miami Dolphins,13.2,Austin Simmons,QB,33 65
-20,1,New York Giants,Minnesota Vikings,12.3,Trinidad Chambliss,QB,28 70
-23,1,Seattle Seahawks,Minnesota Vikings,12.0,Trinidad Chambliss,QB,28 70
-21,1,Cleveland Browns,Minnesota Vikings,12.0,Trinidad Chambliss,QB,28 70
-13,1,Tampa Bay Buccaneers,Pittsburgh Steelers,11.6,Arch Manning,QB,22 53 87
-34,2,Los Angeles Chargers,Indianapolis Colts,9.4,Darian Mensah,QB,42 85
-24,1,Kansas City Chiefs,Miami Dolphins,7.8,Trinidad Chambliss,QB,33 65
-12,1,New York Jets,Pittsburgh Steelers,7.3,Arch Manning,QB,22 53 87
-25,1,Cincinnati Bengals,Miami Dolphins,6.8,Darian Mensah,QB,33 65
-24,1,Kansas City Chiefs,Minnesota Vikings,6.5,Trinidad Chambliss,QB,28 70
-10,1,Arizona Cardinals,New York Giants,6.2,Will Echoles,IDL,20 52 84
-11,1,Houston Texans,New York Giants,6.1,Xavier Gilliam,IDL,20 52 84
-34,2,Los Angeles Chargers,Arizona Cardinals,5.7,Darian Mensah,QB,41 72
-18,1,New England Patriots,Pittsburgh Steelers,5.4,Arch Manning,QB,22 78
-36,2,Atlanta Falcons,Indianapolis Colts,5.3,Darian Mensah,QB,42 85
-35,2,Tennessee Titans,Indianapolis Colts,5.1,Darian Mensah,QB,42 85
-25,1,Cincinnati Bengals,Minnesota Vikings,4.7,Trinidad Chambliss,QB,28 70
-31,1,Buffalo Bills,Arizona Cardinals,4.7,Darian Mensah,QB,41 72
-7,1,Baltimore Ravens,Cleveland Browns,4.6,Drew Mestemaker,QB,17 21
-33,2,Miami Dolphins,Indianapolis Colts,4.5,Darian Mensah,QB,42 85
-6,1,New York Jets,Tampa Bay Buccaneers,4.4,Dylan Stewart,EDGE,13 44 75
-26,1,Philadelphia Eagles,Miami Dolphins,4.2,Austin Simmons,QB,33 65
-7,1,Baltimore Ravens,Tampa Bay Buccaneers,3.9,Charlie Becker,WR,13 44
-13,1,Tampa Bay Buccaneers,New York Giants,3.9,Xavier Gilliam,IDL,20 52
-5,1,Atlanta Falcons,Tampa Bay Buccaneers,3.7,Dylan Stewart,EDGE,13 44 75
-32,1,San Francisco 49ers,Indianapolis Colts,3.7,Trinidad Chambliss,QB,42 85
-27,1,Detroit Lions,Miami Dolphins,3.6,Trinidad Chambliss,QB,33 65
-8,1,Philadelphia Eagles,Tampa Bay Buccaneers,3.4,Dylan Stewart,EDGE,13 44
-14,1,Las Vegas Raiders,New York Giants,3.3,Ashton Hampton,CB,20 52
-19,1,Carolina Panthers,Pittsburgh Steelers,3.2,CJ Carr,QB,22 87
-33,2,Miami Dolphins,Arizona Cardinals,3.2,Darian Mensah,QB,41 72
-29,1,Denver Broncos,Miami Dolphins,3.1,Austin Simmons,QB,33 103
-32,1,San Francisco 49ers,Arizona Cardinals,3.0,Darian Mensah,QB,41 72
-26,1,Philadelphia Eagles,Minnesota Vikings,2.9,Austin Simmons,QB,28 70
-23,1,Seattle Seahawks,Detroit Lions,2.8,Jamari Johnson,TE,27 92
-31,1,Buffalo Bills,New Orleans Saints,2.6,A'Mauri Washington,IDL,37 68
-35,2,Tennessee Titans,Arizona Cardinals,2.6,Darian Mensah,QB,41 72
-44,2,Tampa Bay Buccaneers,Los Angeles Rams,2.6,Ryan Coleman-Williams,WR,48 119 197
-1,1,Miami Dolphins,New York Jets,2.6,Drew Mestemaker,QB,6 9 71
-35,2,Tennessee Titans,New York Jets,2.5,Kyngstonn Viliamu-Asa,LB,40 108
-24,1,Kansas City Chiefs,Denver Broncos,2.4,Jamari Johnson,TE,29 60
-7,1,Baltimore Ravens,Las Vegas Raiders,2.3,Charlie Becker,WR,14 45 153
-29,1,Denver Broncos,New Orleans Saints,2.2,A'Mauri Washington,IDL,37 68
-8,1,Philadelphia Eagles,Cleveland Browns,2.2,Drew Mestemaker,QB,17 21
-15,1,Washington Commanders,Kansas City Chiefs,2.2,Cam Coleman,WR,24 58 89
-36,2,Atlanta Falcons,Arizona Cardinals,2.2,Austin Simmons,QB,41 109
-12,1,New York Jets,New York Giants,2.1,Xavier Gilliam,IDL,20 52 139
-34,2,Los Angeles Chargers,New York Jets,2.1,Kyngstonn Viliamu-Asa,LB,40 71
-30,1,Tennessee Titans,Miami Dolphins,2.1,Darian Mensah,QB,33 103
-6,1,New York Jets,Las Vegas Raiders,2.0,Charlie Becker,WR,14 45 76
-40,2,New York Jets,Indianapolis Colts,1.9,Ryan Coleman-Williams,WR,42 126
-15,1,Washington Commanders,Seattle Seahawks,1.9,Cam Coleman,WR,23 54
-34,2,Los Angeles Chargers,New Orleans Saints,1.9,A'Mauri Washington,IDL,37 107
-26,1,Philadelphia Eagles,Denver Broncos,1.9,Jamari Johnson,TE,29 91
-24,1,Kansas City Chiefs,Detroit Lions,1.9,Jamari Johnson,TE,27 92
+18,1,Dallas Cowboys,Minnesota Vikings,16.0,Trinidad Chambliss,QB,27 58
+20,1,New England Patriots,Minnesota Vikings,16.0,Trinidad Chambliss,QB,27 68
+19,1,Carolina Panthers,Minnesota Vikings,15.5,Trinidad Chambliss,QB,27 68
+15,1,Washington Commanders,Pittsburgh Steelers,14.5,Arch Manning,QB,21 54
+13,1,Las Vegas Raiders,Pittsburgh Steelers,14.4,Arch Manning,QB,21 54 85
+22,1,New York Giants,Minnesota Vikings,12.1,Trinidad Chambliss,QB,27 68
+17,1,Cleveland Browns,Minnesota Vikings,11.9,Trinidad Chambliss,QB,27 58
+23,1,Cincinnati Bengals,Miami Dolphins,11.8,Austin Simmons,QB,33 65
+12,1,Tampa Bay Buccaneers,Pittsburgh Steelers,11.1,Arch Manning,QB,21 54 85
+14,1,New York Jets,Pittsburgh Steelers,10.4,Arch Manning,QB,21 54
+28,1,Denver Broncos,Arizona Cardinals,8.6,Darian Mensah,QB,38 69
+23,1,Cincinnati Bengals,Minnesota Vikings,8.0,Trinidad Chambliss,QB,27 68
+24,1,Kansas City Chiefs,Miami Dolphins,7.6,Austin Simmons,QB,33 65
+4,1,New York Jets,Tampa Bay Buccaneers,6.8,Dylan Stewart,EDGE,12 43 74
+17,1,Cleveland Browns,Pittsburgh Steelers,6.6,Arch Manning,QB,21 78
+34,2,Los Angeles Chargers,Indianapolis Colts,6.5,Darian Mensah,QB,40 87
+34,2,Los Angeles Chargers,Arizona Cardinals,6.1,Darian Mensah,QB,38 111
+25,1,Seattle Seahawks,Miami Dolphins,5.5,Darian Mensah,QB,33 65
+29,1,Detroit Lions,Arizona Cardinals,5.3,Darian Mensah,QB,38 69
+5,1,New Orleans Saints,Tampa Bay Buccaneers,5.1,Dylan Stewart,EDGE,12 43 74
+12,1,Tampa Bay Buccaneers,New York Giants,5.0,Will Echoles,IDL,22 53 86
+13,1,Las Vegas Raiders,Cincinnati Bengals,4.9,Ashton Hampton,CB,23 57 88
+30,1,Tennessee Titans,Indianapolis Colts,4.5,Darian Mensah,QB,40 87
+35,2,Tennessee Titans,Indianapolis Colts,4.4,Austin Simmons,QB,40 108
+25,1,Seattle Seahawks,Minnesota Vikings,4.2,Trinidad Chambliss,QB,27 68
+24,1,Kansas City Chiefs,Minnesota Vikings,4.2,Trinidad Chambliss,QB,27 68
+1,1,Miami Dolphins,New York Jets,3.9,Drew Mestemaker,QB,4 11 76
+33,2,Miami Dolphins,Arizona Cardinals,3.7,Darian Mensah,QB,38 69
+18,1,Dallas Cowboys,Pittsburgh Steelers,3.7,Arch Manning,QB,21 85
+26,1,Philadelphia Eagles,Miami Dolphins,3.6,Darian Mensah,QB,33 65
+6,1,Philadelphia Eagles,Tampa Bay Buccaneers,3.4,Dylan Stewart,EDGE,12 43 191
+30,1,Tennessee Titans,Arizona Cardinals,3.3,Austin Simmons,QB,38 69
+33,2,Miami Dolphins,Indianapolis Colts,3.2,A'Mauri Washington,IDL,40 87
+5,1,New Orleans Saints,Las Vegas Raiders,3.1,Charlie Becker,WR,13 44 75
+6,1,Philadelphia Eagles,Cleveland Browns,3.1,Drew Mestemaker,QB,16 17
+5,1,New Orleans Saints,New York Jets,3.0,Drew Mestemaker,QB,11 14
+44,2,Las Vegas Raiders,Green Bay Packers,2.8,Cayden Green,IOL,49 98
+31,1,Buffalo Bills,Arizona Cardinals,2.8,Austin Simmons,QB,38 69
+6,1,Philadelphia Eagles,New York Jets,2.7,Drew Mestemaker,QB,11 45
+31,1,Buffalo Bills,Indianapolis Colts,2.6,Darian Mensah,QB,40 87
+24,1,Kansas City Chiefs,Detroit Lions,2.5,Jamari Johnson,TE,29 60
+4,1,New York Jets,Baltimore Ravens,2.5,Leonard Moore,CB,9 41 73
+28,1,Denver Broncos,Miami Dolphins,2.5,Trinidad Chambliss,QB,33 65
+6,1,Philadelphia Eagles,Las Vegas Raiders,2.4,Charlie Becker,WR,13 44 112
+36,2,New Orleans Saints,Indianapolis Colts,2.4,Austin Simmons,QB,40 108
+35,2,Tennessee Titans,Arizona Cardinals,2.4,Austin Simmons,QB,38 111
+17,1,Cleveland Browns,Kansas City Chiefs,2.3,Cam Coleman,WR,24 55
+19,1,Carolina Panthers,Pittsburgh Steelers,2.2,Arch Manning,QB,21 85
+15,1,Washington Commanders,Kansas City Chiefs,2.2,Cam Coleman,WR,24 55 138
+49,2,Green Bay Packers,New York Giants,2.1,Justin Scott,IDL,53 86
+13,1,Las Vegas Raiders,New York Giants,2.1,Xavier Gilliam,IDL,22 53 86
+22,1,New York Giants,San Francisco 49ers,2.1,Greg Johnson,IOL,32 64
+39,2,Atlanta Falcons,Green Bay Packers,2.1,Carter Smith,IOL,49 80
+23,1,Cincinnati Bengals,San Francisco 49ers,2.0,Greg Johnson,IOL,32 64
+18,1,Dallas Cowboys,Philadelphia Eagles,2.0,Greg Johnson,IOL,26 37
+19,1,Carolina Panthers,Kansas City Chiefs,2.0,Cam Coleman,WR,24 82
+36,2,New Orleans Saints,Atlanta Falcons,2.0,Lance Heard,OT,39 107
+35,2,Tennessee Titans,Atlanta Falcons,2.0,Trevor Lauck,OT,39 107
+34,2,Los Angeles Chargers,Atlanta Falcons,2.0,Trevor Lauck,OT,39 107
+24,1,Kansas City Chiefs,Denver Broncos,1.9,Jamari Johnson,TE,28 93
