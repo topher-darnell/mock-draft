@@ -3401,7 +3401,7 @@ def app_page():
 # ---------- privacy + support (needed for the App Store listing) ----------
 
 SUPPORT_EMAIL = "bigheadgm.support@gmail.com"       # public support address; set it once it exists (the pages show it everywhere it's needed)
-POLICY_DATE = "2026-11-16"
+POLICY_DATE = "2026-12-23"
 
 
 def contact_html():
@@ -3530,7 +3530,7 @@ def support_page():
           ("How do I delete my data?",
            "Your streaks, stats and mock drafts live only on your phone. Deleting the app erases them. If you signed up for the newsletter, use the unsubscribe link in any email, or email us and we'll delete your address."),
           ("Is Big Head GM free?",
-           "Yes. Everything is free, with no sign-up and no ads.")]
+           "Yes. Every game and tool is free, with no ads, and you don't need an account. You can buy coins for avatar looks and game extras if you want, but you also earn them free by playing.")]
     items = "".join(f"<details class=\"lg-q\"><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in qa)
     body = f"""
     <article class="lg-page">
