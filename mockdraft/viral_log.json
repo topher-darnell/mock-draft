@@ -1,5 +1,5 @@
 {
- "story_next": 4,
+ "story_next": 5,
  "team_next": 3,
  "guess_used": [
   "Josh Allen",
@@ -81,6 +81,11 @@
    "date": "2026-12-23",
    "kind": "guess",
    "key": "Frank Gore"
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "story",
+   "key": "4"
   }
  ]
 }
