@@ -6004,6 +6004,7 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .cs-note { min-height: 1.5em; margin: 0 0 10px; font-weight: 700; color: #34D399; } .cs-note.bad { color: #F2876B; }
 .cs-fine { color: #A9B4C2; font-size: 13.5px; line-height: 1.5; max-width: 640px; }
 .cs-closed { margin: 18px 0; padding: 18px; border-radius: 16px; background: #161D28; border: 1px solid #252F3D; } .cs-closed p { margin: 0 0 12px; } .cs-closed p:last-child { margin: 0; }
+.cs-key { display: block; width: 100%; max-width: 420px; box-sizing: border-box; margin: 0 0 12px; padding: 12px 14px; font: inherit; font-size: 16px; color: #F2F5F9; background: #0F141C; border: 1px solid #3A4759; border-radius: 12px; }
 .cs-in { display: inline-block; text-decoration: none; } .info-page a.cs-in { color: #14100A; }
 .mg-get { margin-left: auto; padding: 8px 12px; border-radius: 12px; background: #F2A93B; font-weight: 900; font-size: 14px; text-decoration: none; white-space: nowrap; } .info-page a.mg-get { color: #14100A; } .mg-get[hidden] { display: none; }
 @media (max-width: 700px) { .cs-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

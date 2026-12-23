@@ -3484,7 +3484,7 @@ def coins_page():
     </div>
     <script type="application/json" id="cs-data">{data}</script>"""
     return page("coins.html", "Get Coins · Big Head GM", "Buy coins for your Big Head GM's closet.", body,
-                crumbs=[("My GM", "my-gm.html"), ("Get coins", "coins.html")], nav="games/", scripts=("store.js?v=1",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+                crumbs=[("My GM", "my-gm.html"), ("Get coins", "coins.html")], nav="games/", scripts=("store.js?v=2",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 def terms_page():

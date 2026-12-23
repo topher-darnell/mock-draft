@@ -10,7 +10,11 @@
   const cap = window.Capacitor, native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   const plugin = native && cap.isPluginAvailable && cap.isPluginAvailable("Purchases") ? cap.Plugins.Purchases : null;
   const test = /[?&]test=1/.test(location.search);
-  const key = native ? C.ios_key : C.web_key, live = native ? C.ios_live : C.web_live;
+  const live = native ? C.ios_live : C.web_live;
+  // Before the website store opens, the test page only takes RevenueCat's sandbox key (typed in, kept for this tab only), so it can't charge a real card.
+  const SB = "bhg-store-sandbox", sandbox = !native && test && !live;
+  const sbKey = () => { try { return sessionStorage.getItem(SB) || ""; } catch (e) { return ""; } };
+  const key = native ? C.ios_key : sandbox ? sbKey() : C.web_key;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const count = (k, t) => { try { window.BHG && BHG.countEvent(k, t); } catch (e) { /* ignore */ } };
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -52,7 +56,7 @@
       if (!a && !guest) set(GUEST, me);
       await shop.open(me);
       if (a && guest) { await claim(); await shop.become(a.uid); me = a.uid; set(GUEST, null); }   // finish the guest's coins, then switch to the account
-    } else { me = a.uid; await shop.open(me); }
+    } else { me = (sandbox ? "test-" : "") + a.uid; await shop.open(me); }
     const got = await claim().catch(() => 0);
     if (got > 0) { set(PENDING, null); say(`${got.toLocaleString()} coins added.`); }
     for (const p of await shop.packs()) packs[p.id] = p;
@@ -87,12 +91,25 @@
   }
   function closed(html) { $("cs-shop").hidden = true; $("cs-closed").hidden = false; $("cs-closed").innerHTML = html; }
 
+  function askKey() {
+    closed(`<p><b>Test mode.</b> Paste the RevenueCat sandbox key (it starts with rcb_sb_). No real money is used.</p><form id="cs-sb"><input class="cs-key" aria-label="Sandbox key" autocomplete="off" spellcheck="false" placeholder="rcb_sb_…"><button class="start">Start test</button></form><p id="cs-sb-no" role="alert"></p>`);
+    $("cs-sb").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = e.target.querySelector("input").value.trim();
+      if (!/^rcb_sb_\w+$/.test(v)) { $("cs-sb-no").textContent = "That isn't a sandbox key. It has to start with rcb_sb_."; return; }
+      try { sessionStorage.setItem(SB, v); } catch (x) { /* private window */ }
+      location.reload();
+    });
+  }
+
   async function start() {
     draw();
     if (native && !plugin) return closed("<p>Update the Big Head GM app to buy coins.</p>");
-    if (!key || !(live || test)) return closed("<p>The coin store isn't open yet. For now, every game you play pays coins.</p>");
+    if (sandbox && signedIn() && !/^rcb_sb_/.test(key)) return askKey();
+    if (!(live || test) || (!key && !sandbox)) return closed("<p>The coin store isn't open yet. For now, every game you play pays coins.</p>");
     if (!native && !signedIn()) return closed(`<p>Make a free account or sign in first, so the coins you buy are saved to you and not just this browser.</p><a class="start cs-in" href="my-gm.html#mg-account">Sign in on My GM</a>`);
     $("cs-guest").hidden = !(native && !signedIn());
+    if (sandbox) $("cs-guest").insertAdjacentHTML("beforebegin", `<p class="cs-fine"><b>Test mode: fake money only.</b></p>`);
     try { await open(); if (!Object.keys(packs).length) say("The coin packs didn't load. Try again in a minute.", true); }
     catch (e) { say("The store didn't load. Check your connection and open this page again.", true); if (test) console.error(e); }
     draw();
