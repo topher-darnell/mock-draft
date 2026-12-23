@@ -1,7 +1,7 @@
 {
   "_about": "Coin store settings. Both keys are RevenueCat PUBLIC keys (safe to show). Never put a secret key (sk_...) or a Stripe secret here. live=false hides the store from fans; coins.html?test=1 still opens it.",
   "ios_key": "appl_pNzlFADbiqCVMmPpebiwzJTItDM", "ios_live": false,
-  "web_key": "", "web_live": false,
+  "web_key": "rcb_drkjlABUpIYNLQmBQdwoxyCVaBVA", "web_live": false,
   "currency": "COIN",
   "packs": [
     {"id": "coins_500", "coins": 500, "price": "$0.99"},
