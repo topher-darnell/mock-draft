@@ -63,6 +63,7 @@ CPU_TRADE_NO1_ODDS = 0.35      # when the #1 team picks on its own, the chance a
 
 # Players who said they are going back to school: kept off the 2027 board even if a big-board export still lists them.
 RETURNED = {
+    "Nico Iamaleava": "2026-12-22: staying at UCLA for 2027",
     "Jayden Jackson": "2026-12-19: staying at Oklahoma for 2027",
     "Suntarine Perkins": "2026-12-18: staying at Ole Miss for 2027",
     "Aidan Chiles": "2026-12-17: staying at Northwestern for 2027",
