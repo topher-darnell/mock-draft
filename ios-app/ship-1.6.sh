@@ -22,17 +22,23 @@ sed -i '' -E 's/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = 1.6;/g; s/CURRE
 say "3/5 Adding purchases and alerts, and syncing"
 npm install
 [ -f ios/App/App/GoogleService-Info.plist ] || fail "GoogleService-Info.plist is missing from ios/App/App. Send Claude a screenshot of this."
+# Xcode 27 needs RevenueCat 5.78 or newer; move an older copy up first
+if grep -q "RevenueCat (5\.[0-7][0-9]*\." ios/App/Podfile.lock 2>/dev/null; then
+  (cd ios/App && LANG=en_US.UTF-8 pod update PurchasesHybridCommon RevenueCat)
+fi
 npx cap sync ios
+grep -q "UIApplicationSceneManifest" ios/App/App/Info.plist || fail "The iOS 27 startup setting is missing. Send Claude a screenshot of this."
 for POD in RevenuecatPurchasesCapacitor CapacitorFirebaseMessaging; do
   grep -q "$POD" ios/App/Podfile || fail "$POD didn't get added to the app. Send Claude a screenshot of this."
 done
 
+LOG="$HOME/Desktop/build-log.txt"
 ARCHIVE="$HOME/Desktop/BigHeadGM-1.6.xcarchive"
 rm -rf "$ARCHIVE" /tmp/bhg-export
 say "4/5 Building the app (takes a few minutes)"
 xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" -allowProvisioningUpdates \
-  archive -quiet || fail "The build failed. Open Xcode (npx cap open ios) and try Product → Archive to see why."
+  archive > "$LOG" 2>&1 || { grep -E "(^|[^a-z])error: " "$LOG" | cut -c1-300 | sort -u | head -15; fail "The build failed. Send Claude a screenshot of the lines above."; }
 
 say "5/5 Uploading to App Store Connect"
 cat > /tmp/bhg-export.plist <<'PLIST'

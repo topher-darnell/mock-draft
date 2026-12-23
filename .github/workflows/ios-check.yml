@@ -1,0 +1,43 @@
+name: iOS build check
+# Makes the iPhone app from scratch on a cloud Mac and builds it without signing. Nothing is uploaded.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [ios-app/package.json, .github/workflows/ios-check.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: ios-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || { echo "No Xcode 27 here"; exit 1; }
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Make the project with the old RevenueCat, like the user's Mac
+        run: |
+          cp package.json /tmp/new.json
+          node -e 'const f="package.json",d=require("./"+f);d.dependencies["@revenuecat/purchases-capacitor"]="11.3.3";delete d.overrides;require("fs").writeFileSync(f,JSON.stringify(d,null,2))'
+          sed -i '' 's/^npx cap open ios$/true/; s/^\[ -d \/Applications\/Xcode.app \].*$/true/' setup-mac.sh
+          sed -i '' '/xcode-select -p/,/^fi$/d' setup-mac.sh
+          bash setup-mac.sh
+          grep "RevenueCat (" ios/App/Podfile.lock
+      - name: Move up, the way ship-1.6.sh does
+        run: |
+          cp /tmp/new.json package.json
+          touch ios/App/App/GoogleService-Info.plist
+          sed '/^ARCHIVE=/,$d; s/^git pull.*$/true/' ship-1.6.sh > /tmp/first-half.sh
+          cp /tmp/first-half.sh ./first-half.sh && bash first-half.sh
+          grep "RevenueCat (" ios/App/Podfile.lock
+          rm ios/App/App/GoogleService-Info.plist
+      - name: Build
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath /tmp/a.xcarchive CODE_SIGNING_ALLOWED=NO archive > /tmp/log.txt 2>&1 || { grep "error: " /tmp/log.txt | sort -u | head -20; exit 1; }
+          tail -2 /tmp/log.txt; ls /tmp/a.xcarchive/Products/Applications
