@@ -8,7 +8,8 @@
   "Larry Fitzgerald",
   "Josh Sweat",
   "Trey McBride",
-  "Frank Gore"
+  "Frank Gore",
+  "Jaxon Smith-Njigba"
  ],
  "take_next": 1,
  "posted": [
@@ -86,6 +87,11 @@
    "date": "2026-12-23",
    "kind": "story",
    "key": "4"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "guess",
+   "key": "Jaxon Smith-Njigba"
   }
  ]
 }
