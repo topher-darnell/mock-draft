@@ -1,6 +1,6 @@
 {
  "story_next": 5,
- "team_next": 3,
+ "team_next": 4,
  "guess_used": [
   "Josh Allen",
   "Tom Brady",
@@ -92,6 +92,11 @@
    "date": "2026-12-24",
    "kind": "guess",
    "key": "Jaxon Smith-Njigba"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "team",
+   "key": "New York Jets"
   }
  ]
 }
