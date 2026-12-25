@@ -140,7 +140,7 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
       // your turn, or the person on the clock ran out of time or turned on auto-pick
       function pick() { return o().status == 'draft' && me() in o().uids && ch().hasOnly(['picks', 'turn', 'at', 'status', 'updated'])
         && (o().turn == me() || o().m[o().turn].auto == true || request.time > o().at + duration.value(o().secs, 's'))
-        && n().picks.size() == o().picks.size() + 1 && n().picks[0:o().picks.size()] == o().picks && n().picks[o().picks.size()] is int
+        && n().picks.size() == o().picks.size() + 1 && n().picks == o().picks.concat([n().picks[o().picks.size()]]) && n().picks[o().picks.size()] is int
         && n().at == request.time && ((n().status == 'draft' && n().turn in n().uids) || (n().status == 'drafted' && n().turn == '')); }
       function finish() { return o().status == 'drafted' && me() in o().uids && !('all' in o()) && ch().hasOnly(['all', 'updated']) && n().all is string && n().all.size() < 5000; }
       allow get: if acct();
