@@ -329,13 +329,23 @@ def th_positions():
 def th_trades():
     sims = data("sims.json")
     T = sims["trades"]
-    top = T["top"]
-    r1 = [t for t in top if t["round"] == 1]
+    with open(os.path.join(HERE, "sim_trades.csv"), newline="", encoding="utf-8") as f:      # all 60 saved trades (sims.json keeps 25)
+        top = [{"pick": int(t["pick"]), "round": int(t["round"]), "from": t["from"], "to": t["to"], "pct": float(t["pct"]),
+                "player": t["player"], "pos": t["position"], "gave": t["gave"].split()} for t in csv.DictReader(f) if t.get("pick")]
+    def mix(rows, skip_to=(), skip_players=()):
+        """most common first, but every team (both sides) and every player shows up once"""
+        out, teams, names = [], set(), set(skip_players)
+        for t in rows:
+            if t["to"] in skip_to or {t["to"], t["from"]} & teams or t["player"] in names:
+                continue
+            teams |= {t["to"], t["from"]}; names.add(t["player"]); out.append(t)
+        return out[:8]
+    r1 = mix([t for t in top if t["round"] == 1])
     hi = max([t["pct"] for t in top] + [1])
     def trow(i, t):
         return (c_rk(i + 1) + c_team(t["to"]) + c_who(f'#{t["pick"]} from {short(t["from"])}', f'gives {", ".join("#" + str(g) for g in t["gave"])} · takes {t["player"]} ({t["pos"]})') +
                 c_bar(t["pct"] / hi, "", 200) + c_num(f'{t["pct"]:.0f}%'))
-    s1 = page("2027 NFL Draft · Trades · 1/5", "THE <em>TRADE MACHINE</em>", f"The most common trade-ups in {sims['sims']:,} simulated drafts.",
+    s1 = page("2027 NFL Draft · Trades · 1/5", "THE <em>TRADE MACHINE</em>", f"The top trade-ups in {sims['sims']:,} simulated drafts, with a different team in every deal.",
               cards([(f"{T['per_draft']:.1f}", "trades per draft"), (f"{T['r1']:.1f}", "round 1 trades per draft"), (len({t['to'] for t in top}), "teams trading up")]) +
               table(["#", "Moves up", "Deal", "How often", ">"], [trow(i, t) for i, t in enumerate(r1[:8])]), sims_note())
     def agg(key):
@@ -355,8 +365,9 @@ def th_trades():
     s4 = page("2027 NFL Draft · Trades · 4/5", "WORTH <em>MOVING UP</em> FOR", "The prospects teams trade up for most often in our sims.",
               table(["#", "Prospect", "Trade-up score", ">Score"], [c_rk(i + 1) + c_who(k, next((f'{t["pos"]}' for t in top if t["player"] == k), "")) + c_bar(v / h, "", 340) + c_num(f'{v:.0f}')
                                                                      for i, (k, v) in enumerate(pl)]), sims_note())
-    later = [t for t in top if t["round"] != 1][:8] or r1[8:16]
-    s5 = page("2027 NFL Draft · Trades · 5/5", "<em>DAY 2</em> DEALS", "More of the most common trades in our sims, beyond the top of round 1.",
+    shown = {t["to"] for t in r1}
+    later = mix(top, shown, {t["player"] for t in r1}) or mix(top, shown)
+    s5 = page("2027 NFL Draft · Trades · 5/5", "MORE <em>DEALS</em>", "Trade-ups by teams that weren't on the first slide.",
               table(["#", "Moves up", "Deal", "How often", ">"], [trow(i, t) for i, t in enumerate(later)]), sims_note())
     t0 = r1[0] if r1 else top[0]
     txt = (f"The trade machine: what 1,000 simulated drafts say about trades 🧵\n\n🔁 {T['per_draft']:.1f} trades per draft, {T['r1']:.1f} in round 1\n"
