@@ -223,13 +223,13 @@ def setup():
     a = s.patch(f"https://identitytoolkit.googleapis.com/admin/v2/projects/{pid}/config?updateMask=signIn.anonymous.enabled",
                 json={"signIn": {"anonymous": {"enabled": True}}})
     print("Anonymous sign-in on:" if a.ok else "Anonymous sign-in failed (turn it on in Firebase console > Authentication > Sign-in method > Anonymous):",
-          a.status_code, a.text[:300])
+          a.status_code, "" if a.ok else a.json().get("error", {}).get("message", "")[:300])   # never print the full reply: logs are public
     ok &= a.ok
     # 3) email + password sign-in, for Big Head GM accounts (account.js)
     e = s.patch(f"https://identitytoolkit.googleapis.com/admin/v2/projects/{pid}/config?updateMask=signIn.email.enabled,signIn.email.passwordRequired",
                 json={"signIn": {"email": {"enabled": True, "passwordRequired": True}}})
     print("Email sign-in on:" if e.ok else "Email sign-in failed (turn it on in Firebase console > Authentication > Sign-in method > Email/Password):",
-          e.status_code, e.text[:300])
+          e.status_code, "" if e.ok else e.json().get("error", {}).get("message", "")[:300])   # never print the full reply: logs are public
     ok &= e.ok
     # 4) the "forgot password" email: our own layout (reset_email.html), subject and sender name
     t = "notification.sendEmail.resetPasswordTemplate"
