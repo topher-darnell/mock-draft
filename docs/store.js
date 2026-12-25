@@ -81,7 +81,7 @@
   }
 
   function draw() {
-    $("cs-have").textContent = X.coins().toLocaleString();
+    box.querySelector("#cs-have").textContent = X.coins().toLocaleString();
     const best = Math.max(...C.packs.map((c) => c.coins / parseFloat(c.price.slice(1))));
     $("cs-packs").innerHTML = C.packs.map((c) => {
       const p = packs[c.id];
@@ -89,7 +89,7 @@
         `<button class="start" data-pack="${esc(c.id)}" ${p && !busy ? "" : "disabled"} aria-label="Buy ${c.coins.toLocaleString()} coins">${p ? esc(p.price) : "–"}</button></li>`;
     }).join("");
   }
-  function closed(html) { $("cs-shop").hidden = true; $("cs-closed").hidden = false; $("cs-closed").innerHTML = html; }
+  function closed(html) { if (box.dataset.shop && !live && !test) return; box.hidden = false; $("cs-shop").hidden = true; $("cs-closed").hidden = false; $("cs-closed").innerHTML = html; }
 
   function askKey() {
     closed(`<p><b>Test mode.</b> Paste the RevenueCat sandbox key (it starts with rcb_sb_). No real money is used.</p><form id="cs-sb"><input class="cs-key" aria-label="Sandbox key" autocomplete="off" spellcheck="false" placeholder="rcb_sb_…"><button class="start">Start test</button></form><p id="cs-sb-no" role="alert"></p>`);
@@ -103,6 +103,7 @@
   }
 
   async function start() {
+    if (box.dataset.shop && (live || test)) box.hidden = false;      // on the Shop tab this block only shows where the store is open
     draw();
     if (native && !plugin) return closed("<p>Update the Big Head GM app to buy coins.</p>");
     if (sandbox && signedIn() && !/^rcb_sb_/.test(key)) return askKey();

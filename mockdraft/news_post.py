@@ -180,6 +180,7 @@ if __name__ == "__main__":
     if "--publish" in sys.argv:
         print("URLS:", " ".join(X.publish(files + [vid])))
         log = logged()
-        log.append({"date": f"{datetime.date.today():%Y-%m-%d}", "key": key, "headline": head})
+        log.append({"date": f"{datetime.date.today():%Y-%m-%d}", "key": key, "headline": head,
+                    "summary": re.sub(r"<[^>]+>", "", story.get("summary", "")).strip(), "sources": story.get("sources", [])})
         with open(LOG, "w", encoding="utf-8") as f:
             json.dump(log[-200:], f, indent=1)

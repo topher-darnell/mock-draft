@@ -51,7 +51,7 @@
   // every part comes from avatar.js (the same drawn character as the 32 GMs); clothes, shoes and hats take your colors
   // pages without avatar.js in their footer: load it now (it must be here before the closet is built)
   if (!window.BHGAV && typeof XMLHttpRequest !== "undefined") {
-    try { const r = new XMLHttpRequest(); r.open("GET", ROOT + "avatar.js?v=1", false); r.send(); if (r.status === 200) (0, eval)(r.responseText + "\n//# sourceURL=" + ROOT + "avatar.js"); } catch (e) { /* no avatar */ }
+    try { const r = new XMLHttpRequest(); r.open("GET", ROOT + "avatar.js?v=2", false); r.send(); if (r.status === 200) (0, eval)(r.responseText + "\n//# sourceURL=" + ROOT + "avatar.js"); } catch (e) { /* no avatar */ }
   }
   const AV = window.BHGAV || null;
   const SLOT_DEF = [["skin", "Skin"], ["face", "Face"], ["hair", "Hair"], ["beard", "Beard"], ["extra", "Extras"], ["glasses", "Glasses"],
@@ -267,15 +267,17 @@
     if (!c) {
       c = document.createElement("a");
       c.className = "xp-coins";
-      c.href = ROOT + "my-gm.html#mg-closet";
+      c.href = ROOT + "shop.html";
       row.insertBefore(c, a);
     }
     const p = load(), n = p.coins || 0;
     const short = n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e5 ? Math.round(n / 1e3) + "K" : n.toLocaleString();
     c.innerHTML = `<i class="coin" aria-hidden="true"></i><b>${short}</b>`;
     c.setAttribute("aria-label", `${n.toLocaleString()} coins`);
+    const was = c.dataset.n;
     if (c.dataset.n && n > +c.dataset.n) { c.classList.remove("earned"); void c.offsetWidth; c.classList.add("earned"); }   // a little bounce when you earn
     c.dataset.n = n;
+    if (was != null && +was !== n) document.dispatchEvent(new CustomEvent("bhg-coins"));
     a.innerHTML = `${svg(p.look, 38)}<b>${levelOf(p.xp).level}</b>`;
     if (AV && AV.ready() && !chipCache(p.look)) {
       try { localStorage.setItem(CHIP_KEY, JSON.stringify({ code: p.look.join("."), url: AV.render(lookObj(p.look), { head: true, scale: 0.26 }) })); } catch (e) { /* full */ }
@@ -369,6 +371,16 @@
     };
     document.head.appendChild(s);
   }
-  function boot() { chip(); visit(); accounts(); }
+  // the Home tab opens whichever of Draft, Fantasy or News you used last
+  const FRONT = { "": "", "index.html": "", "draft.html": "", "fantasy.html": "fantasy.html", "news.html": "news.html" };
+  function homeTab() {
+    try {
+      const here = location.href.split(/[?#]/)[0].replace(ROOT, "");
+      if (here in FRONT && !document.documentElement.classList.contains("intro-pending")) localStorage.setItem("bhg-home", FRONT[here]);
+      const last = localStorage.getItem("bhg-home"), a = document.querySelector(".gd-tabs .t-home");
+      if (a && (last === "fantasy.html" || last === "news.html")) a.href = ROOT + last;
+    } catch (e) { /* private window: Home stays Draft */ }
+  }
+  function boot() { chip(); visit(); accounts(); homeTab(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

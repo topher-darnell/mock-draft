@@ -41,6 +41,11 @@
     document.body.appendChild(el);
     const done = () => {
       if (el.classList.contains("out")) return;
+      // the app opens on the Home page you used last; the intro stays up until that page takes over
+      let last = ""; try { last = localStorage.getItem("bhg-home") || ""; } catch (e) { /* private mode */ }
+      if (/^(fantasy|news)\.html$/.test(last) && location.href.replace(/index\.html$/, "") === dir && !el.dataset.go) {
+        el.dataset.go = "1"; location.replace(dir + last); setTimeout(done, 2500); return;
+      }
       el.classList.add("out"); root.classList.remove("intro-pending");
       setTimeout(() => el.remove(), 420);
     };

@@ -35,7 +35,7 @@ DOCS = os.path.normpath(os.path.join(HERE, "..", "docs"))
 SITE = "https://bigheadgm.com/"
 DRAFT_DATE = "April 29, 2027"
 GM_V, SITE_JS_V = "7", "2"
-AV_V = "1"   # docs/avatar.js + docs/gms/avatar-parts.*
+AV_V = "2"   # docs/avatar.js + docs/gms/avatar-parts.*
 # the stylesheet's version is its own fingerprint, so a changed style.css can never be served from an old cache
 CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "style.css"), "rb").read()).hexdigest()[:8]
 CAREER_V = "88"
@@ -62,7 +62,7 @@ NAV_GROUPS = [
     ("Fantasy", [("fantasy.html", "Fantasy home"), ("fantasy-start-sit.html", "Start/sit"), ("fantasy-waiver-wire.html", "Waiver wire"),
                  ("fantasy-trade.html", "Trade analyzer"), ("fantasy-ros.html", "Rest-of-season rankings"), ("fantasy-draft.html", "Fantasy Mock Draft")]),
     ("my-team.html", "My Team"),
-    ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
+    ("Games", [("games/", "All games"), ("my-gm.html", "My GM & XP ⭐"), ("shop.html", "Shop 🪙"), ("games/franchise.html", "Franchise"), ("games/process.html", "The Process 🏈"), ("games/career.html", "Career"), ("games/goatle.html", "GOATle"),
                ("games/fantasle.html", "Fantasle"), ("games/prospectle.html", "Prospectle"), ("games/17-0.html", "17-0"),
                ("games/blitz.html", "Blitz"), ("games/juke.html", "Juke")]),
     ("Scores & News", [("scores.html", "Scores"), ("cfp.html", "College Football Playoff 🏈"), ("bets.html", "Best bets & parlays"), ("news.html", "News"), ("awards.html", "Award odds")]),
@@ -291,8 +291,8 @@ def page(path, title, description, body, crumbs=None, nav="", scripts=(), body_c
   <script src="{root}gm.js?v={GM_V}"></script>
   <script src="{root}site.js?v={SITE_JS_V}"></script>
   <script src="{root}newsletter.js?v=1"></script>
-  <script src="{root}getapp.js?v=16"></script>
-  <script src="{root}appfeel.js?v=4"></script>{tags}
+  <script src="{root}getapp.js?v=17"></script>
+  <script src="{root}appfeel.js?v=5"></script>{tags}
   <!-- Visit counter: GoatCounter (no cookies, no personal data). Stats: https://topherdarnell.goatcounter.com -->
   <script data-goatcounter="https://topherdarnell.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
@@ -597,6 +597,7 @@ def players_index():
     chips = '<button class="filter active" data-pos="All" aria-pressed="true">All</button>' + "".join(
         f'<button class="filter" data-pos="{pos}" aria-pressed="false">{pos}</button>' for pos in POS_ORDER)
     body = f"""
+    {home_switch("draft")}
     <p class="eyebrow">2027 NFL DRAFT</p>
     <h1 class="in-title">Big board</h1>
     <p class="in-sub">All {len(players)} prospects in the 2027 NFL Draft class, ranked. Tap a name for his profile, stats and where he goes in {SIMS} simulated drafts. ADP is his average pick in those drafts.</p>
@@ -1195,6 +1196,7 @@ def fantasy_page():
     top = {k: max(lead, key=lambda r: r["s"][k]) for k, _ in fantasy.FORMATS}
     r1 = max(rook, key=lambda r: r["dyn"]["ppr"])
     body = f"""
+    {home_switch("fantasy")}
     <p class="eyebrow">FANTASY FOOTBALL</p>
     <h1 class="in-title">Fantasy football</h1>
     <p class="in-sub">This week's calls, the best pickups, and who's leading in 2026. Pick your league's scoring and the leaders update.</p>
@@ -3012,31 +3014,29 @@ def my_team_page():
                 crumbs=[("Fantasy", "fantasy.html"), ("My Team", "my-team.html")], nav="my-team.html")
 
 
-# the phone tab bar: five plain links, each to its section's home page. Every page in a section must be linked from that home page,
-# because phones don't show the site menu. (key, label, home page)
-TABS = [("home", "Home", ""), ("draft", "Draft", "draft.html"), ("games", "Play", "games/"), ("fantasy", "Fantasy", "fantasy.html"), ("news", "News", "news.html")]
+# the phone tab bar: plain links. Draft, Fantasy and News all live under Home, with a switch at the top (home_switch).
+# Every page in a section must be linked from that section's front page, because phones don't show the site menu. (key, label, home page)
+TABS = [("home", "Home", ""), ("games", "Play", "games/"), ("shop", "Shop", "shop.html"), ("settings", "Settings", "settings.html")]
 TAB_ICON = {
     "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    "draft": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
-    "fantasy": '<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
     "games": '<path d="M7 4.5v15l12.5-7.5z" stroke-linejoin="round"/>',
-    "news": '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/>',
+    "shop": '<path d="M5 8h14l1 12H4zM8.5 8V7a3.5 3.5 0 0 1 7 0v1" stroke-linejoin="round"/>',
+    "settings": '<path d="M3 7h9M18 7h3M3 17h3M12 17h9" stroke-linecap="round"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
 }
+HOME_SWITCH = [("draft", "Draft", ""), ("fantasy", "Fantasy", "fantasy.html"), ("news", "News", "news.html")]
 
 
 def tab_of(path):
     """which tab a page lights up"""
-    if path in ("", "index.html"):
-        return "home"
-    if path.startswith("games/") or path in ("my-gm.html", "coins.html"):
+    if path.startswith("games/"):
         return "games"
-    if path.startswith(("players/", "teams/")) or path in ("draft.html", "contest.html", "experts.html", "odds.html", "insights.html", "trade-machine.html"):
-        return "draft"
-    if path.startswith("fantasy") or path == "my-team.html":
-        return "fantasy"
-    if path in ("news.html", "scores.html", "cfp.html", "bets.html", "awards.html"):
-        return "news"
-    return ""
+    if path in ("shop.html", "coins.html", "my-gm.html"):
+        return "shop"
+    if path in ("settings.html", "support.html", "privacy.html", "terms.html"):
+        return "settings"
+    if path == "app.html":
+        return ""
+    return "home"
 
 
 def gd_tabs(root="", path="index.html"):
@@ -3049,6 +3049,80 @@ def gd_tabs(root="", path="index.html"):
     return f'<nav class="gd-tabs" aria-label="Sections">{bar}</nav>'
 
 
+def home_switch(on):
+    """phones: Draft / Fantasy / News at the top of the Home tab's three front pages (xp.js remembers the last one you used)"""
+    return ('<nav class="hsw" aria-label="Home">' + "".join(
+        f'<a href="{h or "./"}"' + (' aria-current="page"' if k == on else "") + f">{label}</a>" for k, label, h in HOME_SWITCH) + "</nav>")
+
+
+DRAFT_TOOLS = [("players/", "Big board", "Every prospect, ranked"), ("teams/", "Team mocks", "All 7 rounds for your team"),
+               ("trade-machine.html", "Trade machine", "Real players and picks"), ("contest.html", "Lock your mock", "Enter the contest"),
+               ("experts.html", "Expert mocks", "What the experts say"), ("odds.html", "#1 pick odds", "Who goes first"),
+               ("insights.html", "1,000 drafts", "What our sims say")]
+
+
+def draft_tools(cls=""):
+    return (f'<nav class="fw-tools dh-tools {cls}" aria-label="Draft pages">' + "".join(f'<a href="{h}"><b>{t}</b><small>{x}</small></a>' for h, t, x in DRAFT_TOOLS) + "</nav>")
+
+
+def shop_page():
+    """docs/shop.html: coin packs (store.js, only where the store is open), today's picks, and everything in the closet (shop.js)"""
+    c = store_cfg()
+    data = json.dumps({k: v for k, v in c.items() if not k.startswith("_")}, separators=(",", ":")).replace("<", "\\u003c")
+    body = f"""
+    <div class="sh">
+      <div class="sh-top"><h1 class="in-title">Shop</h1><a class="sh-closet" href="my-gm.html#mg-closet">My closet ›</a></div>
+      <section class="sh-coins" id="cs" data-shop="1" hidden>
+        <h2 class="sh-h">Get coins</h2>
+        <span id="cs-have" hidden></span>
+        <div id="cs-closed" class="cs-closed" hidden></div>
+        <div id="cs-shop">
+          <ul class="cs-packs" id="cs-packs"></ul>
+          <p class="cs-note" id="cs-note" role="status"></p>
+          <p class="cs-fine" id="cs-guest" hidden>You're playing as a guest, so coins you buy stay on this phone. <a href="my-gm.html#mg-account">Make a free account</a> to keep them if you change phones.</p>
+          <p class="cs-fine">One-time purchase. Coins have no cash value. Under 18? Ask a parent first. <a href="terms.html">Terms</a> · <a href="support.html">Help</a></p>
+        </div>
+      </section>
+      <section aria-labelledby="sh-day-h"><div class="sh-row"><h2 class="sh-h" id="sh-day-h">Today's picks</h2><span class="sh-left" id="sh-left"></span></div>
+        <div class="sh-day" id="sh-day"></div></section>
+      <section aria-labelledby="sh-all-h"><h2 class="sh-h" id="sh-all-h">Everything</h2>
+        <div class="sh-chips" id="sh-chips" role="group" aria-label="Item type"></div>
+        <div class="sh-grid" id="sh-grid"></div>
+        <button class="secondary sh-more" id="sh-more" hidden>Show more</button></section>
+      <dialog class="sh-sheet" id="sh-sheet" aria-labelledby="sh-s-name"></dialog>
+    </div>
+    <script type="application/json" id="cs-data">{data}</script>"""
+    return page("shop.html", "Shop: Hats, Hair and Outfits for Your GM · Big Head GM", "Spend the coins you earn on hats, hair, glasses, outfits and shoes for your Big Head GM.", body,
+                crumbs=[("Shop", "shop.html")], nav="shop.html", scripts=("shop.js?v=1", "store.js?v=3"))
+
+
+def settings_page():
+    """docs/settings.html: your GM and account, the app's alerts, fantasy scoring, help (settings.js)"""
+    go = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>'
+    row = lambda h, t, x="", i="": f'<a class="st-row" href="{h}"><span>{t}</span><em{f" id={chr(34)}{i}{chr(34)}" if i else ""}>{x}</em>{go}</a>'
+    sw = lambda i, t, x: (f'<label class="st-row st-sw" id="{i}" hidden><span><b>{t}</b><small>{x}</small></span><input type="checkbox" role="switch" aria-label="{t}"><i aria-hidden="true"></i></label>')
+    fmts = "".join(f'<option value="{k}">{esc(l)}</option>' for k, l in fantasy.FORMATS)
+    body = f"""
+    <div class="st">
+      <h1 class="in-title">Settings</h1>
+      <a class="st-me" href="my-gm.html"><span id="st-av"></span><span><b id="st-lv">My GM</b><small>Edit your look</small></span>{go}</a>
+      <section><h2>Account</h2><div class="st-box">{row("my-gm.html#mg-account", "Account", "Sign up or sign in", "st-acct")}</div></section>
+      <section><h2>Alerts</h2><div class="st-box">
+        {sw("st-daily", "Daily puzzles", "10 AM, when the new Fantasle and Prospectle are up")}
+        {sw("st-team", "Game-day lineup", "Sunday lineup check and Tuesday waivers")}
+        {sw("st-news", "Player news", "Breaking news on your My Team players")}
+        <p class="st-note" id="st-denied" hidden>Notifications are off for Big Head GM on this phone. <a href="app-settings:">Open Settings</a>, turn on Allow Notifications, then come back.</p>
+        <p class="st-note" id="st-web">Alerts work in the free iPhone app. <a href="https://apps.apple.com/app/big-head-gm/id6835944276">Get it on the App Store</a></p>
+      </div></section>
+      <section><h2>Fantasy</h2><div class="st-box">
+        <label class="st-row"><span>Scoring</span><select id="st-fmt" aria-label="Fantasy scoring">{fmts}</select></label>
+        {row("my-team.html", "My Team")}</div></section>
+      <section><h2>Help and legal</h2><div class="st-box">{row("support.html", "Support")}{row("privacy.html", "Privacy")}{row("terms.html", "Terms for coins")}</div></section>
+    </div>"""
+    return page("settings.html", "Settings · Big Head GM", "Your GM, account, alerts and fantasy scoring.", body, crumbs=[("Settings", "settings.html")],
+                nav="settings.html", scripts=("settings.js?v=1",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+
+
 def draft_home_page():
     """the Draft tab's home: start a mock, the top of ours, and every draft page"""
     first = [(sl, pl) for sl, pl in MOCK_LIST if sl["round"] == 1][:5]
@@ -3057,17 +3131,13 @@ def draft_home_page():
         a = ab(sl["team"]); c = TEAM_COL.get(a, ("#1F2A37", "#2A3644"))
         return (f'<li><i>{sl["pick"]}</i><a class="dh-tm" href="teams/{slug(sl["team"])}.html" style="background:{c[0]};box-shadow:inset 0 0 0 3px {c[1]}" aria-label="{esc(sl["team"])}">{a}</a>'
                 f'<span><a href="players/{slug(pl["name"])}.html">{esc(pl["name"])}</a><small>{esc(pl["position"])} · {esc(pl["college"])}</small></span></li>')
-    tiles = [("players/", "Big board", "Every prospect, ranked"), ("teams/", "Team mocks", "All 7 rounds for your team"),
-             ("trade-machine.html", "Trade machine", "Real players and picks"), ("contest.html", "Lock your mock", "Enter the contest"),
-             ("experts.html", "Expert mocks", "What the experts say"), ("odds.html", "#1 pick odds", "Who goes first"),
-             ("insights.html", "1,000 drafts", "What our sims say")]
-    tl = "".join(f'<a href="{h}"><b>{t}</b><small>{x}</small></a>' for h, t, x in tiles)
     body = f"""
+    {home_switch("draft")}
     <p class="eyebrow">2027 NFL DRAFT</p>
     <h1 class="in-title">Draft</h1>
     <p class="in-sub">Run your own mock, or see how we think all 7 rounds go.</p>
     <a class="dh-start" href="./?start=1"><b>Start a mock draft</b><small>Pick your team and make the calls</small></a>
-    <nav class="fw-tools dh-tools" aria-label="Draft pages">{tl}</nav>
+    {draft_tools()}
     <section class="fw-card dh-mock"><div class="fw-h"><h2>Our mock draft</h2><a href="./">All 7 rounds ›</a></div>
       <ol class="dh-list">{"".join(li(*x) for x in first)}</ol></section>"""
     return page("draft.html", "2027 NFL Draft: Mock Draft Simulator, Big Board and Team Mocks · Big Head GM",
@@ -3156,15 +3226,53 @@ def home_news(n=8):
         <ol class="nw-list">{"".join(news_li(r) for r in items)}</ol>"""
 
 
+NEWS_DAYS = 14          # Quick hits drops anything older than this (as long as enough newer stories are left)
+
+
+def posted_news():
+    """the breaking stories we posted on social (news_log.json, written by news_post.py), newest first"""
+    try:
+        with open(os.path.join(HERE, "news_log.json"), encoding="utf-8") as fh:
+            rows = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    kind = lambda h: ("Draft" if "declares" in h or "draft" in h.lower() else "Portal" if "leaving" in h or "portal" in h else "News")
+    out = []
+    for r in reversed(rows):
+        h = re.sub(r"</?em>", "", r["headline"])
+        out.append({"date": r["date"], "posted": True, "tag": kind(h), "player": "", "text": r.get("summary") or h,
+                    "source": ", ".join(r.get("sources", []))})
+    return out
+
+
+def posted_li(r):
+    d = datetime.date.fromisoformat(r["date"])
+    pl = max((p for p in players if p["name"] in r["text"]), key=lambda p: len(p["name"]), default=None)
+    text = esc(r["text"])
+    if pl:
+        text = text.replace(esc(pl["name"]), f'<a href="players/{pl["slug"]}.html">{esc(pl["name"])}</a>', 1)
+    src = esc(r["source"]) + " · " if r["source"] else ""
+    return (f'<li class="nw-item"><span class="nw-tag news">{r["tag"]}</span><span class="nw-text">{text} '
+            f'<span class="nw-meta">{src}<time datetime="{r["date"]}">{d.strftime("%b")} {d.day}</time></span></span></li>')
+
+
+def news_list():
+    """our posted stories and news.csv together, newest first, without old injury notes"""
+    items = sorted(posted_news() + news_items(), key=lambda r: r["date"], reverse=True)
+    cut = (datetime.date.today() - datetime.timedelta(days=NEWS_DAYS)).isoformat()
+    fresh = [r for r in items if r["date"] >= cut]
+    return "".join(posted_li(r) if r.get("posted") else news_li(r) for r in (fresh if len(fresh) >= 5 else items[:12]))
+
+
 def news_page():
-    items = news_items()
     body = f"""
+    {home_switch("news")}
     <div class="nw-page">
       <p class="eyebrow">NFL NEWS</p>
       <h1 class="in-title">Quick hits</h1>
-      <p class="in-sub">Short NFL news that matters for fantasy and the draft: injuries, returns, trades and new starters. Each one links to the source.</p>
+      <p class="in-sub">Short NFL news that matters for fantasy and the draft: injuries, returns, trades, draft declarations and new starters.</p>
       <nav class="fw-tools nw-tools" aria-label="Scores and news pages"><a href="scores.html"><b>Scores</b><small>Games and fantasy stats</small></a><a href="cfp.html"><b>College Playoff 🏈</b><small>Bracket and box scores</small></a><a href="bets.html"><b>Best bets</b><small>Picks and parlays</small></a><a href="awards.html"><b>Award odds</b><small>MVP, OPOY, rookies</small></a></nav>
-      <ol class="nw-list">{"".join(news_li(r) for r in items)}</ol>
+      <ol class="nw-list">{news_list()}</ol>
       <div class="ff-ctas">{FF_SS_CTA}{FF_ROS_CTA}</div>
     </div>"""
     desc = "Quick NFL news for fantasy football: injuries, returns, trades and new starting quarterbacks, in one line each with the source."
@@ -3484,7 +3592,7 @@ def coins_page():
     </div>
     <script type="application/json" id="cs-data">{data}</script>"""
     return page("coins.html", "Get Coins · Big Head GM", "Buy coins for your Big Head GM's closet.", body,
-                crumbs=[("My GM", "my-gm.html"), ("Get coins", "coins.html")], nav="games/", scripts=("store.js?v=2",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+                crumbs=[("My GM", "my-gm.html"), ("Get coins", "coins.html")], nav="games/", scripts=("store.js?v=3",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 def terms_page():
@@ -3684,6 +3792,7 @@ def home_feature():
              ("17", "17-0", "Draft a lineup, go unbeaten", "games/17-0.html", "bhg-17-daily")]
     dl = "".join(f'<a class="ha-day" href="{u}" data-key="{k}"><span class="ha-day-k">{t}</span><span class="ha-who"><b>{n}</b><small>{d}</small></span><span class="ha-day-st">Play</span></a>' for t, n, d, u, k in daily)
     return f"""<!-- home-feature:start (written by build_pages.py) -->
+    {home_switch("draft")}
     <div class="ha-strip"><div class="wrap"><b>2027 ORDER</b>{order}{'<b>NEWS</b>' + heads if heads else ''}</div></div>
     <section class="ha">
       <div class="wrap">
@@ -3697,18 +3806,19 @@ def home_feature():
           <p class="mt-hint">Scroll down for all 257 picks, or pick a round, and scroll sideways for each player's stats. 2026 stats are this college season so far.</p>
           <a class="ha-more" href="teams/">All 32 team mocks →</a>
         </div>
-        <div class="ha-card ha-today">
+        {draft_tools("ha-phone")}
+        <div class="ha-card ha-today ha-wide">
           <div class="ha-row"><h2 class="ha-h2">Today</h2><span class="ha-note" id="ha-played"></span></div>
           <div class="ha-days">{dl}</div>
         </div>
-        <div class="ha-row"><h2 class="ha-h2">Play a career</h2><a class="ha-link" href="games/">All games</a></div>
-        <div class="ha-modes">
+        <div class="ha-row ha-wide"><h2 class="ha-h2">Play a career</h2><a class="ha-link" href="games/">All games</a></div>
+        <div class="ha-modes ha-wide">
           <a class="ha-mode" href="games/story.html"><span class="ha-art"><img src="games/story/ch1/04.webp?v=1" alt="" loading="lazy"></span><span class="ha-tag">NEW</span><b>Story Mode</b><small>Tyrese and Thomas, from Pohama High to the NFL.</small></a>
           <a class="ha-mode" href="games/franchise.html"><span class="ha-art ha-gms"><img src="gms/kc-happy.webp" alt="" loading="lazy"><img src="gms/chi-neutral.webp" alt="" loading="lazy"><img src="gms/phi-angry.webp" alt="" loading="lazy"></span><span class="ha-tag">GM</span><b>Franchise</b><small>Draft any NFL player, play the season and playoffs.</small></a>
           <a class="ha-mode" href="games/career.html"><span class="ha-art ha-gms"><img src="gms/dal-happy.webp" alt="" loading="lazy"><img src="gms/det-happy.webp" alt="" loading="lazy"><img src="gms/gb-shocked.webp" alt="" loading="lazy"></span><span class="ha-tag">PLAYER</span><b>Career</b><small>College or straight to the pros. Chase the Hall.</small></a>
           <a class="ha-mode" href="games/process.html"><span class="ha-art"><img src="games/process-cover.webp?v=3" alt="" loading="lazy"></span><span class="ha-tag">COACH</span><b>The Process</b><small>Take over a college program and build a dynasty.</small></a>
         </div>
-        <div class="ha-three">
+        <div class="ha-three ha-wide">
           <div class="ha-card"><h2 class="ha-h2">Fantasy{f' · Week {wk}' if wk else ''}</h2>
             <div class="ha-tiles"><a href="fantasy-start-sit.html"><b>Start / sit</b><small>Pick between two</small></a><a href="fantasy-waiver-wire.html"><b>Waiver wire</b><small>Best pickups</small></a><a href="fantasy-ros.html"><b>Rankings</b><small>Rest of season</small></a><a href="my-team.html"><b>My Team</b><small>Your lineup</small></a><a href="fantasy-draft.html"><b>Mock draft</b><small>Fantasy, vs. bots</small></a><a href="fantasy-trade.html"><b>Trade analyzer</b><small>Who wins it</small></a></div></div>
           <div class="ha-card"><h2 class="ha-h2">Big board</h2><ol class="ha-board">{top5}</ol><a class="ha-link" href="players/">Full big board →</a></div>
@@ -4114,7 +4224,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "12"
+XP_V = "13"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"
@@ -4287,7 +4397,7 @@ def contest_page():
 
 
 def main():
-    paths = ["", "draft.html", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "cfp.html", "bets.html", "news.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
+    paths = ["", "draft.html", "players/", "teams/", "odds.html", "awards.html", "experts.html", "insights.html", "fantasy.html", "fantasy-draft.html", "fantasy-trade.html", "trade-machine.html", "fantasy-ros.html", "fantasy-start-sit.html", "fantasy-start-em-sit-em.html", "fantasy-waiver-wire.html", "my-team.html", "scores.html", "cfp.html", "bets.html", "news.html", "shop.html", "games/", "games/prospectle.html", "games/goatle.html", "games/fantasle.html", "games/17-0.html", "games/blitz.html", "games/juke.html", "games/franchise.html", "games/career.html", "games/college.html", "games/story.html", "games/process.html", "contest.html", "my-gm.html", "app.html", "privacy.html", "support.html"]
     write("players/index.html", players_index())
     for p in players:
         write(f"players/{p['slug']}.html", player_page(p))
@@ -4328,6 +4438,8 @@ def main():
     write("support.html", support_page())
     write("news.html", news_page())
     write("draft.html", draft_home_page())
+    write("shop.html", shop_page())
+    write("settings.html", settings_page())
     write("my-team.html", my_team_page())
     games_pages()
     prospectle_page()

@@ -2,7 +2,7 @@
 // Online: always gets the newest files (and saves a copy).
 // Offline: uses the saved copy, so the home-screen app still runs a full mock.
 // Bump VERSION if you ever need every phone to throw away its saved copy.
-const VERSION = "bhg-v55";
+const VERSION = "bhg-v56";
 
 // the GM photos: same number as PHOTO_V in gm.js
 const PHOTO_V = "1";
@@ -13,6 +13,12 @@ const CORE = [
   "index.html",
   "draft.html",
   "news.html",
+  "shop.html",
+  "shop.js",
+  "settings.html",
+  "settings.js",
+  "xp.js",
+  "avatar.js",
   "insights.html",
   "insights.js",
   "fantasy.html",

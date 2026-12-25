@@ -151,6 +151,7 @@
       const first = main.querySelector("h1");
       (first && first.parentNode === main ? first : main.firstElementChild || main).insertAdjacentElement("afterend", c);
     }
+    window.BHGApp = Object.assign(window.BHGApp || {}, { dailyOn: () => store(RKEY) === "on", setDaily: setRemind });   // the Settings tab
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", remindCard); else remindCard();
   }
   // ---------- My Team game-day alerts (scheduled on the phone, no server) ----------
