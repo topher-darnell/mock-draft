@@ -1,5 +1,5 @@
 {
- "story_next": 5,
+ "story_next": 6,
  "team_next": 4,
  "guess_used": [
   "Josh Allen",
@@ -103,6 +103,11 @@
    "date": "2026-12-25",
    "kind": "guess",
    "key": "Julius Peppers"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "story",
+   "key": "5"
   }
  ]
 }
