@@ -11,6 +11,9 @@
   const $ = (id) => document.getElementById(id);
   const app = $("fr-app");
   if (!app) return;
+  // every roll of the dice goes through RNG. An online league (see "online" below) swaps in a seeded one, so every friend's phone gets the same result.
+  let RNG = () => Math.random();
+  const LEAGUE = (/[?&]league=([A-Z2-9]{6})\b/.exec(location.search) || [])[1] || null;
 
   const DIVS = {
     "AFC East": ["BUF", "MIA", "NE", "NYJ"], "AFC North": ["BAL", "CIN", "CLE", "PIT"],
@@ -40,7 +43,7 @@
   const wideScreen = (on) => document.body.classList.toggle("fr-wide", on);
   // more than one franchise: the one you're playing lives in SAVE_KEY, the others sit on the shelf (see saves.js)
   const FIDX = "bhg-franchise-index", FSLOT = (id) => `bhg-franchise-slot-${id}`, MAX_FR = 9;
-  const newFid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const newFid = () => Date.now().toString(36) + RNG().toString(36).slice(2, 6);
   let fid = null;            // id of the franchise you're playing
 
   let D = null;              // the data file
@@ -62,12 +65,13 @@
   let viewTeam = null;
 
   const pos = (s) => `<span class="fr-pos" data-p="${s}">${s}</span>`;   // a colored position tag
-  const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+  const pickOne = (a) => a[Math.floor(RNG() * a.length)];
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
   // ---------- load ----------
 
-  fetch("franchise-data.json?v=" + (app.dataset.v || "1"))
+  if (LEAGUE) setTimeout(() => bootOnline(), 0);
+  else fetch("franchise-data.json?v=" + (app.dataset.v || "1"))
     .then((r) => r.json())
     .then((data) => { D = data; document.body.classList.add("fr-page"); showMenu(); })
     .catch(() => { app.innerHTML = `<p class="pg-text">Couldn't load the player list. Check your connection and refresh.</p>`; });
@@ -252,13 +256,12 @@
     return rec;
   }
 
-  function startDraft(team) {
-    fid = newFid();
+  function startDraft(team) { fid = newFid(); setUpDraft(team); runToMyPick(); }
+  function setUpDraft(team) {
     me = team;
-    const rec = standings2026();
     // a new random order every draft
     order = Object.keys(DIV_OF);
-    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(RNG() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     pool = D.players.map(([name, team, slot, rating, age, line, pot, exp, dcap], i) => firstContract({ id: i, name, team, slot, rating, age, line, pot: pot || rating, exp: exp || 0, dcap: dcap || 0, rookieYear: exp ? 0 : D.season }));
     rosters = {}; open = {};
     for (const t of order) { rosters[t] = []; open[t] = Object.assign({}, D.slots); }
@@ -267,7 +270,6 @@
     picks = []; addPickYear(D.season + 1); addPickYear(D.season + 2); strRank = null;
     updateReplacement();
     if (HAS_GM) GM.preload(NAME[me]);
-    runToMyPick();
   }
 
   // ---------- contracts and the salary cap ----------
@@ -325,7 +327,7 @@
     return p;
   }
   // what a player wants on a new deal (free agent or re-sign)
-  const askFor = (p) => ({ sal: r1(marketPay(p) * (0.9 + 0.2 * Math.random())), yrs: yearsFor(p.age || 26, Math.random()) });
+  const askFor = (p) => ({ sal: r1(marketPay(p) * (0.9 + 0.2 * RNG())), yrs: yearsFor(p.age || 26, RNG()) });
   const price = (p) => (p.ask ? p.ask.sal : p.sal);
   const payroll = (t) => rosters[t].reduce((n, p) => n + (p.expiring ? 0 : p.sal), 0);
   const capSpace = (t) => (settings.cap ? CAP - payroll(t) : 1e6);
@@ -368,7 +370,7 @@
       if (!cheapest || price(p) < price(cheapest)) cheapest = p;
       if (!canAfford(t, p)) continue;
       // half positional value, half best player available, a little for cost, so stars at any spot still go early
-      const v = (1 + POS_W[p.slot]) / 2 * (p.rating - repl[p.slot]) - 0.1 * price(p) + (Math.random() * 6 - 3);
+      const v = (1 + POS_W[p.slot]) / 2 * (p.rating - repl[p.slot]) - 0.1 * price(p) + (RNG() * 6 - 3);
       if (v > bestV) { bestV = v; best = p; }
     }
     return best || cheapest;
@@ -392,6 +394,7 @@
   }
 
   function myPick(p) {
+    if (LEAGUE) return sendPick(p);
     take(me, p);
     const n = pickNo;
     // a quick reaction, then the other GMs pick
@@ -399,7 +402,7 @@
     setTimeout(() => { if (pickNo === n) runToMyPick(); }, 650);
   }
 
-  if (/[?&]frdebug/.test(location.search)) window.__fr = { rosters: () => rosters, order: () => order, pool: () => pool, open: () => open, rk: () => rk, tv: (p) => tradeValue(p) };
+  if (/[?&]frdebug/.test(location.search)) window.__fr = { all: () => allPicks.map((x) => x.p.id).join(), on: () => ON, n: () => pickNo, rosters: () => rosters, order: () => order, pool: () => pool, open: () => open, rk: () => rk, tv: (p) => tradeValue(p) };
 
   function autoRest() {
     while (pickNo < 32 * ROUNDS) take(teamAt(pickNo), cpuChoose(teamAt(pickNo)));
@@ -425,20 +428,22 @@
       ? (justTook.rating >= 92 ? pickOne(["Franchise guy. Done.", "That's a cornerstone.", "Somebody check on the other 31 GMs."])
         : justTook.rating < 70 ? pickOne(["Bold.", "I'm sure he's great in the locker room.", "We'll call that a project."])
         : pickOne(["Solid. Keep stacking.", "Good value right there.", "He fits what we do."]))
-      : `Round ${round} · pick ${pickNo + 1} of ${32 * ROUNDS} · you pick #${order.indexOf(me) + 1} in round 1`;
-    const feed = lastPicks.length ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : "";
+      : LEAGUE ? onlineLine() : `Round ${round} · pick ${pickNo + 1} of ${32 * ROUNDS} · you pick #${order.indexOf(me) + 1} in round 1`;
+    const clockTeam = LEAGUE && !justTook && !done ? teamAt(pickNo) : me, myTurn = clockTeam === me && !(LEAGUE && ON.busy);
+    const feed = lastPicks.length ? `<h2 class="fr-h2">Latest picks</h2><ol class="fr-feed">${lastPicks.map((x) => `<li>${gm(x.t, x.p.rating >= 90 ? "happy" : "neutral", 26)}<span><b>${x.n}. ${esc(short(x.t))}${who(x.t)}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · ${x.p.rating}</span></li>`).join("")}</ol>` : "";
     // on a wide screen (website only) the clock, your lineup and the latest picks sit in a column on the left
     app.innerHTML = `<div class="frd"><aside class="frd-side">
       <div class="fr-clock">
         <div class="fr-clock-text">
           <span class="fr-eyebrow">${justTook ? "YOU TOOK" : `ON THE CLOCK · ROUND ${round}`}</span>
-          <b>${justTook ? esc(justTook.name) : esc(NAME[me] || me)}</b>
+          <b>${justTook ? esc(justTook.name) : LEAGUE ? (clockTeam === me ? "Your pick!" : esc(ownerOf(clockTeam) || short(clockTeam))) : esc(NAME[me] || me)}</b>
           <span class="fr-quote">${esc(line)}</span>
         </div>
-        ${HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
+        ${LEAGUE && !justTook && !done ? `<b class="fr-timer" id="fr-timer" aria-live="off"></b>` : HAS_GM ? `<div class="fr-clock-gm">${GM.img(NAME[me], mood, 84)}</div>` : ""}
       </div>
+      ${LEAGUE ? onlineStrip() : ""}
       ${done ? "" : capBar(me)}
-      ${done || justTook ? "" : `<button class="secondary gm-wide fr-auto fr-auto-top" id="fr-auto">⚡ Auto-draft the rest for me</button>`}
+      ${done || justTook ? "" : LEAGUE ? `<button class="secondary gm-wide fr-auto fr-auto-top" id="fr-autopick" aria-pressed="${myAuto()}">⚡ Auto-pick for me: ${myAuto() ? "On" : "Off"}</button>` : `<button class="secondary gm-wide fr-auto fr-auto-top" id="fr-auto">⚡ Auto-draft the rest for me</button>`}
       ${!done && !justTook ? `<div class="frd-desk"><h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}${view === "players" ? feed : ""}</div>` : ""}
       </aside><div class="frd-main">
       ${done || justTook ? "" : `
@@ -455,7 +460,7 @@
           <li class="fr-row">
             <span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>
             <span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
-            ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
+            ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}"${myTurn ? "" : " disabled"}>Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
           </li>`).join("")}
       </ol>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
       ${justTook || done ? `<h2 class="fr-h2">Your lineup · ${rosters[me].length}/22</h2>${lineupHTML(me)}` : ""}
@@ -473,6 +478,8 @@
     }));
     const auto = $("fr-auto");
     if (auto) auto.addEventListener("click", autoRest);
+    if ($("fr-autopick")) $("fr-autopick").addEventListener("click", toggleAuto);
+    if (LEAGUE) tickClock();
     if (stay) {
       const chips = app.querySelector(".fr-chips");
       if (chips) chips.scrollLeft = chipsLeft;
@@ -521,7 +528,7 @@
         <li class="fr-row${i === 0 ? " top" : ""}">
           <span class="fr-ovr${x.p.rating >= 90 ? " elite" : x.p.rating >= 80 ? " good" : ""}">${x.p.rating}</span>
           <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}${rkTag(x.p)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
-          <button class="fr-draft" data-id="${x.p.id}">Draft</button>
+          <button class="fr-draft" data-id="${x.p.id}"${!LEAGUE || (teamAt(pickNo) === me && !ON.busy) ? "" : " disabled"}>Draft</button>
         </li>`).join("")}</ol>`;
   }
 
@@ -537,8 +544,8 @@
     for (let n = (r - 1) * 32; n < r * 32; n++) {
       const x = allPicks[n], t = x ? x.t : teamAt(n);
       html += x
-        ? `<li class="${t === me ? "mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span></span></li>`
-        : `<li class="upcoming${t === me ? " mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}</b> ${n === pickNo ? (t === me ? "You're on the clock" : "On the clock") : "-"}</span></li>`;
+        ? `<li class="${t === me ? "mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}${who(t)}</b> ${pos(x.p.slot)} ${esc(x.p.name)} · <span class="fr-r">${x.p.rating}</span></span></li>`
+        : `<li class="upcoming${t === me ? " mine" : ""}">${gm(t, "neutral", 26)}<span><b>${n + 1}. ${esc(short(t))}${who(t)}</b> ${n === pickNo ? (t === me ? "You're on the clock" : "On the clock") : "-"}</span></li>`;
     }
     return html + "</ol>";
   }
@@ -547,7 +554,7 @@
   function teamsHTML() {
     const teams = order.slice().sort((a, b) => (NAME[a] || a).localeCompare(NAME[b] || b));
     if (!viewTeam) viewTeam = me;                     // your own team first
-    const opt = (t) => `<option value="${t}"${t === viewTeam ? " selected" : ""}>${t === me ? "Your team · " : ""}${esc(NAME[t] || t)} · picks #${order.indexOf(t) + 1}</option>`;
+    const opt = (t) => `<option value="${t}"${t === viewTeam ? " selected" : ""}>${t === me ? "Your team · " : ""}${esc(NAME[t] || t)}${t === me ? "" : who(t)} · picks #${order.indexOf(t) + 1}</option>`;
     return `<label class="fr-pick-label" for="fr-team-pick">Team</label>
       <select class="fr-select" id="fr-team-pick">${opt(me)}${teams.filter((t) => t !== me).map(opt).join("")}</select>
       <h2 class="fr-h2">${viewTeam === me ? "Your lineup" : esc(NAME[viewTeam] || viewTeam)} · ${rosters[viewTeam].length}/22 · ${money(payroll(viewTeam))}</h2>
@@ -577,6 +584,150 @@
     return `<ol class="fr-lineup">${rows.join("")}</ol>${benchHTML}`;
   }
 
+  // ---------- online: a live draft with friends (franchise.html?league=CODE) ----------
+  // The league document (social.js) holds the seed, the teams and only the friends' picks. Everything else, the order and every computer
+  // pick, is worked out here from the seed, one fresh seeded RNG per pick, so all the phones agree without sending 700 picks around.
+  // Don't change cpuChoose, updateReplacement or the contract math without thinking about drafts that are in progress.
+  const ON = { L: null, S: null, uid: null, used: 0, busy: false, poll: null, clock: null, shown: false, err: "" };
+  function withSeed(n, fn) { const old = RNG; RNG = ON.S.seeded(ON.L.seed, n); try { return fn(); } finally { RNG = old; } }
+  const uidOf = (t) => ON.L.uids.find((u) => ON.L.m[u].team === t) || null;
+  const ownerOf = (t) => { const u = uidOf(t); return u && !ON.L.m[u].gone ? ON.L.m[u].name : ""; };
+  const who = (t) => (LEAGUE && t !== me && ownerOf(t) ? ` <em class="fr-own">${esc(ownerOf(t))}</em>` : "");
+  const myAuto = () => !!ON.L.m[ON.uid].auto;
+  const human = (n) => (roundOf(n) <= ON.L.rounds ? uidOf(teamAt(n)) : null);          // whose pick number n is, or null for the computer
+  const nextHuman = (n) => { for (; n < 32 * ROUNDS; n++) if (human(n)) return n; return -1; };
+  const bestPick = () => withSeed(pickNo + 1, () => { updateReplacement(); return cpuChoose(teamAt(pickNo)); });
+  // apply every pick we know about, up to the next friend who hasn't picked yet
+  function replay() {
+    const all = ON.L.all ? ON.L.all.split(",").map(Number) : null;
+    while (pickNo < 32 * ROUNDS) {
+      const t = teamAt(pickNo);
+      let p = null;
+      if (all) p = pool.find((x) => x.id === all[pickNo]);
+      else if (human(pickNo)) {
+        if (ON.used >= ON.L.picks.length) return;
+        p = pool.find((x) => x.id === ON.L.picks[ON.used]); ON.used++;
+        if (p && !open[t][p.slot]) p = null;                        // can't happen with our own app; the computer fills in the same way everywhere
+      }
+      take(t, p || bestPick());
+    }
+  }
+  const secsLeft = () => Math.max(0, Math.ceil((ON.L.at + ON.L.secs * 1000 - ON.S.now()) / 1000));
+  function onlineLine() {
+    const t = teamAt(pickNo), r = roundOf(pickNo);
+    if (t === me) return ON.busy ? "Sending your pick…" : `Round ${r} · pick ${pickNo + 1}. Take your guy.`;
+    let n = pickNo + 1; while (n < 32 * ROUNDS && !(teamAt(n) === me && roundOf(n) <= ON.L.rounds)) n++;
+    if (n >= 32 * ROUNDS) return "You're done picking. The computer fills your other spots.";
+    let friends = 0; for (let i = pickNo; i < n; i++) if (human(i)) friends++;
+    return `${short(t)} · round ${r}. You're up after ${friends} more pick${friends === 1 ? "" : "s"} by friends.`;
+  }
+  // everyone in the league, in the order they pick next
+  function onlineStrip() {
+    const X = window.BHGXP, turn = pickNo < 32 * ROUNDS ? uidOf(teamAt(pickNo)) : null, up = [];
+    for (let n = pickNo; n < 32 * ROUNDS && up.length < ON.L.uids.length; n++) { const u = human(n); if (u && !up.includes(u)) up.push(u); }
+    ON.L.uids.forEach((u) => { if (!up.includes(u)) up.push(u); });
+    return `<ol class="fr-strip" aria-label="Who picks next">${up.map((u) => { const m = ON.L.m[u]; return `<li class="${u === turn ? "on" : ""}">
+      ${X && m.look ? X.svg(X.decode(m.look), 40) : gm(m.team, "neutral", 40)}<b>${u === ON.uid ? "You" : esc(m.name)}</b><small>${esc(short(m.team))}${m.auto ? " · auto" : ""}</small></li>`; }).join("")}</ol>
+      ${ON.err ? `<p class="in-note fr-warn" role="alert">${esc(ON.err)}</p>` : ""}`;
+  }
+  function tickClock() {
+    clearInterval(ON.clock);
+    const draw = () => { const el = $("fr-timer"); if (!el || !ON.L || ON.L.status !== "draft") return; const s = secsLeft(); el.textContent = s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : s; el.classList.toggle("low", s <= 5); };
+    draw(); ON.clock = setInterval(() => { draw(); autoCheck(); }, 500);
+  }
+  // time's up, or auto-pick is on: any friend's phone can make that pick. The person's own phone goes first, then the others one by one.
+  function autoCheck() {
+    const L = ON.L;
+    if (ON.busy || !L || L.status !== "draft" || document.hidden || pickNo >= 32 * ROUNDS || uidOf(teamAt(pickNo)) !== L.turn) return;
+    const late = (ON.S.now() - L.at) / 1000 - L.secs, since = (ON.S.now() - L.at) / 1000, auto = L.m[L.turn].auto, own = L.turn === ON.uid;
+    const place = 1 + L.uids.filter((u) => u !== L.turn).indexOf(ON.uid);
+    if (auto ? since > (own ? 1 : 1.5 + place) : late > (own ? 0 : 1 + place * 1.5)) sendPick(bestPick(), !own || auto ? "" : "Time's up");
+  }
+  async function sendPick(p) {
+    if (ON.busy || !p || !ON.L || ON.L.status !== "draft") return;
+    const L = ON.L, nx = nextHuman(pickNo + 1), yours = teamAt(pickNo) === me;
+    ON.busy = true; ON.err = "";
+    if (yours) renderDraft(null, true);
+    try {
+      await ON.S.commit({ path: ON.S.path(LEAGUE), set: { picks: L.picks.concat([p.id]), turn: nx < 0 ? "" : uidOf(teamAt(nx)), status: nx < 0 ? "drafted" : "draft" },
+        mask: ["picks", "turn", "status"], times: ["at", "updated"], pre: { updateTime: L._v } });
+      try { if (yours && window.BHG) BHG.countEvent("league-pick", "Online franchise: made a pick"); } catch (e) { /* ignore */ }
+    } catch (e) {
+      // somebody else's phone got there first (fine), or no connection: the refresh below sorts it out
+      if (!ON.S.taken(e) && e.code !== "PERMISSION_DENIED" && yours) ON.err = e.message;
+    }
+    ON.busy = false;
+    await refresh(yours ? p : null);
+  }
+  async function toggleAuto() {
+    const on = !myAuto();
+    try { await ON.S.setMe(LEAGUE, { auto: on }); ON.L.m[ON.uid].auto = on; ON.err = ""; } catch (e) { ON.err = e.message; }
+    renderDraft(null, true);
+    refresh();
+  }
+  let reading = null;
+  function refresh(justMine) {
+    if (reading) return justMine ? reading.then(() => refresh(justMine)) : reading;
+    return (reading = (async () => {
+      let L;
+      try { L = await ON.S.league(LEAGUE); } catch (e) { ON.err = e.message; if (ON.shown) renderDraft(null, true); return; }
+      if (!L) return onlineMsg("This league was deleted.");
+      if (ON.L && L._v === ON.L._v && !ON.err && !justMine) return;
+      const wasMe = pickNo < 32 * ROUNDS && teamAt(pickNo) === me, from = pickNo;
+      ON.L = L; ON.err = ""; replay();
+      if (pickNo >= 32 * ROUNDS) return drafted();
+      if (justMine && pickNo > from) { renderDraft(justMine); await new Promise((r) => setTimeout(r, 1100)); }
+      const isMe = teamAt(pickNo) === me;
+      renderDraft(null, ON.shown && !justMine && !(isMe && !wasMe)); ON.shown = true;
+      if (isMe && !wasMe) { try { const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) H.notification({ type: "SUCCESS" }); else if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* ignore */ } }
+    })().finally(() => { reading = null; }));
+  }
+  function onlineMsg(t, link) {
+    clearInterval(ON.clock); clearTimeout(ON.poll); ON.L = null;
+    app.innerHTML = `<section class="gm-panel"><p class="pg-text">${esc(t)}</p><a class="start gm-wide" href="../friends.html${link || ""}">Back to Friends</a></section>`;
+  }
+  async function bootOnline() {
+    document.body.classList.add("fr-page");
+    try {
+      if (!window.BHGSOCIAL) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "../social.js?v=1"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      ON.S = window.BHGSOCIAL; ON.uid = (await ON.S.auth()).uid;
+      const L = await ON.S.league(LEAGUE);
+      if (!L) return onlineMsg("That league doesn't exist anymore.");
+      if (!L.uids.includes(ON.uid) || L.status === "lobby") return location.replace(`../friends.html?${L.uids.includes(ON.uid) ? "l" : "join"}=${LEAGUE}`);
+      const r = await fetch(`league/${encodeURIComponent(L.dv)}.json`); if (!r.ok) throw new Error("Couldn't load the player list. Check your connection and refresh.");
+      D = await r.json();
+      ON.L = L; settings = { cap: L.cap, trade: "normal" };
+      withSeed(0, () => setUpDraft(L.m[ON.uid].team));
+      order = ON.S.draftOrder(L.seed);
+      const title = document.querySelector(".gm-title"), exit = document.querySelector(".gm-exit");
+      if (title) title.textContent = L.name; if (exit) { exit.textContent = "Leave draft room"; exit.href = "../friends.html"; }
+    } catch (e) {
+      return onlineMsg(e.code === "SIGNED_OUT" ? "Sign in to your Big Head GM account to join the draft." : e.message || "The draft didn't load. Check your connection.", e.code === "SIGNED_OUT" ? `?l=${LEAGUE}` : "");
+    }
+    replay();
+    if (pickNo >= 32 * ROUNDS) return drafted();
+    renderDraft(); ON.shown = true;
+    const loop = async () => { if (!ON.L || ON.L.status !== "draft") return; if (!document.hidden && !ON.busy) await refresh(); if (ON.L) ON.poll = setTimeout(loop, ON.L.turn === ON.uid ? 5000 : 2500); };
+    ON.poll = setTimeout(loop, 2500);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && ON.L && ON.L.status === "draft") refresh(); });
+  }
+  // the draft is over: how every team came out. The season itself is next (part 2).
+  function drafted() {
+    clearInterval(ON.clock); clearTimeout(ON.poll); wideScreen(false);
+    const L = ON.L, X = window.BHGXP;
+    if (!L.all && L.status === "drafted") ON.S.commit({ path: ON.S.path(LEAGUE), set: { all: allPicks.map((x) => x.p.id).join(",") }, mask: ["all"], times: ["updated"], pre: { updateTime: L._v } }).catch(() => { /* another phone saved it */ });
+    const rank = Object.keys(rosters).map((t) => ({ t, s: strength(t) })).sort((a, b) => (b.s.off + b.s.def) - (a.s.off + a.s.def));
+    const at = (t) => rank.findIndex((x) => x.t === t) + 1, gs = L.uids.slice().sort((a, b) => at(L.m[a].team) - at(L.m[b].team));
+    if (!viewTeam) viewTeam = me;
+    app.innerHTML = `<section class="gm-panel fr-done"><span class="fr-eyebrow">DRAFT COMPLETE</span><h2 class="fr-big">${gs[0] === ON.uid ? "You won the draft" : `${esc(L.m[gs[0]].name)} won the draft`}</h2>
+      <p class="in-note">Best team in your group. The # is where each team ranks out of all 32. The season with friends is coming next.</p>
+      <ol class="fr-gmrank">${gs.map((u) => { const m = L.m[u], s = strength(m.team); return `<li class="${u === ON.uid ? "me" : ""}"><button data-tm="${m.team}">${X && m.look ? X.svg(X.decode(m.look), 44) : gm(m.team, "neutral", 44)}
+        <span><b>${u === ON.uid ? "You" : esc(m.name)}</b><small>${esc(NAME[m.team])}</small></span><em>#${at(m.team)}</em><strong>${s.ovr}</strong></button></li>`; }).join("")}</ol>
+      ${teamsHTML()}<a class="secondary gm-wide" href="../friends.html">Back to Friends</a></section>`;
+    $("fr-team-pick").addEventListener("change", (e) => { viewTeam = e.target.value; const y = scrollY; drafted(); scrollTo(0, y); });
+    app.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => { viewTeam = b.dataset.tm; drafted(); $("fr-team-pick").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  }
+
   // ---------- 3. the season ----------
 
   // the best players at each spot start; everyone else is on the bench
@@ -602,7 +753,7 @@
 
   function poisson(m) {
     const L = Math.exp(-Math.max(0.01, m)); let k = 0, p = 1;
-    do { k++; p *= Math.random(); } while (p > L);
+    do { k++; p *= RNG(); } while (p > L);
     return k - 1;
   }
 
@@ -616,7 +767,7 @@
     let as = score(A.off, H.def, neutral ? 0 : -1.3), hs = score(H.off, A.def, neutral ? 0 : 1.3);
     if (as === hs) {                                   // overtime: the better team usually wins it
       const pA = 0.5 + (A.ovr - H.ovr) * 0.03;
-      if (Math.random() < pA) as += 3; else hs += 3;
+      if (RNG() < pA) as += 3; else hs += 3;
     }
     return { a, h, as, hs };
   }
@@ -630,12 +781,12 @@
   const STATS = [["py", "Passing yards"], ["ptd", "Passing TDs"], ["ry", "Rushing yards"], ["rtd", "Rushing TDs"], ["rec", "Receptions"],
     ["rcy", "Receiving yards"], ["rctd", "Receiving TDs"], ["sk", "Sacks"], ["dint", "Interceptions"], ["tk", "Tackles"]];
   let statRec = { game: {}, season: {}, career: {} };   // each: {stat: [{v, id, n, t, y, w, o}] best 10}
-  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const gauss = () => { let u = 0, v = 0; while (!u) u = RNG(); while (!v) v = RNG(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
-  const poissonN = (m) => { let k = 0, p = Math.exp(-m), s = p; const u = Math.random(); while (u > s && k < 12) { k++; p *= m / k; s += p; } return k; };
+  const poissonN = (m) => { let k = 0, p = Math.exp(-m), s = p; const u = RNG(); while (u > s && k < 12) { k++; p *= m / k; s += p; } return k; };
   function pickW(list) {                                   // [[item, weight]] -> item
     const tot = list.reduce((n, [, w]) => n + Math.max(0, w), 0);
-    let r = Math.random() * tot;
+    let r = RNG() * tot;
     for (const [x, w] of list) { r -= Math.max(0, w); if (r <= 0) return x; }
     return list.length ? list[list.length - 1][0] : null;
   }
@@ -643,7 +794,7 @@
   function depth(t, game) {
     const by = {};
     // on game day some players sit (about 1 game in 9 missed, a bit more for running backs), so backups play
-    const sits = (p) => game && Math.random() < (p.slot === "RB" ? 0.13 : p.slot === "QB" ? 0.07 : 0.1);
+    const sits = (p) => game && RNG() < (p.slot === "RB" ? 0.13 : p.slot === "QB" ? 0.07 : 0.1);
     for (const s of ORDER) {
       const all = rosters[t].filter((p) => p.slot === s && !p.expiring).sort((a, b) => b.rating - a.rating);
       const up = all.filter((p) => !sits(p));
@@ -655,7 +806,7 @@
   const DUAL_QB = new Set(["Lamar Jackson", "Jalen Hurts", "Jayden Daniels", "Justin Fields", "Josh Allen", "Kyler Murray", "Anthony Richardson", "Malik Willis", "Jaxson Dart", "Bo Nix", "Daniel Jones"]);
   const MOBILE_QB = new Set(["Patrick Mahomes", "Caleb Williams", "Drake Maye", "Jordan Love", "Trevor Lawrence", "Bryce Young", "Tyler Huntley", "Russell Wilson", "C.J. Stroud", "Justin Herbert", "Michael Penix Jr.", "Cam Ward", "Shedeur Sanders", "Jacoby Brissett", "Aaron Rodgers", "Baker Mayfield", "Geno Smith"]);
   function qbRun(p) {
-    if (p.mob == null) p.mob = DUAL_QB.has(p.name) ? 2 : MOBILE_QB.has(p.name) ? 1 : p.rookieYear && p.rookieYear > D.season ? (Math.random() < 0.2 ? 2 : Math.random() < 0.35 ? 1 : 0) : 0;
+    if (p.mob == null) p.mob = DUAL_QB.has(p.name) ? 2 : MOBILE_QB.has(p.name) ? 1 : p.rookieYear && p.rookieYear > D.season ? (RNG() < 0.2 ? 2 : RNG() < 0.35 ? 1 : 0) : 0;
     return p.mob;
   }
   // one team's offense for one game
@@ -667,7 +818,7 @@
     let tds = clampN(Math.round((pts - 3 * Math.max(0, Math.round(rnd(0, 2.6))) ) / 7), 0, Math.floor(pts / 6));
     const mob = qb ? qbRun(qb) : 0;
     // tuned to the 2025 season: ~8-10 QBs over 4,000 yards, ~7-10 backs over 1,000, ~20 receivers over 1,000
-    const passTd = Array.from({ length: tds }, () => Math.random() < clampN(0.56 + (qr - 82) / 200 - mob * 0.05, 0.35, 0.72)).filter(Boolean).length;
+    const passTd = Array.from({ length: tds }, () => RNG() < clampN(0.56 + (qr - 82) / 200 - mob * 0.05, 0.35, 0.72)).filter(Boolean).length;
     const rushTd = tds - passTd;
     const passYds = Math.round(clampN(181 + (qr - 80) * 2.8 + pts * 1.35 + gauss() * 50, 60, 500) - mob * 12);
     const ints = poissonN(clampN(0.58 - (qr - 80) * 0.015, 0.26, 1));
@@ -987,7 +1138,7 @@
 
   const PEAK = { QB: 30, RB: 25, WR: 27, TE: 28, OT: 28, IOL: 28, EDGE: 27, IDL: 27, LB: 26, CB: 26, S: 27 };
   const MAXR = { QB: 99, WR: 99, EDGE: 99, RB: 97, TE: 97, OT: 97, CB: 97, IDL: 97, IOL: 95, LB: 95, S: 95 };
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rnd = (a, b) => a + RNG() * (b - a);
 
   function agePlayer(p) {
     const before = p.rating;
@@ -1012,7 +1163,7 @@
     if (p.slot === "RB" && a >= 30) chance += 0.15;
     if (p.slot === "QB") chance *= 0.6;
     if (p.rating < 65 && a >= 29) chance += 0.2;
-    return Math.random() < chance;
+    return RNG() < chance;
   }
 
   let offseasonInfo = null;
@@ -1146,14 +1297,14 @@
     const out = [];
     strRank = null;
     const mine = rosters[me].filter((p) => !p.expiring);
-    const teams = Object.keys(rosters).filter((t) => t !== me).sort(() => Math.random() - 0.5);
+    const teams = Object.keys(rosters).filter((t) => t !== me).sort(() => RNG() - 0.5);
     for (const t of teams) {
       if (out.length >= 3) break;
-      if (Math.random() < 0.55) continue;
+      if (RNG() < 0.55) continue;
       const targets = mine.filter((p) => p.rating >= weakestStarter(t, p.slot) + 4 && tradeValue(p) > 8 && !out.some((o) => o.want === p.id))
         .sort((a, b) => tradeValue(b) - tradeValue(a)).slice(0, 4);
       if (!targets.length) continue;
-      const want = targets[Math.floor(Math.random() * targets.length)];
+      const want = targets[Math.floor(RNG() * targets.length)];
       const worth = tradeValue(want) * 1.1;             // what he's worth to them
       const budget = (worth - 0.5) / (1 + tradeMargin());   // the most they'll give and still win the deal
       const assets = [...rosters[t].filter((p) => !p.expiring && p.slot !== want.slot || (p.slot === want.slot && !p.expiring && p.rating < want.rating - 6)).map((p) => ({ p, v: tradeValue(p) })),
@@ -1903,7 +2054,7 @@
   const SCHOOLS = ["Alabama", "Georgia", "Ohio State", "Michigan", "LSU", "Texas", "Oregon", "Clemson", "Penn State", "Notre Dame", "USC", "Florida State", "Miami", "Tennessee", "Oklahoma", "Texas A&M", "Ole Miss", "Auburn", "Washington", "Utah", "Iowa", "Wisconsin", "Florida", "Missouri", "Kansas State", "Arizona State", "Louisville", "Boise State", "TCU", "Duke", "Baylor", "Minnesota", "Colorado", "South Carolina", "Kentucky", "Iowa State", "SMU", "Toledo", "North Dakota State", "Jackson State"];
   const CLASS_MIX = { QB: 9, RB: 12, WR: 22, TE: 10, OT: 15, IOL: 17, EDGE: 16, IDL: 15, LB: 14, CB: 18, S: 12 };
   let nextId = 0;
-  const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
+  const pick1 = (a) => a[Math.floor(RNG() * a.length)];
 
   function makeClass() {
     const taken = new Set(D.players.map((x) => x[0]));
@@ -1911,13 +2062,13 @@
     pool.forEach((p) => taken.add(p.name));
     const slots = [];
     for (const sl of ORDER) for (let i = 0; i < CLASS_MIX[sl]; i++) slots.push(sl);
-    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(RNG() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
     return slots.map((slot, i) => {
       let name; do name = `${pick1(FIRST)} ${pick1(LAST)}`; while (taken.has(name)); taken.add(name);
       const top = 1 - i / CLASS_SIZE;                     // the class is ordered best prospect first
       const rating = Math.max(45, Math.min(82, Math.round(50 + 28 * Math.pow(top, 1.8) + rnd(-3, 3))));
       const pot = Math.min(MAXR[slot], Math.round(rating + rnd(6, 22) * (0.6 + 0.6 * top)));
-      const age = Math.random() < 0.3 ? 21 : Math.random() < 0.7 ? 22 : 23;
+      const age = RNG() < 0.3 ? 21 : RNG() < 0.7 ? 22 : 23;
       return { id: nextId++, name, team: "Rookie", slot, rating, pot, age, school: pick1(SCHOOLS), line: "", sal: MIN_SAL, yrs: 4, change: 0, rookie: true };
     }).sort((a, b) => (b.rating + 0.4 * b.pot) - (a.rating + 0.4 * a.pot));
   }

@@ -75,6 +75,81 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
         && request.resource.data.name is string && request.resource.data.name.size() <= 20
         && request.resource.data.updated == request.time;
     }
+    // friends and online franchise (docs/social.js). Email accounts only, never anonymous fans.
+    function acct() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'; }
+    // what friends see: GM name, look, level, XP and streak. You need someone's id (from a friend code) to read one; nobody can list them.
+    match /profiles/{uid} {
+      allow get: if acct();
+      allow delete: if acct() && request.auth.uid == uid;
+      allow create, update: if acct() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'look', 'lv', 'xp', 'streak', 'code', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && request.resource.data.look is string && request.resource.data.look.size() <= 60
+        && request.resource.data.lv is int && request.resource.data.xp is int && request.resource.data.streak is int
+        && request.resource.data.code is string && request.resource.data.code.size() == 6
+        && request.resource.data.updated == request.time;
+    }
+    match /fcodes/{code} {
+      allow get: if acct();
+      allow create: if acct() && code.matches('[A-Z2-9]{6}') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow delete: if acct() && resource.data.uid == request.auth.uid;
+    }
+    // one document per pair, id "<smaller uid>_<bigger uid>": a request until the other person says ok
+    match /friends/{id} {
+      allow read, delete: if acct() && request.auth.uid in resource.data.u;
+      allow create: if acct() && request.resource.data.keys().hasOnly(['u', 'from', 'ok', 'created'])
+        && request.resource.data.u is list && request.resource.data.u.size() == 2 && request.resource.data.u[0] < request.resource.data.u[1]
+        && id == request.resource.data.u[0] + '_' + request.resource.data.u[1]
+        && request.auth.uid in request.resource.data.u && request.resource.data.from == request.auth.uid
+        && request.resource.data.ok == false && request.resource.data.created == request.time;
+      allow update: if acct() && request.auth.uid in resource.data.u && request.auth.uid != resource.data.from
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true;
+    }
+    // a league of up to 8 friends: lobby, then a live draft. Only the friends' picks are stored; every phone works out the computer's picks.
+    match /leagues/{code} {
+      function me() { return request.auth.uid; }
+      function o() { return resource.data; }
+      function n() { return request.resource.data; }
+      function ch() { return n().diff(o()).affectedKeys(); }
+      function mch() { return n().m.diff(o().m).affectedKeys(); }
+      function person(p) {
+        return p.keys().hasOnly(['name', 'look', 'team', 'auto', 'gone']) && p.name is string && p.name.size() >= 1 && p.name.size() <= 20
+          && p.look is string && p.look.size() <= 60 && p.team is string && p.team.size() <= 3 && p.auto is bool;
+      }
+      function shape() {
+        return n().keys().hasOnly(['name', 'host', 'uids', 'inv', 'm', 'status', 'seed', 'secs', 'rounds', 'cap', 'dv', 'picks', 'turn', 'at', 'all', 'created', 'updated'])
+          && n().name is string && n().name.size() >= 2 && n().name.size() <= 30
+          && n().uids is list && n().uids.size() >= 1 && n().uids.size() <= 8 && n().m.keys().toSet() == n().uids.toSet()
+          && n().inv is list && n().inv.size() <= 20
+          && n().secs is int && n().secs >= 15 && n().secs <= 120 && n().rounds is int && n().rounds >= 1 && n().rounds <= 22
+          && n().cap is bool && n().picks is list && n().updated == request.time;
+      }
+      function mine() { return me() in o().uids && ch().hasOnly(['m', 'updated']) && mch().hasOnly([me()]) && person(n().m[me()])
+        && (o().status == 'lobby' || n().m[me()].team == o().m[me()].team); }
+      function join() { return o().status == 'lobby' && !(me() in o().uids) && n().uids == o().uids.concat([me()])
+        && ch().hasOnly(['uids', 'm', 'inv', 'updated']) && mch().hasOnly([me()]) && person(n().m[me()]) && n().inv == o().inv.removeAll([me()]); }
+      function leave() { return o().status == 'lobby' && me() != o().host && me() in o().uids && n().uids == o().uids.removeAll([me()])
+        && ch().hasOnly(['uids', 'm', 'updated']) && mch().hasOnly([me()]); }
+      function invite() { return me() in o().uids && ch().hasOnly(['inv', 'updated']); }
+      function decline() { return me() in o().inv && ch().hasOnly(['inv', 'updated']) && n().inv == o().inv.removeAll([me()]); }
+      function setup() { return me() == o().host && o().status == 'lobby' && ch().hasOnly(['name', 'uids', 'm', 'inv', 'secs', 'rounds', 'cap', 'updated'])
+        && me() in n().uids && o().uids.hasAll(n().uids) && mch() == o().uids.toSet().difference(n().uids.toSet()); }
+      function start() { return me() == o().host && o().status == 'lobby' && n().status == 'draft'
+        && ch().hasOnly(['status', 'seed', 'dv', 'turn', 'at', 'inv', 'updated']) && n().seed is int && n().dv is string && n().dv.size() <= 20
+        && n().turn in n().uids && n().at == request.time && n().uids.size() >= 2; }
+      // your turn, or the person on the clock ran out of time or turned on auto-pick
+      function pick() { return o().status == 'draft' && me() in o().uids && ch().hasOnly(['picks', 'turn', 'at', 'status', 'updated'])
+        && (o().turn == me() || o().m[o().turn].auto == true || request.time > o().at + duration.value(o().secs, 's'))
+        && n().picks.size() == o().picks.size() + 1 && n().picks[0:o().picks.size()] == o().picks && n().picks[o().picks.size()] is int
+        && n().at == request.time && ((n().status == 'draft' && n().turn in n().uids) || (n().status == 'drafted' && n().turn == '')); }
+      function finish() { return o().status == 'drafted' && me() in o().uids && !('all' in o()) && ch().hasOnly(['all', 'updated']) && n().all is string && n().all.size() < 5000; }
+      allow get: if acct();
+      allow list: if acct() && (me() in resource.data.uids || me() in resource.data.inv);
+      allow create: if acct() && code.matches('[A-Z2-9]{6}') && shape() && n().host == me() && n().uids == [me()] && person(n().m[me()])
+        && n().status == 'lobby' && n().picks.size() == 0 && n().created == request.time && !('all' in n());
+      allow update: if acct() && shape() && (mine() || join() || leave() || invite() || decline() || setup() || start() || pick() || finish());
+      allow delete: if acct() && me() == resource.data.host;
+    }
     // contest:end
 """
 

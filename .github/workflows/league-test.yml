@@ -1,0 +1,26 @@
+# Friends and online franchise: runs the security rules and a three-phone draft on throwaway Firebase emulators. Never touches the live database.
+name: League test
+on:
+  workflow_dispatch:
+  push:
+    branches: [friends-build]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests google-auth playwright && playwright install --with-deps chromium webkit >/dev/null && npm i -g firebase-tools >/dev/null 2>&1
+      - run: mkdir emu && cd emu && python3 ../mockdraft/tests/make_rules.py
+      - name: Try to break the rules
+        run: cd emu && firebase emulators:exec --project big-head-gm --only firestore,auth "python3 ../mockdraft/tests/league_rules.py"
+      - name: Three phones draft together
+        run: |
+          (cd docs && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          cd emu && firebase emulators:exec --project big-head-gm --only firestore,auth "python3 ../mockdraft/tests/league_phones.py"

@@ -41,7 +41,7 @@ CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.absp
 CAREER_V = "88"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "57"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "58"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "8"
 TODAY = datetime.date.today()
 
@@ -3030,6 +3030,8 @@ def tab_of(path):
     """which tab a page lights up"""
     if path.startswith("games/"):
         return "games"
+    if path == "friends.html":
+        return "friends"
     if path in ("shop.html", "coins.html", "my-gm.html"):
         return "shop"
     if path in ("settings.html", "support.html", "privacy.html", "terms.html"):
@@ -3094,6 +3096,38 @@ def shop_page():
     <script type="application/json" id="cs-data">{data}</script>"""
     return page("shop.html", "Shop: Hats, Hair and Outfits for Your GM · Big Head GM", "Spend the coins you earn on hats, hair, glasses, outfits and shoes for your Big Head GM.", body,
                 crumbs=[("Shop", "shop.html")], nav="shop.html", scripts=("shop.js?v=1", "store.js?v=3"))
+
+
+def full_team(a):
+    return next(t for t in team_names if t.endswith(" " + FF_TEAM[a]))
+
+
+def friends_page():
+    """docs/friends.html: friends, requests, the leaderboard, and online franchise leagues with their lobbies (friends.js, social.js)"""
+    data = json.dumps({"dv": league_data(), "teams": sorted([[a, full_team(a)] for a in FF_TEAM], key=lambda x: x[1])}, separators=(",", ":"))
+    body = f"""
+    <div class="fd-page" id="fp" aria-live="polite"><h1 class="in-title">Friends</h1><p class="in-note" id="fp-load">Loading…</p></div>
+    <section class="mg-account fp-acct" id="mg-account" hidden></section>
+    <dialog class="sh-sheet fp-sheet" id="fp-sheet"></dialog>
+    <script type="application/json" id="fp-data">{data}</script>"""
+    return page("friends.html", "Friends · Big Head GM", "Add friends, compare levels and streaks, and draft an online franchise together.", body,
+                crumbs=[("Friends", "friends.html")], nav="friends.html", scripts=("social.js?v=1", "friends.js?v=1")).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+
+
+LEAGUE_DATA_DAYS = 7          # online leagues draft from a frozen copy of the player list, so an update can't change a draft that's running
+
+
+def league_data():
+    """docs/games/league/<date>.json: a frozen franchise-data.json, a new one at most once a week. Returns the newest one's name."""
+    d = os.path.join(DOCS, "games", "league")
+    os.makedirs(d, exist_ok=True)
+    have = sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json"))
+    today_ = datetime.date.today()
+    if not have or (today_ - datetime.date.fromisoformat(have[-1])).days >= LEAGUE_DATA_DAYS:
+        with open(os.path.join(DOCS, "games", "franchise-data.json"), encoding="utf-8") as src, open(os.path.join(d, f"{today_}.json"), "w", encoding="utf-8") as out:
+            out.write(src.read())
+        have.append(str(today_))
+    return have[-1]
 
 
 def settings_page():
@@ -3538,7 +3572,8 @@ def privacy_page():
       <h2>Notifications</h2>
       <p>The iPhone app can remind you when a new daily Fantasle and Prospectle is ready. The reminder is scheduled on your phone itself, so we don't collect a device ID and there's no notification server. It's off until you turn it on, and you can turn it off anytime in the app or in iPhone Settings.</p>
       <p>Game-day alerts on My Team (a Sunday lineup check and a Tuesday waiver reminder) work the same way: scheduled on your phone, no server.</p>
-      <p><b>Big Head GM accounts</b> are optional. If you make one, your email and a password go to Google's Firebase Authentication to sign you in, and your GM (name, look, level, XP, coins and closet) is saved to your account in Firebase so it follows you to other devices. Only you can read it. We don't send marketing email or sell anything. Delete your account any time on <a href="my-gm.html">My GM</a>: that removes the account and the GM saved to it. Guests' GMs stay on their own device. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
+      <p><b>Big Head GM accounts</b> are optional. If you make one, your email and a password go to Google's Firebase Authentication to sign you in, and your GM (name, look, level, XP, coins and closet) is saved to your account in Firebase so it follows you to other devices. Only you can read it. We don't send marketing email or sell anything. Delete your account any time on <a href="my-gm.html">My GM</a>: that removes the account and the GM saved to it. Guests' GMs stay on their own device.</p>
+      <p><b>Friends and online leagues</b> need an account. Friends you accept, people you send a request to, and people in your leagues can see your GM's name, look, level, XP and day streak, and your picks in the league. They never see your email. People can only add you with your friend code, there's no chat, and you can remove a friend or leave a league any time. Deleting your account removes your friend code, your friends list and your name from leagues. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
       <p><b>Breaking news on your players</b> (app version 1.1 and later) is also off until you turn it on. When you do, your phone gets an alert ID from Apple and Google's Firebase Cloud Messaging, and follows the players on your My Team, so an alert about a player goes only to people who have him. Firebase sees that alert ID and the player names you follow; it doesn't get your name, email or location, and we don't keep a list of who you are. Turn it off in the app or in iPhone Settings anytime. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>{purchases_privacy()}
 
       <h2>What we never do</h2>
@@ -4224,7 +4259,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "13"
+XP_V = "14"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"
@@ -4269,7 +4304,7 @@ def my_gm_page():
     return page("my-gm.html", "My GM: Level Up Your Big Head GM | Big Head GM",
                 "Build your own big-headed GM and level it up with XP from daily games, mock drafts, the mock contest and more. Unlock new gear as you go.",
                 f'<main class="wrap mg">{body}</main>', crumbs=[("My GM", "my-gm.html")], nav="my-gm.html",
-                scripts=("my-gm.js?v=11",), og_title="My GM: level up your Big Head GM")
+                scripts=("my-gm.js?v=12",), og_title="My GM: level up your Big Head GM")
 
 
 def add_xp_everywhere():
@@ -4440,6 +4475,7 @@ def main():
     write("draft.html", draft_home_page())
     write("shop.html", shop_page())
     write("settings.html", settings_page())
+    write("friends.html", friends_page())
     write("my-team.html", my_team_page())
     games_pages()
     prospectle_page()
