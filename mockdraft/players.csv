@@ -28,334 +28,331 @@ rank,name,position,college,height,weight,year
 27,Jackson Harris,WR,LSU,6-2,205,RS Junior
 28,Darian Mensah,QB,Miami (FL),6-3,205,RS Junior
 29,Tae Johnson,S,Notre Dame,6-2,200,RS Sophomore
-30,Kade Pieper,IOL,Iowa,6-3,298,RS Junior
-31,Kyngstonn Viliamu-Asa,LB,Notre Dame,6-3,234,Junior
-32,Lance Heard,OT,Kentucky,6-6,325,Senior
-33,Carter Smith,IOL,Indiana,6-5,310,Senior
-34,Austin Simmons,QB,Missouri,6-4,220,Senior
-35,Ahmad Moten Sr.,IDL,Miami (FL),6-3,300,RS Senior
-36,Trevor Lauck,OT,Iowa,6-5,314,RS Junior
-37,Kewan Lacy,RB,Ole Miss,5-11,205,Junior
-38,Kingston Lopa,S,California,6-5,210,RS Sophomore
-39,Cayden Green,IOL,Missouri,6-5,324,Senior
-40,Justin Scott,IDL,Miami (FL),6-4,303,Junior
-41,Trey'Dez Green,TE,LSU,6-7,237,Junior
-42,Ryan Coleman-Williams,WR,Alabama,6-0,184,Junior
-43,KJ Duff,WR,Rutgers,6-6,225,Junior
-44,Zereoue Williams,OT,Utah,6-8,305,Senior
-45,Matayo Uiagalelei,EDGE,Oregon,6-5,265,Senior
-46,Reed Harris,WR,Arizona State,6-5,220,Senior
-47,Zabien Brown,CB,Alabama,6-0,194,Junior
-48,Kenyatta Jackson Jr.,EDGE,Ohio State,6-6,263,RS Senior
-49,Devan Thompkins,IDL,Alabama,6-5,300,RS Senior
-50,Sammy Brown,LB,Clemson,6-2,235,Junior
-51,Anthonie Knapp,IOL,Notre Dame,6-5,305,Junior
-52,Ryan Williams,WR,Alabama,6-0,184,Junior
-53,Ahmad Hardy,RB,Missouri,5-10,210,Junior
-54,Clev Lubin,EDGE,Louisville,6-3,260,RS Senior
-55,Tavion Gadson,IDL,Kentucky,6-5,303,RS Junior
-56,Quincy Rhodes Jr.,EDGE,Arkansas,6-6,273,Senior
-57,Wyatt Young,WR,Oklahoma State,6-0,199,Junior
-58,Jaylen McClain,S,Ohio State,6-0,203,Junior
-59,Boubacar Traore,EDGE,Notre Dame,6-5,253,RS Junior
-60,Deuce Alexander,WR,Ole Miss,6-0,180,Junior
-61,AJ Holmes Jr.,IDL,Texas Tech,6-3,300,RS Senior
-62,Melvin Siani,OT,Texas,6-6,317,RS Junior
-63,Koi Perich,S,Oregon,6-1,202,Junior
-64,Jelani McDonald,S,Texas,6-2,201,Senior
-65,Ryan Wingo,WR,Texas,6-2,214,Junior
-66,Will Heldt,EDGE,Clemson,6-6,260,Senior
-67,Princewill Umanmielen,EDGE,LSU,6-4,244,Senior
-68,Audavion Collins,CB,Penn State,5-11,183,Senior
-69,Damon Wilson II,EDGE,Miami (FL),6-4,250,Senior
-70,Luke Reynolds,TE,Virginia Tech,6-4,250,Junior
-71,Brice Pollock,CB,Texas Tech,6-0,195,Senior
-72,Samson Okunlola,IOL,Miami (FL),6-6,330,RS Junior
-73,Tony Rojas,LB,Penn State,6-2,236,RS Junior
-74,John Henry Daley,EDGE,Michigan,6-5,252,RS Senior
-75,Vicari Swain,CB,South Carolina,6-0,193,RS Junior
-76,Bryant Wesco Jr.,WR,Clemson,6-2,195,Junior
-77,Bray Hubbard,S,Alabama,6-2,215,Senior
-78,OJ Frederique Jr.,CB,Miami (FL),6-0,185,Junior
-79,Jide Abasiri,IDL,USC,6-5,280,Junior
-80,Bear Alexander,IDL,Oregon,6-3,316,RS Senior
-81,DJ McKinney,CB,Notre Dame,6-1,190,RS Senior
-82,Mario Craver,WR,Texas A&M,5-9,180,Junior
-83,Jackson Bennee,S,Utah,6-2,190,
-84,Jamari Sharpe,CB,Indiana,6-1,190,RS Senior
-85,Jordan Ross,EDGE,LSU,6-5,246,Junior
-86,Zach Lutmer,S,Iowa,6-1,203,RS Junior
-87,Omarion Miller,WR,Arizona State,6-2,215,Senior
-88,Ty Benefield,S,LSU,6-3,208,Senior
-89,Jayden Maiava,QB,USC,6-4,230,RS Senior
-90,LJ Martin,RB,BYU,6-2,225,Senior
-91,Iapani Laloulu,IOL,Oregon,6-2,325,Senior
-92,Jacarrius Peak,OT,South Carolina,6-4,305,RS Senior
-93,Rasheem Biles,LB,Texas,6-1,222,Senior
-94,Junior Sherrill,WR,Vanderbilt,5-11,200,Senior
-95,Nate Frazier,RB,Georgia,5-10,205,Junior
-96,Anthony Smith,EDGE,Minnesota,6-6,280,RS Senior
-97,Jalen Mayo,CB,Houston,6-2,190,RS Senior
-98,Teitum Tuioti,EDGE,Oregon,6-3,263,Senior
-99,Ben Roberts,LB,Texas Tech,6-3,245,RS Senior
-100,Amare Thomas,WR,Houston,6-0,205,Senior
-101,Evan Tengesdahl,IOL,Cincinnati,6-3,325,RS Junior
-102,PJ Williams,OT,SMU,6-5,306,RS Senior
-103,Emmanuel Oyebadejo,IDL,Florida,6-6,299,Senior
-104,Isaac Brown,RB,Louisville,5-9,190,Junior
-105,Mark Fletcher Jr.,RB,Miami (FL),6-2,225,Senior
-106,Taylor Wein,EDGE,Oklahoma,6-4,270,RS Junior
-107,Mateen Ibirogba,IDL,Texas Tech,6-4,300,RS Senior
-108,T.J. Moore,WR,Clemson,6-3,200,Junior
-109,Niki Prongos,OT,Stanford,6-7,315,RS Senior
-110,Jyaire Hill,CB,Michigan,6-2,190,Senior
-111,Luke Montgomery,IOL,Ohio State,6-5,313,Senior
-112,Austin Siereveld,IOL,Ohio State,6-5,327,RS Junior
-113,Wayshawn Parker,RB,Utah,5-10,205,
-114,Marquise Lightfoot,EDGE,Miami (FL),6-5,230,
-115,Sammy Omosigho,LB,UCLA,6-2,239,Senior
-116,Sahir West,EDGE,UCLA,6-3,279,
-117,Kayin Lee,CB,Tennessee,5-11,190,Senior
-118,Terrance Carter Jr.,TE,Texas Tech,6-2,245,Senior
-119,Jordan Faison,WR,Notre Dame,5-11,185,
-120,Brandon Baker,IOL,Texas,6-4,315,Junior
-121,Whit Weeks,LB,LSU,6-3,223,Senior
-122,Anto Saka,EDGE,Texas A&M,6-4,255,RS Senior
-123,Christian Alliegro,LB,Ohio State,6-4,245,Senior
-124,Amare Ferrell,S,Indiana,6-2,205,Senior
-125,Drake Lindsey,QB,Minnesota,6-5,230,RS Sophomore
-126,Duce Robinson,WR,Florida State,6-6,230,Senior
-127,Cooper Barkate,WR,Miami (FL),6-1,195,Senior
-128,Peyton Bowen,S,Oklahoma,6-0,200,Senior
-129,Andrew Rappleyea,TE,Penn State,6-4,242,RS Junior
-130,Xavier Atkins,LB,Auburn,6-0,210,Junior
-131,Brendan Sorsby,QB,Texas Tech,6-3,235,RS Senior
-132,Justice Haynes,RB,Georgia Tech,5-11,210,Senior
-133,Nyck Harbor,WR,South Carolina,6-5,239,Senior
-134,Hollywood Smothers,RB,Texas,5-11,193,RS Junior
-135,DeSean Bishop,RB,Tennessee,5-10,215,RS Junior
-136,Chris Peal,CB,Syracuse,6-1,200,Junior
-137,Peter Clarke,TE,Temple,6-6,265,Senior
-138,Sam Leavitt,QB,LSU,6-2,216,RS Junior
-139,Raleek Brown,RB,Texas,5-9,193,RS Senior
-140,Adam Trick,EDGE,Texas Tech,6-4,250,RS Senior
-141,Isaiah Sategna III,WR,Oklahoma,5-10,185,Senior
-142,Elijah Paige,OT,USC,6-7,315,RS Junior
-143,Adon Shuler,S,Notre Dame,6-0,205,Senior
-144,Raylen Wilson,LB,Georgia,6-1,235,Senior
-145,Luke Talich,S,Notre Dame,6-4,222,Senior
-146,Wendell Gregory,EDGE,Kansas State,6-3,265,Junior
-147,Maraad Watson,IDL,Texas,6-3,333,Junior
-148,DJ Vonnahme,TE,Iowa,6-4,241,RS Sophomore
-149,Antwan Raymond,RB,Rutgers,5-11,205,Junior
-150,Aidan Banfield,IOL,North Carolina,6-3,300,Junior
-151,Earnest Greene III,OT,Georgia,6-4,320,Senior
-152,Christian Gray,CB,Notre Dame,6-0,196,Senior
-153,CJ Bailey,QB,NC State,6-6,218,Junior
-154,Jermaine Mathews Jr.,CB,Ohio State,5-11,195,Senior
-155,Lawson Luckie,TE,Georgia,6-4,240,Senior
-156,Austin Romaine,LB,Texas Tech,6-2,240,Senior
-157,Zeke Berry,CB,Michigan,5-11,188,Senior
-158,Mario Landino,IDL,Indiana,6-4,290,Junior
-159,Corey Myrick,S,Clemson,6-3,200,Junior
-160,Jayden Bellamy,CB,UCF,6-1,190,RS Senior
-161,Jamal Roberts,RB,Missouri,6-0,216,Senior
-162,Elijah Green,CB,Tulsa,6-2,195,Junior
-163,Francis Brewu,IDL,Notre Dame,6-1,285,Junior
-164,J'Mond Tapp,EDGE,Memphis,6-3,256,RS Senior
-165,Andrew Marshall,CB,Nebraska,6-0,195,Senior
-166,Dom Nichols,EDGE,Michigan,6-5,245,Junior
-167,Drew Azzopardi,OT,Washington,6-7,325,Senior
-168,Justin Evans,IOL,Nebraska,6-2,315,Senior
-169,Elliot Washington II,CB,Clemson,5-11,200,Senior
-170,Desmeal Leigh,OT,Youngstown State,6-7,325,RS Senior
-171,Cade Uluave,LB,BYU,6-1,230,Senior
-172,Drayk Bowen,LB,Notre Dame,6-2,234,Senior
-173,Xavier Scott,CB,Illinois,5-11,195,RS Senior
-174,Alani Noa,IOL,USC,6-3,315,Senior
-175,Coleton Price,IOL,Kentucky,6-3,308,Senior
-176,Braelin Moore,IOL,LSU,6-2,301,RS Senior
-177,AJ Green,EDGE,Louisville,6-6,250,RS Junior
-178,Conner Weigman,QB,Houston,6-3,210,Senior
-179,Eric Singleton Jr.,WR,Florida,5-10,184,Senior
-180,Anthony Boswell,IOL,Houston,6-2,301,Junior
-181,Evan Johnson,CB,BYU,6-0,185,RS Senior
-182,Tyrique Tucker,IDL,Indiana,6-0,305,RS Senior
-183,Chris Marshall,WR,Arkansas,6-3,213,Senior
-184,Tobi Osunsanmi,EDGE,Indiana,6-2,250,Senior
-185,Melkart Abou-Jaoude,EDGE,North Carolina,6-5,260,RS Senior
-186,Ezra Christensen,IDL,Colorado,6-2,260,Senior
-187,Keon Sabb,S,Alabama,6-1,205,Senior
-188,Joe Cotton,OT,Cincinnati,6-6,320,RS Senior
-189,Cole Sullivan,LB,Oklahoma,6-4,230,Junior
-190,Arion Carter,LB,Tennessee,6-1,238,Senior
-191,Bryce Thornton,S,Florida,5-10,211,Senior
-192,Griffin Wilde,WR,Northwestern,6-2,200,Senior
-193,Horace Lockett,IDL,UCF,6-6,355,RS Senior
-194,Mike Matthews,WR,Tennessee,6-1,198,Junior
-195,Anthony Donkoh,IOL,Penn State,6-5,334,Junior
-196,Frederick Williams,OT,California,6-5,335,RS Junior
-197,Eli Bowen,CB,Oklahoma,5-9,185,Junior
-198,Ore Adeyi,CB,Northwestern,5-11,200,Senior
-199,Will Henderson III,RB,UTSA,5-10,185,RS Sophomore
-200,Earl Little Jr.,CB,Ohio State,6-0,203,RS Senior
-201,Khalil Barnes,S,Clemson,6-0,200,Senior
-202,Kemari Copeland,IDL,Virginia Tech,6-2,305,Senior
-203,Leon Bell,OT,Colorado,6-8,330,RS Senior
-204,Faletau Satuala,S,BYU,6-4,215,Junior
-205,Tre Richardson,WR,Louisville,5-10,175,Senior
-206,Myles Graham,LB,Florida,6-1,228,Junior
-207,Braydon Nelson,IOL,Oklahoma State,6-4,327,Junior
-208,Marcus Neal,S,Penn State,6-1,216,Junior
-209,Devin McCuin,WR,Ohio State,6-0,195,Senior
-210,Tyler Thompson,EDGE,Louisville,6-5,245,Senior
-211,Carlos Hernandez,WR,Wake Forest,6-0,190,Senior
-212,Owen Chambliss,LB,Nebraska,6-3,240,Senior
-213,Robert Fitzgerald,S,Northwestern,6-0,210,Senior
-214,Williams Nwaneri,EDGE,Nebraska,6-7,270,Junior
-215,Miles Capers,EDGE,Vanderbilt,6-4,249,Senior
-216,Stanton Ramil,OT,Auburn,6-7,313,RS Junior
-217,Brett Norfleet,TE,Missouri,6-6,255,Senior
-218,Keyjuan Brown,RB,Louisville,5-10,215,Senior
-219,Drew Bobo,IOL,Georgia,6-5,305,Senior
-220,Cael Winter,IOL,Iowa,6-3,294,Senior
-221,Joshua Sales Jr.,OT,Austin Peay,6-5,300,Senior
-222,Blake Frazier,OT,Michigan,6-6,302,RS Sophomore
-223,Tellek Lockette,IOL,Maryland,6-3,316,Senior
-224,Sheridan Wilson,IOL,Texas Tech,6-5,300,Senior
-225,Chris Corbo,TE,Georgia Tech,6-5,250,RS Senior
-226,Waymond Jordan,RB,USC,5-10,210,Senior
-227,Nathan Hayes,QB,North Dakota State,6-3,228,Senior
-228,Abu Kamara,S,Yale,6-0,208,Senior
-229,Ricky Fletcher,CB,California,6-3,210,Senior
-230,Shadre Hurst,IOL,Houston,6-2,304,RS Senior
-231,Jordan Hall,IDL,Georgia,6-4,320,Senior
-232,DJ Lagway,QB,Baylor,6-3,237,Junior
-233,Moshood Giwa,OT,Rutgers,6-6,320,Senior
-234,James Smith,IDL,Ohio State,6-3,306,Senior
-235,Dashawn Spears,CB,LSU,6-3,209,Junior
-236,Alex Honig,TE,Northwestern,6-6,275,Senior
-237,Tao Johnson,S,UCLA,6-0,194,RS Senior
-238,Luke Hasz,TE,Ole Miss,6-2,240,Senior
-239,Santana Hopper,IDL,Colorado,6-2,265,Senior
-240,Rolijah Hardy,LB,Indiana,5-11,228,Junior
-241,Jayce Brown,WR,LSU,5-11,175,Senior
-242,Wayne Knight,RB,UCLA,5-7,193,Senior
-243,Cam Cook,RB,West Virginia,5-9,203,Senior
-244,Nic Anderson,WR,Kentucky,6-4,208,Senior
-245,Patrick Overmyer,TE,Houston,6-5,240,Senior
-246,Alex McLaughlin,S,Washington,6-2,205,Senior
-247,Hunter Zambrano,IOL,Texas Tech,6-5,300,Senior
-248,McKale Boley,IOL,Virginia,6-5,329,Senior
-249,Jeremiah Hasley,TE,Duke,6-3,250,Senior
-250,CJ Campbell Jr.,RB,Duke,5-10,200,Senior
-251,Kam Shanks,WR,Wake Forest,5-8,170,Junior
-252,DJ Hicks,IDL,Texas A&M,6-3,293,Senior
-253,Ian Strong,WR,California,6-4,215,Senior
-254,Isaac Smith,S,Mississippi State,6-0,220,Senior
-255,Tayon Holloway,CB,Louisville,6-1,190,RS Senior
-256,Xavier Chaplin,OT,Florida State,6-8,346,RS Senior
-257,Brady Small,IOL,Army,6-0,318,Senior
-258,Kanye Udoh,RB,Liberty,6-1,220,Senior
-259,Ja'son Prevard,CB,Kansas State,6-2,200,Senior
-260,Eli Holstein,QB,Virginia,6-4,234,Senior
-261,Terry Moore,S,Ohio State,6-0,200,RS Senior
-262,Byrum Brown,QB,Auburn,6-3,235,RS Senior
-263,Carson Hinzman,IOL,Ohio State,6-5,301,Senior
-264,Jojo Johnson,IDL,Texas Tech,6-2,290,Senior
-265,JK Johnson,CB,Florida Atlantic,6-0,185,Senior
-266,Josiah Freeman,WR,Fresno State,6-4,200,Senior
-267,Roderick Kearney,IOL,Florida,6-4,303,Senior
-268,Hero Kanu,IDL,Texas,6-5,309,Senior
-269,Paul Oyewale,EDGE,TCU,6-4,265,RS Senior
-270,Kip Lewis,LB,Oklahoma,6-1,226,Senior
-271,Justin Flowe,LB,UNLV,6-2,230,Senior
-272,Sam Huard,QB,USC,6-1,205,Senior
-273,Toby Anene,EDGE,Colorado,6-4,260,RS Senior
-274,Josh Hoover,QB,Indiana,6-2,205,RS Senior
-275,AJ Harris,CB,Indiana,6-1,190,Senior
-276,Andrew Sprague,OT,Michigan,6-7,310,Junior
-277,Ty Bryant,S,Kentucky,6-0,196,Senior
-278,Luke Dehnicke,TE,Northwestern,6-6,240,RS Sophomore
-279,Jimarion McCrimon,OT,NC State,6-5,314,RS Junior
-280,Ja'bril Rawls,CB,Florida State,6-1,178,Senior
-281,Kerry Brown,S,Minnesota,5-10,190,Senior
-282,Jared Richardson,WR,Duke,6-2,220,Senior
-283,Caleb Woodson,LB,Alabama,6-3,240,Senior
-284,Darius Taylor,RB,Minnesota,6-0,215,Senior
-285,Smith Snowden,CB,Michigan,5-10,188,Senior
-286,Eddy Pierre-Louis,IOL,Oklahoma,6-3,319,Sophomore
-287,Jayden Virgin-Morgan,EDGE,Boise State,6-3,260,RS Senior
-288,Hayden Hansen,TE,Oklahoma,6-8,270,Senior
-289,Jahlil Florence,CB,Missouri,6-1,192,Senior
-290,Quintrevion Wisner,RB,Florida State,6-0,203,Senior
-291,Ikenna Ezeogu,IDL,Penn State,6-5,273,Senior
-292,Braylon Staley,WR,Tennessee,6-0,190,Sophomore
-293,Lyndon Cooper,IOL,Vanderbilt,6-2,310,Senior
-294,Charles Jagusah,IOL,Notre Dame,6-5,330,Senior
-295,Dontay Joyner,CB,Maryland,6-0,180,Senior
-296,Ashton Stamps,CB,Arizona State,6-0,190,Senior
-297,Dave Iuli,IOL,Oregon,6-3,335,Senior
-298,Jonathan Maldonado,EDGE,Ole Miss,6-6,250,Senior
-299,Fluff Bothwell,RB,Mississippi State,5-10,230,Junior
-300,Markis Deal,IDL,TCU,6-5,320,Senior
-301,Trell Harris,WR,Oklahoma,6-0,200,Senior
-302,Eryx Daugherty,IOL,Louisville,6-4,310,Senior
-303,Elinneus Davis,IDL,Washington,6-3,315,Senior
-304,Bryson Washington,RB,Auburn,6-0,210,Junior
-305,Jahiem Johnson,CB,Arkansas,6-0,195,Senior
-306,TJ Metcalf,CB,Tennessee,6-1,205,Senior
-307,Alvin Ebosele,OT,Houston,6-6,312,Senior
-308,Keanu Tanuvasa,IDL,BYU,6-4,300,Senior
-309,Amare Campbell,LB,Tennessee,6-0,230,Senior
-310,Edrees Farooq,S,Tennessee,6-0,202,Junior
-311,Wilkin Formby,OT,Texas A&M,6-7,320,Senior
-312,Ben Murawski,OT,Michigan State,6-7,340,RS Senior
-313,Dorian Thomas,TE,California,6-4,255,RS Junior
-314,Jordan Davis,IOL,UCLA,6-4,328,RS Senior
-315,Langden Kitchen,EDGE,Missouri,6-6,265,Senior
-316,Malachi Breland,IOL,Arkansas,6-5,334,Senior
-317,Que'Sean Brown,WR,Duke,5-8,175,Senior
-318,Zach Cochnauer,IOL,Nevada,6-5,306,RS Senior
-319,Ethan Davis,TE,Tennessee,6-5,247,Junior
-320,John Mateer,QB,Oklahoma,6-1,224,RS Senior
-321,DeAndre Moore Jr.,WR,Colorado,6-0,190,Senior
-322,Davaughn Patterson,S,Wake Forest,6-1,215,RS Junior
-323,Jaquez White,CB,Virginia Tech,5-11,192,Senior
-324,Decker DeGraaf,TE,Washington,6-4,250,Junior
-325,Evan Stewart,WR,Oregon,6-0,178,Senior
-326,Daniel Harris,CB,California,6-3,200,Senior
-327,John Curry,LB,Texas Tech,6-2,235,Senior
-328,C.J. Baxter,RB,Kentucky,6-1,230,Senior
-329,Jontez Williams,CB,USC,5-10,200,RS Senior
-330,Tyree Adams,OT,Texas A&M,6-7,305,Senior
-331,Garrett Oakley,TE,Kansas State,6-5,249,Senior
-332,Kenny Johnson,WR,Texas Tech,6-1,200,Senior
-333,Theo Melin Ohrstrom,TE,SMU,6-6,250,Senior
-334,Demond Williams,QB,Washington,5-11,190,Junior
-335,Micahi Danzy,WR,Florida State,6-1,194,Junior
-336,Owen Heinecke,LB,Oklahoma,6-1,226,RS Senior
-337,Ryan Baer,OT,Pittsburgh,6-7,325,RS Senior
-338,Isaiah Horton,WR,Texas A&M,6-4,215,Senior
-339,Jeremiah Cooper,CB,Penn State,6-0,188,Senior
-340,Jaden Craig,QB,TCU,6-3,225,Senior
-341,DJ Barksdale,CB,UCLA,5-8,181,Senior
-342,Ben Taylor-Whitfield,OT,TCU,6-6,320,Senior
-343,Joe Brunner,IOL,Indiana,6-7,320,Senior
-344,Ray Coney,LB,Texas A&M,6-2,240,Senior
-345,Jaden Greathouse,WR,Notre Dame,6-1,212,Senior
-346,Javan Robinson,CB,Wisconsin,5-11,184,Senior
-347,Antonio Watts,LB,Louisville,6-2,225,Senior
-348,Issa Ouattara,IDL,Vanderbilt,6-7,315,RS Senior
-349,Dezz Ricks,CB,Texas A&M,6-1,193,Senior
-350,Brody Foley,TE,Louisville,6-6,260,RS Senior
-351,Makhi Hughes,RB,Houston,6-0,210,Senior
-352,Dalton Brooks,S,Texas A&M,6-0,202,Senior
-353,Elijah Pritchett,OT,Nebraska,6-6,330,Senior
-354,Stephiylan Green,IDL,LSU,6-3,296,Junior
-355,Judge Collier,CB,South Carolina,6-2,206,Senior
-356,Braydon Brus,LB,Northwestern,6-1,230,Senior
-357,Zion Tracy,CB,Penn State,5-11,184,Senior
-358,Lincoln Kienholz,QB,Louisville,6-2,215,Senior
-359,Ricardo Jones,S,Vanderbilt,6-2,200,Junior
-360,Isaiah Glasker,LB,BYU,6-5,240,Senior
+30,Kyngstonn Viliamu-Asa,LB,Notre Dame,6-3,234,Junior
+31,Lance Heard,OT,Kentucky,6-6,325,Senior
+32,Carter Smith,IOL,Indiana,6-5,310,Senior
+33,Austin Simmons,QB,Missouri,6-4,220,Senior
+34,Ahmad Moten Sr.,IDL,Miami (FL),6-3,300,RS Senior
+35,Trevor Lauck,OT,Iowa,6-5,314,RS Junior
+36,Kewan Lacy,RB,Ole Miss,5-11,205,Junior
+37,Kingston Lopa,S,California,6-5,210,RS Sophomore
+38,Cayden Green,IOL,Missouri,6-5,324,Senior
+39,Justin Scott,IDL,Miami (FL),6-4,303,Junior
+40,Trey'Dez Green,TE,LSU,6-7,237,Junior
+41,Ryan Coleman-Williams,WR,Alabama,6-0,184,Junior
+42,KJ Duff,WR,Rutgers,6-6,225,Junior
+43,Zereoue Williams,OT,Utah,6-8,305,Senior
+44,Matayo Uiagalelei,EDGE,Oregon,6-5,265,Senior
+45,Reed Harris,WR,Arizona State,6-5,220,Senior
+46,Zabien Brown,CB,Alabama,6-0,194,Junior
+47,Kenyatta Jackson Jr.,EDGE,Ohio State,6-6,263,RS Senior
+48,Devan Thompkins,IDL,Alabama,6-5,300,RS Senior
+49,Sammy Brown,LB,Clemson,6-2,235,Junior
+50,Anthonie Knapp,IOL,Notre Dame,6-5,305,Junior
+51,Ryan Williams,WR,Alabama,6-0,184,Junior
+52,Ahmad Hardy,RB,Missouri,5-10,210,Junior
+53,Clev Lubin,EDGE,Louisville,6-3,260,RS Senior
+54,Tavion Gadson,IDL,Kentucky,6-5,303,RS Junior
+55,Quincy Rhodes Jr.,EDGE,Arkansas,6-6,273,Senior
+56,Wyatt Young,WR,Oklahoma State,6-0,199,Junior
+57,Jaylen McClain,S,Ohio State,6-0,203,Junior
+58,Boubacar Traore,EDGE,Notre Dame,6-5,253,RS Junior
+59,Deuce Alexander,WR,Ole Miss,6-0,180,Junior
+60,AJ Holmes Jr.,IDL,Texas Tech,6-3,300,RS Senior
+61,Melvin Siani,OT,Texas,6-6,317,RS Junior
+62,Koi Perich,S,Oregon,6-1,202,Junior
+63,Jelani McDonald,S,Texas,6-2,201,Senior
+64,Ryan Wingo,WR,Texas,6-2,214,Junior
+65,Will Heldt,EDGE,Clemson,6-6,260,Senior
+66,Princewill Umanmielen,EDGE,LSU,6-4,244,Senior
+67,Audavion Collins,CB,Penn State,5-11,183,Senior
+68,Damon Wilson II,EDGE,Miami (FL),6-4,250,Senior
+69,Luke Reynolds,TE,Virginia Tech,6-4,250,Junior
+70,Brice Pollock,CB,Texas Tech,6-0,195,Senior
+71,Samson Okunlola,IOL,Miami (FL),6-6,330,RS Junior
+72,Tony Rojas,LB,Penn State,6-2,236,RS Junior
+73,John Henry Daley,EDGE,Michigan,6-5,252,RS Senior
+74,Vicari Swain,CB,South Carolina,6-0,193,RS Junior
+75,Bryant Wesco Jr.,WR,Clemson,6-2,195,Junior
+76,Bray Hubbard,S,Alabama,6-2,215,Senior
+77,OJ Frederique Jr.,CB,Miami (FL),6-0,185,Junior
+78,Jide Abasiri,IDL,USC,6-5,280,Junior
+79,Bear Alexander,IDL,Oregon,6-3,316,RS Senior
+80,DJ McKinney,CB,Notre Dame,6-1,190,RS Senior
+81,Mario Craver,WR,Texas A&M,5-9,180,Junior
+82,Jackson Bennee,S,Utah,6-2,190,
+83,Jamari Sharpe,CB,Indiana,6-1,190,RS Senior
+84,Jordan Ross,EDGE,LSU,6-5,246,Junior
+85,Omarion Miller,WR,Arizona State,6-2,215,Senior
+86,Ty Benefield,S,LSU,6-3,208,Senior
+87,Jayden Maiava,QB,USC,6-4,230,RS Senior
+88,LJ Martin,RB,BYU,6-2,225,Senior
+89,Iapani Laloulu,IOL,Oregon,6-2,325,Senior
+90,Jacarrius Peak,OT,South Carolina,6-4,305,RS Senior
+91,Rasheem Biles,LB,Texas,6-1,222,Senior
+92,Junior Sherrill,WR,Vanderbilt,5-11,200,Senior
+93,Nate Frazier,RB,Georgia,5-10,205,Junior
+94,Anthony Smith,EDGE,Minnesota,6-6,280,RS Senior
+95,Jalen Mayo,CB,Houston,6-2,190,RS Senior
+96,Teitum Tuioti,EDGE,Oregon,6-3,263,Senior
+97,Ben Roberts,LB,Texas Tech,6-3,245,RS Senior
+98,Amare Thomas,WR,Houston,6-0,205,Senior
+99,Evan Tengesdahl,IOL,Cincinnati,6-3,325,RS Junior
+100,PJ Williams,OT,SMU,6-5,306,RS Senior
+101,Emmanuel Oyebadejo,IDL,Florida,6-6,299,Senior
+102,Isaac Brown,RB,Louisville,5-9,190,Junior
+103,Mark Fletcher Jr.,RB,Miami (FL),6-2,225,Senior
+104,Taylor Wein,EDGE,Oklahoma,6-4,270,RS Junior
+105,Mateen Ibirogba,IDL,Texas Tech,6-4,300,RS Senior
+106,T.J. Moore,WR,Clemson,6-3,200,Junior
+107,Niki Prongos,OT,Stanford,6-7,315,RS Senior
+108,Jyaire Hill,CB,Michigan,6-2,190,Senior
+109,Luke Montgomery,IOL,Ohio State,6-5,313,Senior
+110,Austin Siereveld,IOL,Ohio State,6-5,327,RS Junior
+111,Wayshawn Parker,RB,Utah,5-10,205,
+112,Marquise Lightfoot,EDGE,Miami (FL),6-5,230,
+113,Sammy Omosigho,LB,UCLA,6-2,239,Senior
+114,Sahir West,EDGE,UCLA,6-3,279,
+115,Kayin Lee,CB,Tennessee,5-11,190,Senior
+116,Terrance Carter Jr.,TE,Texas Tech,6-2,245,Senior
+117,Jordan Faison,WR,Notre Dame,5-11,185,
+118,Brandon Baker,IOL,Texas,6-4,315,Junior
+119,Whit Weeks,LB,LSU,6-3,223,Senior
+120,Anto Saka,EDGE,Texas A&M,6-4,255,RS Senior
+121,Christian Alliegro,LB,Ohio State,6-4,245,Senior
+122,Amare Ferrell,S,Indiana,6-2,205,Senior
+123,Drake Lindsey,QB,Minnesota,6-5,230,RS Sophomore
+124,Duce Robinson,WR,Florida State,6-6,230,Senior
+125,Cooper Barkate,WR,Miami (FL),6-1,195,Senior
+126,Peyton Bowen,S,Oklahoma,6-0,200,Senior
+127,Andrew Rappleyea,TE,Penn State,6-4,242,RS Junior
+128,Xavier Atkins,LB,Auburn,6-0,210,Junior
+129,Brendan Sorsby,QB,Texas Tech,6-3,235,RS Senior
+130,Justice Haynes,RB,Georgia Tech,5-11,210,Senior
+131,Nyck Harbor,WR,South Carolina,6-5,239,Senior
+132,Hollywood Smothers,RB,Texas,5-11,193,RS Junior
+133,DeSean Bishop,RB,Tennessee,5-10,215,RS Junior
+134,Chris Peal,CB,Syracuse,6-1,200,Junior
+135,Peter Clarke,TE,Temple,6-6,265,Senior
+136,Sam Leavitt,QB,LSU,6-2,216,RS Junior
+137,Raleek Brown,RB,Texas,5-9,193,RS Senior
+138,Adam Trick,EDGE,Texas Tech,6-4,250,RS Senior
+139,Isaiah Sategna III,WR,Oklahoma,5-10,185,Senior
+140,Elijah Paige,OT,USC,6-7,315,RS Junior
+141,Adon Shuler,S,Notre Dame,6-0,205,Senior
+142,Raylen Wilson,LB,Georgia,6-1,235,Senior
+143,Luke Talich,S,Notre Dame,6-4,222,Senior
+144,Wendell Gregory,EDGE,Kansas State,6-3,265,Junior
+145,Maraad Watson,IDL,Texas,6-3,333,Junior
+146,Antwan Raymond,RB,Rutgers,5-11,205,Junior
+147,Aidan Banfield,IOL,North Carolina,6-3,300,Junior
+148,Earnest Greene III,OT,Georgia,6-4,320,Senior
+149,Christian Gray,CB,Notre Dame,6-0,196,Senior
+150,CJ Bailey,QB,NC State,6-6,218,Junior
+151,Jermaine Mathews Jr.,CB,Ohio State,5-11,195,Senior
+152,Lawson Luckie,TE,Georgia,6-4,240,Senior
+153,Austin Romaine,LB,Texas Tech,6-2,240,Senior
+154,Zeke Berry,CB,Michigan,5-11,188,Senior
+155,Mario Landino,IDL,Indiana,6-4,290,Junior
+156,Corey Myrick,S,Clemson,6-3,200,Junior
+157,Jayden Bellamy,CB,UCF,6-1,190,RS Senior
+158,Jamal Roberts,RB,Missouri,6-0,216,Senior
+159,Elijah Green,CB,Tulsa,6-2,195,Junior
+160,Francis Brewu,IDL,Notre Dame,6-1,285,Junior
+161,J'Mond Tapp,EDGE,Memphis,6-3,256,RS Senior
+162,Andrew Marshall,CB,Nebraska,6-0,195,Senior
+163,Dom Nichols,EDGE,Michigan,6-5,245,Junior
+164,Drew Azzopardi,OT,Washington,6-7,325,Senior
+165,Justin Evans,IOL,Nebraska,6-2,315,Senior
+166,Elliot Washington II,CB,Clemson,5-11,200,Senior
+167,Desmeal Leigh,OT,Youngstown State,6-7,325,RS Senior
+168,Cade Uluave,LB,BYU,6-1,230,Senior
+169,Drayk Bowen,LB,Notre Dame,6-2,234,Senior
+170,Xavier Scott,CB,Illinois,5-11,195,RS Senior
+171,Alani Noa,IOL,USC,6-3,315,Senior
+172,Coleton Price,IOL,Kentucky,6-3,308,Senior
+173,Braelin Moore,IOL,LSU,6-2,301,RS Senior
+174,AJ Green,EDGE,Louisville,6-6,250,RS Junior
+175,Conner Weigman,QB,Houston,6-3,210,Senior
+176,Eric Singleton Jr.,WR,Florida,5-10,184,Senior
+177,Anthony Boswell,IOL,Houston,6-2,301,Junior
+178,Evan Johnson,CB,BYU,6-0,185,RS Senior
+179,Tyrique Tucker,IDL,Indiana,6-0,305,RS Senior
+180,Chris Marshall,WR,Arkansas,6-3,213,Senior
+181,Tobi Osunsanmi,EDGE,Indiana,6-2,250,Senior
+182,Melkart Abou-Jaoude,EDGE,North Carolina,6-5,260,RS Senior
+183,Ezra Christensen,IDL,Colorado,6-2,260,Senior
+184,Keon Sabb,S,Alabama,6-1,205,Senior
+185,Joe Cotton,OT,Cincinnati,6-6,320,RS Senior
+186,Cole Sullivan,LB,Oklahoma,6-4,230,Junior
+187,Arion Carter,LB,Tennessee,6-1,238,Senior
+188,Bryce Thornton,S,Florida,5-10,211,Senior
+189,Griffin Wilde,WR,Northwestern,6-2,200,Senior
+190,Horace Lockett,IDL,UCF,6-6,355,RS Senior
+191,Mike Matthews,WR,Tennessee,6-1,198,Junior
+192,Anthony Donkoh,IOL,Penn State,6-5,334,Junior
+193,Frederick Williams,OT,California,6-5,335,RS Junior
+194,Eli Bowen,CB,Oklahoma,5-9,185,Junior
+195,Ore Adeyi,CB,Northwestern,5-11,200,Senior
+196,Will Henderson III,RB,UTSA,5-10,185,RS Sophomore
+197,Earl Little Jr.,CB,Ohio State,6-0,203,RS Senior
+198,Khalil Barnes,S,Clemson,6-0,200,Senior
+199,Kemari Copeland,IDL,Virginia Tech,6-2,305,Senior
+200,Leon Bell,OT,Colorado,6-8,330,RS Senior
+201,Faletau Satuala,S,BYU,6-4,215,Junior
+202,Tre Richardson,WR,Louisville,5-10,175,Senior
+203,Myles Graham,LB,Florida,6-1,228,Junior
+204,Braydon Nelson,IOL,Oklahoma State,6-4,327,Junior
+205,Marcus Neal,S,Penn State,6-1,216,Junior
+206,Devin McCuin,WR,Ohio State,6-0,195,Senior
+207,Tyler Thompson,EDGE,Louisville,6-5,245,Senior
+208,Carlos Hernandez,WR,Wake Forest,6-0,190,Senior
+209,Owen Chambliss,LB,Nebraska,6-3,240,Senior
+210,Robert Fitzgerald,S,Northwestern,6-0,210,Senior
+211,Williams Nwaneri,EDGE,Nebraska,6-7,270,Junior
+212,Miles Capers,EDGE,Vanderbilt,6-4,249,Senior
+213,Stanton Ramil,OT,Auburn,6-7,313,RS Junior
+214,Brett Norfleet,TE,Missouri,6-6,255,Senior
+215,Keyjuan Brown,RB,Louisville,5-10,215,Senior
+216,Drew Bobo,IOL,Georgia,6-5,305,Senior
+217,Cael Winter,IOL,Iowa,6-3,294,Senior
+218,Joshua Sales Jr.,OT,Austin Peay,6-5,300,Senior
+219,Blake Frazier,OT,Michigan,6-6,302,RS Sophomore
+220,Tellek Lockette,IOL,Maryland,6-3,316,Senior
+221,Sheridan Wilson,IOL,Texas Tech,6-5,300,Senior
+222,Chris Corbo,TE,Georgia Tech,6-5,250,RS Senior
+223,Waymond Jordan,RB,USC,5-10,210,Senior
+224,Nathan Hayes,QB,North Dakota State,6-3,228,Senior
+225,Abu Kamara,S,Yale,6-0,208,Senior
+226,Ricky Fletcher,CB,California,6-3,210,Senior
+227,Shadre Hurst,IOL,Houston,6-2,304,RS Senior
+228,Jordan Hall,IDL,Georgia,6-4,320,Senior
+229,DJ Lagway,QB,Baylor,6-3,237,Junior
+230,Moshood Giwa,OT,Rutgers,6-6,320,Senior
+231,James Smith,IDL,Ohio State,6-3,306,Senior
+232,Dashawn Spears,CB,LSU,6-3,209,Junior
+233,Alex Honig,TE,Northwestern,6-6,275,Senior
+234,Tao Johnson,S,UCLA,6-0,194,RS Senior
+235,Luke Hasz,TE,Ole Miss,6-2,240,Senior
+236,Santana Hopper,IDL,Colorado,6-2,265,Senior
+237,Rolijah Hardy,LB,Indiana,5-11,228,Junior
+238,Jayce Brown,WR,LSU,5-11,175,Senior
+239,Wayne Knight,RB,UCLA,5-7,193,Senior
+240,Cam Cook,RB,West Virginia,5-9,203,Senior
+241,Nic Anderson,WR,Kentucky,6-4,208,Senior
+242,Patrick Overmyer,TE,Houston,6-5,240,Senior
+243,Alex McLaughlin,S,Washington,6-2,205,Senior
+244,Hunter Zambrano,IOL,Texas Tech,6-5,300,Senior
+245,McKale Boley,IOL,Virginia,6-5,329,Senior
+246,Jeremiah Hasley,TE,Duke,6-3,250,Senior
+247,CJ Campbell Jr.,RB,Duke,5-10,200,Senior
+248,Kam Shanks,WR,Wake Forest,5-8,170,Junior
+249,DJ Hicks,IDL,Texas A&M,6-3,293,Senior
+250,Ian Strong,WR,California,6-4,215,Senior
+251,Isaac Smith,S,Mississippi State,6-0,220,Senior
+252,Tayon Holloway,CB,Louisville,6-1,190,RS Senior
+253,Xavier Chaplin,OT,Florida State,6-8,346,RS Senior
+254,Brady Small,IOL,Army,6-0,318,Senior
+255,Kanye Udoh,RB,Liberty,6-1,220,Senior
+256,Ja'son Prevard,CB,Kansas State,6-2,200,Senior
+257,Eli Holstein,QB,Virginia,6-4,234,Senior
+258,Terry Moore,S,Ohio State,6-0,200,RS Senior
+259,Byrum Brown,QB,Auburn,6-3,235,RS Senior
+260,Carson Hinzman,IOL,Ohio State,6-5,301,Senior
+261,Jojo Johnson,IDL,Texas Tech,6-2,290,Senior
+262,JK Johnson,CB,Florida Atlantic,6-0,185,Senior
+263,Josiah Freeman,WR,Fresno State,6-4,200,Senior
+264,Roderick Kearney,IOL,Florida,6-4,303,Senior
+265,Hero Kanu,IDL,Texas,6-5,309,Senior
+266,Paul Oyewale,EDGE,TCU,6-4,265,RS Senior
+267,Kip Lewis,LB,Oklahoma,6-1,226,Senior
+268,Justin Flowe,LB,UNLV,6-2,230,Senior
+269,Sam Huard,QB,USC,6-1,205,Senior
+270,Toby Anene,EDGE,Colorado,6-4,260,RS Senior
+271,Josh Hoover,QB,Indiana,6-2,205,RS Senior
+272,AJ Harris,CB,Indiana,6-1,190,Senior
+273,Andrew Sprague,OT,Michigan,6-7,310,Junior
+274,Ty Bryant,S,Kentucky,6-0,196,Senior
+275,Luke Dehnicke,TE,Northwestern,6-6,240,RS Sophomore
+276,Jimarion McCrimon,OT,NC State,6-5,314,RS Junior
+277,Ja'bril Rawls,CB,Florida State,6-1,178,Senior
+278,Kerry Brown,S,Minnesota,5-10,190,Senior
+279,Jared Richardson,WR,Duke,6-2,220,Senior
+280,Caleb Woodson,LB,Alabama,6-3,240,Senior
+281,Darius Taylor,RB,Minnesota,6-0,215,Senior
+282,Smith Snowden,CB,Michigan,5-10,188,Senior
+283,Eddy Pierre-Louis,IOL,Oklahoma,6-3,319,Sophomore
+284,Jayden Virgin-Morgan,EDGE,Boise State,6-3,260,RS Senior
+285,Hayden Hansen,TE,Oklahoma,6-8,270,Senior
+286,Jahlil Florence,CB,Missouri,6-1,192,Senior
+287,Quintrevion Wisner,RB,Florida State,6-0,203,Senior
+288,Ikenna Ezeogu,IDL,Penn State,6-5,273,Senior
+289,Braylon Staley,WR,Tennessee,6-0,190,Sophomore
+290,Lyndon Cooper,IOL,Vanderbilt,6-2,310,Senior
+291,Charles Jagusah,IOL,Notre Dame,6-5,330,Senior
+292,Dontay Joyner,CB,Maryland,6-0,180,Senior
+293,Ashton Stamps,CB,Arizona State,6-0,190,Senior
+294,Dave Iuli,IOL,Oregon,6-3,335,Senior
+295,Jonathan Maldonado,EDGE,Ole Miss,6-6,250,Senior
+296,Fluff Bothwell,RB,Mississippi State,5-10,230,Junior
+297,Markis Deal,IDL,TCU,6-5,320,Senior
+298,Trell Harris,WR,Oklahoma,6-0,200,Senior
+299,Eryx Daugherty,IOL,Louisville,6-4,310,Senior
+300,Elinneus Davis,IDL,Washington,6-3,315,Senior
+301,Bryson Washington,RB,Auburn,6-0,210,Junior
+302,Jahiem Johnson,CB,Arkansas,6-0,195,Senior
+303,TJ Metcalf,CB,Tennessee,6-1,205,Senior
+304,Alvin Ebosele,OT,Houston,6-6,312,Senior
+305,Keanu Tanuvasa,IDL,BYU,6-4,300,Senior
+306,Amare Campbell,LB,Tennessee,6-0,230,Senior
+307,Edrees Farooq,S,Tennessee,6-0,202,Junior
+308,Wilkin Formby,OT,Texas A&M,6-7,320,Senior
+309,Ben Murawski,OT,Michigan State,6-7,340,RS Senior
+310,Dorian Thomas,TE,California,6-4,255,RS Junior
+311,Jordan Davis,IOL,UCLA,6-4,328,RS Senior
+312,Langden Kitchen,EDGE,Missouri,6-6,265,Senior
+313,Malachi Breland,IOL,Arkansas,6-5,334,Senior
+314,Que'Sean Brown,WR,Duke,5-8,175,Senior
+315,Zach Cochnauer,IOL,Nevada,6-5,306,RS Senior
+316,Ethan Davis,TE,Tennessee,6-5,247,Junior
+317,John Mateer,QB,Oklahoma,6-1,224,RS Senior
+318,DeAndre Moore Jr.,WR,Colorado,6-0,190,Senior
+319,Davaughn Patterson,S,Wake Forest,6-1,215,RS Junior
+320,Jaquez White,CB,Virginia Tech,5-11,192,Senior
+321,Decker DeGraaf,TE,Washington,6-4,250,Junior
+322,Evan Stewart,WR,Oregon,6-0,178,Senior
+323,Daniel Harris,CB,California,6-3,200,Senior
+324,John Curry,LB,Texas Tech,6-2,235,Senior
+325,C.J. Baxter,RB,Kentucky,6-1,230,Senior
+326,Jontez Williams,CB,USC,5-10,200,RS Senior
+327,Tyree Adams,OT,Texas A&M,6-7,305,Senior
+328,Garrett Oakley,TE,Kansas State,6-5,249,Senior
+329,Kenny Johnson,WR,Texas Tech,6-1,200,Senior
+330,Theo Melin Ohrstrom,TE,SMU,6-6,250,Senior
+331,Demond Williams,QB,Washington,5-11,190,Junior
+332,Micahi Danzy,WR,Florida State,6-1,194,Junior
+333,Owen Heinecke,LB,Oklahoma,6-1,226,RS Senior
+334,Ryan Baer,OT,Pittsburgh,6-7,325,RS Senior
+335,Isaiah Horton,WR,Texas A&M,6-4,215,Senior
+336,Jeremiah Cooper,CB,Penn State,6-0,188,Senior
+337,Jaden Craig,QB,TCU,6-3,225,Senior
+338,DJ Barksdale,CB,UCLA,5-8,181,Senior
+339,Ben Taylor-Whitfield,OT,TCU,6-6,320,Senior
+340,Joe Brunner,IOL,Indiana,6-7,320,Senior
+341,Ray Coney,LB,Texas A&M,6-2,240,Senior
+342,Jaden Greathouse,WR,Notre Dame,6-1,212,Senior
+343,Javan Robinson,CB,Wisconsin,5-11,184,Senior
+344,Antonio Watts,LB,Louisville,6-2,225,Senior
+345,Issa Ouattara,IDL,Vanderbilt,6-7,315,RS Senior
+346,Dezz Ricks,CB,Texas A&M,6-1,193,Senior
+347,Brody Foley,TE,Louisville,6-6,260,RS Senior
+348,Makhi Hughes,RB,Houston,6-0,210,Senior
+349,Dalton Brooks,S,Texas A&M,6-0,202,Senior
+350,Elijah Pritchett,OT,Nebraska,6-6,330,Senior
+351,Stephiylan Green,IDL,LSU,6-3,296,Junior
+352,Judge Collier,CB,South Carolina,6-2,206,Senior
+353,Braydon Brus,LB,Northwestern,6-1,230,Senior
+354,Zion Tracy,CB,Penn State,5-11,184,Senior
+355,Lincoln Kienholz,QB,Louisville,6-2,215,Senior
+356,Ricardo Jones,S,Vanderbilt,6-2,200,Junior
+357,Isaiah Glasker,LB,BYU,6-5,240,Senior
