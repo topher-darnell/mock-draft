@@ -480,7 +480,10 @@ def make_team(team, date):
         raise SystemExit(f"{team} has no pick in the sims")
     first = slots[0]
     sections = [first]
-    if (len(first["top"]) < 2 or first["top"][0][2] >= 90) and len(slots) > 1:
+    if first["round"] == 1:                     # what the team really ends up with: another team's trade-up at its pick doesn't count
+        import sim_targets
+        sections = [dict(first, top=sim_targets.early_targets()[team])]
+    elif (len(first["top"]) < 2 or first["top"][0][2] >= 90) and len(slots) > 1:
         sections.append(slots[1])
     P = {p["name"]: p for p in players()}
     nick = SHORT.get(team, team)
@@ -507,8 +510,8 @@ def make_team(team, date):
             rows.append((name, pos, p.get("college", ""), pct, p.get("rank")))
         picks_out.append((sec["pick"], rows[0]))
         im, dr = layer()
-        ctext(dr, 250, f"{nick.upper()} · PICK {sec['pick']}", F(ANTON, 76), ORG)
-        ctext(dr, 350, "Who they take most often", F(INTER, 46), MUTED)
+        ctext(dr, 250, f"{nick.upper()} · ROUND 1" if sec["round"] == 1 else f"{nick.upper()} · PICK {sec['pick']}", F(ANTON, 76), ORG)
+        ctext(dr, 350, "Who they take most often, trades included", F(INTER, 46), MUTED)
         L2 = lay_np(im)
         row_y = [520, 830, 1140]
         order = list(range(len(rows)))[::-1]            # #3 first, the favourite last
@@ -570,7 +573,7 @@ def make_team(team, date):
     mux(base + ".v.mp4", base + ".a.m4a", base + ".mp4")
     name = picks_out[0][1][0]
     title = f"Who Do the {nick} Draft in 2027? 1,000 Sims Say… #shorts"
-    cap = f"1,000 simulated drafts: the {nick} take {name} at {first['pick']} more than anyone. Comment your team and I'll do yours next 👇 Full mock at {SITE} {TAGS} #{nick}"
+    cap = f"1,000 simulated drafts: the {nick} take {name} more than anyone. Comment your team and I'll do yours next 👇 Full mock at {SITE} {TAGS} #{nick}"
     return base, title, cap
 
 

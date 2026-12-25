@@ -256,7 +256,8 @@ def th_draft_order():
     except Exception:
         pass
     import consensus
-    mock = {s["pick"]: p for s, p in consensus.build() if s["round"] == 1}
+    built = [(s, p) for s, p in consensus.build() if s["round"] == 1]
+    mock, slot = {s["pick"]: p for s, p in built}, {s["pick"]: s for s, p in built}
     def mv(r):
         o = prev_pos.get((r["team"], r["from"]))
         if o is None:
@@ -267,14 +268,17 @@ def th_draft_order():
         out = []
         for r in lst:
             pl = mock.get(int(r["pick"]))
-            out.append(c_rk(r["pick"]) + c_team(r["team"]) + c_who(pl["name"] if pl else "", (f'{pl["position"]} · {pl["college"]}' if pl else "") + (f' · via {short(r["from"])}' if r["from"] else ""))
-                       + c_num(mv(r)[0]))
+            s = slot.get(int(r["pick"]), {})
+            team = s.get("team") or r["team"]          # our mock has trades: show the team that makes the pick, never the one that dealt it
+            how = (f'TRADE with {short(r["team"])}' if team != r["team"] else f'via {short(r["from"])}' if r["from"] else "")
+            out.append(c_rk(r["pick"]) + c_team(team) + c_who(pl["name"] if pl else "", " · ".join(x for x in ((f'{pl["position"]} · {pl["college"]}' if pl else ""), how) if x))
+                       + c_num(mv(r)[0] if team == r["team"] else '<span class="hot">TRADE</span>'))
         return out
     note = f"Current draft order · our mock's pick in each slot · {today()}"
     heads = ["Pick", "Team", "Our mock's pick", ">Move"]
-    s1 = page("2027 NFL Draft · Order · 1/5", "THE <em>ORDER</em>: 1–11", "Where every first-round pick sits right now, and who we have them taking.", table(heads, rows(cur[:11])), note)
-    s2 = page("2027 NFL Draft · Order · 2/5", "PICKS <em>12–22</em>", "The middle of round 1.", table(heads, rows(cur[11:22])), note)
-    s3 = page("2027 NFL Draft · Order · 3/5", "PICKS <em>23–32</em>", "Playoff teams go here, in the order they'd go out.", table(heads, rows(cur[22:32])), note)
+    s1 = page("2027 NFL Draft · Order · 1/5", "THE <em>ORDER</em>: 1–11", "The current order and our mock, with the trades we predict. TRADE = a deal in our mock, not a real one.", table(heads, rows(cur[:11])), note)
+    s2 = page("2027 NFL Draft · Order · 2/5", "PICKS <em>12–22</em>", "TRADE = a deal we predict in our mock, not a real one. The team shown makes the pick.", table(heads, rows(cur[11:22])), note)
+    s3 = page("2027 NFL Draft · Order · 3/5", "PICKS <em>23–32</em>", "TRADE = a deal we predict in our mock, not a real one. The team shown makes the pick.", table(heads, rows(cur[22:32])), note)
     moved = sorted(cur, key=lambda r: -mv(r)[1])
     risers = [r for r in moved if mv(r)[1] > 0][:10]
     fallers = [r for r in moved[::-1] if mv(r)[1] < 0][:10]
@@ -363,10 +367,12 @@ def th_trades():
 
 def th_team_targets():
     sims = data("sims.json")
+    import sim_targets
+    mine = sim_targets.early_targets()          # what each team ends up with, trades included (slots would credit other teams' trade-ups to it)
     seen, firsts = set(), []
     for s in sims["slots"]:
         if s["round"] == 1 and s["team"] not in seen:
-            seen.add(s["team"]); firsts.append(s)
+            seen.add(s["team"]); firsts.append(dict(s, top=mine[s["team"]]))
     def rows(lst):
         out = []
         for s in lst:
@@ -375,14 +381,14 @@ def th_team_targets():
             rest = " · ".join(f"{n} {p:.0f}%" for n, _, p in tp[1:])
             out.append(c_rk(s["pick"]) + c_team(s["team"]) + c_who(f"{a[0]} ({a[1]})", rest) + c_bar(a[2] / 100, "", 180) + c_num(f"{a[2]:.0f}%"))
         return out
-    heads = ["Pick", "Team", "Most likely pick · next two", "How often", ">"]
+    heads = ["Has", "Team", "Most likely pick · next two", "How often", ">"]
     slides = []
     chunks = [firsts[i:i + 8] for i in range(0, min(len(firsts), 32), 8)]
     for k, ch in enumerate(chunks[:4], 1):
-        slides.append(page(f"2027 NFL Draft · Team targets · {k}/5", f"WHO EVERY TEAM <em>TAKES</em>", f"Each team's first pick: who they take most often in {sims['sims']:,} simulated drafts, and the next two.",
+        slides.append(page(f"2027 NFL Draft · Team targets · {k}/5", f"WHO EVERY TEAM <em>TAKES</em>", f"Who each team ends up with most often in {sims['sims']:,} simulated drafts, trades included, and the next two.",
                            table(heads, rows(ch)), sims_note()))
     sure = sorted(firsts, key=lambda s: -(s["top"][0][2] if s["top"] else 0))[:10]
-    slides.append(page("2027 NFL Draft · Team targets · 5/5", "THE <em>SURE THINGS</em>", "The first-round picks our sims are most certain about.", table(heads, rows(sure)), sims_note()))
+    slides.append(page("2027 NFL Draft · Team targets · 5/5", "THE <em>SURE THINGS</em>", "The team and player matches our sims are most certain about, trades included.", table(heads, rows(sure)), sims_note()))
     while len(slides) < 5:
         slides.insert(-1, slides[0])
     s0 = sure[0]
