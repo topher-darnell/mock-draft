@@ -41,7 +41,7 @@ CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.absp
 CAREER_V = "88"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "58"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "59"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "8"
 TODAY = datetime.date.today()
 
@@ -1330,6 +1330,12 @@ def games_pages():
         <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Kansas City Chiefs", "happy", 60, "gh-gm")}{gm_tag("Philadelphia Eagles", "angry", 60, "gh-gm")}{gm_tag("Detroit Lions", "shocked", 60, "gh-gm")}</span>
         <span class="gh-text"><b>Franchise</b>
           <span>Draft 22 starters from every active NFL player against 31 GMs, then play the season, the playoffs and the Super Bowl.</span>
+          <span class="pg-go">Play →</span></span>
+      </a>
+      <a class="gh-card friends-only" href="online.html">
+        <span class="gh-art gh-juke" aria-hidden="true">{gm_tag("Pittsburgh Steelers", "happy", 60, "gh-gm")}{gm_tag("Buffalo Bills", "trade", 60, "gh-gm")}{gm_tag("Washington Commanders", "focused", 60, "gh-gm")}</span>
+        <span class="gh-text"><b>Online Franchise <em class="fx-new">NEW</em></b>
+          <span>Up to 8 friends in one league. Draft real NFL players live, together, while computer GMs run the other teams.</span>
           <span class="pg-go">Play →</span></span>
       </a>
       <a class="gh-card" href="blitz.html">
@@ -3016,8 +3022,9 @@ def my_team_page():
 
 # the phone tab bar: plain links. Draft, Fantasy and News all live under Home, with a switch at the top (home_switch).
 # Every page in a section must be linked from that section's front page, because phones don't show the site menu. (key, label, home page)
-TABS = [("home", "Home", ""), ("games", "Play", "games/"), ("shop", "Shop", "shop.html"), ("settings", "Settings", "settings.html")]
+TABS = [("home", "Home", ""), ("games", "Play", "games/"), ("friends", "Friends", "friends.html"), ("shop", "Shop", "shop.html"), ("settings", "Settings", "settings.html")]
 TAB_ICON = {
+    "friends": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.9.9 3 2.8 3 5.4" stroke-linecap="round"/>',
     "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     "games": '<path d="M7 4.5v15l12.5-7.5z" stroke-linejoin="round"/>',
     "shop": '<path d="M5 8h14l1 12H4zM8.5 8V7a3.5 3.5 0 0 1 7 0v1" stroke-linejoin="round"/>',
@@ -3102,16 +3109,18 @@ def full_team(a):
     return next(t for t in team_names if t.endswith(" " + FF_TEAM[a]))
 
 
-def friends_page():
-    """docs/friends.html: friends, requests, the leaderboard, and online franchise leagues with their lobbies (friends.js, social.js)"""
-    data = json.dumps({"dv": league_data(), "teams": sorted([[a, full_team(a)] for a in FF_TEAM], key=lambda x: x[1])}, separators=(",", ":"))
+def friends_page(online=False):
+    """docs/friends.html: friends, requests, the leaderboard. docs/games/online.html (in Play): online franchise leagues and their lobbies. Both run friends.js + social.js"""
+    title = "Online Franchise" if online else "Friends"
+    data = json.dumps({"page": "online" if online else "friends", "dv": league_data(), "teams": sorted([[a, full_team(a)] for a in FF_TEAM], key=lambda x: x[1])}, separators=(",", ":"))
     body = f"""
-    <div class="fd-page" id="fp" aria-live="polite"><h1 class="in-title">Friends</h1><p class="in-note" id="fp-load">Loading…</p></div>
+    <div class="fd-page" id="fp" aria-live="polite"><h1 class="in-title">{title}</h1><p class="in-note" id="fp-load">Loading…</p></div>
     <section class="mg-account fp-acct" id="mg-account" hidden></section>
     <dialog class="sh-sheet fp-sheet" id="fp-sheet"></dialog>
     <script type="application/json" id="fp-data">{data}</script>"""
-    return page("friends.html", "Friends · Big Head GM", "Add friends, compare levels and streaks, and draft an online franchise together.", body,
-                crumbs=[("Friends", "friends.html")], nav="friends.html", scripts=("social.js?v=1", "friends.js?v=1")).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+    path = "games/online.html" if online else "friends.html"
+    return page(path, f"{title} · Big Head GM", "Draft real NFL players live with up to 7 friends in one league." if online else "Add friends, compare levels and streaks, and invite them to play.", body,
+                crumbs=[("Games", "games/"), (title, path)] if online else [(title, path)], nav="games/" if online else path, scripts=("social.js?v=1", "friends.js?v=2")).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 LEAGUE_DATA_DAYS = 7          # online leagues draft from a frozen copy of the player list, so an update can't change a draft that's running
@@ -4259,7 +4268,7 @@ def sitemap(paths):
 
 
 # ---------- My GM (xp.js on every page) ----------
-XP_V = "14"
+XP_V = "15"
 PROCESS_V = "7"
 COLLEGE_V = "43"
 STORY_V = "42"
@@ -4476,6 +4485,7 @@ def main():
     write("shop.html", shop_page())
     write("settings.html", settings_page())
     write("friends.html", friends_page())
+    write("games/online.html", friends_page(online=True))
     write("my-team.html", my_team_page())
     games_pages()
     prospectle_page()

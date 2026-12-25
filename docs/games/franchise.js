@@ -158,6 +158,7 @@
       ${act ? `<button class="start fr-menub" id="fr-continue">▶ Continue: ${esc(NAME[act.team] || act.team)}<small>${esc(frSub(act))}</small></button>` : ""}
       <button class="${act ? "secondary" : "start"} fr-menub" id="fr-newf">➕ Start a new franchise</button>
       <button class="secondary fr-menub" id="fr-loadf" ${n ? "" : "disabled"}>📂 Load a franchise${n ? ` (${n})` : ""}</button>
+      <a class="secondary fr-menub friends-only" href="online.html">👥 Play online with friends</a>
       <p class="in-note">Up to ${MAX_FR} franchises saved on this device.</p></section>`;
     if ($("fr-continue")) $("fr-continue").addEventListener("click", () => resumeSafe(act));
     $("fr-newf").addEventListener("click", newFranchise);
@@ -685,7 +686,7 @@
   }
   function onlineMsg(t, link) {
     clearInterval(ON.clock); clearTimeout(ON.poll); ON.L = null;
-    app.innerHTML = `<section class="gm-panel"><p class="pg-text">${esc(t)}</p><a class="start gm-wide" href="../friends.html${link || ""}">Back to Friends</a></section>`;
+    app.innerHTML = `<section class="gm-panel"><p class="pg-text">${esc(t)}</p><a class="start gm-wide" href="online.html${link || ""}">Back to your leagues</a></section>`;
   }
   async function bootOnline() {
     document.body.classList.add("fr-page");
@@ -694,14 +695,14 @@
       ON.S = window.BHGSOCIAL; ON.uid = (await ON.S.auth()).uid;
       const L = await ON.S.league(LEAGUE);
       if (!L) return onlineMsg("That league doesn't exist anymore.");
-      if (!L.uids.includes(ON.uid) || L.status === "lobby") return location.replace(`../friends.html?${L.uids.includes(ON.uid) ? "l" : "join"}=${LEAGUE}`);
+      if (!L.uids.includes(ON.uid) || L.status === "lobby") return location.replace(`online.html?${L.uids.includes(ON.uid) ? "l" : "join"}=${LEAGUE}`);
       const r = await fetch(`league/${encodeURIComponent(L.dv)}.json`); if (!r.ok) throw new Error("Couldn't load the player list. Check your connection and refresh.");
       D = await r.json();
       ON.L = L; settings = { cap: L.cap, trade: "normal" };
       withSeed(0, () => setUpDraft(L.m[ON.uid].team));
       order = ON.S.draftOrder(L.seed);
       const title = document.querySelector(".gm-title"), exit = document.querySelector(".gm-exit");
-      if (title) title.textContent = L.name; if (exit) { exit.textContent = "Leave draft room"; exit.href = "../friends.html"; }
+      if (title) title.textContent = L.name; if (exit) { exit.textContent = "Leave draft room"; exit.href = "online.html"; }
     } catch (e) {
       return onlineMsg(e.code === "SIGNED_OUT" ? "Sign in to your Big Head GM account to join the draft." : e.message || "The draft didn't load. Check your connection.", e.code === "SIGNED_OUT" ? `?l=${LEAGUE}` : "");
     }
@@ -725,7 +726,7 @@
       <p class="in-note">Best team in your group. The # is where each team ranks out of all 32. The season with friends is coming next.</p>
       <ol class="fr-gmrank">${gs.map((u) => { const m = L.m[u], s = strength(m.team); return `<li class="${u === ON.uid ? "me" : ""}"><button data-tm="${m.team}">${X && m.look ? X.svg(X.decode(m.look), 44) : gm(m.team, "neutral", 44)}
         <span><b>${u === ON.uid ? "You" : esc(m.name)}</b><small>${esc(NAME[m.team])}</small></span><em>#${at(m.team)}</em><strong>${s.ovr}</strong></button></li>`; }).join("")}</ol>
-      ${teamsHTML()}<a class="secondary gm-wide" href="../friends.html">Back to Friends</a></section>`;
+      ${teamsHTML()}<a class="secondary gm-wide" href="online.html">Back to your leagues</a></section>`;
     $("fr-team-pick").addEventListener("change", (e) => { viewTeam = e.target.value; const y = scrollY; drafted(); scrollTo(0, y); });
     app.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => { viewTeam = b.dataset.tm; drafted(); $("fr-team-pick").scrollIntoView({ behavior: "smooth", block: "start" }); }));
   }

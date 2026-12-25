@@ -3,6 +3,8 @@
 // (games finished, mocks drafted, votes, shares) also earns XP here. Saved on this device only.
 (function () {
   "use strict";
+  // Friends and online franchise are being tried out: the tab and the game card only show on phones that opened the link (friends.js sets this)
+  try { if (localStorage.getItem("bhg-friends-on")) document.documentElement.classList.add("friends-on"); } catch (e) { /* private mode */ }
   if (window.BHGXP) return;
   const KEY = "bhg-xp";
   const ROOT = (document.currentScript && document.currentScript.src || "").replace(/xp\.js.*$/, "");

@@ -6142,3 +6142,10 @@ html.ac-open, html.ac-open body { overflow: hidden; }
 .fr-draft:disabled { opacity: .35; cursor: default; }
 .fr-gmrank { list-style: none; margin: 14px 0 22px; padding: 0; display: grid; gap: 8px; } .fr-gmrank button { font: inherit; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid transparent; border-radius: 16px; background: #1A212B; color: var(--text); text-align: left; cursor: pointer; } .fr-gmrank .me button { border-color: var(--accent); } .fr-gmrank button > span:not(.bhg-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .fr-gmrank small { color: #9AA6B4; } .fr-gmrank em { font-style: normal; color: #9AA6B4; font-weight: 700; } .fr-gmrank strong { font-size: 24px; }
 .fr-done .fr-big { font-size: 34px; line-height: 1.05; margin: 6px 0 8px; }
+/* Friends tab and Online Franchise card: hidden until everyone gets them (xp.js adds .friends-on) */
+html:not(.friends-on) .friends-only, html:not(.friends-on) .gd-tabs .t-friends { display: none; }
+html.friends-on .gd-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.fp-form a.start, .fp-form a.secondary { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+.fp-rank .fp-more { color: var(--accent); margin-right: 0; font-size: 14px; }
+.fp-p a { color: var(--accent); font-weight: 700; }
+.fp-sheet .fp-form a.start, .fp-sheet .fp-form a.start:visited { color: #14100A; } .fp-sheet .fp-form a.secondary { color: var(--text); }

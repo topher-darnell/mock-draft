@@ -26,9 +26,9 @@ def go(p,route,shots=True,webkit=False):
     A.reload(); A.wait_for_selector('.fp-ask'); shot(0,'req'); 
     for _ in range(2): A.click('[data-do=yes] >> nth=0'); A.wait_for_timeout(1200)
     print('friends:',A.locator('.fp-rank li').count()-1); 
-    A.click('[data-do=new]'); A.click('#fp-sheet .start'); A.wait_for_selector('.fp-teams'); lg=A.inner_text('.fp-code b'); print('league',lg)
+    shot(0,'home2'); A.click('.fp-more >> nth=0'); A.wait_for_timeout(300); shot(0,'card'); A.click('#fp-sheet a:has-text("Invite to a league")'); A.wait_for_url('**/games/online.html**'); A.wait_for_selector('#fp-sheet input[name=n]'); A.click('#fp-sheet .start'); A.wait_for_selector('.fp-teams'); lg=A.inner_text('.fp-code b'); print('league',lg)
     print('start off:',A.is_disabled('[data-do=start]'),A.inner_text('.fp-go p'))
-    A.click('.fp-inv button >> nth=0'); A.wait_for_selector('.fp-inv button:disabled'); inv=A.inner_text('.fp-inv button:disabled')
+    A.wait_for_selector('.fp-inv button:disabled'); inv=A.inner_text('.fp-inv button:disabled')
     A.click('[data-team=PIT]'); A.wait_for_selector('[data-team=PIT][aria-pressed=true]')
     who=M if 'Marcus' in inv else D; other=D if who is M else M
     who.goto(B+'friends.html'); who.wait_for_selector('text=invited you'); who.click('[data-do=join]'); who.wait_for_selector('.fp-teams')
@@ -69,7 +69,7 @@ def go(p,route,shots=True,webkit=False):
     A.reload(); A.wait_for_selector('.fr-done'); print('replay equals saved:',A.evaluate("__fr.all()")==L['all'],'(replayed without the saved list:',A.evaluate("!__fr.on().L.all"),')')
     # delete an account: friends and names go too
     M.goto(B+'my-gm.html'); M.wait_for_selector('#ac-del'); M.click('#ac-del'); M.fill('#ac-delform [name=pw]','secret1'); M.click('#ac-delform button'); M.wait_for_selector('.ac-form [data-ac=in]',timeout=15000)
-    A.goto(B+'friends.html'); A.wait_for_selector('.fp-code b'); shot(0,'home'); print('after Marcus deletes: friends',A.locator('.fp-rank li').count()-1); L=A.evaluate("BHGSOCIAL.league('%s')"%lg); print('names left in league',[x['name'] for x in L['m'].values()])
+    A.goto(B+'games/online.html'); A.wait_for_selector('.fp-lg'); shot(0,'leagues'); A.goto(B+'friends.html'); A.wait_for_selector('.fp-code b'); shot(0,'home'); print('after Marcus deletes: friends',A.locator('.fp-rank li').count()-1); L=A.evaluate("BHGSOCIAL.league('%s')"%lg); print('names left in league',[x['name'] for x in L['m'].values()])
     print('ERRORS',errs)
 if __name__=='__main__':
     # forward Google's addresses to the local Firebase emulators (real security rules, throwaway data)
