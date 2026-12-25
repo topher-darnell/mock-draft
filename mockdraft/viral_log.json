@@ -9,7 +9,8 @@
   "Josh Sweat",
   "Trey McBride",
   "Frank Gore",
-  "Jaxon Smith-Njigba"
+  "Jaxon Smith-Njigba",
+  "Julius Peppers"
  ],
  "take_next": 1,
  "posted": [
@@ -97,6 +98,11 @@
    "date": "2026-12-24",
    "kind": "team",
    "key": "New York Jets"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "guess",
+   "key": "Julius Peppers"
   }
  ]
 }
