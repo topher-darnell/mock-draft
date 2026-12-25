@@ -12,6 +12,18 @@
     }
     me(); document.addEventListener("bhg-account", me);
 
+    // while Friends and Online Franchise are being tried out: tap the word Settings 5 times to turn them on (or off) on this phone
+    const h = document.querySelector(".st h1"); let taps = 0, last = 0;
+    h.style.cssText = "-webkit-user-select:none;user-select:none;touch-action:manipulation";
+    h.addEventListener("click", () => {
+      const t = Date.now(); taps = t - last < 1500 ? taps + 1 : 1; last = t;
+      if (taps < 5) return;
+      taps = 0; const on = !get("bhg-friends-on");
+      try { if (on) localStorage.setItem("bhg-friends-on", "1"); else localStorage.removeItem("bhg-friends-on"); } catch (e) { return; }
+      document.documentElement.classList.toggle("friends-on", on);
+      if (on) location.assign("friends.html");
+    });
+
     const f = $("st-fmt"); f.value = get("bhg-ff-format") || "ppr"; if (!f.value) f.value = "ppr";
     f.addEventListener("change", () => { try { localStorage.setItem("bhg-ff-format", f.value); } catch (e) { /* private window */ } });
 

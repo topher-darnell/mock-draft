@@ -3163,7 +3163,7 @@ def settings_page():
       <section><h2>Help and legal</h2><div class="st-box">{row("support.html", "Support")}{row("privacy.html", "Privacy")}{row("terms.html", "Terms for coins")}</div></section>
     </div>"""
     return page("settings.html", "Settings · Big Head GM", "Your GM, account, alerts and fantasy scoring.", body, crumbs=[("Settings", "settings.html")],
-                nav="settings.html", scripts=("settings.js?v=1",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+                nav="settings.html", scripts=("settings.js?v=2",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 def draft_home_page():
