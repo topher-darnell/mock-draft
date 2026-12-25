@@ -79,6 +79,11 @@ if __name__=='__main__':
         if q.method=='OPTIONS': return r.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})
         try: a=r.fetch(url=to)
         except Exception as e: return r.abort()
-        if a.status in(403,) : print('DENIED',q.method,rest[-60:],(q.post_data or '')[:300])
+        if a.status==403:
+            import base64,time,urllib.request
+            tok=json.loads(base64.urlsafe_b64decode(q.headers['authorization'].split('.')[1]+'==')); w=json.loads(q.post_data)['writes'][0]['update']
+            d=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/v1/'+w['name'],headers={'Authorization':'Bearer owner'})))['fields']
+            n=lambda f:len(f.get('picks',{}).get('arrayValue',{}).get('values',[]))
+            print('REFUSED for',tok['user_id'][:5],'wanted pick',n(w['fields']),'league had',n(d),'turn',d['turn']['stringValue'][:5],'at',d['at']['timestampValue'],'now',time.strftime('%H:%M:%S',time.gmtime()),'secs',d['secs'])
         r.fulfill(response=a,headers={**a.headers,'access-control-allow-origin':'*'})
     with sync_playwright() as p: go(p,lambda c:c.route(re.compile(r'https://(identitytoolkit|firestore|securetoken)\.googleapis\.com/.*'),h),shots=False,webkit=True)
