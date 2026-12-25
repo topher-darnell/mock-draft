@@ -485,7 +485,8 @@
       if (chips) chips.scrollLeft = chipsLeft;
       const now = app.querySelector(".fr-tabs");
       if (anchor && now) window.scrollBy(0, now.getBoundingClientRect().top - before);
-    } else if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
+    } else if (LEAGUE) window.scrollTo(0, 0);
+    else if (!justTook && view === "players") app.scrollIntoView({ block: "start" });
   }
 
   // the best fits for your next pick, with the reasons why
@@ -719,6 +720,7 @@
     const rank = Object.keys(rosters).map((t) => ({ t, s: strength(t) })).sort((a, b) => (b.s.off + b.s.def) - (a.s.off + a.s.def));
     const at = (t) => rank.findIndex((x) => x.t === t) + 1, gs = L.uids.slice().sort((a, b) => at(L.m[a].team) - at(L.m[b].team));
     if (!viewTeam) viewTeam = me;
+    if (!ON.done) { ON.done = true; window.scrollTo(0, 0); }
     app.innerHTML = `<section class="gm-panel fr-done"><span class="fr-eyebrow">DRAFT COMPLETE</span><h2 class="fr-big">${gs[0] === ON.uid ? "You won the draft" : `${esc(L.m[gs[0]].name)} won the draft`}</h2>
       <p class="in-note">Best team in your group. The # is where each team ranks out of all 32. The season with friends is coming next.</p>
       <ol class="fr-gmrank">${gs.map((u) => { const m = L.m[u], s = strength(m.team); return `<li class="${u === ON.uid ? "me" : ""}"><button data-tm="${m.team}">${X && m.look ? X.svg(X.decode(m.look), 44) : gm(m.team, "neutral", 44)}
