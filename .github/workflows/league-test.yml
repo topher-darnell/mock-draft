@@ -20,6 +20,8 @@ jobs:
       - run: mkdir emu && cd emu && python3 ../mockdraft/tests/make_rules.py
       - name: Try to break the rules
         run: cd emu && firebase emulators:exec --project big-head-gm --only firestore,auth "python3 ../mockdraft/tests/league_rules.py"
+      - name: Old messages get deleted
+        run: cd emu && firebase emulators:exec --project big-head-gm --only firestore,auth "python3 ../mockdraft/tests/chat_cleanup.py"
       - name: Three phones draft together
         run: |
           (cd docs && python3 -m http.server 8765 >/dev/null 2>&1 &)
