@@ -4,7 +4,7 @@ week,name,team,roster,report,injury,final,number
 16,Matthew Stafford,LAR,ACT,,Elbow,1,9
 16,Andy Dalton,ATL,ACT,,,,13
 16,Tyrod Taylor,GB,ACT,,,1,6
-16,Case Keenum,CHI,ACT,,,1,11
+16,Case Keenum,CHI,INA,,,1,11
 16,Kirk Cousins,MIN,ACT,,,1,8
 16,Kyle Juszczyk,SF,ACT,,,,44
 16,Adam Thielen,MIN,RET,,,1,16
@@ -130,7 +130,7 @@ week,name,team,roster,report,injury,final,number
 16,Deebo Samuel Sr.,SF,ACT,,Shoulder,,19
 16,Cody White,MIN,ACT,,Knee,1,14
 16,Tyler Huntley,BAL,RES,,,,5
-16,Salvon Ahmed,CHI,ACT,,,1,36
+16,Salvon Ahmed,CHI,INA,,,1,36
 16,Juwan Johnson,NO,ACT,,,,83
 16,Rico Dowdle,PIT,ACT,,,,13
 16,J.K. Dobbins,JAX,ACT,,,,17
@@ -506,7 +506,7 @@ week,name,team,roster,report,injury,final,number
 16,Kyle Williams,NE,ACT,,,,18
 16,Pat Bryant,DEN,ACT,,,1,13
 16,Jaylin Noel,HOU,RES,,,1,13
-16,Kaleb Johnson,GB,ACT,,,1,26
+16,Kaleb Johnson,GB,INA,,,1,26
 16,Tai Felton,MIN,ACT,,,1,13
 16,Dylan Sampson,CLE,ACT,,,,22
 16,Jaylin Lane,WAS,RES,,,1,83
@@ -661,7 +661,7 @@ week,name,team,roster,report,injury,final,number
 16,Roman Hemby,LV,DEV,,,,37
 16,Emmett Johnson,KC,ACT,,,,10
 16,Patrick Gurd,LV,DEV,,,,45
-16,Jeremiyah Love,ARI,RES,,Ankle,,4
+16,Jeremiyah Love,ARI,ACT,,Ankle,,4
 16,Jordyn Tyson,NO,ACT,,Knee,,0
 16,Kenyon Sadiq,NYJ,ACT,,,,16
 16,De'Zhaun Stribling,SF,RES,,,,7
