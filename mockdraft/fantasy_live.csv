@@ -1,22 +1,22 @@
 name,pos,team,opp,week,cmp,att,pass_yds,pass_td,int,car,rush_yds,rush_td,tgt,rec,rec_yds,rec_td,tgt_share
-AJ Dillon,RB,PHI,HOU,16,0,0,0,0,0,14,44,0,3,2,14,0,0.1765
+AJ Dillon,RB,PHI,HOU,16,0,0,0,0,0,14,44,0,4,2,14,0,0.1667
 Brevin Jordan,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
 Britain Covey,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-C.J. Stroud,QB,HOU,PHI,16,12,24,72,1,0,5,15,0,0,0,0,0,0.0
+C.J. Stroud,QB,HOU,PHI,16,16,28,114,2,0,5,15,0,0,0,0,0,0.0
 Cade Stover,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
 Carson Steele,RB,PHI,HOU,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Dallas Goedert,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,2,2,34,0,0.1176
-Dalton Schultz,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,0,0,0,0.0476
-DeVonta Smith,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,3,1,9,0,0.1765
-Eli Stowers,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,1,0,0,0,0.0588
+Dallas Goedert,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,3,3,39,0,0.125
+Dalton Schultz,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,0,0,0,0.04
+DeVonta Smith,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,7,3,44,0,0.2917
+Eli Stowers,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,1,0,0,0,0.0417
 Elijah Moore,WR,PHI,HOU,16,0,0,0,0,0,1,-2,0,0,0,0,0,0.0
-Emari Demercado,RB,HOU,PHI,16,0,0,0,0,0,14,54,0,1,0,0,0,0.0476
-Foster Moreau,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,1,16,1,0.0476
-Makai Lemon,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,6,3,15,0,0.3529
-Marvin Harrison Jr.,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,6,4,30,0,0.2857
-Nico Collins,WR,HOU,PHI,16,0,0,0,0,0,1,5,0,5,3,8,0,0.2381
+Emari Demercado,RB,HOU,PHI,16,0,0,0,0,0,14,54,0,2,1,8,0,0.08
+Foster Moreau,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,1,16,1,0.04
+Makai Lemon,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,7,4,34,0,0.2917
+Marvin Harrison Jr.,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,8,6,66,1,0.32
+Nico Collins,WR,HOU,PHI,16,0,0,0,0,0,1,5,0,5,3,8,0,0.2
 Nikko Remigio,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
-Tank Bigsby,RB,PHI,HOU,16,0,0,0,0,0,12,69,1,2,2,-12,0,0.1176
-Tanner McKee,QB,PHI,HOU,16,10,19,60,0,0,1,5,0,0,0,0,0,0.0
-Woody Marks,RB,HOU,PHI,16,0,0,0,0,0,17,68,0,2,2,11,0,0.0952
-Xavier Hutchinson,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,5,2,7,0,0.2381
+Tank Bigsby,RB,PHI,HOU,16,0,0,0,0,0,12,69,1,2,2,-12,0,0.0833
+Tanner McKee,QB,PHI,HOU,16,14,26,119,0,0,1,5,0,0,0,0,0,0.0
+Woody Marks,RB,HOU,PHI,16,0,0,0,0,0,17,68,0,2,2,11,0,0.08
+Xavier Hutchinson,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,6,3,5,0,0.24
