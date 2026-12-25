@@ -94,6 +94,7 @@ if __name__=='__main__':
         if a.status==403:
             import base64,time,urllib.request
             tok=json.loads(base64.urlsafe_b64decode(q.headers['authorization'].split('.')[1]+'==')); w=json.loads(q.post_data)['writes'][0]['update']
+            if '/leagues/' not in w['name']: print('REFUSED write',w['name'].split('/documents/')[1].split('/')[0]); return r.fulfill(response=a,headers={**a.headers,'access-control-allow-origin':'*'})
             d=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/v1/'+w['name'],headers={'Authorization':'Bearer owner'})))['fields']
             n=lambda f:len(f.get('picks',{}).get('arrayValue',{}).get('values',[]))
             print('REFUSED for',tok['user_id'][:5],'wanted pick',n(w['fields']),'league had',n(d),'turn',d['turn']['stringValue'][:5],'at',d['at']['timestampValue'],'now',time.strftime('%H:%M:%S',time.gmtime()),'secs',d['secs'])
