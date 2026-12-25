@@ -691,7 +691,7 @@
   async function bootOnline() {
     document.body.classList.add("fr-page");
     try {
-      if (!window.BHGSOCIAL) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "../social.js?v=1"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      if (!window.BHGSOCIAL) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "../social.js?v=2"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
       ON.S = window.BHGSOCIAL; ON.uid = (await ON.S.auth()).uid;
       const L = await ON.S.league(LEAGUE);
       if (!L) return onlineMsg("That league doesn't exist anymore.");

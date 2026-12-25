@@ -152,7 +152,7 @@
     const a = keep(j, old.email);
     clearTimeout(timer); timer = null;
     try {                                               // friends, friend code and leagues go first, while this sign-in still works
-      if (!window.BHGSOCIAL) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = X.ROOT + "social.js?v=1"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      if (!window.BHGSOCIAL) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = X.ROOT + "social.js?v=2"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       await window.BHGSOCIAL.wipe();
     } catch (e) { throw new Error("Couldn't remove you from your friends' lists. Nothing else was deleted. Check your connection and try again."); }
     const r = await fetch(`${BASE}/users/${a.uid}`, { method: "DELETE", headers: { Authorization: "Bearer " + a.token } });

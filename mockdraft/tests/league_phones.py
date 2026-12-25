@@ -2,6 +2,18 @@ import os,sys,re,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file_
 from playwright.sync_api import sync_playwright
 FB=None
 B='http://localhost:8765/'; LIVE=os.environ.get('EMU'); SHOT='/tmp/f-%s.png'
+def chat(A,M,name,shot):
+    A.click(f'[aria-label^="Message {name}"]'); A.wait_for_selector('#ch-ask'); shot(0,'chask'); A.select_option('#ch-ask [name=m]','0'); A.select_option('#ch-ask [name=y]','2005'); A.click('#ch-ask .start')
+    A.wait_for_selector("text=hasn't turned on messages"); print('friend not on yet: ok'); A.click('[data-ch=back]'); A.wait_for_selector('.fp-code b')
+    M.goto(B+'friends.html'); M.wait_for_selector('.fp-msg'); M.click('.fp-msg >> nth=0'); M.wait_for_selector('#ch-ask'); M.select_option('#ch-ask [name=m]','5'); M.select_option('#ch-ask [name=y]','2004'); M.click('#ch-ask .start'); M.wait_for_selector('#ch-bar')
+    A.click(f'[aria-label^="Message {name}"]'); A.wait_for_selector('#ch-bar')
+    def say(g,t): g.fill('#ch-bar textarea',t); g.click('#ch-bar button'); g.wait_for_function("t=>[...document.querySelectorAll('.ch-m.mine span')].some(e=>e.textContent===t)",arg=t,timeout=9000)
+    A.fill('#ch-bar textarea','f u c k you'); A.click('#ch-bar button'); print('bad word:',A.inner_text('#ch-err')); A.fill('#ch-bar textarea','call me 555 123 4567'); A.click('#ch-bar button'); print('phone:',A.inner_text('#ch-err'))
+    say(A,'You ready to lose this draft?'); M.wait_for_selector('.ch-m button',timeout=15000); say(M,'lol I had Chase at 3 last time. Try me'); say(M,"I'm taking the Chiefs"); say(M,'<b>Run it back</b>'); A.wait_for_function("document.querySelectorAll('.ch-m button').length>=3",timeout=15000); say(A,'Bet. Making the league now'); A.wait_for_timeout(300); shot(0,'chat')
+    print('messages on both phones:',A.locator('.ch-m').count(),M.locator('.ch-m').count()); M.wait_for_function("document.querySelectorAll('.ch-m').length==5",timeout=15000)
+    M.click('.ch-m button >> nth=0'); M.wait_for_selector('[data-why]'); shot(1,'report'); M.click('[data-why=mean]'); M.wait_for_selector('text=Thanks for telling us'); print('report sent'); M.click('#fp-sheet [data-close]')
+    M.click('[data-ch=back]'); M.wait_for_selector('.fp-code b'); A.click('[data-ch=back]'); A.wait_for_selector('.fp-code b')
+    M.click('.fp-msg >> nth=0'); M.wait_for_selector('.ch-m'); say(M,'one more thing'); M.click('[data-ch=back]'); A.reload(); A.wait_for_selector('.fp-msg.new'); print('new message dot: ok'); shot(0,'dot')
 def go(p,route,shots=True,webkit=False):
     b=p.chromium.launch(); eng=[b,b,(p.webkit.launch() if webkit else b)]
     errs=[]; pg=[]
@@ -26,7 +38,7 @@ def go(p,route,shots=True,webkit=False):
     A.reload(); A.wait_for_selector('.fp-ask'); shot(0,'req'); 
     for _ in range(2): A.click('[data-do=yes] >> nth=0'); A.wait_for_timeout(1200)
     print('friends:',A.locator('.fp-rank li').count()-1); 
-    shot(0,'home2'); A.click('.fp-more >> nth=0'); A.wait_for_timeout(300); shot(0,'card'); A.click('#fp-sheet a:has-text("Invite to a league")'); A.wait_for_url('**/games/online.html**'); A.wait_for_selector('#fp-sheet input[name=n]'); A.click('#fp-sheet .start'); A.wait_for_selector('.fp-teams'); lg=A.inner_text('.fp-code b'); print('league',lg)
+    shot(0,'home2'); chat(A,M,'Marcus',shot); A.click('.fp-more >> nth=0'); A.wait_for_timeout(300); shot(0,'card'); A.click('#fp-sheet a:has-text("Invite to a league")'); A.wait_for_url('**/games/online.html**'); A.wait_for_selector('#fp-sheet input[name=n]'); A.click('#fp-sheet .start'); A.wait_for_selector('.fp-teams'); lg=A.inner_text('.fp-code b'); print('league',lg)
     print('start off:',A.is_disabled('[data-do=start]'),A.inner_text('.fp-go p'))
     A.wait_for_selector('.fp-inv button:disabled'); inv=A.inner_text('.fp-inv button:disabled')
     A.click('[data-team=PIT]'); A.wait_for_selector('[data-team=PIT][aria-pressed=true]')

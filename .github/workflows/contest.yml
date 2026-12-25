@@ -36,3 +36,9 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: python3 mockdraft/contest_admin.py board
+      # friends' chat: tell moderators about reports, delete old messages (mockdraft/chat_admin.py)
+      - name: Chat upkeep
+        if: always()
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python3 mockdraft/chat_admin.py sweep

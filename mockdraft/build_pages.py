@@ -3120,7 +3120,7 @@ def friends_page(online=False):
     <script type="application/json" id="fp-data">{data}</script>"""
     path = "games/online.html" if online else "friends.html"
     return page(path, f"{title} · Big Head GM", "Draft real NFL players live with up to 7 friends in one league." if online else "Add friends, compare levels and streaks, and invite them to play.", body,
-                crumbs=[("Games", "games/"), (title, path)] if online else [(title, path)], nav="games/" if online else path, scripts=("social.js?v=1", "friends.js?v=2")).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+                crumbs=[("Games", "games/"), (title, path)] if online else [(title, path)], nav="games/" if online else path, scripts=("social.js?v=2",) + (() if online else ("chat.js?v=1",)) + ("friends.js?v=3",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 LEAGUE_DATA_DAYS = 7          # online leagues draft from a frozen copy of the player list, so an update can't change a draft that's running
@@ -3552,7 +3552,7 @@ def app_page():
 # ---------- privacy + support (needed for the App Store listing) ----------
 
 SUPPORT_EMAIL = "bigheadgm.support@gmail.com"       # public support address; set it once it exists (the pages show it everywhere it's needed)
-POLICY_DATE = "2026-12-23"
+POLICY_DATE = "2026-12-25"
 
 
 def contact_html():
@@ -3582,7 +3582,8 @@ def privacy_page():
       <p>The iPhone app can remind you when a new daily Fantasle and Prospectle is ready. The reminder is scheduled on your phone itself, so we don't collect a device ID and there's no notification server. It's off until you turn it on, and you can turn it off anytime in the app or in iPhone Settings.</p>
       <p>Game-day alerts on My Team (a Sunday lineup check and a Tuesday waiver reminder) work the same way: scheduled on your phone, no server.</p>
       <p><b>Big Head GM accounts</b> are optional. If you make one, your email and a password go to Google's Firebase Authentication to sign you in, and your GM (name, look, level, XP, coins and closet) is saved to your account in Firebase so it follows you to other devices. Only you can read it. We don't send marketing email or sell anything. Delete your account any time on <a href="my-gm.html">My GM</a>: that removes the account and the GM saved to it. Guests' GMs stay on their own device.</p>
-      <p><b>Friends and online leagues</b> need an account. Friends you accept, people you send a request to, and people in your leagues can see your GM's name, look, level, XP and day streak, and your picks in the league. They never see your email. People can only add you with your friend code, there's no chat, and you can remove a friend or leave a league any time. Deleting your account removes your friend code, your friends list and your name from leagues. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
+      <p><b>Friends and online leagues</b> need an account. Friends you accept, people you send a request to, and people in your leagues can see your GM's name, look, level, XP and day streak, and your picks in the league. They never see your email. People can only add you with your friend code, and you can remove a friend or leave a league any time. Deleting your account removes your friend code, your friends list and your name from leagues.</p>
+      <p><b>Messages</b> are only between two friends who both turned them on, and only for people 13 and older. We ask for your birth month and year to check, and save only whether you can use messages, not your birthday. Messages are kept on Google's Firebase so both phones can show them, and are deleted after about 30 days. They aren't end-to-end encrypted. We don't read them unless someone reports one: then a copy of that message is saved for a person to review, for up to 90 days. You can block anyone. Deleting your account deletes the messages you sent to your current friends right away, and any others when their 30 days are up. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>
       <p><b>Breaking news on your players</b> (app version 1.1 and later) is also off until you turn it on. When you do, your phone gets an alert ID from Apple and Google's Firebase Cloud Messaging, and follows the players on your My Team, so an alert about a player goes only to people who have him. Firebase sees that alert ID and the player names you follow; it doesn't get your name, email or location, and we don't keep a list of who you are. Turn it off in the app or in iPhone Settings anytime. <a href="https://firebase.google.com/support/privacy" rel="noopener nofollow">Firebase privacy</a>.</p>{purchases_privacy()}
 
       <h2>What we never do</h2>

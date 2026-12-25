@@ -15,7 +15,7 @@
     const q = new URLSearchParams(location.search), draftURL = (c) => `${ROOT}games/franchise.html?league=${c}`;
     try { localStorage.setItem("bhg-friends-on", "1"); document.documentElement.classList.add("friends-on"); } catch (e) { /* private mode */ }   // while it's being tried out, only phones that opened the link see the tab and the game card
     if (!ON && (q.get("l") || q.get("join"))) return location.replace(LEAGUES(location.search));      // links shared before leagues moved to Play
-    let me = null, F = null, G = null, sort = "xp", code = S.cleanCode(q.get("l")), joining = S.cleanCode(q.get("join")), adding = S.cleanCode(q.get("add")), withId = ON && /^[\w-]{6,64}$/.test(q.get("with") || "") ? q.get("with") : null, timer = null, note = "", bad = false, busy = false;
+    let me = null, F = null, G = null, B = [], MOD = null, sort = "xp", code = S.cleanCode(q.get("l")), joining = S.cleanCode(q.get("join")), adding = S.cleanCode(q.get("add")), withId = ON && /^[\w-]{6,64}$/.test(q.get("with") || "") ? q.get("with") : null, timer = null, note = "", bad = false, busy = false;
     const say = (t, b) => { note = t || ""; bad = !!b; const n = document.getElementById("fp-note"); if (n) { n.textContent = note; n.classList.toggle("bad", bad); } };
     const noteHTML = () => `<p class="cs-note${bad ? " bad" : ""}" id="fp-note" role="status">${esc(note)}</p>`;
     const url = (s) => history.replaceState(null, "", (ON ? "online.html" : "friends.html") + (s || ""));
@@ -56,7 +56,10 @@
         if (joining) { const c = joining; joining = null; return joinCard(c); }
         if (code) return lobby(true);
         if (adding) { const c = adding; adding = null; url(); try { say((await S.addFriend(c)) === "sent" ? "Request sent. They'll see it in their Friends tab." : "You're friends now!"); } catch (e) { say(e.message, true); } }
-        [F, G] = await Promise.all([S.friends(), S.leagues()]);
+        [F, G, B, MOD] = await Promise.all([S.friends(), S.leagues(), ON ? [] : S.blocks(), ON ? null : S.get("admins/" + me.id)]);
+        if (MOD) MOD = (await S.ask("reports", { where: ["done", "EQUAL", false], limit: 50 })).length + 1;      // 1 = a moderator with nothing to do
+        const chat = q.get("chat"), pal = !ON && chat && F.ok.find((x) => x.id === chat); q.delete("chat");
+        if (pal) return openChat(pal);
         if (ON) leaguesPage(); else home();
         if (withId) { const p = F.ok.find((x) => x.id === withId); withId = null; url(); if (p) newLeague(p); }
       } catch (e) {
@@ -72,13 +75,17 @@
         ${F.in.map((p) => `<div class="fp-card fp-ask">${face(p.look, 48)}<div><b>${esc(p.name)} wants to be friends</b><span>Level ${p.lv}</span></div>
           <div class="fp-btns"><button class="start" data-do="yes" data-p="${p.pair}">Accept</button><button class="secondary" data-do="no" data-p="${p.pair}">Ignore</button></div></div>`).join("")}
         <section><div class="sh-row"><h2 class="sh-h">Leaderboard</h2><div class="fp-seg" role="group" aria-label="Rank by">${[["xp", "XP"], ["streak", "Streak"]].map(([k, l]) => `<button aria-pressed="${k === sort}" data-sort="${k}">${l}</button>`).join("")}</div></div>
-          <ol class="fp-rank">${rows.map((p, i) => `<li class="${p.you ? "you" : ""}"><b class="fp-n">${i + 1}</b>${face(p.look, 40)}<span><b>${p.you ? "You" : esc(p.name)}</b><small>Level ${p.lv}</small></span><em>${sort === "xp" ? p.xp.toLocaleString() + " XP" : p.streak + (p.streak === 1 ? " day" : " days")}</em>
-            ${p.you ? "" : `<button class="fp-more" data-do="friend" data-id="${p.id}" aria-label="Invite ${esc(p.name)} or see more">Invite</button>`}</li>`).join("")}</ol>
+          <ol class="fp-rank">${rows.map((p, i) => `<li class="${p.you ? "you" : ""}"><b class="fp-n">${i + 1}</b>${face(p.look, 40)}<span><b>${p.you ? "You" : esc(p.name)}</b><small>${sort === "xp" ? `Level ${p.lv} · ${p.xp.toLocaleString()} XP` : `${p.streak}-day streak`}</small></span>
+            ${p.you ? "" : `<button class="fp-msg${p.unread ? " new" : ""}" data-do="chat" data-id="${p.id}" aria-label="Message ${esc(p.name)}${p.unread ? ", new message" : ""}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button><button class="fp-more" data-do="friend" data-id="${p.id}" aria-label="Invite ${esc(p.name)} or see more">Invite</button>`}</li>`).join("")}</ol>
           ${F.ok.length ? "" : `<p class="fp-p">It's just you so far. Send a friend your code to add them.</p>`}${F.out.length ? `<p class="fp-p">Waiting on ${F.out.map((p) => esc(p.name)).join(", ")}.</p>` : ""}</section>
-        ${codeCard()}`;
+        ${codeCard()}
+        ${MOD ? `<button class="secondary" data-do="reports">Chat reports (${MOD - 1})</button>` : ""}
+        ${B.length ? `<section><h2 class="sh-h">Blocked</h2><ol class="fp-rank">${B.map((b) => `<li><span><b>${esc(b.name)}</b></span><button class="fp-more" data-do="unblock" data-id="${esc(b.id)}">Unblock</button></li>`).join("")}</ol></section>` : ""}`;
     }
+    const chatEnv = () => ({ S, X, me, box, sheet, face, esc, close: () => { url(); scrollTo(0, 0); load(); } });
+    function openChat(p) { url("?chat=" + p.id); BHGCHAT.open(p, chatEnv()); }
     // league invites show on both pages, so nobody misses one
-    const inviteCards = () => G.invites.map((l) => `<div class="fp-card fp-ask">${face((l.m[l.host] || {}).look, 48)}<div><b>${esc((l.m[l.host] || {}).name)} invited you</b><span>${esc(l.name)} · ${l.uids.length} of 8 GMs</span></div>
+    const inviteCards = () => G.invites.filter((l) => !B.some((b) => b.who === l.host)).map((l) => `<div class="fp-card fp-ask">${face((l.m[l.host] || {}).look, 48)}<div><b>${esc((l.m[l.host] || {}).name)} invited you</b><span>${esc(l.name)} · ${l.uids.length} of 8 GMs</span></div>
           <div class="fp-btns"><button class="start" data-do="join" data-c="${l.id}">Join</button><button class="secondary" data-do="nojoin" data-c="${l.id}">Not now</button></div></div>`).join("");
     function leaguesPage() {
       box.innerHTML = `<h1 class="in-title">${TITLE}</h1><p class="in-sub">Draft real NFL players live with up to 7 friends. Computer GMs run the other teams.</p>${noteHTML()}
@@ -184,6 +191,9 @@
       if (k === "add") return form("Add a friend", "Type your friend's code. It's at the bottom of their Friends tab.", codeField, "Send request", async (f) => { const r = await S.addFriend(f.c.value); say(r === "sent" ? "Request sent. They'll see it in their Friends tab." : "You're friends now!"); load(); });
       if (k === "code") return form("Join a league", "Type the league code your friend sent you.", codeField, "Join", async (f) => { const c = S.cleanCode(f.c.value); if (c.length !== 6) throw new Error("A league code has 6 letters and numbers."); await S.join(c); code = c; Lg = null; url("?l=" + c); lobby(true); });
       if (k === "new") return newLeague();
+      if (k === "chat") return openChat(F.ok.find((x) => x.id === b.dataset.id));
+      if (k === "reports") return act(() => BHGCHAT.reports(chatEnv()));
+      if (k === "unblock") return act(() => S.unblock(b.dataset.id), load);
       if (k === "friend") return friendCard(F.ok.find((x) => x.id === b.dataset.id));
       if (k === "kick" || k === "leave") { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = k === "kick" ? "Remove?" : "Tap again to confirm"; return; }
         return k === "kick" ? act(() => S.kick(code, b.dataset.id), again) : act(() => S.leave(code), () => { code = null; Lg = null; url(); return load(); }); }

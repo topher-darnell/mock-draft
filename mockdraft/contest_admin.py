@@ -25,6 +25,10 @@ from google.oauth2 import service_account
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCOPES = ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/firebase"]
 
+# messages between friends: the database itself refuses these words, and phone numbers, emails and links. Keep in step with chat.js (tests/league_rules.py checks).
+CHAT_WORDS = "fu+c+k|fuk(in|er)|motherf|sh[i1]+t(ty|head|s)?([^a-z]|$)|bullsh|b[i1]tch|(^|[^a-z])cunts?([^a-z]|$)|n[i1]gg|f[a4]gg?(ot|s?([^a-z]|$))|retard|whore|(^|[^a-z])sluts?([^a-z]|$)|porn|(^|[^a-z])(rape|raped|rapist|nudes?|sext|sexting|pussy|cock|tits|kike|spic|chink|gook|tranny|beaner|coon|kkk|kys)([^a-z]|$)|(my|your|ur) dick|dick ?pic|naked pic|(kill|hang|hurt) (your|ur) ?self|go die"
+CHAT_PRIVATE = "(^|[^0-9])([0-9]{3}[ .()-]{0,3}){2}[0-9]{4}|[a-z0-9_.-]+@[a-z0-9-]+[.]|https?:|www[.]|[a-z0-9][.](com|net|org|gg|xyz|link|tv|ly|me/)([^a-z]|$)"
+
 RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-your-mock contest)
     match /contest/{uid} {
       function ok() {
@@ -94,20 +98,77 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
       allow create: if acct() && code.matches('[A-Z2-9]{6}') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow delete: if acct() && resource.data.uid == request.auth.uid;
     }
-    // one document per pair, id "<smaller uid>_<bigger uid>": a request until the other person says ok
+    // one document per pair, id "<smaller uid>_<bigger uid>": a request until the other person says ok.
+    // lf/la: who sent the last message and when. s0/s1: when u[0]/u[1] last looked at the chat.
+    function me() { return request.auth.uid; }
+    function moderator() { return acct() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function blocked(a, b) { return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)); }
+    function chats(u) { return get(/databases/$(database)/documents/chatters/$(u)).data.ok == true; }
+    function other(u) { return u[0] == request.auth.uid ? u[1] : u[0]; }
     match /friends/{id} {
       allow read, delete: if acct() && request.auth.uid in resource.data.u;
       allow create: if acct() && request.resource.data.keys().hasOnly(['u', 'from', 'ok', 'created'])
         && request.resource.data.u is list && request.resource.data.u.size() == 2 && request.resource.data.u[0] < request.resource.data.u[1]
         && id == request.resource.data.u[0] + '_' + request.resource.data.u[1]
         && request.auth.uid in request.resource.data.u && request.resource.data.from == request.auth.uid
-        && request.resource.data.ok == false && request.resource.data.created == request.time;
-      allow update: if acct() && request.auth.uid in resource.data.u && request.auth.uid != resource.data.from
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true;
+        && request.resource.data.ok == false && request.resource.data.created == request.time
+        && !blocked(other(request.resource.data.u), me()) && !blocked(me(), other(request.resource.data.u));
+      function f() { return resource.data; }
+      function g() { return request.resource.data; }
+      function chg() { return g().diff(f()).affectedKeys(); }
+      function slot() { return me() == f().u[0] ? 's0' : 's1'; }
+      function accept() { return me() != f().from && chg().hasOnly(['ok']) && g().ok == true; }
+      function sent() { return f().ok == true && chg().hasOnly(['lf', 'la', slot()]) && g().lf == me() && g().la == request.time && g()[slot()] == request.time
+        && (!('la' in f()) || f().lf != me() || request.time > f().la + duration.value(500, 'ms')); }
+      function saw() { return f().ok == true && chg().hasOnly([slot()]) && g()[slot()] == request.time; }
+      allow update: if acct() && me() in f().u && (accept() || sent() || saw());
+      match /msgs/{mid} {
+        function pair() { return get(/databases/$(database)/documents/friends/$(id)).data; }
+        function after() { return getAfter(/databases/$(database)/documents/friends/$(id)).data; }
+        function m() { return request.resource.data; }
+        allow read: if acct() && me() in pair().u;
+        allow create: if acct() && m().keys().hasOnly(['from', 'text', 'at']) && m().from == me() && m().at == request.time
+          && m().text is string && m().text.size() >= 1 && m().text.size() <= 300
+          && !m().text.lower().matches('(?s).*(__WORDS__).*') && !m().text.lower().matches('(?s).*(__PRIVATE__).*')
+          && me() in pair().u && pair().ok == true && after().lf == me() && after().la == request.time
+          && chats(me()) && chats(other(pair().u)) && !exists(/databases/$(database)/documents/bans/$(request.auth.uid));
+        allow delete: if acct() && resource.data.from == me();
+      }
+    }
+    // turned messages on: 13 or older and agreed to the chat rules. One answer per account. The birthday is never sent.
+    match /chatters/{uid} {
+      allow get: if acct();
+      allow create: if acct() && me() == uid && request.resource.data.keys().hasOnly(['ok', 'at']) && request.resource.data.ok is bool && request.resource.data.at == request.time;
+      allow delete: if acct() && me() == uid;
+    }
+    // id "<who blocked>_<who is blocked>". The blocked person is never told.
+    match /blocks/{id} {
+      allow read, delete: if acct() && resource.data.by == me();
+      allow create: if acct() && request.resource.data.keys().hasOnly(['by', 'who', 'name', 'at']) && request.resource.data.by == me() && request.resource.data.who is string
+        && id == me() + '_' + request.resource.data.who && request.resource.data.name is string && request.resource.data.name.size() <= 20 && request.resource.data.at == request.time;
+    }
+    // a report must copy a real message the other person sent you. Only moderators can read them.
+    match /reports/{id} {
+      function r() { return request.resource.data; }
+      function msg() { return get(/databases/$(database)/documents/friends/$(r().pair)/msgs/$(r().mid)).data; }
+      allow create: if acct() && r().keys().hasOnly(['by', 'who', 'pair', 'mid', 'text', 'why', 'name', 'done', 'at']) && r().by == me() && r().who != me()
+        && id == r().mid + '_' + me() && r().pair == (me() < r().who ? me() + '_' + r().who : r().who + '_' + me())
+        && r().who == msg().from && r().text == msg().text && r().why in ['mean', 'sexual', 'threat', 'other']
+        && r().name is string && r().name.size() <= 20 && r().done == false && r().at == request.time;
+      allow read: if moderator();
+      allow update: if moderator() && r().diff(resource.data).affectedKeys().hasOnly(['done', 'act']);
+    }
+    match /bans/{uid} {
+      allow get: if acct() && (me() == uid || moderator());
+      allow create, delete: if moderator();
+    }
+    // moderators are added only by mockdraft/chat_admin.py. They can save their phone's alert id, to hear about new reports.
+    match /admins/{uid} {
+      allow get: if acct() && me() == uid;
+      allow update: if acct() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['push']) && request.resource.data.push is string && request.resource.data.push.size() < 400;
     }
     // a league of up to 8 friends: lobby, then a live draft. Only the friends' picks are stored; every phone works out the computer's picks.
     match /leagues/{code} {
-      function me() { return request.auth.uid; }
       function o() { return resource.data; }
       function n() { return request.resource.data; }
       function ch() { return n().diff(o()).affectedKeys(); }
@@ -152,6 +213,7 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
     }
     // contest:end
 """
+RULES = RULES.replace("__WORDS__", CHAT_WORDS).replace("__PRIVATE__", CHAT_PRIVATE)
 
 FRESH = """rules_version = '2';
 service cloud.firestore {

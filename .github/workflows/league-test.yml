@@ -3,7 +3,7 @@ name: League test
 on:
   workflow_dispatch:
   push:
-    branches: [friends-build]
+    branches: [friends-build, chat-build]
 permissions:
   contents: read
 jobs:

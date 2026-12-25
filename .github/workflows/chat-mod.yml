@@ -1,0 +1,21 @@
+# Makes an account a chat moderator, so it can see reported messages. Only people who can edit this repository can run it.
+name: Chat moderator
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: The account's 6-letter friend code
+        required: true
+permissions:
+  contents: read
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q google-auth requests
+      - env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python3 mockdraft/chat_admin.py mod

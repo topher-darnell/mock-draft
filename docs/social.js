@@ -12,7 +12,7 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ---------- Firestore's typed JSON ----------
-  const enc = (v) => v === null || v === undefined ? { nullValue: null } : typeof v === "string" ? { stringValue: v } : typeof v === "boolean" ? { booleanValue: v }
+  const enc = (v) => v === null || v === undefined ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === "string" ? { stringValue: v } : typeof v === "boolean" ? { booleanValue: v }
     : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
     : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: fields(v) } };
   const fields = (o) => { const f = {}; for (const k in o) f[k] = enc(o[k]); return f; };
@@ -56,6 +56,13 @@
     const rows = await post(":runQuery", { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "ARRAY_CONTAINS", value: enc(value) } }, limit: 60 } });
     return rows.filter((x) => x.document).map((x) => unpack(x.document));
   }
+  // a plain query: ask("reports", {where: ["done", "EQUAL", false], order: "at", down: true, limit: 50, under: "friends/x"})
+  async function ask(col, o) {
+    const f = (k) => ({ fieldPath: k }), q = { from: [{ collectionId: col }], limit: o.limit || 60 };
+    if (o.where) q.where = { fieldFilter: { field: f(o.where[0]), op: o.where[1], value: enc(o.where[2]) } };
+    if (o.order) q.orderBy = [{ field: f(o.order), direction: o.down ? "DESCENDING" : "ASCENDING" }];
+    return (await post(`${o.under ? "/" + o.under : ""}:runQuery`, { structuredQuery: q })).filter((x) => x.document).map((x) => unpack(x.document));
+  }
   // one write: {path, set, mask, times, pre} or {path, del}
   const write = (w) => w.del ? { delete: `${DB}/${w.path}` } : Object.assign({ update: { name: `${DB}/${w.path}`, fields: fields(w.set) } },
     w.mask ? { updateMask: { fieldPaths: w.mask } } : {}, w.times ? { updateTransforms: w.times.map((t) => ({ fieldPath: t, setToServerValue: "REQUEST_TIME" })) } : {}, w.pre ? { currentDocument: w.pre } : {});
@@ -86,7 +93,7 @@
   async function friends() {                                        // {ok: [profile], in: [profile], out: [profile]}
     const me = (await auth()).uid, rows = await find("friends", "u", me), other = (r) => r.u.find((x) => x !== me);
     const ps = await getMany(rows.map((r) => "profiles/" + other(r))), out = { ok: [], in: [], out: [] };
-    rows.forEach((r, i) => { if (ps[i]) out[r.ok ? "ok" : r.from === me ? "out" : "in"].push(Object.assign(ps[i], { pair: r.id })); });
+    rows.forEach((r, i) => { if (ps[i]) out[r.ok ? "ok" : r.from === me ? "out" : "in"].push(Object.assign(ps[i], { pair: r.id, unread: !!r.la && r.lf !== me && !(r[r.u[0] === me ? "s0" : "s1"] >= r.la) })); });
     return out;
   }
   async function addFriend(code) {
@@ -105,6 +112,32 @@
     }
   }
   const accept = (id) => commit({ path: "friends/" + id, set: { ok: true }, mask: ["ok"], pre: { exists: true } });
+
+  // ---------- messages between friends (chat.js draws them) ----------
+  const slot = (id, me) => (id.split("_")[0] === me ? "s0" : "s1");
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => LETTERS[b % 31]).join("");
+  const messages = async (id, after) => after ? ask("msgs", { under: "friends/" + id, where: ["at", "GREATER_THAN", new Date(after - 1)], order: "at", limit: 100 })
+    : (await ask("msgs", { under: "friends/" + id, order: "at", down: true, limit: 60 })).reverse();
+  async function send(id, text) {
+    const me = (await auth()).uid, mid = newId();
+    await commit({ path: `friends/${id}/msgs/${mid}`, set: { from: me, text }, times: ["at"], pre: { exists: false } },
+      { path: "friends/" + id, set: { lf: me }, mask: ["lf"], times: ["la", slot(id, me)], pre: { exists: true } });
+    return mid;
+  }
+  const saw = async (id) => { const me = (await auth()).uid; return commit({ path: "friends/" + id, set: {}, mask: [], times: [slot(id, me)], pre: { exists: true } }); };
+  async function block(p) {                                          // p: {id, name, pair}
+    const me = (await auth()).uid;
+    await commit({ path: `blocks/${me}_${p.id}`, set: { by: me, who: p.id, name: p.name }, times: ["at"] });
+    await unfriend(p.pair);
+  }
+  const blocks = async () => ask("blocks", { where: ["by", "EQUAL", (await auth()).uid] });
+  const unblock = (id) => commit({ path: "blocks/" + id, del: true });
+  async function report(p, m, why) {
+    const me = (await auth()).uid;
+    try { await commit({ path: `reports/${m.id}_${me}`, set: { by: me, who: p.id, pair: p.pair, mid: m.id, text: m.text, why, name: p.name, done: false }, times: ["at"], pre: { exists: false } }); }
+    catch (e) { if (!taken(e)) throw e; }                            // already reported
+  }
+
   const unfriend = (id) => commit({ path: "friends/" + id, del: true });
 
   // ---------- leagues ----------
@@ -168,7 +201,12 @@
   // deleting your account (account.js) takes all of this with it
   async function wipe() {
     const me = (await auth()).uid, p = await get("profiles/" + me);
-    for (const r of await find("friends", "u", me)) await unfriend(r.id);
+    for (const r of await find("friends", "u", me)) {
+      if (r.la) for (let more = true; more;) { const ms = await ask("msgs", { under: "friends/" + r.id, where: ["from", "EQUAL", me], limit: 200 }); more = ms.length === 200; if (ms.length) await commit(...ms.map((m) => ({ path: `friends/${r.id}/msgs/${m.id}`, del: true }))); }
+      await unfriend(r.id);
+    }
+    for (const b of await blocks()) await unblock(b.id);
+    await commit({ path: "chatters/" + me, del: true });
     for (const l of await find("leagues", "uids", me)) if (!(l.m[me] || {}).gone) await leave(l.id);
     for (const l of await find("leagues", "inv", me)) await decline(l.id);
     if (p) { if (p.code) await commit({ path: "fcodes/" + p.code, del: true }); await commit({ path: "profiles/" + me, del: true }); }
@@ -186,6 +224,6 @@
     return o;
   }
 
-  window.BHGSOCIAL = { seeded, draftOrder, ROOT, now, uid, auth, account, get, commit, change, taken, cleanCode, okName, mine, saveProfile, friends, addFriend, accept, unfriend,
+  window.BHGSOCIAL = { ask, many: getMany, messages, send, saw, block, blocks, unblock, report, seeded, draftOrder, ROOT, now, uid, auth, account, get, commit, change, taken, cleanCode, okName, mine, saveProfile, friends, addFriend, accept, unfriend,
     leagues, createLeague, join, leave, setMe, setup, kick, invite, decline, wipe, league: (c) => get(L(c)), path: L };
 })();

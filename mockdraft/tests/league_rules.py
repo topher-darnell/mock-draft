@@ -46,4 +46,47 @@ t("turn on a friend's auto-pick",put(bt,X,{'m':{**m,a:{**m[a],'auto':True}}},['m
 m[b]['auto']=True; t('turn on my auto-pick',put(bt,X,{'m':m},['m']),True); t('pick for a friend on auto',pk(at,[1,2,3],a),True); t('last pick',pk(at,[1,2,3,4],'','drafted'),True); t('pick after the draft is over',pk(at,[1,2,3,4,5],a),False)
 t('save the full draft',put(bt,X,{'all':'1,2,3'},['all']),True); t('rewrite the full draft',put(at,X,{'all':'9'},['all']),False)
 g={'p':'{}','name':'Al'}; t('account save still works',put(at,'users/'+a,g),True); t("read someone's account save",get(bt,'users/'+a),False); t('votes still work',put(None,'votes/w1',{'a':1},times=()),True)
+
+# ---------- messages, blocks, reports ----------
+import os, re
+here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here+'/..'); import contest_admin as CA
+js=open(here+'/../../docs/chat.js',encoding='utf-8').read()
+t('app and database use the same word lists',(re.search(r'const WORDS = "(.*)";',js).group(1),re.search(r'const PRIVATE = "(.*)";',js).group(1))==(CA.CHAT_WORDS,CA.CHAT_PRIVATE),True)
+def many(tok,*ws):
+    out=[]
+    for path,data,mask,times in ws:
+        w={'update':{'name':f'{D}/{path}','fields':{k:enc(v) for k,v in data.items()}},'updateTransforms':[{'fieldPath':x,'setToServerValue':'REQUEST_TIME'} for x in times]}
+        if mask is not None: w['updateMask']={'fieldPaths':mask}
+        out.append(w)
+    return requests.post(F+':commit',json={'writes':out},headers=H(tok)).status_code==200
+n=[0]
+def say(tok,me,text,frm=None,pair=None):
+    n[0]+=1; pr=pair or fid; mid=f'M{n[0]:03d}'; time.sleep(.6)
+    say.last=mid; return many(tok,(f'friends/{pr}/msgs/{mid}',{'from':frm or me,'text':text},None,['at']),(f'friends/{pr}',{'lf':me},['lf'],['la','s0' if pr.split('_')[0]==me else 's1']))
+OWN={'Authorization':'Bearer owner'}
+def own(path,data): return requests.post(F+':commit',json={'writes':[{'update':{'name':f'{D}/{path}','fields':{k:enc(v) for k,v in data.items()}}}]},headers=OWN).ok
+def raw(path): return requests.get(f'{F}/{path}',headers=OWN).json().get('fields')
+t('message before anyone turned chat on',say(at,a,'hi'),False)
+t('turn on messages',put(at,'chatters/'+a,{'ok':True},times=('at',)),True); t('message a friend who has not turned it on',say(at,a,'hi'),False)
+t('turn it on for someone else',put(at,'chatters/'+b,{'ok':True},times=('at',)),False); t('under 13 answer',put(bt,'chatters/'+b,{'ok':False},times=('at',)),True); t('message someone under 13',say(at,a,'hi'),False); t('under 13 sends',say(bt,b,'hi'),False); t('change my age answer',put(bt,'chatters/'+b,{'ok':True},times=('at',)),False)
+own('chatters/'+b,{'ok':True})
+t('message a friend',say(at,a,'good pick, 28-3 lol'),True); m1=say.last; t('friend answers',say(bt,b,'thanks! trade?'),True); m2=say.last
+t('emoji and new lines',say(at,a,'nice \U0001F3C8\nrun it back'),True)
+for w in ('you are a BITCH','oh fuck','multi\nline fuck','kys','call me 555-123-4567','me@mail.com','go to www.site','http://x','free.com'): t('refused: '+w.replace('\n',' '),say(at,a,w),False)
+for w in ('Dick Butkus','14-3 and 28-3 21-17','grape Hancock class','Mr. Coe is cocky'): t('allowed: '+w,say(at,a,w),True)
+t('empty message',say(at,a,''),False); t('301 letters',say(at,a,'x'*301),False); t('300 letters',say(at,a,'x'*300),True)
+t('write as my friend',say(at,a,'I quit',frm=b),False); t('stranger writes in our chat',say(ct,c,'hi'),False); t('message without marking it sent',put(at,f'friends/{fid}/msgs/ZZ',{'from':a,'text':'hi'},times=('at',)),False)
+def lst(tok,pr=None): return requests.post(f'{F}/friends/{pr or fid}:runQuery',headers=H(tok),json={'structuredQuery':{'from':[{'collectionId':'msgs'}],'orderBy':[{'field':{'fieldPath':'at'},'direction':'DESCENDING'}],'limit':60}}).status_code==200
+t('read our chat',lst(bt),True); t('stranger reads our chat',lst(ct),False); t('anonymous fan reads it',lst(zt),False)
+say(at,a,'one'); t('flood: two messages at once',many(at,(f'friends/{fid}/msgs/Q1',{'from':a,'text':'two'},None,['at']),(f'friends/{fid}',{'lf':a},['lf'],['la','s0' if fid.split('_')[0]==a else 's1'])),False)
+t('mark as read',many(bt,(f'friends/{fid}',{},[],['s0' if fid.split('_')[0]==b else 's1'])),True); f1=raw('friends/'+fid); t('marking read keeps the friendship',bool(f1 and f1.get('ok',{}).get('booleanValue') and 'u' in f1),True)
+t('mark read for my friend',many(bt,(f'friends/{fid}',{},[],['s0' if fid.split('_')[0]==a else 's1'])),False); t("edit someone's message",put(bt,f'friends/{fid}/msgs/{m1}',{'text':'x'},['text'],()),False); t("delete someone's message",put(bt,f'friends/{fid}/msgs/{m1}',{},dele=True),False)
+R=lambda by,who,mid,text,**k:{'by':by,'who':who,'pair':fid,'mid':mid,'text':text,'why':'mean','name':'Al','done':False,**k}
+t('report a real message',put(bt,f'reports/{m1}_{b}',R(b,a,m1,'good pick, 28-3 lol'),times=('at',)),True); t('report a made-up message',put(bt,f'reports/{m1}_{b}x',R(b,a,m1,'something awful'),times=('at',)),False); t('report changed words',put(at,f'reports/{m2}_{a}',R(a,b,m2,'something awful'),times=('at',)),False); t('stranger reports our chat',put(ct,f'reports/{m1}_{c}',R(c,a,m1,'good pick, 28-3 lol'),times=('at',)),False)
+def rep(tok): return requests.post(F+':runQuery',headers=H(tok),json={'structuredQuery':{'from':[{'collectionId':'reports'}],'where':{'fieldFilter':{'field':{'fieldPath':'done'},'op':'EQUAL','value':enc(False)}}}}).status_code==200
+t('normal account reads reports',rep(at),False); t('make myself a moderator',put(ct,'admins/'+c,{'push':''},times=()),False); t('ban someone without being a moderator',put(ct,'bans/'+a,{'why':'mean'},times=('at',)),False)
+own('admins/'+c,{'push':''}); t('moderator reads reports',rep(ct),True); t('moderator saves alert id',put(ct,'admins/'+c,{'push':'tok'},['push'],()),True)
+t('moderator bans',many(ct,('bans/'+a,{'why':'mean'},None,['at']),(f'reports/{m1}_{b}',{'done':True,'act':'ban'},['done','act'],[])),True); t('banned account writes',say(at,a,'hi'),False); t('banned account lifts its own ban',put(at,'bans/'+a,{},dele=True),False); t('their friend can still write',say(bt,b,'hi'),True)
+t('block',put(bt,f'blocks/{b}_{a}',{'by':b,'who':a,'name':'Al'},times=('at',)),True); t("block in someone else's name",put(ct,f'blocks/{b}_{c}',{'by':b,'who':c,'name':'C'},times=('at',)),False); t('blocked person sees the block',get(at,f'blocks/{b}_{a}'),False); put(bt,'friends/'+fid,{},dele=True); t('old chat after unfriending',lst(at),False)
+t('blocked person asks again',put(at,'friends/'+fid,req,times=('created',)),False); t('unblock',put(bt,f'blocks/{b}_{a}',{},dele=True),True); t('then they can ask',put(at,'friends/'+fid,req,times=('created',)),True)
 print('ALL GOOD' if not bad else f'{bad} FAILED'); sys.exit(bad>0)

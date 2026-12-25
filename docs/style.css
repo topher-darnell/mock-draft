@@ -6149,3 +6149,26 @@ html.friends-on .gd-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .fp-rank .fp-more { color: var(--accent); margin-right: 0; font-size: 14px; }
 .fp-p a { color: var(--accent); font-weight: 700; }
 .fp-sheet .fp-form a.start, .fp-sheet .fp-form a.start:visited { color: #14100A; } .fp-sheet .fp-form a.secondary { color: var(--text); }
+/* messages between friends (chat.js) */
+.fp-msg { position: relative; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.fp-msg.new::after { content: ""; position: absolute; top: 7px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #F2A93B; border: 2px solid #1A212B; }
+.fp-rank li { gap: 10px; }
+body.chatting { overflow: hidden; } body.chatting .gd-tabs, body.chatting .xp-toast { display: none; }
+.ch { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 60; display: flex; flex-direction: column; background: var(--bg, #0F141B); }
+.ch > * { width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; }
+.ch-top { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; border-bottom: 1px solid #2A3441; }
+.ch-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-top button { font: inherit; width: 44px; height: 44px; border: 0; background: none; color: var(--accent); font-size: 30px; line-height: 1; cursor: pointer; } .ch-top .ch-more { font-size: 22px; font-weight: 800; }
+.ch-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; } .ch-list > :first-child { margin-top: auto; }
+.ch-m { display: flex; flex-direction: column; align-items: flex-start; } .ch-m.mine { align-items: flex-end; }
+.ch-m > span, .ch-m > button { font: inherit; font-size: 16px; line-height: 1.35; max-width: 78%; padding: 9px 14px; border: 0; border-radius: 18px; background: #242E3B; color: var(--text); text-align: left; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ch-m > button { cursor: pointer; } .ch-m.mine > span { background: #F2A93B; color: #14100A; }
+.ch-m small { margin: 3px 6px 8px; font-size: 12px; color: #9AA6B4; } .ch-day { margin: 12px 0 8px; text-align: center; font-size: 13px; font-weight: 700; color: #9AA6B4; }
+.ch-info { margin: auto; max-width: 300px; text-align: center; color: #B4BECA; line-height: 1.5; } .ch-info a { color: var(--accent); }
+.ch-bar { display: flex; align-items: flex-end; gap: 8px; margin: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #2A3441; } .ch.typing .ch-bar { padding-bottom: 8px; }
+.ch-bar textarea { flex: 1; min-width: 0; font: inherit; font-size: 16px; line-height: 1.35; padding: 10px 14px; min-height: 44px; box-sizing: border-box; resize: none; border: 1px solid #2A3441; border-radius: 22px; background: #1A212B; color: var(--text); }
+.ch-bar button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #F2A93B; color: #14100A; display: grid; place-items: center; cursor: pointer; } .ch-bar.busy button { opacity: .5; }
+.ch-err { margin: 0; padding: 8px 16px 0; } .ch-err:empty { display: none; } .ch-wide { width: calc(100% - 24px); margin: 12px; }
+.ch-ask { margin: auto 0; } .ch-ask select { font: inherit; font-size: 16px; min-height: 48px; padding: 0 10px; border: 1px solid #2A3441; border-radius: 12px; background: #0F141B; color: var(--text); min-width: 0; }
+.ch-rules { margin: 0; padding-left: 18px; color: #B4BECA; font-size: 14px; line-height: 1.45; display: grid; gap: 6px; } .ch-quote { padding: 10px 14px; border-radius: 14px; background: #242E3B; overflow-wrap: anywhere; } .fp-card .ch-quote { color: var(--text); }
+.ch button:focus-visible, .ch textarea:focus-visible, .fp-msg:focus-visible { outline: 2px solid #F2A93B; outline-offset: 2px; }
