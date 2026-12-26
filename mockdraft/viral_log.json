@@ -13,7 +13,7 @@
   "Julius Peppers",
   "Mark Andrews"
  ],
- "take_next": 1,
+ "take_next": 2,
  "posted": [
   {
    "date": "2026-12-16",
@@ -114,6 +114,11 @@
    "date": "2026-12-26",
    "kind": "guess",
    "key": "Mark Andrews"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "take",
+   "key": "overrated"
   }
  ]
 }
