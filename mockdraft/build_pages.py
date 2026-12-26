@@ -41,7 +41,7 @@ CSS_V = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.absp
 CAREER_V = "88"
 SAVES_V = "1"
 GOATLE_V = "5"      # bump when games/goatle.js changes       # bump when games/saves.js changes     # bump when career.js changes
-FRANCHISE_V = "59"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
+FRANCHISE_V = "60"   # bump when franchise-data.json or franchise.js changes       # bump with the files in index.html
 ICON_V = "8"
 TODAY = datetime.date.today()
 
@@ -3120,7 +3120,7 @@ def friends_page(online=False):
     <script type="application/json" id="fp-data">{data}</script>"""
     path = "games/online.html" if online else "friends.html"
     return page(path, f"{title} · Big Head GM", "Draft real NFL players live with up to 7 friends in one league." if online else "Add friends, compare levels and streaks, and invite them to play.", body,
-                crumbs=[("Games", "games/"), (title, path)] if online else [(title, path)], nav="games/" if online else path, scripts=("social.js?v=2",) + (() if online else ("chat.js?v=1",)) + ("friends.js?v=3",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+                crumbs=[("Games", "games/"), (title, path)] if online else [(title, path)], nav="games/" if online else path, scripts=("social.js?v=3",) + (() if online else ("chat.js?v=1",)) + ("friends.js?v=4",)).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
 
 
 LEAGUE_DATA_DAYS = 7          # online leagues draft from a frozen copy of the player list, so an update can't change a draft that's running

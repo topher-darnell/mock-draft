@@ -14,6 +14,79 @@ def chat(A,M,name,shot):
     M.click('.ch-m button >> nth=0'); M.wait_for_selector('[data-why]'); shot(1,'report'); M.click('[data-why=mean]'); M.wait_for_selector('text=Thanks for telling us'); print('report sent'); M.click('#fp-sheet [data-close]')
     M.click('[data-ch=back]'); M.wait_for_selector('.fp-code b'); A.click('[data-ch=back]'); A.wait_for_selector('.fp-code b')
     M.click('.fp-msg >> nth=0'); M.wait_for_selector('.ch-m'); say(M,'one more thing'); M.click('[data-ch=back]'); A.reload(); A.wait_for_selector('.fp-msg.new'); print('new message dot: ok'); shot(0,'dot')
+def season(pg,shot,lg):
+    import time
+    A,M,D=pg; R=lambda g:g.evaluate("()=>{const r=__fr.raw();return {stage:r.stage,year:r.year,me:r.me,wk:r.season&&r.season.wk,po:r.season&&r.season.po&&r.season.po.round,phase:r.offs&&r.offs.phase,day:r.offs&&r.offs.faDay,step:r.step}}")
+    def same(tag):
+        t0=time.time()
+        while time.time()-t0<25:
+            x=[g.evaluate("__fr.sig()") for g in pg]
+            if len(set(x))==1: break
+            A.wait_for_timeout(400)
+        else: print('!!! PHONES DISAGREE at',tag,x); return False
+        r=R(A); print('  same on every phone:',tag,'|',r['year'],r['stage'],'wk',r['wk'],r['phase'] or ''); return True
+    def home(g): g.click('.fh-tab[data-tab=home]') if g.is_visible('.fh-tab[data-tab=home]') else None
+    def tap(g,sel='[data-on=ready]'):
+        for _ in range(20):
+            home(g)
+            try: g.click(sel+' >> nth=0',timeout=1500); break
+            except Exception: g.wait_for_timeout(300)
+        else: print('!!! no button',sel,g.inner_text('#fr-app')[:300])
+    def allready(sel='[data-on=ready]',tag=''):
+        st=A.evaluate("__fr.raw().step")
+        for g in pg: tap(g,sel); g.wait_for_timeout(500)
+        t0=time.time()
+        while time.time()-t0<40 and not all(g.evaluate("window.__fr?__fr.raw().step:-1")>st for g in pg): A.wait_for_timeout(300)
+        A.wait_for_timeout(300); return same(tag)
+    for g in pg: g.wait_for_selector('[data-on=ready]')
+    shot(0,'s-start'); allready(tag='season starts'); shot(0,'s-week1')
+    # a trade between friends
+    teams=[R(g)['me'] for g in pg]; M.click('.fh-tab[data-tab=trades]'); M.select_option('#fr-trade-team',teams[0]); M.click('.fr-trow[data-tid] >> nth=5'); got=M.get_attribute('.fr-trow.sel','data-tid'); M.click('[data-tsidebtn=give]'); M.click('.fr-trow[data-tid] >> nth=6'); gave=M.get_attribute('.fr-trow.sel','data-tid'); M.click('.fr-krow >> nth=0'); shot(1,'s-offer'); M.click('#fr-tr-go'); M.wait_for_selector('text=Offer sent'); print('offer sent')
+    home(A); A.wait_for_selector('.fh-tab[data-tab=trades] i',timeout=15000); A.click('.fh-tab[data-tab=trades]'); A.wait_for_selector('.fr-ffer'); A.evaluate("scrollTo(0,0)"); shot(0,'s-friendoffer'); A.click('[data-foff=yes]'); A.wait_for_selector('text=Trade done with'); print('trade accepted:',A.evaluate("([g,t,o])=>__fr.rosters()[t].some(p=>p.id==g)&&__fr.rosters()[o].some(p=>p.id!=g)",[gave,teams[0],teams[1]])); same('friend trade')
+    # a trade with a computer team: ask for a bench player and let the game find a price
+    D.click('.fh-tab[data-tab=trades]'); cpu=D.evaluate("()=>[...document.querySelectorAll('#fr-trade-team option')].map(o=>o.value).slice(4,5)[0]"); D.select_option('#fr-trade-team',cpu); D.click('.fr-trow[data-tid] >> nth=20'); D.click('#fr-tr-work'); D.wait_for_timeout(300); D.click('#fr-tr-go'); D.wait_for_timeout(2500); print('computer trade:',D.evaluate("(__fr.raw().season.all||[]).length"),'trades in the league'); same('computer trade')
+    # someone else pulls their own league copy fresh
+    M.reload(); M.wait_for_selector('.fh'); same('after closing and reopening')
+    allready(tag='week 1'); shot(0,'s-week2'); A.screenshot(path=SHOT%'s-home',full_page=True)
+    A.click('.fh-tab[data-tab=league]'); shot(0,'s-league'); home(A)
+    allready('[data-on=deadline]','to the deadline'); allready('[data-on=ready]','deadline week'); 
+    # undo works, and the host can go without waiting
+    tap(M); M.wait_for_selector('[data-on=unready]'); shot(1,'s-waiting'); M.click('[data-on=unready]'); M.wait_for_selector('[data-on=ready]'); print('undo ready: ok')
+    tap(A); A.wait_for_selector('[data-on=force]'); A.click('[data-on=force]'); A.wait_for_timeout(200); A.click('[data-on=force]'); A.wait_for_timeout(4000); same('host went without waiting')
+    allready('[data-on=playoffs]','to the playoffs'); shot(0,'s-playoffs')
+    for i in range(4): allready(tag='playoff round %d'%(i+1)); (shot(0,'s-po2') if i==1 else None)
+    shot(0,'s-results'); A.screenshot(path=SHOT%'s-resultsfull',full_page=True); print('champion',A.evaluate("__fr.raw().hist.slice(-1)[0].champ"),'saved league KB',round(A.evaluate("__fr.size()")/1024))
+    allready(tag='offseason'); shot(0,'s-contracts')
+    for g in pg:
+        g.click('.fh-tab[data-tab=signings]')
+        for sel in ('.fr-resign','.fr-walk'):
+            if g.is_visible(sel+' >> nth=0'): g.click(sel+' >> nth=0'); g.wait_for_timeout(1500)
+    same('contracts decided'); allready(tag='rookie draft'); 
+    t0=time.time(); snapped=False; k=0
+    while time.time()-t0<240 and any(g.is_visible('#rk-pass') for g in pg):
+        for i,g in enumerate(pg):
+            try:
+                if g.is_visible('.fr-row .fr-draft:not([disabled]) >> nth=0') and g.is_visible('#rk-pass'):
+                    if not snapped: snapped=True; shot(i,'s-rookies')
+                    g.click('.fr-row .fr-draft:not([disabled]) >> nth=0',timeout=1000); k+=1
+                elif g.is_visible('#rk-pass:not([disabled])'): g.click('#rk-pass',timeout=1000); k+=1
+            except Exception: pass
+        A.wait_for_timeout(200)
+    print('rookie picks made',k,'secs',round(time.time()-t0)); same('rookie draft over'); allready(tag='free agency opens'); 
+    for d in range(3):
+        for g in pg:
+            g.click('.fh-tab[data-tab=signings]')
+            for n in range(2):
+                if g.is_visible('.fr-offer[data-id] >> nth=2'): g.click('.fr-offer[data-id] >> nth=2'); g.wait_for_timeout(900)
+        if d==0: shot(0,'s-fa')
+        allready(tag='free agency day %d'%(d+1))
+    for g in pg:
+        g.click('.fh-tab[data-tab=signings]')
+        if g.is_visible('#fr-autosign'): g.click('#fr-autosign'); g.wait_for_timeout(1500)
+    same('last signings'); shot(0,'s-ready2'); allready(tag='year 2 starts'); print('years',R(A)['year'],'rosters',A.evaluate("Object.values(__fr.rosters()).map(r=>r.length).sort((a,b)=>a-b).filter((x,i,a)=>!i||i==a.length-1)"),'open spots',A.evaluate("Object.values(__fr.open()).reduce((n,o)=>n+Object.values(o).reduce((a,b)=>a+b,0),0)"))
+    # autopilot: nobody has to wait for Dana
+    home(D); D.click('.fr-lgmenu summary'); D.click('[data-on=autopilot]'); D.wait_for_selector('[data-on=back]'); st=R(A)['step']; tap(A); A.wait_for_timeout(600); tap(M); A.wait_for_timeout(3500); print('played without the friend on autopilot:',R(A)['step']>st); same('autopilot week')
+    A.goto(B+'games/online.html'); A.wait_for_selector('.fp-lg'); print('league card:',A.inner_text('.fp-lg small')); shot(0,'s-card'); 
 def go(p,route,shots=True,webkit=False):
     b=p.chromium.launch(); eng=[b,b,(p.webkit.launch() if webkit else b)]
     errs=[]; pg=[]
@@ -79,6 +152,9 @@ def go(p,route,shots=True,webkit=False):
     # replay from the friends' picks alone must equal the saved list
     A.evaluate("()=>{window.__a=BHGSOCIAL.league;}"); A.context.add_init_script("addEventListener('DOMContentLoaded',()=>{const t=setInterval(()=>{if(window.BHGSOCIAL&&!window.__p){window.__p=1;const f=BHGSOCIAL.league;BHGSOCIAL.league=async(c)=>{const l=await f(c);if(l)delete l.all;return l};clearInterval(t)}},1)})")
     A.reload(); A.wait_for_selector('.fr-done'); print('replay equals saved:',A.evaluate("__fr.all()")==L['all'],'(replayed without the saved list:',A.evaluate("!__fr.on().L.all"),')')
+    A.context.add_init_script("window.__p=1")
+    for g in pg: g.goto(B+'games/franchise.html?league='+lg+'&frdebug')
+    season(pg,shot,lg)
     # delete an account: friends and names go too
     M.goto(B+'my-gm.html'); M.wait_for_selector('#ac-del'); M.click('#ac-del'); M.fill('#ac-delform [name=pw]','secret1'); M.click('#ac-delform button'); M.wait_for_selector('.ac-form [data-ac=in]',timeout=15000)
     A.goto(B+'games/online.html'); A.wait_for_selector('.fp-lg'); shot(0,'leagues'); A.goto(B+'friends.html'); A.wait_for_selector('.fp-code b'); shot(0,'home'); print('after Marcus deletes: friends',A.locator('.fp-rank li').count()-1); L=A.evaluate("BHGSOCIAL.league('%s')"%lg); print('names left in league',[x['name'] for x in L['m'].values()])

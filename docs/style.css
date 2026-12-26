@@ -6172,3 +6172,20 @@ body.chatting { overflow: hidden; } body.chatting .gd-tabs, body.chatting .xp-to
 .ch-ask { margin: auto 0; } .ch-ask select { font: inherit; font-size: 16px; min-height: 48px; padding: 0 10px; border: 1px solid #2A3441; border-radius: 12px; background: #0F141B; color: var(--text); min-width: 0; }
 .ch-rules { margin: 0; padding-left: 18px; color: #B4BECA; font-size: 14px; line-height: 1.45; display: grid; gap: 6px; } .ch-quote { padding: 10px 14px; border-radius: 14px; background: #242E3B; overflow-wrap: anywhere; } .fp-card .ch-quote { color: var(--text); }
 .ch button:focus-visible, .ch textarea:focus-visible, .fp-msg:focus-visible { outline: 2px solid #F2A93B; outline-offset: 2px; }
+/* online franchise: ready check, friends table, playoffs */
+.fr-busy { opacity: .72; pointer-events: none; }
+.fr-ready .fr-nextsub { margin: 0 0 10px; } .fr-ready .fr-own { color: inherit; opacity: .8; }
+.fr-ready .fh-go.wait { background: rgba(18,21,28,.14); color: #12151C; } .fr-ready .fh-go small { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.fr-ready .secondary { background: transparent; color: #12151C; border: 1.5px solid rgba(18,21,28,.55); } .fr-todo { width: 100%; min-height: 46px; margin: 0 0 8px; font-weight: 700; }
+.fr-rdy { list-style: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px 0 0; padding: 0; } .fr-rdy li { flex: 1 0 68px; max-width: 96px; text-align: center; opacity: .6; } .fr-rdy li.on { opacity: 1; }
+.fr-rdy .bhg-av, .fr-rdy .avatar { display: block; margin: 0 auto 4px; border-radius: 12px; overflow: hidden; } .fr-rdy li.on .bhg-av { box-shadow: 0 0 0 3px #12151C; }
+.fh-next .fr-rdy b { font-size: 13px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fr-rdy small { display: block; font-size: 12px; font-weight: 600; }
+.fr-force { font: inherit; font-size: 14px; font-weight: 700; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; color: #12151C; text-decoration: underline; cursor: pointer; }
+.fr-po { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .fr-po li { padding: 8px 10px; border-radius: 12px; background: var(--panel, #1A212B); display: grid; gap: 4px; }
+.fr-po span { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #9AA6B4; min-width: 0; } .fr-po b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fr-po em { font-style: normal; font-weight: 800; }
+.fr-po .w, .fr-po .w b { color: var(--text); font-weight: 800; } .fr-po .me b { color: var(--accent); }
+.fr-lgmenu .secondary { display: block; width: 100%; margin: 8px 0; padding: 12px; text-align: left; } .fr-lgmenu small { display: block; font-weight: 500; opacity: .75; margin-top: 2px; }
+.fr-ffer .fh-sub { margin: 8px 0 2px; } .fr-ready button:focus-visible, .fr-lgmenu button:focus-visible { outline: 2px solid #12151C; outline-offset: 2px; }
+.fr-dl { list-style: none; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.05); display: grid; gap: 6px; font-size: 14px; line-height: 1.4; }
+.fr-ready .fr-rdy li { opacity: 1; } .fr-ready .fr-rdy li:not(.on) .bhg-av { opacity: .55; }
+.fh-div li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fh-div li > b { white-space: nowrap; margin-left: 6px; }

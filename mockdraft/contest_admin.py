@@ -178,7 +178,8 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
           && p.look is string && p.look.size() <= 60 && p.team is string && p.team.size() <= 3 && p.auto is bool;
       }
       function shape() {
-        return n().keys().hasOnly(['name', 'host', 'uids', 'inv', 'm', 'status', 'seed', 'secs', 'rounds', 'cap', 'dv', 'picks', 'turn', 'at', 'all', 'created', 'updated'])
+        return n().keys().hasOnly(['name', 'host', 'uids', 'inv', 'm', 'status', 'seed', 'secs', 'rounds', 'cap', 'dv', 'picks', 'turn', 'at', 'all', 'created', 'updated',
+            'step', 'till', 'log', 'offers', 'bids', 'away', 'label'])
           && n().name is string && n().name.size() >= 2 && n().name.size() <= 30
           && n().uids is list && n().uids.size() >= 1 && n().uids.size() <= 8 && n().m.keys().toSet() == n().uids.toSet()
           && n().inv is list && n().inv.size() <= 20
@@ -204,11 +205,55 @@ RULES = """  // contest:start (written by mockdraft/contest_admin.py: the Lock-y
         && n().picks.size() == o().picks.size() + 1 && n().picks == o().picks.concat([n().picks[o().picks.size()]]) && n().picks[o().picks.size()] is int
         && n().at == request.time && ((n().status == 'draft' && n().turn in n().uids) || (n().status == 'drafted' && n().turn == '')); }
       function finish() { return o().status == 'drafted' && me() in o().uids && !('all' in o()) && ch().hasOnly(['all', 'updated']) && n().all is string && n().all.size() < 5000; }
+      // ----- the seasons after the draft. A step (a week, a playoff round, an offseason day) is played by one phone, which saves the league in state/s. -----
+      function playing() { return me() in o().uids && o().status in ['drafted', 'season']; }
+      // everyone has to be ready for the step it goes to, or be on autopilot
+      function set1(i) { return o().uids.size() <= i || o().uids[i] == me() || o().uids[i] in o().get('away', []) || o().get('till', {}).get(o().uids[i], 0) >= n().step; }
+      function allSet() { return set1(0) && set1(1) && set1(2) && set1(3) && set1(4) && set1(5) && set1(6) && set1(7); }
+      function live() { return o().status == 'season' && o().turn != ''; }                        // rookie draft picks going on
+      function advance() { return playing() && n().status == 'season' && ch().hasOnly(['status', 'step', 'till', 'log', 'offers', 'bids', 'turn', 'at', 'label', 'updated'])
+        && n().step is int && n().step > o().get('step', 0) && n().step <= o().get('step', 0) + 30 && n().at == request.time
+        && ((allSet() && !live()) || (n().step == o().get('step', 0) + 1 && (me() == o().host || request.time > o().at + duration.value(1, 'd'))))
+        && n().log == [] && n().bids.size() == 0 && n().offers is list && o().get('offers', []).hasAll(n().offers)
+        && (n().turn == '' || n().turn in o().uids) && n().label is string && n().label.size() <= 40
+        && (!('till' in ch()) || myTill()) && getAfter(/databases/$(database)/documents/leagues/$(code)/state/s).data.n == n().step; }
+      function myTill() { return n().till.diff(o().get('till', {})).affectedKeys().hasOnly([me()]) && n().till[me()] is int && n().till[me()] <= o().get('step', 0) + 30; }
+      function ready() { return playing() && ch().hasOnly(['till', 'updated']) && myTill(); }
+      // a move goes on the end of the log, under your own name
+      function last() { return n().log[n().log.size() - 1]; }
+      function logged() { return n().log is list && n().log.size() == o().get('log', []).size() + 1 && n().log.size() <= 420 && n().log == o().get('log', []).concat([last()]); }
+      function move() { return playing() && o().status == 'season' && ch().hasOnly(['log', 'updated']) && logged() && last().u == me() && last().k in ['t', 'rel', 'rs', 'lg', 'sg', 'sa']; }
+      // your friend offered it to you, and that exact offer is still there
+      function deal() { return playing() && o().status == 'season' && ch().hasOnly(['log', 'offers', 'updated']) && logged() && last().u == me() && last().k == 'ft'
+        && last().o in o().get('offers', []) && last().o.to == me() && n().offers == o().offers.removeAll([last().o]); }
+      function offer() { return playing() && o().status == 'season' && ch().hasOnly(['offers', 'updated']) && n().offers is list && (offerNew() || offerGone()); }
+      function offerNew() { return n().offers.size() == o().get('offers', []).size() + 1 && n().offers.size() <= 40 && n().offers[n().offers.size() - 1].u == me()
+        && n().offers[n().offers.size() - 1].to in o().uids && n().offers[n().offers.size() - 1].to != me() && n().offers == o().get('offers', []).concat([n().offers[n().offers.size() - 1]]); }
+      function offerGone() { return o().offers.removeAll(n().offers).size() == 1 && n().offers == o().offers.removeAll(o().offers.removeAll(n().offers))
+        && me() in [o().offers.removeAll(n().offers)[0].u, o().offers.removeAll(n().offers)[0].to]; }
+      function bid() { return playing() && o().status == 'season' && ch().hasOnly(['bids', 'updated']) && n().bids.diff(o().get('bids', {})).affectedKeys().hasOnly([me()])
+        && n().bids[me()] is string && n().bids[me()].size() < 800; }
+      function rookie() { return playing() && live() && ch().hasOnly(['log', 'turn', 'at', 'updated']) && logged() && last().k == 'rk' && last().u == o().turn
+        && (o().turn == me() || o().m[o().turn].auto == true || o().turn in o().get('away', []) || request.time > o().at + duration.value(o().secs, 's'))
+        && n().at == request.time && (n().turn == '' || n().turn in o().uids); }
+      // autopilot: for yourself, or the host for anyone. Leaving after the draft started turns it on for good.
+      function pilot() { return me() in o().uids && o().status != 'lobby' && ch().hasOnly(['away', 'm', 'updated']) && n().away is list && o().uids.hasAll(n().away)
+        && (me() == o().host || (n().away.toSet().difference(o().get('away', []).toSet()).hasOnly([me()]) && o().get('away', []).toSet().difference(n().away.toSet()).hasOnly([me()])))
+        && (!('m' in ch()) || (mch().hasOnly([me()]) && person(n().m[me()]) && n().m[me()].team == o().m[me()].team)); }
+      match /state/{s} {
+        function was() { return get(/databases/$(database)/documents/leagues/$(code)).data; }
+        function now() { return getAfter(/databases/$(database)/documents/leagues/$(code)).data; }
+        allow get: if acct() && me() in was().uids;
+        allow create, update: if acct() && s == 's' && me() in was().uids && request.resource.data.keys().hasOnly(['n', 'z']) && request.resource.data.z is bytes
+          && request.resource.data.n == now().step && now().updated == request.time && now().step > was().get('step', 0);
+        allow delete: if acct() && me() == was().host;
+      }
       allow get: if acct();
       allow list: if acct() && (me() in resource.data.uids || me() in resource.data.inv);
       allow create: if acct() && code.matches('[A-Z2-9]{6}') && shape() && n().host == me() && n().uids == [me()] && person(n().m[me()])
-        && n().status == 'lobby' && n().picks.size() == 0 && n().created == request.time && !('all' in n());
-      allow update: if acct() && shape() && (mine() || join() || leave() || invite() || decline() || setup() || start() || pick() || finish());
+        && n().status == 'lobby' && n().picks.size() == 0 && n().created == request.time && !n().keys().hasAny(['all', 'step', 'till', 'log', 'offers', 'bids', 'away', 'label', 'turn']);
+      allow update: if acct() && shape() && (mine() || join() || leave() || invite() || decline() || setup() || start() || pick() || finish()
+        || advance() || ready() || move() || deal() || offer() || bid() || rookie() || pilot());
       allow delete: if acct() && me() == resource.data.host;
     }
     // contest:end

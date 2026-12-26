@@ -47,6 +47,37 @@ m[b]['auto']=True; t('turn on my auto-pick',put(bt,X,{'m':m},['m']),True); t('pi
 t('save the full draft',put(bt,X,{'all':'1,2,3'},['all']),True); t('rewrite the full draft',put(at,X,{'all':'9'},['all']),False)
 g={'p':'{}','name':'Al'}; t('account save still works',put(at,'users/'+a,g),True); t("read someone's account save",get(bt,'users/'+a),False); t('votes still work',put(None,'votes/w1',{'a':1},times=()),True)
 
+# ---------- the seasons ----------
+import base64
+class B(bytes): pass
+_enc=enc
+def enc(v): return {'bytesValue':base64.b64encode(v).decode()} if isinstance(v,bytes) else _enc(v)
+put(at,X,{'m':{**m,b:{**m[b],'auto':False}}},['m'])
+def S_(tok,data,times=('updated',),state=None,st=None,path=X):
+    ws=[{'update':{'name':f'{D}/{path}','fields':{k:enc(v) for k,v in data.items()}},'updateMask':{'fieldPaths':list(data)},'updateTransforms':[{'fieldPath':x,'setToServerValue':'REQUEST_TIME'} for x in times]}]
+    if state is not None: ws.append({'update':{'name':f'{D}/{path}/state/s','fields':{'n':enc(state),'z':enc(b'zip')}}})
+    return requests.post(F+':commit',json={'writes':ws},headers=H(tok)).status_code==200
+AU=('at','updated')
+go=lambda tok,step,state=0,**k: S_(tok,{'status':'season','step':step,'log':[],'offers':[],'bids':{},'turn':'','label':'2026 · Week 1',**k},AU,state=step if state==0 else state)
+t('start the season before a friend is ready',go(bt,1),False); t('ready up',S_(bt,{'till':{b:1}}),True); t('ready up a friend',S_(bt,{'till':{b:1,a:1}}),False); t('stranger readies',S_(ct,{'till':{b:1,c:1}}),False)
+t('season without saving the league',go(at,1,None),False); t('saved league says another step',go(at,1,5),False); t('stranger plays the week',go(ct,1),False); t('last one ready plays it',go(at,1),True)
+t('friend loads the league',get(bt,X+'/state/s'),True); t('stranger loads the league',get(ct,X+'/state/s'),False)
+def raws(tok): return requests.post(F+':commit',json={'writes':[{'update':{'name':f'{D}/{X}/state/s','fields':{'n':enc(1),'z':enc(b'cheat')}}}]},headers=H(tok)).status_code==200
+t('overwrite the saved league',raws(at),False)
+t('jump ahead without a friend',go(bt,2),False); t('host goes without waiting',go(at,2),True); t('host skips two weeks alone',go(at,4),False)
+S_(bt,{'till':{b:8}}); t('friend ready until week 8: play 4 weeks',go(at,6,till={b:8,a:6}),True); t('further than the friend said',go(at,9),False); t('go back a week',go(at,5),False)
+rel={'u':b,'k':'rel','p':3}
+t('release a player',S_(bt,{'log':[rel]}),True); t('move in a friend\'s name',S_(at,{'log':[rel,{'u':b,'k':'rel','p':4}]}),False); t('erase a move',S_(at,{'log':[]}),False); t('change an old move',S_(at,{'log':[{'u':b,'k':'rel','p':9},{'u':a,'k':'rel','p':4}]}),False); t('made-up kind of move',S_(at,{'log':[rel,{'u':a,'k':'win'}]}),False)
+O=lambda u,to,i='o1',**k:{'id':i,'u':u,'to':to,'gp':[5],'rp':[6],'gk':['2027-1-KC'],'rk':[],**k}
+o1=O(b,a); t('offer a trade',S_(bt,{'offers':[o1]}),True); t('offer in a friend\'s name',S_(bt,{'offers':[o1,O(a,b,'o2')]}),False); t('offer to a stranger',S_(bt,{'offers':[o1,O(b,c,'o2')]}),False); t('stranger pulls the offer',S_(ct,{'offers':[]}),False)
+t('accept my own offer',S_(bt,{'offers':[],'log':[rel,{'u':b,'k':'ft','o':o1}]}),False); t('accept something they never offered',S_(at,{'offers':[],'log':[rel,{'u':a,'k':'ft','o':O(b,a,'o1',rp=[])}]}),False); t('log a friend trade with no offer',S_(at,{'log':[rel,{'u':a,'k':'ft','o':o1}]}),False)
+t('accept the trade',S_(at,{'offers':[],'log':[rel,{'u':a,'k':'ft','o':o1}]}),True); S_(bt,{'offers':[o1]}); t('decline a trade',S_(at,{'offers':[]}),True); S_(bt,{'offers':[o1]}); t('take back my offer',S_(bt,{'offers':[]}),True)
+t('free agent offer',S_(bt,{'bids':{b:'5:10.5'}}),True); t('change a friend\'s free agent offer',S_(at,{'bids':{b:'','x':''}}),False); t('mine next to theirs',S_(at,{'bids':{b:'5:10.5',a:'7:3'}}),True)
+t('rookie draft starts',go(at,7,turn=b),True); r1={'u':b,'k':'rk','p':9}; t('rookie pick out of turn',S_(at,{'log':[r1],'turn':a},AU),False); t('rookie pick',S_(bt,{'log':[r1],'turn':a},AU),True); t('pick again',S_(bt,{'log':[r1,{'u':a,'k':'rk','p':8}],'turn':b},AU),False)
+time.sleep(16); t('rookie pick after time runs out',S_(bt,{'log':[r1,{'u':a,'k':'rk','p':8}],'turn':''},AU),True)
+t('put a friend on autopilot',S_(bt,{'away':[a]}),False); t('autopilot for me',S_(bt,{'away':[b]}),True); t('no waiting for autopilot',go(at,9),True); t('take over again',S_(bt,{'away':[]}),True); t('host sets autopilot',S_(at,{'away':[b]}),True); S_(bt,{'away':[]})
+g2={**m[b],'name':'Computer','look':'','auto':True,'gone':True}; t('leave the league',S_(bt,{'away':[b],'m':{**m,b:g2}}),True); t('rename a friend',S_(bt,{'away':[b],'m':{**m,b:g2,a:{**m[a],'name':'Bad'}}}),False)
+
 # ---------- messages, blocks, reports ----------
 import os, re
 here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here+'/..'); import contest_admin as CA

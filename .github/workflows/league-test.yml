@@ -3,13 +3,13 @@ name: League test
 on:
   workflow_dispatch:
   push:
-    branches: [friends-build, chat-build]
+    branches: [friends-build, chat-build, season-build]
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

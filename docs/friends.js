@@ -67,7 +67,8 @@
         box.innerHTML = `<h1 class="in-title">${TITLE}</h1><p class="cs-note bad">${esc(e.message)}</p><button class="secondary" data-do="retry">Try again</button>`;
       }
     }
-    const STAT = { lobby: "Waiting to start", draft: "Drafting now", drafted: "Draft done" };
+    const STAT = { lobby: "Waiting to start", draft: "Drafting now", drafted: "Draft done", season: "Season" };
+    const waits = (l) => (l.status === "season" || l.status === "drafted") && !l.turn && !(l.away || []).includes(me.id) && !((l.till || {})[me.id] > (l.step || 0));
     function home() {
       const rows = F.ok.concat([Object.assign({}, me, { you: 1 })]).sort((a, b) => b[sort] - a[sort] || b.xp - a.xp);
       box.innerHTML = `<div class="sh-top"><h1 class="in-title">Friends</h1><button class="fp-add" data-do="add">+ Add friend</button></div>${noteHTML()}
@@ -91,7 +92,7 @@
       box.innerHTML = `<h1 class="in-title">${TITLE}</h1><p class="in-sub">Draft real NFL players live with up to 7 friends. Computer GMs run the other teams.</p>${noteHTML()}
         ${inviteCards()}
         <div class="fp-two"><button class="start" data-do="new">Start a league</button><button class="secondary" data-do="code">Join with a code</button></div>
-        ${G.mine.length ? `<section><h2 class="sh-h">Your leagues</h2>${G.mine.map((l) => `<button class="fp-card fp-lg" data-do="open" data-c="${l.id}"><span class="fp-faces">${l.uids.slice(0, 4).map((u) => face(l.m[u].look, 34)).join("")}</span><span><b>${esc(l.name)}</b><small class="${l.status}">${STAT[l.status]} · ${l.uids.length} GM${l.uids.length > 1 ? "s" : ""}${l.status === "draft" && l.turn === me.id ? " · your pick!" : ""}</small></span><i aria-hidden="true">›</i></button>`).join("")}</section>` : ""}
+        ${G.mine.length ? `<section><h2 class="sh-h">Your leagues</h2>${G.mine.map((l) => `<button class="fp-card fp-lg" data-do="open" data-c="${l.id}"><span class="fp-faces">${l.uids.slice(0, 4).map((u) => face(l.m[u].look, 34)).join("")}</span><span><b>${esc(l.name)}</b><small class="${l.status}">${l.status === "season" && l.label ? esc(l.label) : STAT[l.status]} · ${l.uids.length} GM${l.uids.length > 1 ? "s" : ""}${l.turn && l.turn === me.id ? " · your pick!" : waits(l) ? " · waiting on you" : ""}</small></span><i aria-hidden="true">›</i></button>`).join("")}</section>` : ""}
         <p class="fp-p">${F.ok.length ? "" : "You need a friend to play. "}<a href="../friends.html">${F.ok.length ? "Your friends" : "Add friends"}</a></p>`;
     }
     const codeCard = () => `<div class="fp-card fp-code"><span>Your friend code</span><b>${esc(me.code)}</b><button class="secondary" data-do="sharecode">Share</button></div>`;

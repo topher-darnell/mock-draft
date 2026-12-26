@@ -12,12 +12,13 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ---------- Firestore's typed JSON ----------
-  const enc = (v) => v === null || v === undefined ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === "string" ? { stringValue: v } : typeof v === "boolean" ? { booleanValue: v }
+  const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+  const enc = (v) => v === null || v === undefined ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : v instanceof Uint8Array ? { bytesValue: b64(v) } : typeof v === "string" ? { stringValue: v } : typeof v === "boolean" ? { booleanValue: v }
     : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
     : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: fields(v) } };
   const fields = (o) => { const f = {}; for (const k in o) f[k] = enc(o[k]); return f; };
   const dec = (v) => "stringValue" in v ? v.stringValue : "integerValue" in v ? +v.integerValue : "booleanValue" in v ? v.booleanValue : "doubleValue" in v ? v.doubleValue
-    : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(dec) : "mapValue" in v ? undoc(v.mapValue.fields) : null;
+    : "bytesValue" in v ? Uint8Array.from(atob(v.bytesValue), (c) => c.charCodeAt(0)) : "timestampValue" in v ? Date.parse(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(dec) : "mapValue" in v ? undoc(v.mapValue.fields) : null;
   const undoc = (f) => { const o = {}; for (const k in f || {}) o[k] = dec(f[k]); return o; };
   const unpack = (d) => Object.assign(undoc(d.fields), { id: d.name.split("/").pop(), _v: d.updateTime });
 
@@ -182,9 +183,9 @@
   async function leave(code) {
     const me = (await auth()).uid, l = await get(L(code));
     if (!l) return;
-    if (l.host === me && (l.status === "lobby" || l.uids.length === 1)) return commit({ path: L(code), del: true });
+    if (l.host === me && (l.status === "lobby" || l.uids.length === 1)) return commit(...(l.step ? [{ path: L(code) + "/state/s", del: true }] : []), { path: L(code), del: true });
     if (l.status === "lobby") return change(code, (x) => ({ set: { uids: x.uids.filter((u) => u !== me), m: without(x.m, me) } }));
-    return setMe(code, { name: "Computer", look: "", auto: true, gone: true });          // after the draft starts the computer takes your team
+    return change(code, (x) => ({ set: { m: Object.assign({}, x.m, { [me]: Object.assign({}, x.m[me], { name: "Computer", look: "", auto: true, gone: true }) }), away: (x.away || []).filter((u) => u !== me).concat([me]) } }));          // after the draft starts the computer takes your team
   }
   async function setMe(code, part) {
     const me = (await auth()).uid;
