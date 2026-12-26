@@ -1,37 +1,55 @@
 name,pos,team,opp,week,cmp,att,pass_yds,pass_td,int,car,rush_yds,rush_td,tgt,rec,rec_yds,rec_td,tgt_share
 AJ Dillon,RB,PHI,HOU,16,0,0,0,0,0,14,44,0,4,2,14,0,0.166666666666667
+Adam Prentice,RB,DEN,BUF,16,0,0,0,0,0,1,3,0,0,0,0,0,0.0
+Adam Trautman,TE,DEN,BUF,16,0,0,0,0,0,0,0,0,2,0,0,0,0.0465
 Bo Melton,WR,GB,CHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
+Bo Nix,QB,DEN,BUF,16,28,46,311,1,0,1,0,0,0,0,0,0,0.0
 Brevin Jordan,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0
 Britain Covey,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,0,0,0,0,0
 C.J. Stroud,QB,HOU,PHI,16,16,28,114,2,0,5,15,0,0,0,0,0,0
 Cade Stover,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0
-Caleb Williams,QB,CHI,GB,16,17,28,120,1,0,3,8,0,0,0,0,0,0.0
+Caleb Williams,QB,CHI,GB,16,17,28,120,1,0,5,6,0,0,0,0,0,0.0
 Carson Steele,RB,PHI,HOU,16,0,0,0,0,0,0,0,0,0,0,0,0,0
 Chris Brooks,RB,GB,CHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
 Christian Watson,WR,GB,CHI,16,1,1,9,0,0,0,0,0,8,4,57,0,0.2286
 Colston Loveland,TE,CHI,GB,16,0,0,0,0,0,0,0,0,5,3,22,0,0.2273
+Courtland Sutton,WR,DEN,BUF,16,0,0,0,0,0,0,0,0,4,1,8,0,0.093
 D'Andre Swift,RB,CHI,GB,16,0,0,0,0,0,19,63,2,2,2,17,0,0.0909
+DJ Moore,WR,BUF,DEN,16,0,0,0,0,0,0,0,0,4,3,70,1,0.1081
 Dallas Goedert,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,3,3,39,0,0.125
+Dalton Kincaid,TE,BUF,DEN,16,0,0,0,0,0,0,0,0,8,7,51,1,0.2162
 Dalton Schultz,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,0,0,0,0.04
 DeVonta Smith,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,7,3,44,0,0.291666666666667
 Eli Stowers,TE,PHI,HOU,16,0,0,0,0,0,0,0,0,1,0,0,0,0.0416666666666667
 Elijah Moore,WR,PHI,HOU,16,0,0,0,0,0,1,-2,0,0,0,0,0,0
 Emari Demercado,RB,HOU,PHI,16,0,0,0,0,0,14,54,0,2,1,8,0,0.08
 Erik Ezukanma,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,0,0,0,0,0
+Evan Engram,TE,DEN,BUF,16,0,0,0,0,0,0,0,0,4,0,0,0,0.093
 Foster Moreau,TE,HOU,PHI,16,0,0,0,0,0,0,0,0,1,1,16,1,0.04
+Greg Dortch,WR,BUF,DEN,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
 Jahdae Walker,WR,CHI,GB,16,0,0,0,0,0,0,0,0,1,1,12,0,0.0455
+James Cook III,RB,BUF,DEN,16,0,0,0,0,0,16,56,0,4,4,40,0,0.1081
+Jaylen Waddle,WR,DEN,BUF,16,0,0,0,0,0,0,0,0,8,5,49,0,0.186
+Jonah Coleman,RB,DEN,BUF,16,0,0,0,0,0,10,30,0,3,3,22,0,0.0698
 Jonnu Smith,TE,GB,CHI,16,0,0,0,0,0,0,0,0,6,5,35,0,0.1714
 Jordan Love,QB,GB,CHI,16,21,37,270,2,2,1,4,0,0,0,0,0,0.0
+Josh Allen,QB,BUF,DEN,16,26,39,291,3,0,4,25,0,0,0,0,0,0.0
 Josh Jacobs,RB,GB,CHI,16,0,0,0,0,0,16,29,0,4,2,7,0,0.1143
 Kalif Raymond,WR,CHI,GB,16,0,0,0,0,0,0,0,0,3,2,7,0,0.1364
+Keon Coleman,WR,BUF,DEN,16,0,0,0,0,0,0,0,0,4,1,12,0,0.1081
+Khalil Shakir,WR,BUF,DEN,16,0,0,0,0,0,0,0,0,10,7,103,1,0.2703
 Kyle Monangai,RB,CHI,GB,16,0,0,0,0,0,13,54,0,2,2,9,0,0.0909
 Luther Burden III,WR,CHI,GB,16,0,0,0,0,0,0,0,0,4,3,22,0,0.1818
 Makai Lemon,WR,PHI,HOU,16,0,0,0,0,0,0,0,0,7,4,34,0,0.291666666666667
 Mark Redman,TE,GB,CHI,16,0,0,0,0,0,0,0,0,2,0,0,0,0.0571
 Marvin Harrison Jr.,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,8,6,66,1,0.32
+Marvin Mims Jr.,WR,DEN,BUF,16,0,0,0,0,0,0,0,0,2,2,15,0,0.0465
 Matthew Golden,WR,GB,CHI,16,0,0,0,0,0,0,0,0,6,4,65,1,0.1714
 Nico Collins,WR,HOU,PHI,16,0,0,0,0,0,1,5,0,5,3,8,0,0.2
 Nikko Remigio,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,0,0,0,0,0
+Pat Bryant,WR,DEN,BUF,16,0,0,0,0,0,0,0,0,11,10,131,1,0.2558
+RJ Harvey,RB,DEN,BUF,16,0,0,0,0,0,8,33,0,6,5,49,0,0.1395
+Ray Davis,RB,BUF,DEN,16,0,0,0,0,0,1,3,0,1,0,0,0,0.027
 Rome Odunze,WR,CHI,GB,16,0,0,0,0,0,0,0,0,2,2,16,1,0.0909
 Roschon Johnson,RB,CHI,GB,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
 Sam Roush,TE,CHI,GB,16,0,0,0,0,0,0,0,0,3,2,15,0,0.1364
@@ -39,6 +57,10 @@ Savion Williams,WR,GB,CHI,16,0,0,0,0,0,0,0,0,8,6,105,1,0.2286
 Skyy Moore,WR,GB,CHI,16,0,0,0,0,0,0,0,0,1,1,10,0,0.0286
 Tank Bigsby,RB,PHI,HOU,16,0,0,0,0,0,12,69,1,2,2,-12,0,0.0833333333333333
 Tanner McKee,QB,PHI,HOU,16,14,26,119,0,0,1,5,0,0,0,0,0,0
+Troy Franklin,WR,DEN,BUF,16,0,0,0,0,0,0,0,0,3,2,37,0,0.0698
+Ty Johnson,RB,BUF,DEN,16,0,0,0,0,0,1,-2,0,5,4,15,0,0.1351
+Tyler Badie,RB,DEN,BUF,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
+Tyrell Shavers,WR,BUF,DEN,16,0,0,0,0,0,0,0,0,1,0,0,0,0.027
 Woody Marks,RB,HOU,PHI,16,0,0,0,0,0,17,68,0,2,2,11,0,0.08
 Xavier Hutchinson,WR,HOU,PHI,16,0,0,0,0,0,0,0,0,6,3,5,0,0.24
 Zavion Thomas,WR,CHI,GB,16,0,0,0,0,0,0,0,0,0,0,0,0,0.0
