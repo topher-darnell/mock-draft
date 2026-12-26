@@ -730,15 +730,14 @@
     if (L_live()) { ON.step = 0; ON.applied = 0; ON.redraw = drafted; startSeasonLoop(); }
     const L = ON.L, X = window.BHGXP;
     if (!L.all && L.status === "drafted") ON.S.commit({ path: ON.S.path(LEAGUE), set: { all: allPicks.map((x) => x.p.id).join(",") }, mask: ["all"], times: ["updated"], pre: { updateTime: L._v } }).catch(() => { /* another phone saved it */ });
-    const rank = Object.keys(rosters).map((t) => ({ t, s: strength(t) })).sort((a, b) => (b.s.off + b.s.def) - (a.s.off + a.s.def));
-    const at = (t) => rank.findIndex((x) => x.t === t) + 1, gs = L.uids.slice().sort((a, b) => at(L.m[a].team) - at(L.m[b].team));
+    const gs = L.uids.slice().sort((a, b) => (b === ON.uid) - (a === ON.uid));             // you first; no winner on purpose
     if (!viewTeam) viewTeam = me;
     if (!ON.done) { ON.done = true; window.scrollTo(0, 0); }
-    app.innerHTML = `<section class="gm-panel fr-done"><span class="fr-eyebrow">DRAFT COMPLETE</span><h2 class="fr-big">${gs[0] === ON.uid ? "You won the draft" : `${esc(L.m[gs[0]].name)} won the draft`}</h2>
-      <p class="in-note">Best team in your group. The # is where each team ranks out of all 32.</p>
+    app.innerHTML = `<section class="gm-panel fr-done"><span class="fr-eyebrow">DRAFT COMPLETE</span><h2 class="fr-big">Your teams are set</h2>
+      <p class="in-note">Tap a team to see who they drafted. The number is the team rating.</p>
       ${L.status === "drafted" ? readyHTML("NEXT UP", `The ${D.season} season`, hub.msg ? `<p class="fr-nextsub">${esc(hub.msg)}</p>` : "", `Start the ${D.season} season →`) : ""}
       <ol class="fr-gmrank">${gs.map((u) => { const m = L.m[u], s = strength(m.team); return `<li class="${u === ON.uid ? "me" : ""}"><button data-tm="${m.team}">${X && m.look ? X.svg(X.decode(m.look), 44) : gm(m.team, "neutral", 44)}
-        <span><b>${u === ON.uid ? "You" : esc(m.name)}</b><small>${esc(NAME[m.team])}</small></span><em>#${at(m.team)}</em><strong>${s.ovr}</strong></button></li>`; }).join("")}</ol>
+        <span><b>${u === ON.uid ? "You" : esc(m.name)}</b><small>${esc(NAME[m.team])}</small></span><strong>${s.ovr}</strong></button></li>`; }).join("")}</ol>
       ${teamsHTML()}<a class="secondary gm-wide" href="online.html">Back to your leagues</a></section>`;
     hub.msg = ""; if (L.status === "drafted") bindOnline();
     $("fr-team-pick").addEventListener("change", (e) => { viewTeam = e.target.value; const y = scrollY; drafted(); scrollTo(0, y); });
