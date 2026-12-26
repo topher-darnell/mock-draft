@@ -10,7 +10,8 @@
   "Trey McBride",
   "Frank Gore",
   "Jaxon Smith-Njigba",
-  "Julius Peppers"
+  "Julius Peppers",
+  "Mark Andrews"
  ],
  "take_next": 1,
  "posted": [
@@ -108,6 +109,11 @@
    "date": "2026-12-25",
    "kind": "story",
    "key": "5"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "guess",
+   "key": "Mark Andrews"
   }
  ]
 }
