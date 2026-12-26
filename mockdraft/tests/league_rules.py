@@ -52,7 +52,7 @@ import base64
 class B(bytes): pass
 _enc=enc
 def enc(v): return {'bytesValue':base64.b64encode(v).decode()} if isinstance(v,bytes) else _enc(v)
-put(at,X,{'m':{**m,b:{**m[b],'auto':False}}},['m'])
+m[b]['auto']=False; t('turn my auto-pick back off',put(bt,X,{'m':m},['m']),True)
 def S_(tok,data,times=('updated',),state=None,st=None,path=X):
     ws=[{'update':{'name':f'{D}/{path}','fields':{k:enc(v) for k,v in data.items()}},'updateMask':{'fieldPaths':list(data)},'updateTransforms':[{'fieldPath':x,'setToServerValue':'REQUEST_TIME'} for x in times]}]
     if state is not None: ws.append({'update':{'name':f'{D}/{path}/state/s','fields':{'n':enc(state),'z':enc(b'zip')}}})
