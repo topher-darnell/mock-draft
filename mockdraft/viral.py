@@ -2,7 +2,7 @@
 Short vertical videos (TikTok / Reels / Shorts / X) built to travel, in four series:
 
     story <1-7>        Story Mode as a serialized comic, one part per video, each ending on a cliffhanger
-    team "<Team>"      "Who do the <Team> draft?" from our 1,000 simulated drafts (comment your team)
+    team "<Team>"      "You're the GM": three choices with a talking host, the early ones decide if the last one works (talk/)
     guess              Guess the NFL player: 5 clues one at a time with a countdown, then the reveal (nfl_guess.json)
     take <kind>        Data hot takes from the sims vs the experts (sleepers, overrated, qbs)
     auto               today's 7 PM video by the weekly rotation: the next Story Mode part / team / hot take
@@ -253,7 +253,7 @@ EPISODES = {
     3: (1, list(range(21, 28)), "3 YEARS LATER, A COACH RAISED HIM", "THE STATE TITLE GAME"),
     4: (2, list(range(0, 14)), "DOWN 28-6 IN THE STATE TITLE GAME", "14 YEARS EARLIER"),
     5: (2, list(range(14, 25)), "14 YEARS EARLIER, THE DOORBELL RANG", "KICK IT TO 25"),
-    6: (2, list(range(25, 31)), "THEY KICKED IT TO 25.", "THE KNOCK"),
+    6: (2, list(range(25, 30)), "THEY KICKED IT TO 25.", "THE KNOCK"),
     7: (3, list(range(0, 12)), "THEN A COLLEGE COACH KNOCKED", None),
 }
 HOOK_HL = {"FOREVER", "SECONDS", "COACH", "286", "DOORBELL", "25", "KNOCKED"}
@@ -291,6 +291,29 @@ def story_slides(ch):
 DATA = None
 
 
+def narrate(texts):
+    """each text read out loud (stereo, SR), or None where there's nothing to read or the voice isn't available"""
+    try:
+        from talk import engine
+        K = engine.voice()
+        out = []
+        for t in texts:
+            t = re.sub(r"[“”\"]", "", t).strip()
+            if not re.search(r"[A-Za-z0-9]", t):
+                out.append(None)
+                continue
+            a, r = K.create(engine.spoken(t), voice=engine.VOICE, speed=1.05, lang="en-us")
+            nz = np.where(np.abs(a) > .012)[0]
+            a = a[max(0, nz[0] - 200):nz[-1] + 1200]
+            a = np.interp(np.arange(int(len(a) * SR / r)) * r / SR, np.arange(len(a)), a).astype(np.float32)
+            a = a * (0.85 / (np.abs(a).max() or 1))
+            out.append(np.stack([a, a], 1))
+        return out
+    except Exception as e:
+        print(f"WARNING-VOICE: no narrator ({type(e).__name__}: {e})")
+        return [None] * len(texts)
+
+
 def make_story(ep, date):
     global DATA
     DATA = DATA or story_data()
@@ -312,6 +335,8 @@ def make_story(ep, date):
             plan.append((s, min(8.0, max(2.4, 1.2 + len(s["text"]) * 0.046))))
         else:
             plan.append((s, min(5.0, max(3.2, s["cue"].get("d", 3.8)))))
+    said = narrate([s["text"] or "" for s, _ in plan])       # a narrator reads each caption; a slide stays up until he's done
+    plan = [(s, max(d, len(v) / SR + 0.55) if v is not None else d) for (s, d), v in zip(plan, said)]
     head_lay = None
     t = 0.0
     starts = []
@@ -390,7 +415,7 @@ def make_story(ep, date):
     if nxt:
         ctext(dr, 640, f"PART {ep + 1}", F(ANTON, 90), ORG)
         headline(dr, 750, nxt, size=120, width=980, stroke=0)
-        ctext(dr, 1030, "drops tomorrow. Follow so you don't miss it.", F(INTER, 46))
+        ctext(dr, 1030, "is next. Follow so you don't miss it.", F(INTER, 46))
     else:
         headline(dr, 640, "WHAT HAPPENS NEXT IS UP TO YOU", size=110, width=960, hl={"YOU"}, stroke=0)
         ctext(dr, 1030, "Play their careers in Story Mode.", F(INTER, 46))
@@ -432,13 +457,18 @@ def make_story(ep, date):
         mx.add(name, a0, 0.6, length=a1 - a0, fin=0.4, fout=0.05 if cut else 0.6, loop=True)
     for name, a0, a1 in segs_a:
         mx.add(name, a0, 0.22, length=a1 - a0, fin=0.5, fout=0.5, loop=True)
+    for v, st in zip(said, starts):
+        if v is not None:                                # the music drops while he talks
+            a, b = int((st + 0.2) * SR), int((st + 0.2) * SR) + len(v)
+            mx.buf[a:b] *= 0.42
+            mx.add(v, st + 0.25)
     mx.save(base + ".a.m4a")
     mux(base + ".v.mp4", base + ".a.m4a", base + ".mp4")
     title = f"Story Mode Part {ep}: {hook.title()} #shorts"
     if ep == 1:
         cap = f"Part 1. {hook.capitalize()}. Follow for Part 2 🏈 Play the whole story free at {SITE} #storymode #football #story"
     elif nxt:
-        cap = f"Part {ep}. Part {ep + 1} tomorrow, follow so you don't miss it 🏈 Play Story Mode free at {SITE} #storymode #football #story"
+        cap = f"Part {ep}. Part {ep + 1} is next, follow so you don't miss it 🏈 Play Story Mode free at {SITE} #storymode #football #story"
     else:
         cap = f"Part {ep}. What happens next is up to you: play their careers in Story Mode, free at {SITE} 🏈 #storymode #football #NFLDraft"
     return base, title, cap
@@ -473,6 +503,48 @@ def slide_in(frames_fn, n, vw, base_fr):
 
 
 # ------------------------------------------------------------------ 2. "Who do the <team> draft?"
+def talk(lines_team, base):
+    from talk import engine
+    lines, team, nk = lines_team
+    print(f"VOICED: {engine.make(lines, base + '.mp4', team, nk):.0f} seconds")
+
+
+def talked(fn):
+    """try the voiced maker first; if anything goes wrong, make the old silent-text video so the day still has a post"""
+    def go(arg, date, old):
+        try:
+            return fn(arg, date)
+        except Exception as e:
+            print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the old style instead")
+            return old(arg, date)
+    return go
+
+
+@talked
+def talk_gm(team, date):
+    from talk import formats
+    nick = SHORT.get(team, team); base = os.path.join(OUT, f"{date}-viral-gm-{re.sub(r'[^a-z0-9]+', '-', nick.lower())}")
+    talk(formats.gm(team), base)
+    return base, f"You're the {nick} GM: 3 decisions, 1 wrong answer and you're fired #shorts", (f"You're the new GM of the {nick}. 3 decisions. Did you win them a Super Bowl? Comment your 3 answers 👇 "
+        f"Send this to {'an' if nick[0] in 'AEIO' else 'a'} {nick} fan. Build your own team free at {SITE} #{nick} #NFL #NFLDraft")
+
+
+@talked
+def talk_guess(name, date):
+    from talk import formats
+    p = next(x for x in nfl_pool() if x["name"] == name); base = os.path.join(OUT, f"{date}-viral-guess-{re.sub(r'[^a-z0-9]+', '-', name.lower())}")
+    talk(formats.guess(p), base)
+    return base, "Guess the NFL Player in 5 Clues #shorts", ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
+
+
+@talked
+def talk_take(kind, date):
+    from talk import formats
+    t, _, rows, sub = take_rows(kind); base = os.path.join(OUT, f"{date}-viral-take-{kind}")
+    talk(formats.take(t, rows, sub), base)
+    return base, f"{t.title().replace('Qbs', 'QBs')} | 2027 NFL Draft #shorts", f"{t.capitalize().replace('qbs', 'QBs')}, by 1,000 simulated drafts. Agree or nah? 👇 {TAGS} #hottake"
+
+
 def make_team(team, date):
     S = sims()
     slots = [s for s in S["slots"] if s["team"] == team]
@@ -722,11 +794,11 @@ def take_rows(kind):
             p["_info"] = f"In {(p.get('expert') or {}).get('n', 0)} of {nmax} expert mocks  ·  Our sims: pick {p['adp']['avg']:.0f}"
         rows.sort(key=lambda p: p["adp"]["avg"])
         return ("5 FIRST-ROUNDERS EXPERTS ARE SLEEPING ON", {"SLEEPING"}, rows,
-                "Most mocks skip them in round 1. Our sims don't.")
+                "Most mocks skip them in round 1. Our drafts don't.")
     if kind == "overrated":          # experts take them much earlier than our sims
         rows = sorted([p for p in ps if p["expert"]["avg"] <= 40], key=lambda p: p["expert"]["avg"] - p["adp"]["avg"])[:5]
         return ("5 PLAYERS THE EXPERTS ARE TOO HIGH ON", {"TOO", "HIGH"}, rows,
-                "Experts mock them early. Our 1,000 sims don't.")
+                "Experts mock them early. Our 1,000 drafts don't.")
     if kind == "qbs":
         rows = sorted([p for p in players() if p["position"] == "QB" and (p.get("adp") or {}).get("avg")], key=lambda p: p["adp"]["avg"])[:5]
         return ("THE 5 QBS GOING FIRST IN 2027", {"QBS"}, rows, "Ranked by where they go in 1,000 simulated drafts.")
@@ -833,10 +905,10 @@ def build(kind, arg, date):
     if kind == "story":
         return make_story(int(arg), date)
     if kind == "team":
-        return make_team(arg, date)
+        return talk_gm(arg, date, make_team)
     if kind == "guess":
-        return make_guess(arg, date)
-    return make_take(arg, date)
+        return talk_guess(arg, date, make_guess)
+    return talk_take(arg, date, make_take)
 
 
 def main():

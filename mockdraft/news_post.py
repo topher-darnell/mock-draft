@@ -103,6 +103,20 @@ def fantasy_player(name):
     return None
 
 
+def talk_video(story, out):
+    """the voiced version (talk/), or None"""
+    try:
+        from talk import engine, formats
+        ds = data_slide(story["player"], 1, 1, "") if story.get("player") else None
+        cards = re.findall(r'<div class="card"[^>]*><b[^>]*>(.*?)</b><span>(.*?)</span>', ds or "", re.S)
+        lines, team, nk = formats.news(story, [[a, b] for a, b in cards][:4])
+        print(f"VOICED: {engine.make(lines, out, team, nk):.0f} seconds")
+        return out
+    except Exception as e:
+        print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the slides video instead")
+        return None
+
+
 def data_slide(name, n, total, note):
     p = prospect(name)
     if p and p.get("adp") and p["adp"].get("avg") is not None:
@@ -162,7 +176,7 @@ if __name__ == "__main__":
     os.makedirs(X.OUT, exist_ok=True)
     base = os.path.join(X.OUT, f"{datetime.date.today():%Y-%m-%d}-news-{key}")
     files = X.render(slides, base)
-    vid, _ = X.make_video(slides, base, base + ".mp4", "BREAKING NEWS", kicker="BIG HEAD GM", kcolor=(255, 107, 91))
+    vid = talk_video(story, base + ".mp4") or X.make_video(slides, base, base + ".mp4", "BREAKING NEWS", kicker="BIG HEAD GM", kcolor=(255, 107, 91))[0]
     head = re.sub(r"</?em>", "", story["headline"]).strip()
     cap = f"🚨 {head}\n\n{story.get('summary', '').strip()}\n\nFull data at bigheadgm.com\n\n{TAGS.get(story.get('kind'), TAGS['nfl'])}"
     with open(base + "-caption.txt", "w", encoding="utf-8") as f:

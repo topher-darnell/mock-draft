@@ -441,8 +441,8 @@ def th_startsit():
     return slides, txt[:280], reply, "startsit"
 
 
-def th_sunday_fantasy():
-    """Sunday-morning fantasy cheat sheet for TikTok: today's projections, matchups, sleepers, injuries (PPR)"""
+def sunday_rows():
+    """everyone in today's games with a projection, and the week"""
     import fantasy
     ros = fantasy.rest_of_season()
     wk = ros["from"]
@@ -458,6 +458,12 @@ def th_sunday_fantasy():
     for pos in ("QB", "RB", "WR", "TE"):
         for i, r in enumerate(sorted((x for x in rows if x["p"] == pos), key=lambda x: -x["avg"]), 1):
             r["rank"] = i
+    return rows, wk
+
+
+def th_sunday_fantasy():
+    """Sunday-morning fantasy cheat sheet for TikTok: today's projections, matchups, sleepers, injuries (PPR)"""
+    rows, wk = sunday_rows()
     STARTER = {"QB": 14, "RB": 30, "WR": 36, "TE": 12}
     note = f"PPR projections · Week {wk} · check inactives before kickoff · {today()}"
     def prow(i, r, extra=None):
@@ -716,6 +722,20 @@ def make_video(htmls, base, out, theme_title, audio=None, kicker="DAILY DATA", k
     shutil.rmtree(tmpdir)
     return out, bool(audio)
 
+
+
+def talk_video(name, out):
+    """The voiced version (talk/): the data as a quiz, or Sunday's countdown. None if it can't be made, and the old slides video is used."""
+    try:
+        from talk import engine, formats
+        lines, team, nk = formats.sunday(*sunday_rows()) if name == "sunday_fantasy" else formats.quiz(name)
+        print(f"VOICED: {engine.make(lines, out, team, nk):.0f} seconds")
+        return out, True
+    except Exception as e:
+        print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the slides video instead")
+        return None
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     name = args[0] if args else BY_DAY[datetime.date.today().weekday()]
@@ -732,8 +752,9 @@ if __name__ == "__main__":
     print(f"post: {n} characters as X counts them" + ("  (over X's 280 limit!)" if n > 280 else ""))
     vid = None
     if "--video" in sys.argv:
-        vid, has_sound = make_video(slides, base, base + ".mp4", TITLES[name])
-        cap = social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
+        vid, has_sound = talk_video(name, base + ".mp4") or make_video(slides, base, base + ".mp4", TITLES[name])
+        ask = "" if name == "sunday_fantasy" else "How many did you get? Comment your score 👇\n\n"
+        cap = ask + social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
         with open(base + "-caption.txt", "w", encoding="utf-8") as f:
             f.write(cap + "\n")
         print("VIDEO:", vid, "(with sound)" if has_sound else "(no sound file in social_sound/, silent)")
