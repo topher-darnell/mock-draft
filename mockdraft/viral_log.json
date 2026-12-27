@@ -1,6 +1,6 @@
 {
  "story_next": 6,
- "team_next": 4,
+ "team_next": 5,
  "guess_used": [
   "Josh Allen",
   "Tom Brady",
@@ -125,6 +125,11 @@
    "date": "2026-12-27",
    "kind": "guess",
    "key": "Jahmyr Gibbs"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "team",
+   "key": "New Orleans Saints"
   }
  ]
 }
