@@ -11,7 +11,8 @@
   "Frank Gore",
   "Jaxon Smith-Njigba",
   "Julius Peppers",
-  "Mark Andrews"
+  "Mark Andrews",
+  "Jahmyr Gibbs"
  ],
  "take_next": 2,
  "posted": [
@@ -119,6 +120,11 @@
    "date": "2026-12-26",
    "kind": "take",
    "key": "overrated"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "guess",
+   "key": "Jahmyr Gibbs"
   }
  ]
 }
