@@ -724,6 +724,12 @@ def make_video(htmls, base, out, theme_title, audio=None, kicker="DAILY DATA", k
 
 
 
+QUIZ_CAP = {"positions": "We ran the 2027 NFL Draft 1,000 times. 3 questions about which positions go first.",
+            "draft_order": "3 questions about the 2027 NFL Draft order right now.", "trades": "We ran the 2027 NFL Draft 1,000 times. 3 questions about who makes a trade.",
+            "team_targets": "We ran the 2027 NFL Draft 1,000 times. Can you guess who 3 teams take?", "simvsexperts": "1,000 simulated drafts vs. the experts. 3 questions.",
+            "fantasy_weekend": "Did you watch this week's games? 3 fantasy questions.", "startsit": "Start him or sit him? 4 players."}
+
+
 def talk_video(name, out):
     """The voiced version (talk/): the data as a quiz, or Sunday's countdown. None if it can't be made, and the old slides video is used."""
     try:
@@ -752,9 +758,11 @@ if __name__ == "__main__":
     print(f"post: {n} characters as X counts them" + ("  (over X's 280 limit!)" if n > 280 else ""))
     vid = None
     if "--video" in sys.argv:
-        vid, has_sound = talk_video(name, base + ".mp4") or make_video(slides, base, base + ".mp4", TITLES[name])
-        ask = "" if name == "sunday_fantasy" else "How many did you get? Comment your score 👇\n\n"
-        cap = ask + social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
+        voiced = talk_video(name, base + ".mp4")
+        vid, has_sound = voiced or make_video(slides, base, base + ".mp4", TITLES[name])
+        if voiced and name in QUIZ_CAP:                  # never give away the answers
+            social = f"{QUIZ_CAP[name]} How many can you get? Comment your score 👇\n\nbigheadgm.com"
+        cap = social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")
         with open(base + "-caption.txt", "w", encoding="utf-8") as f:
             f.write(cap + "\n")
         print("VIDEO:", vid, "(with sound)" if has_sound else "(no sound file in social_sound/, silent)")
