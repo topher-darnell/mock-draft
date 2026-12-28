@@ -2,7 +2,7 @@
 Short vertical videos (TikTok / Reels / Shorts / X) built to travel, in four series:
 
     story <1-7>        Story Mode as a serialized comic, one part per video, each ending on a cliffhanger
-    team "<Team>"      "You're the GM": three choices with a talking host, the early ones decide if the last one works (talk/)
+    team "<Team>"      "Three calls": another GM calls with three trade offers for the team's first pick (talk/)
     guess              Guess the NFL player: 5 clues one at a time with a countdown, then the reveal (nfl_guess.json)
     take <kind>        Data hot takes from the sims vs the experts (sleepers, overrated, qbs)
     auto               today's 7 PM video by the weekly rotation: the next Story Mode part / team / hot take
@@ -523,10 +523,11 @@ def talked(fn):
 @talked
 def talk_gm(team, date):
     from talk import formats
-    nick = SHORT.get(team, team); base = os.path.join(OUT, f"{date}-viral-gm-{re.sub(r'[^a-z0-9]+', '-', nick.lower())}")
-    talk(formats.gm(team), base)
-    return base, f"You're the {nick} GM: 3 decisions, 1 wrong answer and you're fired #shorts", (f"You're the new GM of the {nick}. 3 decisions. Did you win them a Super Bowl? Comment your 3 answers 👇 "
-        f"Send this to {'an' if nick[0] in 'AEIO' else 'a'} {nick} fan. Build your own team free at {SITE} #{nick} #NFL #NFLDraft")
+    nick = SHORT.get(team, team); base = os.path.join(OUT, f"{date}-viral-call-{re.sub(r'[^a-z0-9]+', '-', nick.lower())}")
+    v = formats.call(team)
+    talk(v, base)
+    return base, f"3 offers for the {nick}' pick. 1 is a rip-off #shorts", (f"The {nick}' phone is ringing ☎️ 3 trade offers: 1 steal, 1 rip-off. Which one do you take? "
+        f"Comment 1, 2, 3 or HANG UP 👇 Try your own trades free at {SITE} #{nick} #NFL #NFLDraft")
 
 
 @talked
@@ -534,7 +535,7 @@ def talk_guess(name, date):
     from talk import formats
     p = next(x for x in nfl_pool() if x["name"] == name); base = os.path.join(OUT, f"{date}-viral-guess-{re.sub(r'[^a-z0-9]+', '-', name.lower())}")
     talk(formats.guess(p), base)
-    return base, "Guess the NFL Player in 5 Clues #shorts", ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
+    return base, "Guess the NFL Player in 5 Clues #shorts", ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " 5 points on clue 1, 1 point on clue 5. Comment your points 👇 #NFL #football #guesstheplayer #nflquiz"
 
 
 @talked
@@ -778,7 +779,7 @@ def make_guess(name, date):
     mx.save(base + ".a.m4a")
     mux(base + ".v.mp4", base + ".a.m4a", base + ".mp4")
     title = "Guess the NFL Player in 5 Clues #shorts"
-    cap = ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " Comment the clue number you got it on 👇 #NFL #football #guesstheplayer #nflquiz"
+    cap = ("Guess the NFL legend in 5 clues 🏈" if p.get("kind") == "legend" else "Guess the NFL player in 5 clues 🏈") + " 5 points on clue 1, 1 point on clue 5. Comment your points 👇 #NFL #football #guesstheplayer #nflquiz"
     return base, title, cap
 
 
@@ -885,6 +886,15 @@ def team_order():
     return seen
 
 
+def can_call(team):
+    """is there a team that can make three real offers for this team's first pick?"""
+    try:
+        from talk import formats
+        return bool(formats.offers(team))
+    except RuntimeError:
+        return False
+
+
 def choose(log, day):
     kind = ROTATION[day.weekday()]
     if kind == "story" and log["story_next"] > max(EPISODES):
@@ -893,6 +903,8 @@ def choose(log, day):
         return "story", log["story_next"]
     if kind == "team":
         teams = team_order()
+        while not can_call(teams[log["team_next"] % len(teams)]):
+            log["team_next"] += 1
         return "team", teams[log["team_next"] % len(teams)]
     if kind == "guess":
         p = guess_pick(set(log["guess_used"]))

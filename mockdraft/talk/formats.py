@@ -1,15 +1,17 @@
-"""What each voiced video says. Every fact comes from the site's data files; the games are clearly made up ("You're the GM").
+"""What each voiced video says. Every fact comes from the site's data files. The phone calls and arguments are clearly made up, between Big Head GM's own cartoon GMs.
 
-    gm(team)       "You're the GM": three choices, and the early ones decide whether the last one works
-    quiz(theme)    the noon data post as a 3-question quiz (positions, draft_order, trades, team_targets, simvsexperts, fantasy_weekend, startsit)
-    sunday()       Sunday's fantasy cheat sheet, counted down
-    guess(player)  guess the NFL player from 5 clues
-    take(kind)     5-to-1 countdown from the sims
+    call(team)     "Three calls": another GM calls about your first pick with three offers. One's a steal, one's a rip-off. Real 2027 picks, our own trade chart.
+    quiz(theme)    the noon data post as an argument: two GMs disagree, you pick a side, then the numbers decide (positions, draft_order, trades,
+                   team_targets, simvsexperts, fantasy_weekend, startsit)
+    sunday()       Sunday's fantasy cheat sheet
+    guess(player)  a secret scouting file: 5 clues, worth 5 points down to 1
+    take(kind)     5-to-1 countdown from the sims, with a second GM who doesn't buy it
     news(story)    a breaking story, read straight
-Each returns (lines, team code or None, nickname).
+Each returns (lines, one team code or two (the GMs on screen), "").
 """
 import csv
 import datetime
+import itertools
 import os
 import random
 import re
@@ -18,18 +20,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import x_daily as X  # noqa: E402
-from talk.engine import L, host, ordinal  # noqa: E402
+from talk.engine import C, L, host, ordinal  # noqa: E402
 
 CODE = {"Arizona Cardinals": "ARI", "Atlanta Falcons": "ATL", "Baltimore Ravens": "BAL", "Buffalo Bills": "BUF", "Carolina Panthers": "CAR", "Chicago Bears": "CHI", "Cincinnati Bengals": "CIN",
         "Cleveland Browns": "CLE", "Dallas Cowboys": "DAL", "Denver Broncos": "DEN", "Detroit Lions": "DET", "Green Bay Packers": "GB", "Houston Texans": "HOU", "Indianapolis Colts": "IND",
         "Jacksonville Jaguars": "JAX", "Kansas City Chiefs": "KC", "Los Angeles Chargers": "LAC", "Los Angeles Rams": "LAR", "Las Vegas Raiders": "LV", "Miami Dolphins": "MIA",
         "Minnesota Vikings": "MIN", "New England Patriots": "NE", "New Orleans Saints": "NO", "New York Giants": "NYG", "New York Jets": "NYJ", "Philadelphia Eagles": "PHI",
         "Pittsburgh Steelers": "PIT", "San Francisco 49ers": "SF", "Seattle Seahawks": "SEA", "Tampa Bay Buccaneers": "TB", "Tennessee Titans": "TEN", "Washington Commanders": "WAS"}
-# Super Bowls through February 2026. AFTER the February 14, 2027 game: put the winner in WON and check BEEN.
-NEVER_BEEN = {"CLE", "DET", "HOU", "JAX"}
-NEVER_WON = {"BUF", "MIN", "CIN", "ATL", "CAR", "LAC", "ARI", "TEN"}
-WON = {"NYJ": 1969, "MIA": 1974, "LV": 1984, "CHI": 1986, "WAS": 1992, "SF": 1995, "DAL": 1996, "IND": 2007, "PIT": 2009, "NO": 2010, "GB": 2011, "NYG": 2012, "BAL": 2013, "DEN": 2016,
-       "NE": 2019, "TB": 2021, "LAR": 2022, "KC": 2024, "PHI": 2025, "SEA": 2026}
 POS = {"QB": "quarterback", "RB": "running back", "WR": "receiver", "TE": "tight end", "OT": "offensive tackle", "IOL": "interior lineman", "OL": "lineman", "EDGE": "edge rusher", "IDL": "defensive tackle",
        "DL": "defensive lineman", "LB": "linebacker", "CB": "cornerback", "S": "safety"}
 PLURAL = {"QB": "Quarterbacks", "RB": "Running backs", "WR": "Receivers", "TE": "Tight ends", "OT": "Tackles", "IOL": "Guards and centers", "EDGE": "Edge rushers", "IDL": "Defensive tackles", "DL": "Defensive linemen",
@@ -37,106 +34,95 @@ PLURAL = {"QB": "Quarterbacks", "RB": "Running backs", "WR": "Receivers", "TE": 
 nick = lambda team: team.split()[-1]
 last = lambda name: re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", name).split()[-1]
 an = lambda w: "an" if w[0].lower() in "aeiou" else "a"
-COUNT = lambda chip, **p: L("lock", "Lock it in.", dict(p, chip=chip), gap=2.75)
 
 
-# ------------------------------------------------------------------ 1. You're the GM
-# the second choice: (what A is, its label), (what B is, its label), and what goes wrong if you took B
-SIDES = [
-    dict(a=("A LINEMAN", "Protect your QB", "a lineman to protect your quarterback", "LINEMAN", "OL"), b=("A PASS RUSHER", "Go get their QB", "a pass rusher", "PASS RUSHER", "DE"),
-         why="NOBODY'S BLOCKING", say="nobody's blocking. Your quarterback gets sacked nine times.", label="SACKS", num=9),
-    dict(a=("A KICKER", "Good from anywhere", "a kicker who never misses", "KICKER", "P"), b=("A STAR RECEIVER", "Score more points", "a star receiver", "RECEIVER", "WR"),
-         why="YOU HAVE NO KICKER", say="you have no kicker. You miss four field goals and lose by one.", label="MISSED KICKS", num=4),
-    dict(a=("A RUNNING BACK", "Control the clock", "a running back", "RUNNING BACK", "RB"), b=("A SAFETY", "No more deep balls", "a safety", "SAFETY", "S"),
-         why="YOU CAN'T RUN IT", say="you can't run the ball. You turn it over six times.", label="TURNOVERS", num=6),
-]
+def two_hosts(skip=""):
+    """today's two GMs for a video that isn't about their teams"""
+    ok = [t for t in sorted(C) if t not in skip]
+    d = datetime.date.today().toordinal()
+    a = ok[d * 7 % len(ok)]
+    rest = [t for t in ok if t != a]
+    return a, rest[(d * 11 + 5) % len(rest)]
 
 
-def gm(team):
-    import sim_targets
-    code, nk = CODE[team], nick(team)
-    sims = X.data("sims.json")
-    slots = [s for s in sims["slots"] if s["team"] == team]
-    if not slots:
-        raise SystemExit(f"{team} has no pick in the sims")
-    s0 = slots[0]
-    top = (sim_targets.early_targets().get(team) if s0["round"] == 1 else s0["top"]) or s0["top"]
-    top = [t for t in top if t[0]][:3]
-    if len(top) < 3:
-        have = {t[0] for t in top}
-        top += [t for s in slots for t in s["top"] if t[0] and t[0] not in have][:3 - len(top)]
-    if len(top) < 2:
-        raise SystemExit(f"not enough choices for {team}")
-    teams = sorted(CODE)
-    v = teams.index(team)
-    side, field = SIDES[v % 3], [(v // 3) % 2, 0, 1][v % 3]                # which second and third choice this team gets
-    A, B = side["a"], side["b"]
-    names = [(chr(65 + i), t[0].upper(), f"{POS.get(t[1], t[1]).capitalize()}", last(t[0])[:1].upper()) for i, t in enumerate(top)]
-    bad, hero = top[1][0], top[0][0]                        # B at pick one is the risky one here; the favourite saves you at the end
-    others = [last(t[0]) for t in top if t[0] != bad]
-    either = " or ".join(others)
-    if code in NEVER_BEEN:
-        hook, big, pm = f"The {team} have never been to a Super Bowl.", [f"THE {nk.upper()} HAVE", "NEVER BEEN", "TO A SUPER BOWL"], "sad"
-    elif code in NEVER_WON:
-        hook, big, pm = f"The {team} have never won a Super Bowl.", [f"THE {nk.upper()} HAVE", "NEVER WON", "A SUPER BOWL"], "sad"
-    elif datetime.date.today().year - WON[code] <= 1:
-        hook, big, pm = f"The {team} won the Super Bowl in {WON[code]}. Now do it again.", [f"THE {nk.upper()} WON IN", str(WON[code]), "NOW DO IT AGAIN"], "happy"
-    else:
-        hook, big, pm = f"The last time the {team} won a Super Bowl was {WON[code]}.", ["LAST SUPER BOWL", f"WIN: {WON[code]}", "CAN YOU FIX THAT?"], "sad"
-    d1, d2, d3 = "DECISION 1 OF 3", "DECISION 2 OF 3", "DECISION 3 OF 3"
-    pick = f"pick {s0['pick']}"
-    t1 = f"WHO'S YOUR PICK AT {s0['pick']}?"
-    q2 = [("A", A[0], A[1], A[4]), ("B", B[0], B[1], B[4])]
+# ------------------------------------------------------------------ 1. Three calls
+def chart():
+    with open(os.path.join(HERE, "..", "trade_chart.csv"), newline="", encoding="utf-8") as f:
+        return {int(r["pick"]): float(r["value"]) for r in csv.DictReader(f)}
+
+
+def offers(team):
+    """(your pick, caller, [steal, fair, rip-off]) from real 2027 picks. Each offer is (percent of your pick's value, [picks])."""
+    V = chart(); own = {}
+    with open(os.path.join(HERE, "..", "draft_order.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            own.setdefault(r["team"], []).append(int(r["pick"]))
+    mine = min(own[team]); want = V[mine]; best = []
+    for loose, (t, ps) in itertools.product((0, 1), own.items()):
+        first = min(ps)
+        if t == team or first <= mine or (loose and best):
+            continue
+        ps = sorted(ps)[:8]
+        every = [(100 * sum(V.get(p, 0) for p in c) / want, list(c)) for n in (1, 2, 3, 4) for c in itertools.combinations(ps, n)]
+        near = [o for o in every if first in o[1]]                        # a real call: he moves up from his first pick
+        steal = [o for o in near if 108 <= o[0] <= (160 if loose else 145) and len(o[1]) <= 3]
+        fair = [o for o in near if (90 if loose else 95) <= o[0] <= (104 if loose else 102) and len(o[1]) <= 3]
+        rip = [o for o in every if 45 <= o[0] <= (88 if loose else 84) and len(o[1]) == 4]     # four picks sounds like a lot. That's the trap.
+        pairs = [(s, x) for s in steal for x in fair if len(x[1]) > len(s[1])]      # the fair one has more picks, so the steal isn't obvious
+        pairs = pairs or [(s, x) for s in steal for x in fair if any(a < b for a, b in zip(x[1], s[1]))] or (loose and [(s, x) for s in steal for x in fair if x != s]) or []
+        if pairs and rip:
+            s, x = min(pairs, key=lambda q: (sum(q[1][1][1:]) / 60 + abs(q[0][0] - 114) / 6))
+            best.append((abs(first - mine - 8), t, [s, x, min(rip, key=lambda o: max(o[1]))]))       # a caller who has to climb a bit is more fun
+    if not best:
+        raise RuntimeError(f"nobody can make {team} three offers")
+    best.sort()
+    _, t, o = best[(datetime.date.today().toordinal() // 32) % min(3, len(best))]
+    return mine, t, o
+
+
+def call(team):
+    v = sorted(CODE).index(team)
+    mine, other, (steal, fair, rip) = offers(team)
+    me, him = nick(team), nick(other)
+    order = [[0, 1, 2], [1, 0, 2], [2, 0, 1], [1, 2, 0], [0, 2, 1], [2, 1, 0]][v % 6]          # where the steal hides changes every video
+    src, tags = [steal, fair, rip], ["THE STEAL", "FAIR DEAL", "THE RIP-OFF"]
+    of = [dict(items=[f"PICK {p}" for p in src[k][1]], pct=round(src[k][0]), tag=tags[k]) for k in order]
+    picks = lambda k: (lambda p: f"pick {p[0]}" if len(p) == 1 else "picks " + ", ".join(map(str, p[:-1])) + f" and {p[-1]}")(src[k][1])
+    sims = X.data("sims.json"); s0 = next(s for s in sims["slots"] if s["team"] == team)
+    star = next((t[0] for t in s0["top"] if t[0]), None)
+    band = f"{me.upper()}' PICK {mine}"; b = dict(offers=of, band=band, call=1); two = dict(call=1)
+    N = {1: "One", 2: "Two", 3: "Three"}; I = ["Offer one.", "Fine. Offer two.", "Last one. Offer three."]
+    sure = [["Hmm. What else have you got?", "I'm thinking."], ["Hold on. Let me look at that.", "Keep talking."], ["That's your last offer?", "Give me a second."]]
     out = [
-        L("hook", hook, dict(lines=big, pm=pm, mood="happy" if pm == "happy" else "disappointed", mode="game" if pm == "happy" else "bad")),
-        L("say", "You just got hired to run the team.", dict(lines=["YOU'RE THE", "NEW GM"], mood="shocked")),
-        L("say", "Three decisions. One bad one, and you're fired.", dict(lines=["3 DECISIONS"], nums=1, mood="angry", stamp="1 BAD ONE = FIRED", at=1.15), gap=.1),
-        L("say", "Remember your answers.", dict(lines=["REMEMBER", "YOUR ANSWERS"], mood="angry"), gap=.25),
-        L("opts", f"Decision one. Who do you draft at {pick}?", dict(chip=d1, title=t1, opts=names, n=-1), gap=.1),
+        L("ring", "", dict(two, m=["shocked", "neutral"], hold=.75), gap=0),
+        L("ring", f"It's the {him}. I want pick {mine}!", dict(two, m=["shocked", "angry"], t="RING RING"), who="b", gap=.1),
+        L("pair", f"Everybody wants pick {mine}. What are you giving me?", dict(two, m=["angry", "neutral"], lines=[f"THE {me.upper()}' PHONE", "IS RINGING"]), who="a", gap=.1),
+        L("pair", "He'll make three offers. One is a steal. One is a rip-off.", dict(two, m=["neutral", "happy"], lines=["3 OFFERS", "1 STEAL", "1 RIP-OFF"]), gap=.1),
+        L("pair", "You're picking up this phone. Which one do you take?", dict(two, m=["shocked", "neutral"], lines=["WHICH ONE", "DO YOU TAKE?"]), gap=.2),
     ]
-    for i, t in enumerate(top):
-        out.append(L("opts", f"{chr(65 + i)}, {t[0]}, the {POS.get(t[1], t[1])}.", dict(chip=d1, title=t1, opts=names, n=i), gap=.05))
-    out.append(COUNT(d1, title=t1, opts=names))
-    t2 = "WHO DO YOU SIGN?"
+    for i, k in enumerate(order):
+        n = len(src[k][1])
+        out.append(L("offer", f"{I[i]} I'll give you {picks(k)}." + (" That's four picks!" if n == 4 else ""), dict(b, n=i, m=["neutral", "happy" if n == 4 else "neutral"]), who="b", gap=.15))
+        out.append(L("offer", sure[i][v % 2], dict(b, n=i, still=1, bar=1, m=["neutral", "neutral"]), who="a", gap=1.1))
     out += [
-        L("opts", "Decision two. You can sign one free agent.", dict(chip=d2, title=t2, opts=q2, n=-1), gap=.1),
-        L("opts", f"A, {A[2]}.", dict(chip=d2, title=t2, opts=q2, n=0), gap=.05),
-        L("opts", f"B, {B[2]}.", dict(chip=d2, title=t2, opts=q2, n=1), gap=.1),
-        COUNT(d2, title=t2, opts=q2),
-        L("say", "It's the playoffs. Let's see if you survive.", dict(lines=["IT'S THE", "PLAYOFFS"], mode="game", players="mad"), gap=.15),
-        L("bust", f"If you picked {last(bad)} and {B[2]}, {side['say']}", dict(tag=f"{last(bad).upper()}  +  {B[3]}", why=side["why"], label=side["label"], num=side["num"]), gap=.05),
-        L("stamp", "You're fired!", dict(text="YOU'RE FIRED"), gap=.4),
-        L("say", "Everybody else, welcome to the Super Bowl.", dict(lines=["WELCOME TO THE", "SUPER BOWL"], mode="win", mood="happy", players="happy", conf=1), gap=.2),
+        L("think", "Come on, I don't have all day. One, two, or three?", dict(b, m=["shocked", "angry"]), who="b", gap=.1),
+        L("think", "Pick one now.", dict(b, bar=1, m=["shocked", "angry"]), gap=2.0),
     ]
-    if field == 0:                                          # a long field goal, or a Hail Mary
-        bd = {}
-        q3 = [("A", "KICK IT", "55-yard field goal", "K"), ("B", "THROW IT", "Hail Mary to the end zone", "QB")]
-        out += [
-            L("board", "Last decision. Down two, five seconds left.", dict(chip=d3, board=bd), gap=.1),
-            L("opts", "A, kick the 55 yard field goal.", dict(chip=d3, board=bd, opts=q3, n=0, title=""), gap=.05),
-            L("opts", "B, throw a Hail Mary.", dict(chip=d3, board=bd, opts=q3, n=1, title=""), gap=.1),
-            COUNT(d3, board=bd, opts=q3, title=""),
-            L("kickgood", f"You kicked it? If you signed the {A[3].lower()}, it's good! You win!", dict(tag=f"KICKED IT  +  {A[3]}", n=A[4]), gap=.35),
-            L("kickbad", f"No {A[3].lower()}? It's blocked. You're fired!", dict(tag=f"KICKED IT  +  NO {A[3]}"), gap=.35),
-        ]
-    else:                                                   # one yard to go: run or throw
-        bd = dict(a="20", b="24", c="0:04")
-        q3 = [("A", "RUN IT", "Straight up the middle", "RB"), ("B", "THROW IT", "Trust your guys", "QB")]
-        out += [
-            L("board", "Last decision. Down four. One yard to go, one play left.", dict(chip=d3, board=bd), gap=.1),
-            L("opts", "A, run it up the middle.", dict(chip=d3, board=bd, opts=q3, n=0, title=""), gap=.05),
-            L("opts", "B, throw it.", dict(chip=d3, board=bd, opts=q3, n=1, title=""), gap=.1),
-            COUNT(d3, board=bd, opts=q3, title=""),
-            L("rungood", f"You ran it? If you signed the {A[3].lower()}, touchdown! You win!", dict(tag=f"RAN IT  +  {A[3]}"), gap=.45),
-            L("runbad", f"No {A[3].lower()}? You get stuffed. You're fired!", dict(tag=f"RAN IT  +  NO {A[3]}"), gap=.35),
-        ]
-    out += [
-        L("throwgood", f"You threw it? If you drafted {either}, touchdown! You win!", dict(tag=f"THREW IT  +  {' / '.join(o.upper() for o in others)}"), gap=.35),
-        L("throwbad", f"But if it's {last(bad)}, it's picked off. You're fired!", dict(tag=f"THREW IT  +  {last(bad).upper()}"), gap=.35),
-        L("say", f"So, did you win the {nk} a Super Bowl?", dict(lines=["DID YOU WIN", "THE SUPER BOWL?"], mode="game"), gap=.1),
-        L("end", f"Comment your three answers, and send this to {an(nk)} {nk} fan.", dict(lines=["COMMENT YOUR", "3 ANSWERS"], boxes=1, pill=f"SEND THIS TO A {nk.upper()} FAN".replace(" A ", f" {an(nk).upper()} ", 1), at=1.5), gap=.9),
-    ]
-    return out, code, nk
+    rev = sorted(range(3), key=lambda i: {2: 0, 1: 1, 0: 2}[order[i]])      # the rip-off first, the steal last
+    for i in rev:
+        k = order[i]; pc = of[i]["pct"]
+        say = {2: f"Offer {N[i + 1].lower()} is the rip-off! Four picks sounds great, but they're only worth {pc} percent of yours.",
+               1: f"Offer {N[i + 1].lower()} is a fair deal. Nobody wins.",
+               0: f"The steal was offer {N[i + 1].lower()}! That's {pc - 100} percent more than your pick is worth."}[k]
+        out.append(L("value", say, dict(b, n=i, m=[["happy", "disappointed"], ["neutral", "neutral"], ["disappointed", "happy"]][k], hold=2.3), gap=.35))
+    if star:
+        out.append(L("pair", f"And if you hung up, you're probably drafting {star}. Not bad.", dict(two, m=["happy", "angry"], lines=["HUNG UP?", "YOU GET " + last(star).upper()]), gap=.2))
+    out.append(L("pair", "So who'd you take? Comment one, two, three, or hang up.", dict(two, m=["happy", "neutral"], lines=["COMMENT", "1, 2, 3", "OR HANG UP"]), gap=.1))
+    out.append(L("pair", f"And send this to {an(me)} {me} fan. They'd take the rip-off.", dict(two, m=["neutral", "happy"], lines=["SEND THIS TO", f"{an(me).upper()} {me.upper()} FAN"]), who="b", gap=.8))
+    return out, (code_of(team), code_of(other)), ""
+
+
+code_of = CODE.get
 
 
 # ------------------------------------------------------------------ 2. the daily quiz
@@ -228,33 +214,55 @@ def questions(theme, rnd):
     raise SystemExit(f"no quiz for {theme}")
 
 
+def aloud(s):
+    """an answer in the middle of a sentence: the Jets, quarterbacks, Jeremiah Smith"""
+    return "the " + s if s in {nick(t) for t in CODE} else s[0].lower() + s[1:] if s in PLURAL.values() or s.startswith("About") else s
+
+
+def cap1(s):
+    return re.sub(r"(^|[.!?] )([a-z])", lambda m: m[1] + m[2].upper(), s).replace("Jr..", "Jr.")
+
+
 def quiz(theme, date=None):
     rnd = random.Random(f"{date or datetime.date.today()}{theme}")
     hook, big, qs = questions(theme, rnd)
     qs = [q for q in qs if len({o[0] for o in q["opts"]}) == len(q["opts"]) >= 2]
     if len(qs) < 2:
         raise RuntimeError(f"not enough questions for {theme}")
-    N = len(qs); word = {2: "Two", 3: "Three", 4: "Four"}[N]
-    out = [L("hook", hook, dict(lines=big, pm="ok", mood="neutral")),
-           L("say", f"{word} questions. Keep score. No cheating.", dict(lines=[f"{N} QUESTIONS", "KEEP SCORE"], mood="angry", stamp="NO CHEATING", at=1.5), gap=.2)]
-    for i, q in enumerate(qs, 1):
-        o = list(q["opts"])
+    names = " ".join(o[0] for q in qs for o in q["opts"]) + " ".join(q["title"].title() for q in qs)
+    A, B = two_hosts([c for t, c in CODE.items() if nick(t) in names])
+    nk = {c: nick(t) for t, c in CODE.items()}; a, b = nk[A], nk[B]
+    N = len(qs); word = {2: "Two", 3: "Three", 4: "Four"}[N]; sc = [0, 0]
+    wins = [i % 2 for i in range(N)]; rnd.shuffle(wins)                     # who's right each time
+    if N == 3 and rnd.random() < .5:
+        wins = [1 - w for w in wins]
+    out = [L("pair", hook, dict(lines=big, m=["neutral", "neutral"]), gap=.1),
+           L("pair", "I already know what happened.", dict(lines=big, m=["happy", "angry"]), who="a", gap=.05),
+           L("pair", "No, you don't. Loser buys lunch.", dict(lines=[f"{N} QUESTIONS", "LOSER", "BUYS LUNCH"], m=["angry", "angry"]), who="b", gap=.1),
+           L("pair", "Pick a side every time, and keep score.", dict(lines=["WHOSE SIDE", "ARE YOU ON?"], m=["angry", "angry"]), gap=.15)]
+    A1 = ["It's {}. Easy.", "I'm going with {}.", "{}. I'd bet my job on it.", "{}. Trust me."]; B1 = ["No way. {}.", "You're crazy. It's {}.", "Wrong. {}.", "Come on. {}."]
+    for i, q in enumerate(qs):
+        w = wins[i]; good, bad = q["opts"][0], q["opts"][1]
+        said = [good, bad] if w == 0 else [bad, good]
+        p = dict(title=q["title"], say=[[x[0].upper(), x[1]] for x in said], sc=list(sc))
+        out.append(L("vs", q["say"], dict(p, show=0, m=["neutral", "neutral"]), gap=.1))
         if q.get("fixed"):
-            o = sorted(o, reverse=True)                      # START first, SIT second, every time
+            say = {"START HIM": "Start him. No question.", "SIT HIM": "Sit him. I don't trust it."}
+            s1, s2 = say[said[0][0]], say[said[1][0]]
         else:
-            rnd.shuffle(o)
-        ok = o.index(q["opts"][0]); chip = f"QUESTION {i} OF {N}"
-        op = [(chr(65 + k), a.upper(), b, chr(65 + k)) for k, (a, b) in enumerate(o)]
-        out.append(L("opts", q["say"], dict(chip=chip, title=q["title"], opts=op, n=9 if q.get("fixed") else -1), gap=.1))
-        if q.get("fixed"):
-            out.append(L("lock", "", dict(chip=chip, title=q["title"], opts=op, hold=3.3, keep=1), gap=0))
-        else:
-            for k, (a, b) in enumerate(o):
-                out.append(L("opts", f"{chr(65 + k)}, {a}{'' if a.endswith('.') else '.'}", dict(chip=chip, title=q["title"], opts=op, n=k), gap=.05))
-            out.append(COUNT(chip, title=q["title"], opts=op))
-        out.append(L("ans", q["tell"], dict(chip=chip, opts=op, ok=ok, note=q["note"]), gap=.45))
-    out.append(L("end", f"How many did you get? Comment your score, and send this to a friend who thinks they know ball.", dict(lines=["COMMENT", "YOUR SCORE"], pill="SEND IT TO A FRIEND", at=1.9), gap=.8))
-    return out, None, ""
+            s1, s2 = (cap1(x[i % 4].format(aloud(y[0]))) for x, y in ((A1, said[0]), (B1, said[1])))
+        out.append(L("vs", s1, dict(p, show=1, m=["happy", "neutral"]), who="a", gap=.08))
+        out.append(L("vs", s2, dict(p, show=2, m=["neutral", "angry"]), who="b", gap=.08))
+        out.append(L("vs", "Who's right?", dict(p, show=2, bar=1, m=["angry", "angry"]), gap=1.7))
+        sc[w] += 1
+        out.append(L("right", q["tell"], dict(p, sc=list(sc), win=w, note=q["note"]), gap=.4))
+    if sc[0] == sc[1]:
+        out.append(L("pair", "It's a tie. You're both paying.", dict(lines=[f"{sc[0]} TO {sc[1]}", "IT'S A TIE"], sc=sc, m=["shocked", "shocked"]), gap=.15))
+    else:
+        w = 0 if sc[0] > sc[1] else 1
+        out.append(L("pair", "Told you! I want the steak.", dict(lines=[f"THE {[a, b][w].upper()} GM", "WINS"], sc=sc, m=["happy", "disappointed"] if w == 0 else ["disappointed", "happy"]), who="ab"[w], gap=.1))
+    out.append(L("pair", f"Did you beat both of them? Comment your score out of {word.lower()}.", dict(lines=["COMMENT", "YOUR SCORE", f"OUT OF {N}"], sc=sc, m=["neutral", "neutral"]), gap=.8))
+    return out, (A, B), ""
 
 
 # ------------------------------------------------------------------ 3. Sunday's fantasy cheat sheet
@@ -265,17 +273,16 @@ def sunday(rows, wk):
     smash = [r for r in sorted(st, key=lambda r: -r["m"]) if r not in top][:3]
     sl = sorted([r for r in rows if r not in st and r["m"] >= 1], key=lambda r: -r["proj"])[:3]
     f = lambda t: X.FF.get(t, t)
-    out = [L("hook", f"Week {wk}. Don't set your lineup until you watch this.", dict(lines=[f"WEEK {wk}", "WAIT!", "CHECK YOUR LINEUP"], pm="shock", mood="shocked")),
-           ]
+    out = [L("poster", f"Week {wk}. Don't set your lineup until you watch this.", dict(lines=[f"WEEK {wk}", "WAIT!", "CHECK YOUR LINEUP"], m=["shocked"]), who="a")]
     for title, chip, lst, intro, tell in (
             ("SMASH SPOTS", "SOFTEST MATCHUPS", smash, "First, smash spots. These guys have the softest matchups today.", lambda r: f"{r['n']} against the {f(r['opp'])}."),
             ("SLEEPERS", "DEEP LEAGUES", sl, "Need a sleeper? Try these.", lambda r: f"{r['n']}, against the {f(r['opp'])}. We project {r['proj']:.0f}."),
             ("TOP 3 TODAY", "PPR PROJECTIONS", top[::-1], "And the top three projections of the day.", lambda r: f"{r['n']}, {r['proj']:.1f} points.")):
         rw = [[(str(3 - i) if lst[0] in top else r["p"]), r["n"].upper(), f"{r['p']} vs {f(r['opp'])} · {r['proj']:.1f} projected"] for i, r in enumerate(lst)]
-        out.append(L("list", intro, dict(chip=chip, title=title, rows=rw, n=-1), gap=.1))
-        out += [L("list", tell(r), dict(chip=chip, title=title, rows=rw, n=i), gap=.2) for i, r in enumerate(lst)]
-    out.append(L("end", "Check who's inactive before kickoff. Who are you stuck on? Comment and we'll help.", dict(lines=["WHO ARE YOU", "STUCK ON?"], pill="COMMENT YOUR START/SIT", at=2), gap=.8))
-    return out, None, ""
+        out.append(L("list", intro, dict(title=title, rows=rw, n=-1), who="a", gap=.1))
+        out += [L("list", tell(r), dict(title=title, rows=rw, n=i, m=["happy"]), who="a", gap=.2) for i, r in enumerate(lst)]
+    out.append(L("poster", "Check who's inactive before kickoff. Who are you stuck on? Comment and we'll help.", dict(lines=["WHO ARE YOU", "STUCK ON?"], pill="COMMENT YOUR START/SIT", at=2), who="a", gap=.8))
+    return out, host(), ""
 
 
 # ------------------------------------------------------------------ 4. guess the player
@@ -287,45 +294,50 @@ def guess(p):
     sp = [f"Clue one. He {'was' if leg else 'is'} {an(pos)} {pos}. {'His first year was' if leg else 'In the league since'} {p['rookie']}.", f"He went to {col}.",
           f"He was the {ordinal(m[2])} pick in the {m[3]} draft." if m else f"{'He was undrafted' if 'ndraft' in p['draft'] else 'Drafted, ' + p['draft']}.",
           f"In {y}, he had {rest.strip()}." if y else f"His numbers: {rest}.", f"Last clue. He played most of his career for the {nk}." if leg else f"Last clue. He wears number {p['num']} for the {nk}."]
-    base = dict(title="GUESS THE PLAYER", clues=cl)
-    out = [L("clues", "Guess the NFL player in five clues." if not leg else "Guess the NFL legend in five clues.", dict(base, n=-1, title="GUESS THE LEGEND" if leg else "GUESS THE PLAYER"), gap=.1)]
+    what = "LEGEND" if leg else "PLAYER"; base = dict(title=f"WHO IS THIS {what}?", clues=cl, by=1000)
+    who = f"NFL {what.lower()}"
+    out = [L("file", f"Psst. I've got a secret file on an {who}.", dict(base, n=-1, m=["shocked"]), who="a", gap=.1),
+           L("file", "Five clues. Guess him on the first one, and it's worth five points.", dict(base, n=-1, m=["neutral"]), who="a", gap=.15)]
+    pts = ["", "Four points now.", "Three points.", "Two points.", ""]
     for i, s in enumerate(sp):
-        out.append(L("clues", s, dict(base, n=i, hold=4.0, title="GUESS THE LEGEND" if leg else "GUESS THE PLAYER"), gap=1.0))
-    out += [L("reveal", f"It's {p['name']}!", dict(name=p["name"], sub=f"{pos.capitalize()} · {nk}"), gap=1.0),
-            L("end", "Which clue got you? Comment one through five. New one every day.", dict(lines=["WHICH CLUE", "GOT YOU?"], pill="COMMENT 1 TO 5", at=1), gap=.8)]
+        out.append(L("file", f"{pts[i]} {s}".strip(), dict(base, n=i, hold=4.0, m=[["neutral", "happy", "shocked", "neutral", "angry"][i]]), who="a", gap=1.2))
+    out += [L("reveal", f"It's {p['name']}!", dict(name=p["name"], sub=f"{pos.capitalize()} · {nk}", m=["happy"]), who="a", gap=1.0),
+            L("poster", "How many points did you get? Comment five, four, three, two, or one.", dict(lines=["HOW MANY", "POINTS?"], pill="COMMENT 5, 4, 3, 2 OR 1", at=1, m=["neutral"]), who="a", gap=.8)]
     return out, host(next((c for t, c in CODE.items() if nick(t) == nk), "")), ""      # never his own team's GM: that would be a hint
 
 
 # ------------------------------------------------------------------ 5. the countdown
 def take(title, rows, sub):
-    t = title.title().replace("Qbs", "QBs")
-    out = [L("hook", re.sub(r"^5 ", "Five ", t[0] + t[1:].lower().replace("qbs", "QBs")).replace("The 5", "The five") + ".", dict(lines=[" ".join(title.split()[:len(title.split()) // 2]), " ".join(title.split()[len(title.split()) // 2:])], pm="shock", mood="shocked"), gap=.15),
-           L("say", sub, dict(lines=["COUNTING", "DOWN"], mood="neutral"), gap=.15)]
+    t = title.title().replace("Qbs", "QBs"); A, B = two_hosts(); ws = title.split()
+    first = re.sub(r"^5 ", "Five ", t[0] + t[1:].lower().replace("qbs", "QBs")).replace("The 5", "The five")
+    big = [" ".join(ws[:len(ws) // 2]), " ".join(ws[len(ws) // 2:])]
+    out = [L("pair", first + ".", dict(lines=big, m=["happy", "neutral"]), who="a", gap=.1),
+           L("pair", "This better be good.", dict(lines=big, m=["neutral", "angry"]), who="b", gap=.1),
+           L("pair", sub, dict(lines=["1,000", "SIMULATED DRAFTS"], m=["neutral", "neutral"]), gap=.15)]
     rw = [[str(5 - i), p["name"].upper(), p.get("_info") or f"{p['college']} · around pick {p['adp']['avg']:.0f}"] for i, p in enumerate(rows[::-1])]
+    talk = [None, "Okay, that one I get.", None, "Him? Come on.", "You've lost your mind!"]
     for i, p in enumerate(rows[::-1]):
-        n = 5 - i; e = (p.get("expert") or {}).get("avg")
-        if "sleeping" in title.lower():
-            more = f"We have him going at pick {p['adp']['avg']:.0f}."
-        elif "too high" in title.lower():
-            more = f"Experts say pick {e:.0f}. Our drafts say {p['adp']['avg']:.0f}."
-        else:
-            more = f"He goes around pick {p['adp']['avg']:.0f}."
-        out.append(L("list", f"Number {n}. {p['name']}, the {POS.get(p['position'], p['position'])} from {p['college']}. {more}", dict(chip="1,000 SIMULATED DRAFTS", title="2027 NFL DRAFT", rows=rw, n=i, up=1, mood=["neutral", "neutral", "shocked", "shocked", "happy"][i]), gap=.2))
-    out.append(L("end", "Agree, or nah? Tell me who we got wrong.", dict(lines=["AGREE", "OR NAH?"], pill="TELL ME IN THE COMMENTS", at=1), gap=.8))
-    return out, None, ""
+        n = 5 - i; e = (p.get("expert") or {}).get("avg"); k = f"{p['adp']['avg']:.0f}"
+        more = f"We have him going at pick {k}." if "sleeping" in title.lower() else f"Experts say pick {e:.0f}. Our drafts say {k}." if "too high" in title.lower() else f"He goes around pick {k}."
+        d = dict(title="2027 NFL DRAFT", rows=rw, n=i, up=1)
+        out.append(L("list", f"Number {n}. {p['name']}, the {POS.get(p['position'], p['position'])} from {p['college']}. {more}", dict(d, m=["happy", ["neutral", "neutral", "neutral", "angry", "shocked"][i]]), who="a", gap=.12))
+        if talk[i]:
+            out.append(L("list", talk[i], dict(d, m=["neutral", ["", "neutral", "", "angry", "shocked"][i]]), who="b", gap=.12))
+    out.append(L("pair", "So who's right, me or him? Tell us in the comments.", dict(lines=["WHO'S RIGHT?", "ME OR HIM"], m=["neutral", "angry"]), who="b", gap=.8))
+    return out, (A, B), ""
 
 
 # ------------------------------------------------------------------ 6. breaking news: no game and no jokes, just the story
 def news(story, cards=None):
     head = re.sub(r"</?em>", "", story["headline"]).strip(); kind = story.get("kind"); sad = kind == "injury"
     srcs = [s for s in story["sources"] if s][:2]
-    out = [L("news", f"Breaking news. {head}.", dict(head=head, mood="disappointed" if sad else "shocked"), gap=.2)]
+    m0 = ["disappointed" if sad else "shocked"]
+    out = [L("news", f"Breaking news. {head}.", dict(head=head, m=m0), who="a", gap=.2)]
     if story.get("summary"):
-        out.append(L("news", story["summary"].strip(), dict(head=head, mood="disappointed" if sad else "neutral"), gap=.25))
-    means = [m.strip() for m in story.get("means", []) if m][:3]
-    for i, m in enumerate(means, 1):
-        out.append(L("point", ("Here's what it means. " if i == 1 else "") + m + ("" if m[-1] in ".!?" else "."), dict(chip="WHAT IT MEANS", i=i, text=m, mood="neutral"), gap=.25))
+        out.append(L("news", story["summary"].strip(), dict(head=head, m=["neutral"]), who="a", gap=.25))
+    for i, m in enumerate([m.strip() for m in story.get("means", []) if m][:3], 1):
+        out.append(L("point", ("Here's what it means. " if i == 1 else "") + m + ("" if m[-1] in ".!?" else "."), dict(band="WHAT IT MEANS", i=i, text=m), who="a", gap=.25))
     if cards:
-        out.append(L("cards", "Here are his numbers.", dict(title="BY THE NUMBERS", cards=cards, hold=3.6)))
-    out.append(L("end", f"Confirmed by {' and '.join(srcs)}. What do you think? Tell us in the comments.", dict(calm=1, lines=["WHAT DO", "YOU THINK?"], pill="TELL US IN THE COMMENTS", at=2), gap=.8))
-    return out, None, ""
+        out.append(L("cards", "Here are his numbers.", dict(title="BY THE NUMBERS", cards=cards, hold=3.6), who="a"))
+    out.append(L("poster", f"Confirmed by {' and '.join(srcs)}. What do you think? Tell us in the comments.", dict(lines=["WHAT DO", "YOU THINK?"], pill="TELL US IN THE COMMENTS", at=2), who="a", gap=.8))
+    return out, host(), ""

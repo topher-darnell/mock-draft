@@ -1,10 +1,11 @@
-"""Voiced short videos: big-head characters, a talking host, captions that light up word by word.
+"""Voiced short videos in Big Head GM's own look: a comic strip where big-head GMs talk to each other, each with his own voice.
 
-A video is a list of lines: L(scene, "what he says", props, gap=, cap=). scene is one of the pictures in page.html (hook, say, opts,
-lock, ans, stamp, bust, board, kickgood, kickbad, throwgood, throwbad, rungood, runbad, clues, reveal, list, news, point, cards, end).
-make(lines, out, team=) records the voice, films the page and mixes the sound. formats.py writes the lines for each kind of post.
+A video is a list of lines: L(scene, "what is said", props, gap=, who=). scene is one of the pictures in page.html (ring, pair, offer,
+think, value, vs, right, file, reveal, list, poster, news, point, cards). who is "a" (the left GM, or the only one), "b" (the right GM)
+or "n" (the narrator). props "m" is the two GMs' moods. make(lines, out, cast) records the voices, films the page and mixes the sound;
+cast is one team code or two. formats.py writes the lines for each kind of post.
 
-The voice is Kokoro (free, Apache 2.0), run on this computer; the model downloads from GitHub the first time.
+The voices are Kokoro (free, Apache 2.0), run on this computer; the model downloads from GitHub the first time.
 """
 import datetime
 import json
@@ -19,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.normpath(os.path.join(HERE, "..", "..", "docs"))
 CACHE = os.path.expanduser("~/.cache/bhg-voice")
 MODEL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
-VOICE, SPEED = "am_michael", 1.18                       # other good ones: am_puck, am_fenrir
+VOICE, SPEED = "am_michael", 1.18                       # the narrator
+GM_VOICES = [("am_puck", 1.0), ("am_fenrir", .94), ("am_puck", .91), ("am_fenrir", 1.05), ("bm_george", 1.0), ("am_puck", 1.07)]   # (voice, pitch): every GM always sounds the same
 # how the voice should read what a fan would say (names it gets wrong, short forms)
 SAY = {"Shedeur": "Shuhdoor", "Jahmyr": "Jahmeer", "Ja'Marr": "Juhmar", "Yhonzae": "Yonzay", "Amon-Ra": "Ahmon Rah", "Tua": "Too uh", "CJ": "C J", "DJ": "D J", "AJ": "A J",
        "TJ": "T J", "JJ": "J J", "KC": "K C", "QBs": "quarterbacks", "QB": "quarterback", "RBs": "running backs", "RB": "running back", "WRs": "receivers", "WR": "receiver", "TEs": "tight ends",
@@ -41,8 +43,16 @@ def host(skip=""):
 
 
 
-def L(scene, say, p=None, gap=.12, cap=None):
-    return {"s": scene, "say": say, "p": p or {}, "gap": gap, "cap": cap or say}
+def gm_voice(team, other=None):
+    order = sorted(C)
+    v = GM_VOICES[order.index(team) % len(GM_VOICES)]
+    if other and gm_voice(other)[0] == v[0]:                               # two GMs on screen never share a voice
+        v = GM_VOICES[1] if v[0] != "am_fenrir" else GM_VOICES[0]
+    return v
+
+
+def L(scene, say, p=None, gap=.12, cap=None, who="n"):
+    return {"s": scene, "say": say, "p": p or {}, "gap": gap, "cap": cap or say, "who": who}
 
 
 def ordinal(n):
@@ -75,16 +85,23 @@ def voice():
     return Kokoro(os.path.join(CACHE, "kokoro-v1.0.onnx"), os.path.join(CACHE, "voices-v1.0.bin"))
 
 
-def record(lines, wav):
+def record(lines, wav, cast):
     """the voice track, and when every line and word starts"""
     import numpy as np
     import soundfile as sf
     K = voice()
+    vs = {"n": (VOICE, 1.0), "a": gm_voice(cast[0])}
+    if len(cast) > 1:
+        vs["b"] = gm_voice(cast[1], cast[0])
     t, out, T = .05, [], []
     for l in lines:
         a = np.zeros(int(24000 * .01), np.float32)
         if l["say"]:
-            a, _ = K.create(spoken(l["say"]), voice=VOICE, speed=SPEED, lang="en-us")
+            nm, pitch = vs[l["who"]]
+            a, _ = K.create(spoken(l["say"]), voice=nm, speed=SPEED / pitch, lang="en-gb" if nm[0] == "b" else "en-us")
+            if pitch != 1:                                                  # higher or lower, at the same pace
+                a = np.interp(np.arange(0, len(a) - 1, pitch), np.arange(len(a)), a).astype(np.float32)
+            a = a * (.7 / (np.abs(a).max() or 1))
             nz = np.where(np.abs(a) > .012)[0]
             a = a[max(0, nz[0] - 200):nz[-1] + 900]
         d = len(a) / 24000
@@ -97,7 +114,7 @@ def record(lines, wav):
             words.append([x, round(t + c / sum(w) * d, 3)])
             c += k
         e = t + max(d + l["gap"], l["p"].get("hold", 0))
-        T.append(dict(s=l["s"], p=l["p"], t=round(t, 3), d=round(d, 3), e=round(e, 3), w=words))
+        T.append(dict(s=l["s"], who=l["who"], p=l["p"], t=round(t, 3), d=round(d, 3), e=round(e, 3), w=words))
         out.append((t, a))
         t = e
     buf = np.zeros(int((t + .3) * 24000), np.float32)
@@ -137,49 +154,52 @@ def mix(T, wav, out):
     vo = np.frombuffer(raw, np.float32).reshape(-1, 2)
     vo = vo * (.8 / (np.abs(vo).max() or 1))
     mx = V.Mix(tot)
-    lines, a = T["L"], 0                                   # music, except under a countdown, which gets the tense one
+    lines = T["L"]
     calm = any(l["s"] == "news" for l in lines)
-    for l in lines + [{"s": "lock", "t": tot, "e": tot}]:
-        if l["s"] == "lock":
-            if l["t"] - a > .2:
-                mx.add("kickoff", a, .35 if calm else .52, length=l["t"] - a, fin=.15, fout=.35, loop=True)
-            if l["e"] > l["t"]:
-                mx.add("dread", l["t"], .6, length=l["e"] - l["t"], fin=.15, fout=.35, loop=True)
-            a = l["e"]
+    mx.add("kickoff", 0, .3 if calm else .42, length=tot, fin=.15, fout=.8, loop=True)
     env = np.abs(vo).max(1)
     k = int(SR * .05); env = np.convolve(env, np.ones(k) / k, "same"); duck = np.clip(env / .06, 0, 1)
     k = int(SR * .12); duck = np.convolve(duck, np.ones(k) / k, "same"); n = min(len(duck), len(mx.buf))
     mx.buf[:n] *= (1 - .62 * duck[:n])[:, None]
+    ring = np.concatenate([(np.sin(2 * np.pi * 1250 * x) + np.sin(2 * np.pi * 1000 * x)) * (np.sin(2 * np.pi * 22 * x) > 0) * .16 for x in [np.arange(int(SR * .62)) / SR]] + [np.zeros(int(SR * .1))]).astype(np.float32)
+    ring = np.stack([ring, ring], 1)
+    prev = None
     for i, l in enumerate(lines):
-        s, t, E = l["s"], l["t"] - .06, (lines[i + 1]["t"] if i + 1 < len(lines) else tot) - l["t"]
-        if s != "stamp":
+        s, p, t, E = l["s"], l["p"], l["t"] - .06, (lines[i + 1]["t"] if i + 1 < len(lines) else tot) - l["t"]
+        if s != prev and s not in ("news", "point"):
             mx.add("whoosh", max(0, t - .06), .2, length=.7)
-        if s == "lock":
-            for j in range(3):
-                seg = (E - .85) / 3
-                mx.add(V.tone(900 + j * 200, .16), t + .85 + j * seg, .8); mx.add(V.tone(700, .08), t + .85 + (j + .5) * seg, .35)
-        if s == "clues" and l["p"].get("n", -1) >= 0:
-            for j in range(3):
-                mx.add(V.tone(1000 if j < 2 else 1400, .1), t + j * E / 3, .35)
-        for at in {"hook": [.05], "stamp": [0], "bust": [E * .52], "kickbad": [.75, 1.15], "throwbad": [1.25, 1.75], "runbad": [.9, 1.35], "news": [.02]}.get(s, []) + ([l["p"].get("at", 1)] if l["p"].get("stamp") else []):
-            mx.add("hit", t + at, .55)
-        for at in {"kickgood": [1.5], "throwgood": [1.65], "rungood": [1.5], "ans": [0], "reveal": [0]}.get(s, []) + ([0] if l["p"].get("conf") or (s == "stamp" and l["p"].get("good")) else []):
-            mx.add("cheer", t + at, .42, length=2, fout=.8)
-        if s.startswith("kick"):
-            mx.add("kick", t + .3, .6, length=1)
-        if s == "board":
-            mx.add("whistle", t, .3, length=1)
+        prev = s
+        if s == "ring" and not l["w"]:
+            mx.add(ring, max(0, t), .8)
+        if p.get("bar") or (s == "file" and p.get("n", -1) >= 0):         # a clock ticking down while you decide
+            a, k = (l["t"] + l["d"] + .1 if l["w"] else t + .1), 0
+            while a < t + E - .1:
+                mx.add(V.tone(1500 if k % 2 else 1150, .05), a, .45); a += .3; k += 1
+        if s in ("offer", "file") and not p.get("still") and not p.get("bar"):
+            mx.add(V.tone(520, .12), t + .1, .5)
+        if s == "value":
+            mx.add("hit", t + 1.15, .5)
+        if s == "right":
+            mx.add(V.tone(880, .15), t + .05, .7); mx.add(V.tone(1320, .25), t + .17, .7)
+        if s == "news" and i == 0:
+            mx.add("hit", t + .02, .5)
+        if s == "reveal":
+            mx.add("cheer", t, .35, length=2, fout=.8)
     mx.add(vo, 0, 1.0)
     mx.save(out)
 
 
-def make(lines, out, team=None, nick=""):
+def make(lines, out, cast=None, nick=""):
     """lines -> out (.mp4, 1080x1920). Raises if anything on the page breaks."""
-    team = team or host()
+    cast = [cast] if isinstance(cast, str) else list(cast or [host()])
     with tempfile.TemporaryDirectory() as d:
-        T = record(lines, d + "/v.wav")
-        col = C[team]
-        T.update(colors=col, gm=team.lower(), gms="file://" + os.path.join(DOCS, "gms"), nick=nick.upper(), bg=["#1A1412" if nick else "#141B2B", "#6B3A16" if team in ("CLE", "CIN") or not nick else shade(col[1])])
+        T = record(lines, d + "/v.wav", cast)
+        T.update(gms="file://" + os.path.join(DOCS, "gms"), B=None)
+        for k, t in zip("AB", cast):
+            T[k] = dict(gm=t.lower(), nick=NICK[t].upper(), c=panel(t))
+        if len(cast) > 1 and near(T["A"]["c"], T["B"]["c"]):              # two teams in the same colour: the right one gets its other colour
+            alt = [shade(x) for x in C[cast[1]] if not near(shade(x), T["A"]["c"])]
+            T["B"]["c"] = (alt or ["#C7772A"])[0]
         with open(d + "/t.json", "w") as f:
             json.dump(T, f)
         with open(d + "/film.py", "w") as f:
@@ -201,3 +221,17 @@ def shade(h):                                             # the team colour, nev
     r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
     m = max(r, g, b, 1); k = 120 / m
     return "#%02X%02X%02X" % tuple(int(min(150, x * k + 14)) for x in (r, g, b))
+
+
+def panel(t):
+    return shade(C[t][1])
+
+
+def near(a, b):
+    f = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    return sum(abs(x - y) for x, y in zip(f(a), f(b))) < 110
+
+
+NICK = dict(ARI="Cardinals", ATL="Falcons", BAL="Ravens", BUF="Bills", CAR="Panthers", CHI="Bears", CIN="Bengals", CLE="Browns", DAL="Cowboys", DEN="Broncos", DET="Lions", GB="Packers", HOU="Texans",
+            IND="Colts", JAX="Jaguars", KC="Chiefs", LAC="Chargers", LAR="Rams", LV="Raiders", MIA="Dolphins", MIN="Vikings", NE="Patriots", NO="Saints", NYG="Giants", NYJ="Jets", PHI="Eagles",
+            PIT="Steelers", SF="49ers", SEA="Seahawks", TB="Buccaneers", TEN="Titans", WAS="Commanders")
