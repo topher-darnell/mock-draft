@@ -12,7 +12,8 @@
   "Jaxon Smith-Njigba",
   "Julius Peppers",
   "Mark Andrews",
-  "Jahmyr Gibbs"
+  "Jahmyr Gibbs",
+  "Tony Gonzalez"
  ],
  "take_next": 2,
  "posted": [
@@ -130,6 +131,11 @@
    "date": "2026-12-27",
    "kind": "team",
    "key": "New Orleans Saints"
+  },
+  {
+   "date": "2026-12-28",
+   "kind": "guess",
+   "key": "Tony Gonzalez"
   }
  ]
 }
