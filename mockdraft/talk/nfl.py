@@ -1,7 +1,7 @@
 """The 7 PM video is a roast battle every day (Topher, Dec 29). The other three shows still work, if he wants them back. Real records, scores and stats from docs/games/franchise-data.json; the ratings are Big Head GM's own.
 
     money(date)      "$100 million team": five stars with (made-up) prices, sign three. Two GMs try it, then the best team possible.
-    roast(a, b)      a rap-style roast: each GM gets four lines that rhyme, over a beat, and every stat is true
+    roast(a, b)      a rap-style roast: each GM gets 16 lines that rhyme (8, switch, 8, switch, twice), over a beat, and every stat is true
     who(date, used)  "Who's better?": two real stat lines with no names, twice. The bigger name loses.
     cup(ep)          the GM tournament: 32 GMs, comments vote. Nine episodes. cup.json holds the seeds and the votes.
 Each returns (lines, (left GM, right GM), extra).
@@ -15,6 +15,7 @@ import random
 
 from talk.formats import CODE, POS, an, last
 from talk.engine import L, NICK, ordinal
+from talk import bars
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUP = os.path.join(HERE, "cup.json")
@@ -186,44 +187,71 @@ def facts(F, t, foe):
     return sorted(o, key=lambda x: -x[1])
 
 
-def two(fs):
-    """the best fact and the next one that isn't about the same game"""
-    return fs[:1] + [x for x in fs[1:] if x[4].get("wk") is None or x[4]["wk"] != fs[0][4].get("wk")][:1]
-
-
-def verse(got, rnd, told, used=()):
-    """four lines from two facts: [(line, fact)]. The rhyme that was used longest ago goes first."""
+def pick4(fs):
+    """up to four facts, never two about the same game or two of the same kind"""
     out = []
-    for f in got:
-        left = [r for r in RHYMES[f[0]] if r not in told] or RHYMES[f[0]]
-        if f[4].get("one"):                                               # "won 1 games"
-            left = [r for r in left if "won {n} games" not in r]
-        if f[0] == "record" and not (f[4]["rec"].endswith(" and 1")):       # that one only rhymes with "and 1"
-            left = [r for r in left if "better run" not in r]
-        key = lambda r: r.split("|")[1][:28]; ago = lambda r: max((i for i, u in enumerate(used) if u == key(r)), default=-1)
-        rnd.shuffle(left); r = min(left, key=ago); told.add(r)
-        out += [(x[0].upper() + x[1:], f) for x in r.format(**f[4]).split("|")]
+    for x in fs:
+        if len(out) < 4 and all(x[0] != y[0] and (x[4].get("wk") is None or x[4]["wk"] != y[4].get("wk")) for y in out):
+            out.append(x)
     return out
 
 
+KEY = lambda r: r.split("|")[1][:28]
+
+
+def oldest(options, used, told, rnd):
+    """the rhyme that was used longest ago (or never), and not in this battle"""
+    left = [r for r in options if r not in told] or list(options)
+    rnd.shuffle(left)
+    r = min(left, key=lambda r: max((i for i, u in enumerate(used) if u == KEY(r)), default=-1))
+    told.add(r)
+    return r
+
+
+def fact_rhyme(f, used, told, rnd):
+    left = RHYMES[f[0]]
+    if f[4].get("one"):                                                   # "won 1 games"
+        left = [r for r in left if "won {n} games" not in r]
+    if f[0] == "record" and not f[4]["rec"].endswith(" and 1"):           # that one only rhymes with "and 1"
+        left = [r for r in left if "better run" not in r]
+    return oldest(left, used, told, rnd)
+
+
 def roast(a, b, used=()):
-    """used: what earlier battles used, oldest first: rhymes, and \"DAL:record\" for facts about a team"""
+    """8 lines, the other GM's 8, and once more: 16 lines each. Every verse is an opener, a fact, his outfit and a bigger fact.
+    used: what earlier battles used, oldest first: rhymes, and "DAL:record" for facts about a team"""
     used = list(used); F = league(); rnd = random.Random(f"{a}{b}{F.get('through_week')}"); A, B = NICK[a], NICK[b]; told = set()
-    old = lambda t, x: used.count(f"{t}:{x[0]}")                          # facts this team hasn't been roasted for yet come first
-    got = {b: two(sorted(facts(F, b, a), key=lambda x: old(b, x)))}; seen = {x[0] for x in got[b]}
-    got[a] = two(sorted(facts(F, a, b), key=lambda x: (old(a, x), x[0] in seen)))
-    got = {t: sorted(x, key=lambda y: -y[1]) for t, x in got.items()}
-    if min(len(x) for x in got.values()) < 2:
-        raise RuntimeError(f"not enough roasts for {A} and {B}")
+    old = lambda t, x: used[-160:].count(f"{t}:{x[0]}")                    # facts this team hasn't been roasted for lately come first
+    got = {}
+    for t, foe in ((b, a), (a, b)):
+        fs = pick4(sorted(facts(F, t, foe), key=lambda x: old(t, x)))
+        if len(fs) < 4:
+            fs = pick4(facts(F, t, foe))
+        if len(fs) < 2:
+            raise RuntimeError(f"not enough roasts for the {NICK[t]}")
+        x = [None] * (4 - len(fs)) + sorted(fs, key=lambda y: y[1]); got[t] = [x[0], x[2], x[1], x[3]]      # each verse ends on its bigger fact, and the worst one is last. A good team can run out of bad facts: then it's another outfit joke
     rap = dict(rap=1)
     out = [L("pair", f"{A} against {B}. Roast battle. Every stat is real.", dict(rap, lines=[A.upper(), "ROAST BATTLE", B.upper()], m=["angry", "angry"]), gap=0)]
-    for t, me, other, nm in ((b, "a", "b", A), (a, "b", "a", B)):
-        for k, (ln, f) in enumerate(verse(got[t][::-1], rnd, told, used)):      # the worst fact goes last
-            m = "shocked" if k % 2 == 0 else "disappointed" if k == 3 else "angry"
-            out.append(L("roast", ln, dict(rap, band=f"{nm.upper()} GM", big=f[2], label=f[3], on=other, still=k % 2, m=["happy", m] if me == "a" else [m, "happy"]), who=me, gap=0))
-        out.append(L("pair", "Oh! Okay. My turn." if me == "a" else "Ouch!", dict(rap, burn=1, lines=["OHHH!"], y=560, m=["happy", "shocked"] if me == "a" else ["shocked", "happy"]), who=other, gap=0))
+    after = [("Oh! Okay. My turn.", "b"), ("That was cute. Give me the mic.", "a"), ("Oh, now I'm mad.", "b"), ("Ouch!", "a")]
+    for v in range(4):
+        t, foe, me, him = (b, a, "a", "b") if v % 2 == 0 else (a, b, "b", "a"); rd = v // 2; f1, f2 = got[t][rd * 2:rd * 2 + 2]
+        fill = dict(me=NICK[foe], you=NICK[t])
+        verse = [(oldest(bars.OPEN if rd == 0 else bars.BACK, used, told, rnd).format(**fill), None), (fact_rhyme(f1, used, told, rnd).format(**f1[4]), f1),
+                 (oldest(bars.LOOK[t], used, told, rnd), None), (fact_rhyme(f2, used, told, rnd).format(**f2[4]), f2)] if f1 and f2 else None
+        if verse is None:
+            f0 = f1 or f2; extra = [r for r in bars.OPEN + bars.BACK if "{" not in r and "round two" not in r and "mic" not in r]
+            verse = [(oldest(bars.OPEN if rd == 0 else bars.BACK, used, told, rnd).format(**fill), None), (oldest(bars.LOOK[t], used, told, rnd), None),
+                     (oldest(extra, used, told, rnd), None), (fact_rhyme(f0, used, told, rnd).format(**f0[4]), f0) if f0 else (oldest(extra, used, told, rnd), None)]
+        for c, (two, fx) in enumerate(verse):
+            for k, ln in enumerate(two.split("|")):
+                m = ["neutral", "angry", "shocked", "angry", "shocked", "angry", "shocked", "disappointed"][c * 2 + k]
+                d = dict(rap, band=f"{NICK[foe].upper()} GM: ROUND {rd + 1}", on=him, still=k, m=["happy", m] if me == "a" else [m, "happy"])
+                d.update(dict(big=fx[2], label=fx[3]) if fx else dict(face=him if c else me, fm="happy" if c == 0 else "shocked" if k == 0 else "disappointed"))
+                out.append(L("roast", ln[0].upper() + ln[1:], d, who=me, gap=0))
+        s, w = after[v]
+        out.append(L("pair", s, dict(rap, burn=1, lines=["OHHH!"] if v < 3 else ["OHHHHH!"], y=560, m=["happy", "angry"] if me == "a" else ["angry", "happy"]), who=w, gap=0))
     out.append(L("pair", f"Who won? Comment {A} or {B}.", dict(rap, lines=["WHO WON?", A.upper(), f"OR {B.upper()}?"], m=["angry", "angry"]), gap=0))
-    keys = [r.split("|")[1][:28] for r in told] + [f"{t}:{x[0]}" for t in got for x in got[t]]
+    keys = [KEY(r) for r in told] + [f"{t}:{x[0]}" for t in got for x in got[t] if x]
     return out, (a, b), dict(names=[A, B], keys=keys)
 
 

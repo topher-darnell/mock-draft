@@ -88,7 +88,7 @@ def voice():
     return Kokoro(os.path.join(CACHE, "kokoro-v1.0.onnx"), os.path.join(CACHE, "voices-v1.0.bin"))
 
 
-BAR = 60 / 88 * 4                                         # one bar of the roast battle's beat, in seconds
+BAR = 60 / 92 * 4                                         # one bar of the roast battle's beat, in seconds
 
 
 def beat(sec, sr):
@@ -134,7 +134,9 @@ def record(lines, wav, cast):
             a, _ = K.create(spoken(l["say"]), voice=nm, speed=SPEED / pitch, lang=lang)
             if l["p"].get("rap"):                                           # on the beat: every line fits its bar
                 sec = np.ptp(np.where(np.abs(a) > .012)[0]) / 24000 / pitch; room = BAR * .95 * (1 if sec < BAR * 1.62 else 2)
-                a, _ = K.create(spoken(l["say"]), voice=nm, speed=max(.95, min(1.85, SPEED * sec / room)) / pitch, lang=lang)
+                want = max(.95, min(1.85, SPEED * sec / room))
+                if want / SPEED > 1.03 or want / SPEED < .8:                 # already fits: keep the first take
+                    a, _ = K.create(spoken(l["say"]), voice=nm, speed=want / pitch, lang=lang)
             if pitch != 1:                                                  # higher or lower, at the same pace
                 a = np.interp(np.arange(0, len(a) - 1, pitch), np.arange(len(a)), a).astype(np.float32)
             a = a * (.7 / (np.abs(a).max() or 1))
@@ -164,18 +166,19 @@ def record(lines, wav, cast):
 
 
 FILM = r'''
-import sys, json, subprocess
+import sys, json, subprocess, base64
 from playwright.sync_api import sync_playwright
 page, tj, k, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
-T = json.load(open(tj)); N = round(T["total"] * 30); a, z = N * k // n, N * (k + 1) // n; bad = []
-ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "20",
+T = json.load(open(tj)); R = T.get("fps", 30); N = round(T["total"] * R); a, z = N * k // n, N * (k + 1) // n; bad = []
+ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(R), "-c:v", "mjpeg", "-i", "-", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "20",
                        "-preset", "veryfast", "-threads", "1", out], stdin=subprocess.PIPE)
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 1080, "height": 1920}); g.on("pageerror", lambda e: bad.append(str(e)))
     g.goto("file://" + page); g.evaluate("t=>{TM=t;return document.fonts.ready}", T)
     for l in T["L"]: g.evaluate("t=>{draw(t)}", l["t"] + .3)
     g.wait_for_timeout(700)
-    for i in range(a, z): g.evaluate("t=>{draw(t)}", i / 30); ff.stdin.write(g.screenshot(type="jpeg", quality=92))
+    c = g.context.new_cdp_session(g)
+    for i in range(a, z): g.evaluate("t=>{draw(t)}", i / R); ff.stdin.write(base64.b64decode(c.send("Page.captureScreenshot", {"format": "jpeg", "quality": 92, "optimizeForSpeed": True})["data"]))
 ff.stdin.close(); rc = ff.wait()
 if bad: print(bad[:3], file=sys.stderr)
 sys.exit(1 if bad else rc)
@@ -253,6 +256,7 @@ def _make(lines, out, cast=None, nick=""):
     cast = [cast] if isinstance(cast, str) else list(cast or [host()])
     with tempfile.TemporaryDirectory() as d:
         T = record(lines, d + "/v.wav", cast)
+        T["fps"] = 24 if lines[0]["p"].get("rap") else 30
         T.update(gms="file://" + os.path.join(DOCS, "gms"), B=None)
         T.update(look(cast))
         for l in T["L"]:

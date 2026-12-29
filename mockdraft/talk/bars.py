@@ -1,0 +1,51 @@
+"""Rhymes for the roast battle that aren't about stats. Two lines each, split by |. No rhyme may break the stats rule: nothing here claims a number or a result.
+
+LOOK    about how each team's cartoon GM is dressed (docs/gms/), said by the other GM. Clothes and gear only.
+OPEN    starts a GM's first verse.   BACK  starts his second verse, answering the other guy.   {me} and {you} are team names.
+"""
+LOOK = {
+    "ARI": ["You wore a red suit like you're hosting a show,|But the seats are all empty, and now you know.", "That suit is so red I can see it from space,|Too bad that your team's in a much darker place."],
+    "ATL": ["Nice little red jacket, you look like a stop sign,|And stopping is something your team does just fine.", "You're always on hold with a phone in your hand,|Nobody's calling, I hope you understand."],
+    "BAL": ["You dressed like a teacher who's grading my test,|I'm giving you an F, and I'm not impressed.", "That suit is so purple, you look like a grape,|You need a new season, a mask, and a cape."],
+    "BUF": ["You wore a big coat and a hat with a ball,|You're dressed for the snow, and we're all in the hall.", "That pom-pom's so big it could land on the moon,|It's the only thing you have that's going up soon."],
+    "CAR": ["You're wearing your shades and we're sitting inside,|I'd cover my eyes too, with that team on my side.", "Those sunglasses, buddy, what are they for?|So you don't have to look at the scoreboard no more?"],
+    "CHI": ["You wore a small vest like you're serving me lunch,|I'll take a hot dog, and a cup of fruit punch.", "That mustache is working much harder than you,|It should run the whole team, it knows what to do."],
+    "CIN": ["You're dressed like a cone in the middle of the road,|And everyone drives right on over your load.", "That orange is so loud that it's hurting my ears,|I'm going to be seeing that jacket for years."],
+    "CLE": ["You wore an old sweater, it's fuzzy and red,|You look like you're ready to go straight to bed.", "Your glasses are sliding right down off your nose,|Just like your team slides, and everyone knows."],
+    "DAL": ["You wore a tuxedo, who's getting wed?|You brought a bow tie to a roasting instead.", "You're dressed like a butler, so bring me some tea,|And while you are up, bring a sandwich for me."],
+    "DEN": ["You wore a puff vest like you're climbing a peak,|You got to the bottom, and stayed there all week.", "That vest has no sleeves, and I think I know why,|You ran out of money for more things to buy."],
+    "DET": ["You brought your big headphones, but what do you hear?|It's only me laughing, all up in your ear.", "Take off those headphones, I've got things to say,|You wouldn't hear good advice anyway."],
+    "GB": ["You're dressed like you live in a tent by the lake,|You came for the fish, and that was a mistake.", "That flannel is something my grandpa would wear,|To chop up some wood and to run from a bear."],
+    "HOU": ["You wore a plain polo, you work at the store?|Then help me find socks, they're on aisle four.", "You came in a polo, so where is my cart?|You look like you caddie, and not like you're smart."],
+    "IND": ["You're dressed like the guy who comes fixing my phone,|Just turn it off, on, and then leave me alone.", "Those little round glasses, you look like an owl,|You came to this battle and threw in the towel."],
+    "JAX": ["You wore a jean jacket, it's nineteen eighty-five,|Your style and your playbook are barely alive.", "That jacket is denim, I'm giving it a two,|It's older than me, and it's older than you."],
+    "KC": ["Red suit, yellow bow tie, you look like a clown,|The circus just called, and it's back in our town.", "You're dressed like the box that my hot fries came in,|With ketchup and mustard all over your chin."],
+    "LAC": ["Those rainbow sunglasses, you look like a fly,|You buzzed in the room and I'm swatting you, bye.", "You're dressed for the beach, so go play in the sand,|You build better castles than teams, understand?"],
+    "LAR": ["You wore a name tag, did you forget who you are?|You look like the guy who goes parking my car.", "You've got a big badge on a string, what's it say?|It says you're a visitor. Go home today."],
+    "LV": ["Black leather, dark glasses, you think that you're tough,|You look like a magician who ran out of stuff.", "You wore a black jacket, so where is your bike?|You came on a scooter, a trike, or a hike."],
+    "MIA": ["Your shirt is all flowers, you look like a lamp,|You packed for vacation and not training camp.", "That shirt is so loud that the birds flew away,|You look like the drapes at a beach hotel stay."],
+    "MIN": ["You've got horns on your head, are you part billy goat?|You look like you fell off of somebody's boat.", "That helmet is silly, that helmet is fake,|I've seen better hats on a birthday cake."],
+    "NE": ["You're wearing a headset, but who's on the line?|It's your mom, and she's asking if you're doing fine.", "You wore an old hoodie, you're ready to nap,|You run your whole team with your phone in your lap."],
+    "NO": ["You wore a tan suit like you're selling a house,|The roof has a leak and the kitchen's got a mouse.", "Nice suit, are you selling me some used cars?|I'll give your whole team only one out of five stars."],
+    "NYG": ["Your glasses are thick as the window on a train,|And you still can't see that your team is a pain.", "You dressed like a banker, so give me a loan,|I'd buy a new team, and I'd leave yours alone."],
+    "NYJ": ["You brought your own headphones, you look like a pilot,|Your season's a plane, and nobody can fly it.", "You dressed all in green like a bowl full of peas,|And nobody wants them, so pass the mac and cheese."],
+    "PHI": ["You wore a gray jacket, it's gray as the rain,|You look like a guy who just missed his last train.", "You came in a tracksuit, but you never ran,|The only thing you chase is the ice cream man."],
+    "PIT": ["That hat and that vest, are you out playing golf?|Your team needs some help, and you took the day off.", "You're dressed like a grandpa who's feeding the birds,|So go find a bench and stop wasting my words."],
+    "SEA": ["You wore a green hat with a ball on the top,|You look like a carrot that fell off the crop.", "Your hat has a pom-pom as green as a frog,|You look like you got lost in the rain and the fog."],
+    "SF": ["You're wearing your shades and it's seven at night,|You walked in the door and you walked in the light.", "Red blazer and shades, you're a star in your head,|The only red carpet's the rug by your bed."],
+    "TB": ["You're dressed like a lifeguard, but you couldn't save|One season, one player, or one little wave.", "Those shiny sunglasses are blocking your view,|You can't see the talent walk right out on you."],
+    "TEN": ["You wore a blue sweater, it's comfy and warm,|You napped through the season, you slept through the storm.", "You look like a wizard who works at the bank,|You waved your big wand, and your whole season sank."],
+    "WAS": ["Gold bow tie, brown suit, are you off to the prom?|You had to be picked up on time by your mom.", "You're wrapped like a candy with gold on the bow,|But nobody's buying it. Man, that's a no."],
+}
+OPEN = ["I'm the GM of the {me}, so give me the mic,|I'm going to tell you some things you won't like.", "Step up to the desk, let me show you what's real,|I roast you for breakfast, and lunch is my meal.",
+        "Hello, {you} fans, better cover your ears,|I'm bringing the facts, and I'm bringing the tears.", "They gave me eight lines, but I only need two,|The rest are just extra, for people like you.",
+        "I wrote this on napkins while eating my lunch,|And each little napkin still packs a big punch.", "Turn up the volume and turn on the light,|The {you} are getting cooked dinner tonight.",
+        "I came here to roast, and I brought my own heat,|So sit down and listen, I saved you a seat.", "I looked up your season, I laughed till I cried,|I've got a whole list, and there's no place to hide.",
+        "Good evening, good people, the {me} are here,|I'll say it real slow so the {you} can hear.", "You want to go first? No, I'll take it from here,|I've waited to say this for most of the year.",
+        "I don't need a playbook, I don't need a plan,|I've just got your stats and a mic in my hand.", "Get out your notebook and write this stuff down,|The {me} are the ones who are running this town."]
+BACK = ["That's all that you've got? I was starting to snore,|I heard better jokes at the grocery store.", "You're done? That was cute, now hand over the mic,|You ride with the training wheels still on your bike.",
+        "You talk a big game, but your facts are so thin,|So buckle your seat belt, I'm going back in.", "Was that a real rap or a grocery list?|You swung with your eyes closed, and buddy, you missed.",
+        "I've heard better rhymes from a kid on a bus,|You can't write a verse, so just leave it to us.", "You ran out of jokes and you ran out of air,|I'm back for round two, and I'm not playing fair.",
+        "My dog heard your verse and he ran out the door,|He dug a big hole and won't listen no more.", "Okay, that was nice, did your mom help you write?|Go tell her I said that it wasn't too bright.",
+        "I almost felt something, but no, it was gas,|You're back in the corner, the bottom of class.", "You came with a squirt gun, I came with a hose,|Now here comes the water, right up to your nose.",
+        "You stopped? That was it? I was just warming up,|You poured out your best and it filled half a cup.", "Hold on, let me yawn, okay, now I'm awake,|I'm slicing you up like a big piece of cake."]
