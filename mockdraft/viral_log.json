@@ -13,7 +13,8 @@
   "Julius Peppers",
   "Mark Andrews",
   "Jahmyr Gibbs",
-  "Tony Gonzalez"
+  "Tony Gonzalez",
+  "Myles Garrett"
  ],
  "take_next": 2,
  "posted": [
@@ -141,6 +142,11 @@
    "date": "2026-12-28",
    "kind": "story",
    "key": "6"
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "guess",
+   "key": "Myles Garrett"
   }
  ]
 }
