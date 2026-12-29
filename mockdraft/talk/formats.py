@@ -237,9 +237,7 @@ def quiz(theme, date=None):
     if N == 3 and rnd.random() < .5:
         wins = [1 - w for w in wins]
     out = [L("pair", hook, dict(lines=big, m=["neutral", "neutral"]), gap=.1),
-           L("pair", "I already know what happened.", dict(lines=big, m=["happy", "angry"]), who="a", gap=.05),
-           L("pair", "No, you don't. Loser buys lunch.", dict(lines=[f"{N} QUESTIONS", "LOSER", "BUYS LUNCH"], m=["angry", "angry"]), who="b", gap=.1),
-           L("pair", "Pick a side every time, and keep score.", dict(lines=["WHOSE SIDE", "ARE YOU ON?"], m=["angry", "angry"]), gap=.15)]
+           L("pair", "Loser buys lunch.", dict(lines=[f"{N} QUESTIONS", "LOSER", "BUYS LUNCH"], m=["angry", "angry"]), who="b", gap=.08)]
     A1 = ["It's {}. Easy.", "I'm going with {}.", "{}. I'd bet my job on it.", "{}. Trust me."]; B1 = ["No way. {}.", "You're crazy. It's {}.", "Wrong. {}.", "Come on. {}."]
     for i, q in enumerate(qs):
         w = wins[i]; good, bad = q["opts"][0], q["opts"][1]
@@ -296,8 +294,7 @@ def guess(p):
           f"In {y}, he had {rest.strip()}." if y else f"His numbers: {rest}.", f"Last clue. He played most of his career for the {nk}." if leg else f"Last clue. He wears number {p['num']} for the {nk}."]
     what = "LEGEND" if leg else "PLAYER"; base = dict(title=f"WHO IS THIS {what}?", clues=cl, by=1000)
     who = f"NFL {what.lower()}"
-    out = [L("file", f"Psst. I've got a secret file on an {who}.", dict(base, n=-1, m=["shocked"]), who="a", gap=.1),
-           L("file", "Five clues. Guess him on the first one, and it's worth five points.", dict(base, n=-1, m=["neutral"]), who="a", gap=.15)]
+    out = [L("file", f"Nobody gets this {who} on clue one.", dict(base, n=-1, m=["shocked"]), who="a", gap=.08)]
     pts = ["", "Four points now.", "Three points.", "Two points.", ""]
     for i, s in enumerate(sp):
         out.append(L("file", f"{pts[i]} {s}".strip(), dict(base, n=i, hold=4.0, m=[["neutral", "happy", "shocked", "neutral", "angry"][i]]), who="a", gap=1.2))

@@ -2,6 +2,9 @@
 Short vertical videos (TikTok / Reels / Shorts / X) built to travel, in four series:
 
     story <1-7>        Story Mode as a serialized comic, one part per video, each ending on a cliffhanger
+    money | who        "$100 million team" | "Who's better?" (talk/nfl.py)
+    roast DAL-PHI      two rival GMs, only true stats
+    cup <1-9>          the GM tournament; votes go in talk/cup.json
     team "<Team>"      "Three calls": another GM calls with three trade offers for the team's first pick (talk/)
     guess              Guess the NFL player: 5 clues one at a time with a countdown, then the reveal (nfl_guess.json)
     take <kind>        Data hot takes from the sims vs the experts (sleepers, overrated, qbs)
@@ -530,6 +533,31 @@ def talk_gm(team, date):
 
 
 @talked
+def talk_nfl(what, date):
+    """the four NFL shows in talk/nfl.py"""
+    from talk import nfl
+    kind, arg = what; tag = "#NFL #football #nfldebate"
+    if kind == "money":
+        lines, cast, x = nfl.money(arg or date)
+        title, cap = f"$100 million. Sign 3. Is {x['star']} worth it?", f"You have $100 million. Sign 3 of these 5 stars 💰 Comment your three 👇 (ratings are ours, prices are made up) {tag}"
+    elif kind == "roast":
+        a, b = arg.split("-"); lines, cast, x = nfl.roast(a, b); p, q = x["names"]
+        title, cap = f"{p} vs. {q} roast battle, but every stat is real", f"{p} vs. {q} roast battle 🔥 Every stat is real. Who won? 👇 #{p} #{q} {tag}"
+    elif kind == "who":
+        lines, cast, x = nfl.who(arg or date, load_log().get("who_used", [])); WHO_KEYS[:] = x["keys"]
+        title, cap = "Who's better? You can't see their names", f"2 real stat lines. No names. Who's better? 👀 Comment who you'd rather have 👇 {tag}"
+    else:
+        lines, cast, x = nfl.cup(arg)
+        title, cap = f"GM Tournament: {x['round'].title()}. You vote", f"32 GMs. 1 champion. You vote 🏆 {', '.join(x['names'])}? Comment your winners 👇 {tag}"
+    base = os.path.join(OUT, f"{date}-viral-{kind}" + (f"-{str(arg).lower()}" if kind in ("roast", "cup") else ""))
+    talk((lines, cast, ""), base)
+    return base, title + " #shorts", cap
+
+
+WHO_KEYS = []                                             # the pairs in this "Who's better?", so they aren't used again
+
+
+@talked
 def talk_guess(name, date):
     from talk import formats
     p = next(x for x in nfl_pool() if x["name"] == name); base = os.path.join(OUT, f"{date}-viral-guess-{re.sub(r'[^a-z0-9]+', '-', name.lower())}")
@@ -866,6 +894,7 @@ def make_take(kind, date):
 
 
 # ------------------------------------------------------------------ rotation + publishing
+NFL_WEEK = {0: "who", 1: "money", 2: "roast", 3: "who", 4: "money", 5: "cup", 6: "roast"}   # the four NFL shows, every day once Story Mode is over (Topher, Dec 29)
 ROTATION = {0: "story", 1: "team", 2: "story", 3: "team", 4: "story", 5: "take", 6: "team"}   # Mon..Sun (guess the NFL player has its own daily slot)
 TAKES = ["sleepers", "overrated", "qbs"]
 
@@ -895,6 +924,14 @@ def can_call(team):
 
 
 def choose(log, day):
+    if log["story_next"] > max(EPISODES):
+        kind = NFL_WEEK[day.weekday()]
+        if kind == "cup" and log.get("cup_next", 1) > 9:                  # the tournament is over
+            kind = "roast"
+        if kind == "roast":
+            from talk.nfl import RIVALS
+            return "roast", "-".join(RIVALS[log.get("roast_next", 0) % len(RIVALS)])
+        return kind, (log.get("cup_next", 1) if kind == "cup" else day.isoformat())
     kind = ROTATION[day.weekday()]
     if kind == "story" and log["story_next"] > max(EPISODES):
         kind = "team"
@@ -917,6 +954,8 @@ def build(kind, arg, date):
         return make_story(int(arg), date)
     if kind == "team":
         return talk_gm(arg, date)
+    if kind in ("money", "roast", "who", "cup"):
+        return talk_nfl((kind, arg), date)
     if kind == "guess":
         return talk_guess(arg, date)
     return talk_take(arg, date)
@@ -948,6 +987,12 @@ def main():
             log["story_next"] = int(arg) + 1
         elif kind == "team":
             log["team_next"] += 1
+        elif kind in ("roast", "cup"):
+            log[kind + "_next"] = log.get(kind + "_next", 1 if kind == "cup" else 0) + 1
+        elif kind == "who":
+            log["who_used"] = log.get("who_used", []) + WHO_KEYS
+        elif kind == "money":
+            pass
         elif kind == "guess":
             log["guess_used"].append(arg)
         else:

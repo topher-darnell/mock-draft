@@ -93,14 +93,13 @@ def record(lines, wav, cast):
     import numpy as np
     K = voice()                                              # first: this installs soundfile on a new computer
     import soundfile as sf
-    vs = {"n": (VOICE, 1.0), "a": gm_voice(cast[0])}
-    if len(cast) > 1:
-        vs["b"] = gm_voice(cast[1], cast[0])
+    def voices(c):
+        return {"n": (VOICE, 1.0), "a": gm_voice(c[0]), "b": gm_voice(c[1], c[0]) if len(c) > 1 else None}
     t, out, T = .05, [], []
     for l in lines:
         a = np.zeros(int(24000 * .01), np.float32)
         if l["say"]:
-            nm, pitch = vs[l["who"]]
+            nm, pitch = voices(l["p"].get("cast") or cast)[l["who"]]
             a, _ = K.create(spoken(l["say"]), voice=nm, speed=SPEED / pitch, lang="en-gb" if nm[0] == "b" else "en-us")
             if pitch != 1:                                                  # higher or lower, at the same pace
                 a = np.interp(np.arange(0, len(a) - 1, pitch), np.arange(len(a)), a).astype(np.float32)
@@ -180,6 +179,10 @@ def mix(T, wav, out):
                 mx.add(V.tone(1500 if k % 2 else 1150, .05), a, .45); a += .3; k += 1
         if s in ("offer", "file") and not p.get("still") and not p.get("bar"):
             mx.add(V.tone(520, .12), t + .1, .5)
+        if s == "roast" and not p.get("still"):
+            mx.add("hit", t + .05, .5)
+        if s == "blind" and p.get("show") and not p.get("still"):
+            mx.add("hit", t + .02, .4); mx.add("hit", t + .92, .4)
         if s == "value":
             mx.add("hit", t + 1.15, .5)
         if s == "right":
@@ -210,11 +213,10 @@ def _make(lines, out, cast=None, nick=""):
     with tempfile.TemporaryDirectory() as d:
         T = record(lines, d + "/v.wav", cast)
         T.update(gms="file://" + os.path.join(DOCS, "gms"), B=None)
-        for k, t in zip("AB", cast):
-            T[k] = dict(gm=t.lower(), nick=NICK[t].upper(), c=panel(t))
-        if len(cast) > 1 and near(T["A"]["c"], T["B"]["c"]):              # two teams in the same colour: the right one gets its other colour
-            alt = [shade(x) for x in C[cast[1]] if not near(shade(x), T["A"]["c"])]
-            T["B"]["c"] = (alt or ["#C7772A"])[0]
+        T.update(look(cast))
+        for l in T["L"]:
+            if l["p"].get("cast"):                                        # new GMs from this line on
+                l.update(look(l["p"]["cast"]))
         with open(d + "/t.json", "w") as f:
             json.dump(T, f)
         with open(d + "/film.py", "w") as f:
@@ -230,6 +232,15 @@ def _make(lines, out, cast=None, nick=""):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", d + "/s.mp4", "-i", d + "/a.m4a", "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", out + ".tmp.mp4"], check=True)
         os.replace(out + ".tmp.mp4", out)
     return T["total"]
+
+
+def look(cast):
+    """what the page needs to draw each GM: his picture, his team's name and its colour"""
+    o = {k: dict(gm=t.lower(), nick=NICK[t].upper(), c=panel(t)) for k, t in zip("AB", cast)}
+    if len(cast) > 1 and near(o["A"]["c"], o["B"]["c"]):                  # two teams in the same colour: the right one gets its other colour
+        alt = [shade(x) for x in C[cast[1]] if not near(shade(x), o["A"]["c"])]
+        o["B"]["c"] = (alt or ["#C7772A"])[0]
+    return o
 
 
 def shade(h):                                             # the team colour, never too dark or too bright to read white on
