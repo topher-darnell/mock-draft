@@ -113,7 +113,7 @@ def talk_video(story, out):
         print(f"VOICED: {engine.make(lines, out, team, nk):.0f} seconds")
         return out
     except Exception as e:
-        print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the slides video instead")
+        print(f"VIDEO-FAILED: no video was made ({type(e).__name__}: {e}). Don't post this story to TikTok, Instagram or YouTube; X still gets the pictures. Put this line in the report.")
         return None
 
 
@@ -176,7 +176,7 @@ if __name__ == "__main__":
     os.makedirs(X.OUT, exist_ok=True)
     base = os.path.join(X.OUT, f"{datetime.date.today():%Y-%m-%d}-news-{key}")
     files = X.render(slides, base)
-    vid = talk_video(story, base + ".mp4") or X.make_video(slides, base, base + ".mp4", "BREAKING NEWS", kicker="BIG HEAD GM", kcolor=(255, 107, 91))[0]
+    vid = talk_video(story, base + ".mp4")
     head = re.sub(r"</?em>", "", story["headline"]).strip()
     cap = f"🚨 {head}\n\n{story.get('summary', '').strip()}\n\nFull data at bigheadgm.com\n\n{TAGS.get(story.get('kind'), TAGS['nfl'])}"
     with open(base + "-caption.txt", "w", encoding="utf-8") as f:
@@ -192,7 +192,7 @@ if __name__ == "__main__":
         f.write(xt + "\n")
     print("XTEXT:", xt.replace("\n", "\\n"))
     if "--publish" in sys.argv:
-        print("URLS:", " ".join(X.publish(files + [vid])))
+        print("URLS:", " ".join(X.publish(files + ([vid] if vid else []))))
         log = logged()
         log.append({"date": f"{datetime.date.today():%Y-%m-%d}", "key": key, "headline": head,
                     "summary": re.sub(r"<[^>]+>", "", story.get("summary", "")).strip(), "sources": story.get("sources", [])})

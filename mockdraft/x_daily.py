@@ -731,14 +731,14 @@ QUIZ_CAP = {"positions": "We ran the 2027 NFL Draft 1,000 times. 3 questions abo
 
 
 def talk_video(name, out):
-    """The voiced version (talk/): the data as a quiz, or Sunday's countdown. None if it can't be made, and the old slides video is used."""
+    """The voiced version (talk/): the data as a quiz, or Sunday's cheat sheet. None if it can't be made: the old slides video never goes out (Topher, Dec 28)."""
     try:
         from talk import engine, formats
         lines, team, nk = formats.sunday(*sunday_rows()) if name == "sunday_fantasy" else formats.quiz(name)
         print(f"VOICED: {engine.make(lines, out, team, nk):.0f} seconds")
         return out, True
     except Exception as e:
-        print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the slides video instead")
+        print(f"VIDEO-FAILED: no video was made ({type(e).__name__}: {e}). Don't post to TikTok, Instagram or YouTube today; X still gets the pictures. Put this line in the report.")
         return None
 
 
@@ -759,7 +759,7 @@ if __name__ == "__main__":
     vid = None
     if "--video" in sys.argv:
         voiced = talk_video(name, base + ".mp4")
-        vid, has_sound = voiced or make_video(slides, base, base + ".mp4", TITLES[name])
+        vid, has_sound = voiced or (None, False)
         if voiced and name in QUIZ_CAP:                  # never give away the answers
             social = f"{QUIZ_CAP[name]} How many can you get? Comment your score 👇\n\nbigheadgm.com"
         cap = social.replace(" 🧵", "").replace("bigheadgm.com", "Full data at bigheadgm.com") + "\n\n" + TAGS.get(name, "#NFLDraft #NFL #mockdraft")

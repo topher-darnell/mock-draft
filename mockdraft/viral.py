@@ -510,13 +510,12 @@ def talk(lines_team, base):
 
 
 def talked(fn):
-    """try the voiced maker first; if anything goes wrong, make the old silent-text video so the day still has a post"""
-    def go(arg, date, old):
+    """If the voiced video can't be made, stop. The old silent style never goes out (Topher, Dec 28)."""
+    def go(arg, date):
         try:
             return fn(arg, date)
         except Exception as e:
-            print(f"WARNING-VOICE: the voiced video failed ({type(e).__name__}: {e}); made the old style instead")
-            return old(arg, date)
+            raise SystemExit(f"VIDEO-FAILED: no video was made ({type(e).__name__}: {e})")
     return go
 
 
@@ -917,10 +916,10 @@ def build(kind, arg, date):
     if kind == "story":
         return make_story(int(arg), date)
     if kind == "team":
-        return talk_gm(arg, date, make_team)
+        return talk_gm(arg, date)
     if kind == "guess":
-        return talk_guess(arg, date, make_guess)
-    return talk_take(arg, date, make_take)
+        return talk_guess(arg, date)
+    return talk_take(arg, date)
 
 
 def main():

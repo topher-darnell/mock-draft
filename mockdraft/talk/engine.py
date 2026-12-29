@@ -8,12 +8,14 @@ cast is one team code or two. formats.py writes the lines for each kind of post.
 The voices are Kokoro (free, Apache 2.0), run on this computer; the model downloads from GitHub the first time.
 """
 import datetime
+import importlib
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +74,8 @@ def voice():
     try:
         import kokoro_onnx, soundfile  # noqa: F401
     except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "kokoro-onnx", "soundfile"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "--root-user-action", "ignore", "kokoro-onnx", "soundfile"], check=True)
+        importlib.invalidate_caches()                      # without this, Python can't see what was just installed
     from kokoro_onnx import Kokoro
     os.makedirs(CACHE, exist_ok=True)
     for f, size in (("kokoro-v1.0.onnx", 325532387), ("voices-v1.0.bin", 28214398)):
@@ -88,8 +91,8 @@ def voice():
 def record(lines, wav, cast):
     """the voice track, and when every line and word starts"""
     import numpy as np
+    K = voice()                                              # first: this installs soundfile on a new computer
     import soundfile as sf
-    K = voice()
     vs = {"n": (VOICE, 1.0), "a": gm_voice(cast[0])}
     if len(cast) > 1:
         vs["b"] = gm_voice(cast[1], cast[0])
@@ -189,7 +192,19 @@ def mix(T, wav, out):
     mx.save(out)
 
 
-def make(lines, out, cast=None, nick=""):
+def make(lines, out, cast=None, nick="", tries=3):
+    """make(), again if something goes wrong (a download that stops, a slow browser). Raises after the last try: there is no old-style backup."""
+    for n in range(1, tries + 1):
+        try:
+            return _make(lines, out, cast, nick)
+        except Exception as e:
+            print(f"try {n} of {tries} failed ({type(e).__name__}: {e})", flush=True)
+            if n == tries:
+                raise
+            time.sleep(15 * n)
+
+
+def _make(lines, out, cast=None, nick=""):
     """lines -> out (.mp4, 1080x1920). Raises if anything on the page breaks."""
     cast = [cast] if isinstance(cast, str) else list(cast or [host()])
     with tempfile.TemporaryDirectory() as d:
