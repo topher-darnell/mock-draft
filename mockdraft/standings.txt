@@ -1,16 +1,16 @@
-# 2027 draft order after Week 15 (Dec 21, 2026, incl. MNF NE 23-20 KC). Records from nflverse final scores; match CBS Sports (Dec 21) and profootballmania (through Week 15) plus the MNF result. Ties broken by full-schedule strength of schedule (same convention as before); profootballmania's SOS gives the same order within every tie. NE passed CLE for the AFC No. 7 seed after MNF (Athlon, CBS Sports, Dec 22), so CLE moves to the non-playoff group. Playoff teams (if the season ended today) go after non-playoff teams, in profootballmania's order (by record, then SOS); CBS lists DET before DEN.
+# 2027 draft order after Week 16 (Dec 28, 2026, incl. MNF DET 17-10 NYG). Records and full-schedule SOS from nflverse final scores; they match sticktothemodel.com (Week 16, Dec 29) team for team, and Athlon's Dec 28 order. Ties broken by SOS (lower picks first). NE holds the AFC No. 7 seed over CLE on conference record (NBC Boston, Dec 27; Athlon playoff picture), so CLE stays in the non-playoff group. NFC playoff teams: SF, CHI, NYG, CAR, DET, MIN, SEA (Athlon). Playoff teams go after non-playoff teams, by record then SOS.
 MIA
-LAC
-TEN
-IND NO PHI ARI ATL
+TEN LAC
+IND PHI ARI ATL
+DAL NO
 BAL
-HOU DAL TB LV NYJ
+HOU TB LV NYJ
 WAS
 CLE LAR GB
-CAR NE
-PIT NYG
-CIN KC SEA
-JAX MIN
-DEN DET CHI
-BUF
-SF
+NE
+NYG PIT
+CAR
+CIN KC SEA MIN
+JAX DEN
+DET CHI
+SF BUF
