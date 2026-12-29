@@ -88,6 +88,36 @@ def voice():
     return Kokoro(os.path.join(CACHE, "kokoro-v1.0.onnx"), os.path.join(CACHE, "voices-v1.0.bin"))
 
 
+BAR = 60 / 88 * 4                                         # one bar of the roast battle's beat, in seconds
+
+
+def beat(sec, sr):
+    """an original drum and bass loop, made from scratch (no samples, nobody's music)"""
+    import numpy as np
+    n = int(sec * sr) + sr; o = np.zeros(n, np.float32); q = BAR / 4; rs = np.random.RandomState(4)
+    x = lambda d: np.arange(int(d * sr)) / sr
+    k = x(.32); kick = np.sin(2 * np.pi * (48 * k + 9 * (1 - np.exp(-k * 28)))) * np.exp(-k * 9) * 1.0
+    s = x(.2); snare = (rs.randn(len(s)) * .5 * np.exp(-s * 22) + np.sin(2 * np.pi * 185 * s) * .5 * np.exp(-s * 26)) * .8
+    h = x(.05); hat = np.diff(rs.randn(len(h) + 1)) * np.exp(-h * 90) * .13
+    def put(c, at):
+        i = int(at * sr)
+        if 0 <= i < n:
+            o[i:i + len(c)] += c[:n - i]
+    note = [55.0, 55.0, 65.41, 49.0]
+    for b in range(int(sec / BAR) + 1):
+        t = b * BAR
+        for at in (0, 1.5, 2.5) if b % 2 else (0, 1.75, 2.25):
+            put(kick, t + at * q)
+        put(snare, t + q); put(snare, t + 3 * q)
+        for e in range(8):
+            put(hat * (1 if e % 2 else .6), t + e * q / 2)
+        for at, d in ((0, 1.3), (1.75, .5), (2.5, 1.2)):
+            y = x(d * q); w = np.sin(2 * np.pi * note[b % 4] * y) + .35 * np.sin(4 * np.pi * note[b % 4] * y)
+            put(w * np.minimum(1, y * 90) * np.minimum(1, (d * q - y) * 30) * .33, t + at * q)
+    o = np.tanh(o * .9) * .8
+    return np.stack([o, o], 1)
+
+
 def record(lines, wav, cast):
     """the voice track, and when every line and word starts"""
     import numpy as np
@@ -100,7 +130,11 @@ def record(lines, wav, cast):
         a = np.zeros(int(24000 * .01), np.float32)
         if l["say"]:
             nm, pitch = voices(l["p"].get("cast") or cast)[l["who"]]
-            a, _ = K.create(spoken(l["say"]), voice=nm, speed=SPEED / pitch, lang="en-gb" if nm[0] == "b" else "en-us")
+            lang = "en-gb" if nm[0] == "b" else "en-us"
+            a, _ = K.create(spoken(l["say"]), voice=nm, speed=SPEED / pitch, lang=lang)
+            if l["p"].get("rap"):                                           # on the beat: every line fits its bar
+                sec = np.ptp(np.where(np.abs(a) > .012)[0]) / 24000 / pitch; room = BAR * .95 * (1 if sec < BAR * 1.62 else 2)
+                a, _ = K.create(spoken(l["say"]), voice=nm, speed=max(.95, min(1.85, SPEED * sec / room)) / pitch, lang=lang)
             if pitch != 1:                                                  # higher or lower, at the same pace
                 a = np.interp(np.arange(0, len(a) - 1, pitch), np.arange(len(a)), a).astype(np.float32)
             a = a * (.7 / (np.abs(a).max() or 1))
@@ -116,6 +150,8 @@ def record(lines, wav, cast):
             words.append([x, round(t + c / sum(w) * d, 3)])
             c += k
         e = t + max(d + l["gap"], l["p"].get("hold", 0))
+        if l["p"].get("rap"):
+            e = t + BAR * max(1, int(np.ceil(d / BAR - .06)))
         T.append(dict(s=l["s"], who=l["who"], p=l["p"], t=round(t, 3), d=round(d, 3), e=round(e, 3), w=words))
         out.append((t, a))
         t = e
@@ -158,7 +194,10 @@ def mix(T, wav, out):
     mx = V.Mix(tot)
     lines = T["L"]
     calm = any(l["s"] == "news" for l in lines)
-    mx.add("kickoff", 0, .3 if calm else .42, length=tot, fin=.15, fout=.8, loop=True)
+    if lines[0]["p"].get("rap"):
+        mx.add(beat(tot, SR), .05, .27, length=tot, fout=.8)
+    else:
+        mx.add("kickoff", 0, .3 if calm else .42, length=tot, fin=.15, fout=.8, loop=True)
     env = np.abs(vo).max(1)
     k = int(SR * .05); env = np.convolve(env, np.ones(k) / k, "same"); duck = np.clip(env / .06, 0, 1)
     k = int(SR * .12); duck = np.convolve(duck, np.ones(k) / k, "same"); n = min(len(duck), len(mx.buf))
@@ -168,6 +207,8 @@ def mix(T, wav, out):
     prev = None
     for i, l in enumerate(lines):
         s, p, t, E = l["s"], l["p"], l["t"] - .06, (lines[i + 1]["t"] if i + 1 < len(lines) else tot) - l["t"]
+        if p.get("burn"):
+            mx.add("cheer", t, .6, length=2.2, fout=.8)
         if s != prev and s not in ("news", "point"):
             mx.add("whoosh", max(0, t - .06), .2, length=.7)
         prev = s

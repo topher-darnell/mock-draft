@@ -542,7 +542,7 @@ def talk_nfl(what, date):
         title, cap = f"$100 million. Sign 3. Is {x['star']} worth it?", f"You have $100 million. Sign 3 of these 5 stars 💰 Comment your three 👇 (ratings are ours, prices are made up) {tag}"
     elif kind == "roast":
         a, b = arg.split("-"); lines, cast, x = nfl.roast(a, b); p, q = x["names"]
-        title, cap = f"{p} vs. {q} roast battle, but every stat is real", f"{p} vs. {q} roast battle 🔥 Every stat is real. Who won? 👇 #{p} #{q} {tag}"
+        title, cap = f"{p} vs. {q} roast battle, but every stat is real", f"{p} vs. {q} roast battle 🔥 4 lines each, and every stat is real. Who won? 👇 #{p} #{q} {tag}"
     elif kind == "who":
         lines, cast, x = nfl.who(arg or date, load_log().get("who_used", [])); WHO_KEYS[:] = x["keys"]
         title, cap = "Who's better? You can't see their names", f"2 real stat lines. No names. Who's better? 👀 Comment who you'd rather have 👇 {tag}"

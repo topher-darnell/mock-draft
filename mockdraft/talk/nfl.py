@@ -1,7 +1,7 @@
 """The 7 PM NFL shows (Topher picked these four, Dec 29). Real records, scores and stats from docs/games/franchise-data.json; the ratings are Big Head GM's own.
 
     money(date)      "$100 million team": five stars with (made-up) prices, sign three. Two GMs try it, then the best team possible.
-    roast(a, b)      two rival GMs trash talk each other using only true stats
+    roast(a, b)      a rap-style roast: each GM gets four lines that rhyme, over a beat, and every stat is true
     who(date, used)  "Who's better?": two real stat lines with no names, twice. The bigger name loses.
     cup(ep)          the GM tournament: 32 GMs, comments vote. Nine episodes. cup.json holds the seeds and the votes.
 Each returns (lines, (left GM, right GM), extra).
@@ -14,7 +14,7 @@ import os
 import random
 
 from talk.formats import CODE, POS, an, last
-from talk.engine import L, NICK
+from talk.engine import L, NICK, ordinal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUP = os.path.join(HERE, "cup.json")
@@ -93,89 +93,90 @@ def money(date):
 
 
 # ------------------------------------------------------------------ Roast battle
-def jabs(F, t, foe, rnd):
-    """[(kind, how much it hurts, big number, label, line)] about team t. Every one is true."""
-    R = F["rec"]; r = R[t]; o = []; them = NICK[t]
-    pick = lambda *x: "|" + "\t".join(rnd.sample(x, len(x)))                      # all of them; roast() uses the first one it hasn't told yet
-    beat = lambda w, a: f"We beat you {a}" if w == foe else f"The {NICK[w]} beat you {a}"
+# Two lines that rhyme for every kind of fact. {things} are filled in from the season; the rhyme never sits on a filled-in word.
+RHYMES = {
+    "record": ["You're {rec}, that's a terrible year,|Even your mascot won't show up and cheer.", "{rec}? Man, that record's a crime,|You need a new team and a whole lot of time."],
+    "streak": ["{n} straight losses, you forgot how to win,|You're down so bad that the fans won't come in.", "You lost {n} in a row, that's a whole lot of pain,|Your season went straight down the bathtub drain."],
+    "blowout": ["{who} won {a} to {b}, ran you right off the field,|You came to a sword fight and forgot your shield.", "{who} won {a} to {b}, that was ugly to see,|I turned off the game and went climbing a tree."],
+    "badloss": ["The {x} won {n} games, and you gave them one,|You handed it over like a hot dog bun.", "You lost to the {x}, and they stink, oh no,|That's the saddest thing on the whole TV show."],
+    "offense": ["You're {n} in scoring, that offense is dead,|My grandma scores more when she's sleeping in bed.", "{n} in points, you can't find the end zone,|You couldn't score once if you played all alone."],
+    "defense": ["Your defense is {n}, it's a wide open door,|Teams come to your house just to run up the score.", "{n} on defense, you can't stop a thing,|You'd miss every tackle on a kid on a swing."],
+    "picks": ["{x} threw {n} picks, what a generous guy,|He throws to both teams and he doesn't know why.", "{n} picks from {x}, he just gives them away,|The other team thinks that it's Christmas Day."],
+    "close": ["You lost {n} by a field goal or less, what a shame,|You choke so much that it should be your name.", "{n} lost by a field goal or less, that's rough,|You get to the end and you're just not tough."],
+    "most": ["{who} put {n} on you, what a sight,|I heard that your scoreboard was smoking all night.", "You gave up {n} in week {w}, good grief,|You couldn't stop traffic, you couldn't stop a leaf."],
+    "dud": ["You scored {n} in week {w}, I fell asleep,|I sat in the stands and I counted some sheep.", "{n} points in week {w}, that's all you could do?|The hot dog guy could have scored that too."],
+    "h2h": ["We beat you week {w}, {a} to {b}, that's cold,|I'll bring up that game until I'm ninety years old.", "Week {w}, we won, {a} to {b}, that's a fact,|You packed up your bags and you never came back."],
+}
+
+
+def facts(F, t, foe):
+    """[(kind, how much it hurts, big number, label, what fills the rhyme)] about team t. Every one is true."""
+    R = F["rec"]; r = R[t]; o = []; th = lambda n: ordinal(n).upper(); who = lambda c: "We" if c == foe else f"The {NICK[c]}"
     if r["l"] > r["w"]:
-        o.append(("record", 9 + r["l"] - r["w"], record(r), "THEIR RECORD", (f"You're {r['w']}, {r['l']} and {r['t']}. " if r["t"] else f"You're {r['w']} and {r['l']}. ") + pick("I've seen bye weeks with more fight.", "Even your mascot wants a trade.", "Did you read the rules upside down?")))
+        o.append(("record", 9 + r["l"] - r["w"], record(r), "THEIR RECORD", dict(rec=f"{r['w']}, {r['l']} and {r['t']}" if r["t"] else f"{r['w']} and {r['l']}")))
     run = best = 0
     for g in r["g"]:
         run = run + 1 if g[2] < g[3] else 0; best = max(best, run)
     if best >= 3:
-        o.append(("streak", 5 + best * 2, f"{best} IN A ROW", "LOSSES", f"You lost {best} games in a row. " + pick("That's not a slump. That's a hobby.", "Your fans started bringing homework.", "Even my phone battery wins sometimes.")))
+        o.append(("streak", 5 + best * 2, f"{best} STRAIGHT", "LOSSES", dict(n=best)))
     w = max(r["g"], key=lambda g: g[3] - g[2])
-    if w[3] - w[2] >= 7:
-        o.append(("blowout", (w[3] - w[2]) / 2, f"{w[2]}-{w[3]}", f"WEEK {w[0]} VS. {NICK[w[1]].upper()}", f"Week {w[0]}. {beat(w[1], f'{w[3]} to {w[2]}')}. " + pick("Did your team know there was a game?", "Were you even awake?", "I almost felt bad. Almost.")))
-    bad = [g for g in r["g"] if g[2] < g[3] and g[1] != foe]
+    if w[3] - w[2] >= 10:
+        o.append(("blowout", (w[3] - w[2]) / 2, f"{w[2]}-{w[3]}", f"WEEK {w[0]} VS. {NICK[w[1]].upper()}", dict(who=who(w[1]), a=w[3], b=w[2] or "nothing")))
+    bad = [g for g in r["g"] if g[2] < g[3] and g[1] != foe and R[g[1]]["w"] < R[g[1]]["l"]]
     if bad:
         b = min(bad, key=lambda g: (R[g[1]]["w"], -(g[3] - g[2]))); q = R[b[1]]
-        if q["w"] < q["l"]:
-            o.append(("badloss", 14 - q["w"], f"LOST TO {NICK[b[1]].upper()}", f"WHO ARE {record(q)}", f"You lost to the {NICK[b[1]]}. They have {q['w']} win{'s' if q['w'] != 1 else ''}. " + pick("You're one of them!", "And you helped!")))
+        o.append(("badloss", 14 - q["w"], f"LOST TO {NICK[b[1]].upper()}", f"WHO ARE {record(q)}", dict(x=NICK[b[1]], n=q["w"], one=q["w"] == 1)))
     pf = sorted(R, key=lambda k: -R[k]["pf"]).index(t) + 1; pa = sorted(R, key=lambda k: R[k]["pa"]).index(t) + 1
     if pf >= 14:
-        o.append(("offense", pf / 2.6, f"{pf}{'ST' if pf in (21, 31) else 'ND' if pf in (22, 32) else 'RD' if pf == 23 else 'TH'}", "IN POINTS SCORED", f"You're {ordinal_word(pf)} in scoring. " + pick("Is the end zone invisible?", "Do you need directions to the end zone?", "Try running the other way.")))
+        o.append(("offense", pf / 2.6, th(pf), "IN POINTS SCORED", dict(n=ordinal(pf))))
     if pa >= 14:
-        o.append(("defense", pa / 2.6, f"{pa}{'ST' if pa in (21, 31) else 'ND' if pa in (22, 32) else 'RD' if pa == 23 else 'TH'}", "IN POINTS ALLOWED", f"Your defense is {ordinal_word(pa)} in points allowed. " + pick("That's not a defense. That's a welcome mat.", "They hold the door open for people.", "Very polite group.")))
+        o.append(("defense", pa / 2.6, th(pa), "IN POINTS ALLOWED", dict(n=ordinal(pa))))
     qb = max((p for p in F["players"] if p[1] == t and p[2] == "QB"), key=lambda p: nums(p).get("yds", 0), default=None)
     n = int(nums(qb).get("INT", 0)) if qb else 0
     if n >= 5:
-        o.append(("picks", n / 1.6, f"{n} PICKS", qb[0].upper(), f"{qb[0]} threw {n} interceptions. " + pick("Does he know what color you wear?", "He shares with everybody.", "Every day is a birthday for the other team.")))
+        o.append(("picks", n / 1.6, f"{n} PICKS", qb[0].upper(), dict(n=n, x=last(qb[0]))))
     close = [g for g in r["g"] if 0 < g[3] - g[2] <= 3]
     if close:
-        o.append(("close", 3 + len(close), f"{len(close)} LOSS{'ES' if len(close) > 1 else ''}", "BY 3 POINTS OR LESS", f"You lost {len(close)} game{'s' if len(close) > 1 else ''} by a field goal or less. " + pick("So close. So funny.", "That has to hurt. Good.")))
+        o.append(("close", 3 + len(close), f"{len(close)} LOSS{'ES' if len(close) > 1 else ''}", "BY 3 POINTS OR LESS", dict(n=["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"][len(close)])))
     m = max(r["g"], key=lambda g: g[3])
-    o.append(("most", m[3] / 6, f"{m[3]} POINTS", f"ALLOWED IN WEEK {m[0]}", f"{'We' if m[1] == foe else 'The ' + NICK[m[1]]} scored {m[3]} on you in week {m[0]}. " + pick("My grandma saw that and texted me.", "Did anybody tackle?", "Was tackling optional?")))
+    if m[0] != w[0]:
+        o.append(("most", m[3] / 6, f"{m[3]} POINTS", f"ALLOWED IN WEEK {m[0]}", dict(who=who(m[1]), n=m[3], w=m[0])))
     z = min(r["g"], key=lambda g: g[2])
     if z[2] <= 17 and z[0] != w[0]:
-        o.append(("dud", (20 - z[2]) / 2.5, f"{z[2]} POINTS", f"SCORED IN WEEK {z[0]}", f"You scored {z[2] or 'zero'} points in week {z[0]}. " + pick("My lunch had more points.", "The kicker's leg fell asleep.")))
+        o.append(("dud", (20 - z[2]) / 2.5, f"{z[2]} POINTS", f"SCORED IN WEEK {z[0]}", dict(n=z[2] or "zero", w=z[0])))
+    lost = [g for g in r["g"] if g[1] == foe and g[2] < g[3]]
+    if lost and len(lost) * 2 > sum(g[1] == foe for g in r["g"]) and lost[-1][0] not in (w[0], m[0]):
+        g = max(lost, key=lambda g: g[3] - g[2])
+        o.append(("h2h", 11 + (g[3] - g[2]) / 4, f"{g[2]}-{g[3]}", f"WEEK {g[0]} VS. {NICK[foe].upper()}", dict(w=g[0], a=g[3], b=g[2] or "nothing")))
     return sorted(o, key=lambda x: -x[1])
 
 
-def tell(j, told):
-    """the jab with a joke nobody has told yet in this battle"""
-    fact, jokes = j[4].split("|", 1)
-    k = next((x for x in jokes.split("\t") if x not in told), jokes.split("\t")[0]); told.add(k)
-    return f"{fact.strip()} {k}"
-
-
-def ordinal_word(n):
-    from talk.engine import ordinal
-    return "dead last" if n == 32 else ordinal(n)
+def verse(got, rnd, told):
+    """four lines from two facts: [(line, fact)]"""
+    out = []
+    for f in got:
+        left = [r for r in RHYMES[f[0]] if r not in told] or RHYMES[f[0]]
+        if f[4].get("one"):                                               # "won 1 games"
+            left = RHYMES["badloss"][1:]
+        r = rnd.choice(left); told.add(r)
+        out += [(x[0].upper() + x[1:], f) for x in r.format(**f[4]).split("|")]
+    return out
 
 
 def roast(a, b):
-    F = league(); rnd = random.Random(f"{a}{b}{F.get('through_week')}"); A, B = NICK[a], NICK[b]
-    on_b, on_a, used = [], [], set()
-    pool = {b: jabs(F, b, a, rnd), a: jabs(F, a, b, rnd)}
-    for k in range(3):                                                    # take turns, and don't use the same kind of joke twice if there's a choice
-        for t, got in ((b, on_b), (a, on_a)):
-            left = [j for j in pool[t] if j not in got]
-            j = next((x for x in left if x[0] not in used and x[0] not in {g[0] for g in got}), None) or next((x for x in left if x[0] not in {g[0] for g in got}), None)
-            if j:
-                got.append(j); used.add(j[0])
-    if min(len(on_a), len(on_b)) < 3:
+    F = league(); rnd = random.Random(f"{a}{b}{F.get('through_week')}"); A, B = NICK[a], NICK[b]; told = set()
+    got = {b: facts(F, b, a)[:2]}; seen = {x[0] for x in got[b]}
+    mine = facts(F, a, b); got[a] = sorted([x for x in mine if x[0] not in seen] + [x for x in mine if x[0] in seen], key=lambda x: x[0] in seen)[:2]
+    if min(len(x) for x in got.values()) < 2:
         raise RuntimeError(f"not enough roasts for {A} and {B}")
-    on_a, on_b = [sorted(x, key=lambda j: j[1]) for x in (on_a, on_b)]    # save the worst for last
-    band, told, weeks = "ONLY REAL STATS ALLOWED", set(), {j[3].split()[1] for x in (on_a, on_b) for j in x if j[0] == "blowout"}
-    out = [L("pair", f"{A} against {B}. Roast battle. Only real stats.", dict(lines=[A.upper(), "ROAST BATTLE", B.upper()], m=["angry", "angry"]), gap=.05)]
-    back = [("Hey! Low blow.", "Okay, okay. My turn."), ("Oh, you want to go there?", "That's all you've got?"), (None, None)]
-    for k in range(3):
-        for t, who, other in ((on_b, "a", "b"), (on_a, "b", "a")):
-            j = t[k]; m = ["happy", "shocked"] if who == "a" else ["shocked", "happy"]
-            out.append(L("roast", tell(j, told), dict(band=band, big=j[2], label=j[3], on=other, m=m), who=who, gap=.12))
-            s = back[k][0 if other == "b" else 1]
-            if s:
-                out.append(L("roast", s, dict(band=band, big=j[2], label=j[3], on=other, still=1, m=["happy", "angry"] if other == "b" else ["angry", "happy"]), who=other, gap=.06))
-    h = [g for g in F["rec"][a]["g"] if g[1] == b]
-    wa, wb = sum(g[2] > g[3] for g in h), sum(g[2] < g[3] for g in h)
-    if wa != wb and not {str(g[0]) for g in h} & weeks:
-        w, x, me = (A, "a", wa) if wa > wb else (B, "b", wb); g = max((g for g in h if (g[2] > g[3]) == (wa > wb)), key=lambda g: abs(g[2] - g[3]))
-        s = f"{max(g[2:])}-{min(g[2:])}"
-        say = f"One more thing. We played you {'twice' if len(h) > 1 else 'this year'}. We won{' both' if me == 2 else f', {max(g[2:])} to {min(g[2:])}'}." if len(h) == me else f"One more thing. Week {g[0]}. We won, {max(g[2:])} to {min(g[2:])}."
-        out.append(L("roast", say, dict(band="THE FINAL WORD", big=s, label=f"{w.upper()} WON, WEEK {g[0]}", on="b" if x == "a" else "a", m=["happy", "disappointed"] if x == "a" else ["disappointed", "happy"]), who=x, gap=.2))
-    out.append(L("pair", f"Who won that? Comment {A} or {B}.", dict(lines=["WHO WON?", A.upper(), f"OR {B.upper()}?"], m=["angry", "angry"]), gap=.4))
+    rap = dict(rap=1)
+    out = [L("pair", f"{A} against {B}. Roast battle. Every stat is real.", dict(rap, lines=[A.upper(), "ROAST BATTLE", B.upper()], m=["angry", "angry"]), gap=0)]
+    for t, me, other, nm in ((b, "a", "b", A), (a, "b", "a", B)):
+        for k, (ln, f) in enumerate(verse(got[t][::-1], rnd, told)):      # the worst fact goes last
+            m = "shocked" if k % 2 == 0 else "disappointed" if k == 3 else "angry"
+            out.append(L("roast", ln, dict(rap, band=f"{nm.upper()} GM", big=f[2], label=f[3], on=other, still=k % 2, m=["happy", m] if me == "a" else [m, "happy"]), who=me, gap=0))
+        out.append(L("pair", "Oh! Okay. My turn." if me == "a" else "Ouch!", dict(rap, burn=1, lines=["OHHH!"], y=560, m=["happy", "shocked"] if me == "a" else ["shocked", "happy"]), who=other, gap=0))
+    out.append(L("pair", f"Who won? Comment {A} or {B}.", dict(rap, lines=["WHO WON?", A.upper(), f"OR {B.upper()}?"], m=["angry", "angry"]), gap=0))
     return out, (a, b), dict(names=[A, B])
 
 
