@@ -541,10 +541,10 @@ def talk_nfl(what, date):
         lines, cast, x = nfl.money(arg or date)
         title, cap = f"$100 million. Sign 3. Is {x['star']} worth it?", f"You have $100 million. Sign 3 of these 5 stars 💰 Comment your three 👇 (ratings are ours, prices are made up) {tag}"
     elif kind == "roast":
-        a, b = arg.split("-"); lines, cast, x = nfl.roast(a, b); p, q = x["names"]
+        a, b = arg.split("-"); lines, cast, x = nfl.roast(a, b, load_log().get("roast_used", [])); USED[:] = x["keys"]; p, q = x["names"]
         title, cap = f"{p} vs. {q} roast battle, but every stat is real", f"{p} vs. {q} roast battle 🔥 4 lines each, and every stat is real. Who won? 👇 #{p} #{q} {tag}"
     elif kind == "who":
-        lines, cast, x = nfl.who(arg or date, load_log().get("who_used", [])); WHO_KEYS[:] = x["keys"]
+        lines, cast, x = nfl.who(arg or date, load_log().get("who_used", [])); USED[:] = x["keys"]
         title, cap = "Who's better? You can't see their names", f"2 real stat lines. No names. Who's better? 👀 Comment who you'd rather have 👇 {tag}"
     else:
         lines, cast, x = nfl.cup(arg)
@@ -554,7 +554,7 @@ def talk_nfl(what, date):
     return base, title + " #shorts", cap
 
 
-WHO_KEYS = []                                             # the pairs in this "Who's better?", so they aren't used again
+USED = []                                                 # the rhymes, facts or pairs in this video, so they aren't used again soon
 
 
 @talked
@@ -894,7 +894,7 @@ def make_take(kind, date):
 
 
 # ------------------------------------------------------------------ rotation + publishing
-NFL_WEEK = {0: "who", 1: "money", 2: "roast", 3: "who", 4: "money", 5: "cup", 6: "roast"}   # the four NFL shows, every day once Story Mode is over (Topher, Dec 29)
+NFL_WEEK = {0: "who", 1: "money", 2: "roast", 3: "who", 4: "money", 5: "cup", 6: "roast"}   # not used now: every day is a roast battle
 ROTATION = {0: "story", 1: "team", 2: "story", 3: "team", 4: "story", 5: "take", 6: "team"}   # Mon..Sun (guess the NFL player has its own daily slot)
 TAKES = ["sleepers", "overrated", "qbs"]
 
@@ -924,28 +924,10 @@ def can_call(team):
 
 
 def choose(log, day):
-    if log["story_next"] > max(EPISODES):
-        kind = NFL_WEEK[day.weekday()]
-        if kind == "cup" and log.get("cup_next", 1) > 9:                  # the tournament is over
-            kind = "roast"
-        if kind == "roast":
-            from talk.nfl import RIVALS
-            return "roast", "-".join(RIVALS[log.get("roast_next", 0) % len(RIVALS)])
-        return kind, (log.get("cup_next", 1) if kind == "cup" else day.isoformat())
-    kind = ROTATION[day.weekday()]
-    if kind == "story" and log["story_next"] > max(EPISODES):
-        kind = "team"
-    if kind == "story":
-        return "story", log["story_next"]
-    if kind == "team":
-        teams = team_order()
-        while not can_call(teams[log["team_next"] % len(teams)]):
-            log["team_next"] += 1
-        return "team", teams[log["team_next"] % len(teams)]
-    if kind == "guess":
-        p = guess_pick(set(log["guess_used"]))
-        return ("guess", p["name"]) if p else ("take", TAKES[log["take_next"] % len(TAKES)])   # pool used up: a hot take
-    return "take", TAKES[log["take_next"] % len(TAKES)]
+    """one video a day, and it's always a roast battle (Topher, Dec 29). To go back to a mix, use ROTATION or NFL_WEEK here."""
+    from talk.nfl import matchups
+    m = matchups()
+    return "roast", "-".join(m[log.get("roast_next", 0) % len(m)])
 
 
 def build(kind, arg, date):
@@ -969,6 +951,8 @@ def main():
         print(__doc__)
         return
     log = load_log()
+    if a[0] == "auto" and any(p["date"] == date for p in log["posted"]):    # one video a day
+        raise SystemExit("ALREADY-POSTED: today's video is done")
     if a[0] == "auto":
         kind, arg = choose(log, datetime.date.fromisoformat(date))
     elif a[0] == "guess" and len(a) == 1:
@@ -989,8 +973,10 @@ def main():
             log["team_next"] += 1
         elif kind in ("roast", "cup"):
             log[kind + "_next"] = log.get(kind + "_next", 1 if kind == "cup" else 0) + 1
+            if kind == "roast":
+                log["roast_used"] = (log.get("roast_used", []) + USED)[-600:]
         elif kind == "who":
-            log["who_used"] = log.get("who_used", []) + WHO_KEYS
+            log["who_used"] = log.get("who_used", []) + USED
         elif kind == "money":
             pass
         elif kind == "guess":

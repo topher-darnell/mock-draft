@@ -147,6 +147,22 @@
    "date": "2026-12-29",
    "kind": "guess",
    "key": "Myles Garrett"
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "roast",
+   "key": "DAL-PHI"
   }
+ ],
+ "roast_next": 1,
+ "roast_used": [
+  "You need a new team and a wh",
+  "You're down so bad that the ",
+  "You'd miss every tackle on a",
+  "I turned off the game and we",
+  "PHI:record",
+  "PHI:streak",
+  "DAL:defense",
+  "DAL:blowout"
  ]
 }

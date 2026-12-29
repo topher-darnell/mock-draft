@@ -1,4 +1,4 @@
-"""The 7 PM NFL shows (Topher picked these four, Dec 29). Real records, scores and stats from docs/games/franchise-data.json; the ratings are Big Head GM's own.
+"""The 7 PM video is a roast battle every day (Topher, Dec 29). The other three shows still work, if he wants them back. Real records, scores and stats from docs/games/franchise-data.json; the ratings are Big Head GM's own.
 
     money(date)      "$100 million team": five stars with (made-up) prices, sign three. Two GMs try it, then the best team possible.
     roast(a, b)      a rap-style roast: each GM gets four lines that rhyme, over a beat, and every stat is true
@@ -20,7 +20,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CUP = os.path.join(HERE, "cup.json")
 RIVALS = [("DAL", "PHI"), ("KC", "LV"), ("CHI", "GB"), ("PIT", "BAL"), ("SF", "SEA"), ("BUF", "MIA"), ("NYG", "WAS"), ("DET", "MIN"), ("NYJ", "NE"), ("CIN", "CLE"), ("DEN", "LAC"), ("ATL", "NO"),
           ("HOU", "TEN"), ("LAR", "ARI"), ("TB", "CAR"), ("JAX", "IND")]
-FULL = {v: k for k, v in CODE.items()}
+DIVISIONS = ["BUF MIA NE NYJ", "BAL CIN CLE PIT", "HOU IND JAX TEN", "DEN KC LV LAC", "DAL NYG PHI WAS", "CHI DET GB MIN", "ATL CAR NO TB", "ARI LAR SF SEA"]
+FAMOUS = [("DAL", "SF"), ("KC", "BUF"), ("PHI", "KC"), ("NE", "PIT"), ("GB", "DAL"), ("LAR", "LAC"), ("NYG", "NYJ"), ("DET", "SF"), ("BAL", "KC"), ("CIN", "KC"), ("SEA", "NE"), ("CHI", "PHI"), ("LV", "PIT"), ("HOU", "DAL"), ("MIA", "TB"), ("MIN", "NO")]
+
+
+def matchups():
+    """every battle in order: the 16 rivalries, then the famous ones, then the rest of each division (64 days)"""
+    have = {frozenset(x) for x in RIVALS + FAMOUS}
+    rest = [p for d in DIVISIONS for p in itertools.combinations(d.split(), 2) if frozenset(p) not in have]
+    pool = FAMOUS + [rest[i] for k in range(5) for i in range(k, len(rest), 5)]; out = list(RIVALS)
+    while pool:
+        near = {t for p in out[-3:] for t in p}; near1 = set(out[-1])
+        p = next((p for p in pool if not set(p) & near), None) or next((p for p in pool if not set(p) & near1), pool[0])
+        out.append(p); pool.remove(p)
+    return out
+
+
 SHORT = lambda s: s.replace(" yds", " yards")
 
 
@@ -95,17 +110,37 @@ def money(date):
 # ------------------------------------------------------------------ Roast battle
 # Two lines that rhyme for every kind of fact. {things} are filled in from the season; the rhyme never sits on a filled-in word.
 RHYMES = {
-    "record": ["You're {rec}, that's a terrible year,|Even your mascot won't show up and cheer.", "{rec}? Man, that record's a crime,|You need a new team and a whole lot of time."],
-    "streak": ["{n} straight losses, you forgot how to win,|You're down so bad that the fans won't come in.", "You lost {n} in a row, that's a whole lot of pain,|Your season went straight down the bathtub drain."],
-    "blowout": ["{who} won {a} to {b}, ran you right off the field,|You came to a sword fight and forgot your shield.", "{who} won {a} to {b}, that was ugly to see,|I turned off the game and went climbing a tree."],
-    "badloss": ["The {x} won {n} games, and you gave them one,|You handed it over like a hot dog bun.", "You lost to the {x}, and they stink, oh no,|That's the saddest thing on the whole TV show."],
-    "offense": ["You're {n} in scoring, that offense is dead,|My grandma scores more when she's sleeping in bed.", "{n} in points, you can't find the end zone,|You couldn't score once if you played all alone."],
-    "defense": ["Your defense is {n}, it's a wide open door,|Teams come to your house just to run up the score.", "{n} on defense, you can't stop a thing,|You'd miss every tackle on a kid on a swing."],
-    "picks": ["{x} threw {n} picks, what a generous guy,|He throws to both teams and he doesn't know why.", "{n} picks from {x}, he just gives them away,|The other team thinks that it's Christmas Day."],
-    "close": ["You lost {n} by a field goal or less, what a shame,|You choke so much that it should be your name.", "{n} lost by a field goal or less, that's rough,|You get to the end and you're just not tough."],
-    "most": ["{who} put {n} on you, what a sight,|I heard that your scoreboard was smoking all night.", "You gave up {n} in week {w}, good grief,|You couldn't stop traffic, you couldn't stop a leaf."],
-    "dud": ["You scored {n} in week {w}, I fell asleep,|I sat in the stands and I counted some sheep.", "{n} points in week {w}, that's all you could do?|The hot dog guy could have scored that too."],
-    "h2h": ["We beat you week {w}, {a} to {b}, that's cold,|I'll bring up that game until I'm ninety years old.", "Week {w}, we won, {a} to {b}, that's a fact,|You packed up your bags and you never came back."],
+    "record": ["You're {rec}, that's a terrible year,|Even your mascot won't show up and cheer.", "{rec}? Man, that record's a crime,|You need a new team and a whole lot of time.",
+               "{rec}, and you still talk a lot,|You brought a wet match and you said it was hot.", "I looked up your record, it's {rec},|My little cousin's team is on a better run.",
+               "{rec}, that's a sad little song,|Everything you could do, you did it all wrong.", "You're {rec}, so go sit in the back,|Your season's a train and it fell off the track."],
+    "streak": ["{n} straight losses, you forgot how to win,|You're down so bad that the fans won't come in.", "You lost {n} in a row, that's a whole lot of pain,|Your season went straight down the bathtub drain.",
+               "{n} straight losses, I started to laugh,|I'd ask you for tips, but I need better staff.", "You lost {n} in a row, did you take a long nap?|You couldn't find a win with a phone and a map.",
+               "{n} straight losses, that's hard to do,|The bye week was scared that you'd lose to it too.", "You lost {n} in a row, and that's no surprise,|The fans all wore bags with some holes for their eyes."],
+    "blowout": ["{who} won {a} to {b}, ran you right off the field,|You came to a sword fight and forgot your shield.", "{who} won {a} to {b}, that was ugly to see,|I turned off the game and went climbing a tree.",
+                "{who} won {a} to {b}, what a beautiful show,|Your fans hit the parking lot two hours ago.", "{who} won {a} to {b}, you got cooked like a steak,|They served you with fries and a chocolate shake.",
+                "{who} won {a} to {b}, you got sent off to bed,|You should've stayed home and played checkers instead.", "{who} won {a} to {b}, I felt bad for the ball,|It sat there and watched you do nothing at all."],
+    "badloss": ["The {x} won {n} games, and you gave them one,|You handed it over like a hot dog bun.", "You lost to the {x}, and they stink, oh no,|That's the saddest thing on the whole TV show.",
+                "You lost to the {x}, now how can that be?|They're {rec}, and they made it look easy to me.", "The {x} are {rec}, and you still couldn't win,|You slipped on the peel and you fell in the bin.",
+                "You lost to the {x}, man, turn in your key,|They'd lose to a team that was made up of me.", "The {x} are {rec}, and they beat you clean,|You're the easiest game that they've ever seen."],
+    "offense": ["You're {n} in scoring, that offense is dead,|My grandma scores more when she's sleeping in bed.", "{n} in points, you can't find the end zone,|You couldn't score once if you played all alone.",
+                "You're {n} in scoring, you're stuck in the mud,|Every drive that you start is a big fat dud.", "{n} in points, that's a snail in the snow,|Your offense has only one speed, and it's slow.",
+                "You're {n} in scoring, three plays and a punt,|You couldn't find treasure on a treasure hunt.", "{n} in points, man, your playbook is thin,|I found it last night in the recycling bin."],
+    "defense": ["Your defense is {n}, it's a wide open door,|Teams come to your house just to run up the score.", "{n} on defense, you can't stop a thing,|You'd miss every tackle on a kid on a swing.",
+                "Your defense is {n}, it's got holes like some cheese,|The other team scores and they do it with ease.", "{n} on defense, you wave them on through,|You hold up the sign and you hand them the shoe.",
+                "Your defense is {n}, it's as soft as a sheep,|Their running backs score when they're half asleep.", "{n} on defense, you're a paper bag wall,|One little sneeze and the whole thing will fall."],
+    "picks": ["{x} threw {n} picks, what a generous guy,|He throws to both teams and he doesn't know why.", "{n} picks from {x}, he just gives them away,|The other team thinks that it's Christmas Day.",
+              "{x} threw {n} picks, does he need a new pair|Of glasses to see that the wrong guys are there?", "{n} picks from {x}, he's a mailman for free,|Delivering footballs to you and to me.",
+              "{x} threw {n} picks, and I'll say it out loud,|He'd have better luck if he threw to the crowd.", "{n} picks from {x}, that's a whole lot of gifts,|He should work with the elves on the overnight shifts."],
+    "close": ["You lost {n} by a field goal or less, what a shame,|You choke so much that it should be your name.", "{n} lost by a field goal or less, that's rough,|You get to the end and you're just not tough.",
+              "You lost {n} by a field goal or less, that's cold,|You drop the win like it's too hot to hold.", "{n} lost by a field goal or less, so near,|But close doesn't count for a thing around here."],
+    "most": ["{who} put {n} on you, what a sight,|I heard that your scoreboard was smoking all night.", "You gave up {n} in week {w}, good grief,|You couldn't stop traffic, you couldn't stop a leaf.",
+             "{who} put {n} on you, wow, that's a lot,|The guy on the scoreboard just quit on the spot.", "You gave up {n} in week {w}, that's a mess,|You guarded the end zone with nothing but stress.",
+             "{who} put {n} on you, that's no joke,|I looked at your defense and all I saw was smoke.", "You gave up {n} in week {w}, what a day,|You opened the gate and got out of the way."],
+    "dud": ["You scored {n} in week {w}, I fell asleep,|I sat in the stands and I counted some sheep.", "{n} points in week {w}, that's all you could do?|The hot dog guy could have scored that too.",
+            "You scored {n} in week {w}, that's so sad,|My lunch had more points than your whole team had.", "{n} points in week {w}, did you play with no shoes?|You're better at naps than you are on the news.",
+            "You scored {n} in week {w}, what a bore,|I've seen better games on my living room floor.", "{n} points in week {w}, and you called it a game?|You should've mailed it in, it'd be just the same."],
+    "h2h": ["We beat you week {w}, {a} to {b}, that's cold,|I'll bring up that game until I'm ninety years old.", "Week {w}, we won, {a} to {b}, that's a fact,|You packed up your bags and you never came back.",
+            "We beat you week {w}, {a} to {b}, remember?|I'll still be laughing about it next December.", "Week {w}, we won, {a} to {b}, take a seat,|I hung up the score with a picture of my feet."],
 }
 
 
@@ -121,11 +156,11 @@ def facts(F, t, foe):
         o.append(("streak", 5 + best * 2, f"{best} STRAIGHT", "LOSSES", dict(n=best)))
     w = max(r["g"], key=lambda g: g[3] - g[2])
     if w[3] - w[2] >= 10:
-        o.append(("blowout", (w[3] - w[2]) / 2, f"{w[2]}-{w[3]}", f"WEEK {w[0]} VS. {NICK[w[1]].upper()}", dict(who=who(w[1]), a=w[3], b=w[2] or "nothing")))
+        o.append(("blowout", (w[3] - w[2]) / 2, f"{w[2]}-{w[3]}", f"WEEK {w[0]} VS. {NICK[w[1]].upper()}", dict(who=who(w[1]), a=w[3], b=w[2] or "nothing", wk=w[0])))
     bad = [g for g in r["g"] if g[2] < g[3] and g[1] != foe and R[g[1]]["w"] < R[g[1]]["l"]]
     if bad:
         b = min(bad, key=lambda g: (R[g[1]]["w"], -(g[3] - g[2]))); q = R[b[1]]
-        o.append(("badloss", 14 - q["w"], f"LOST TO {NICK[b[1]].upper()}", f"WHO ARE {record(q)}", dict(x=NICK[b[1]], n=q["w"], one=q["w"] == 1)))
+        o.append(("badloss", 14 - q["w"], f"LOST TO {NICK[b[1]].upper()}", f"WHO ARE {record(q)}", dict(x=NICK[b[1]], n=q["w"], rec=(f"{q['w']}, {q['l']} and {q['t']}" if q["t"] else f"{q['w']} and {q['l']}"), one=q["w"] == 1, wk=b[0])))
     pf = sorted(R, key=lambda k: -R[k]["pf"]).index(t) + 1; pa = sorted(R, key=lambda k: R[k]["pa"]).index(t) + 1
     if pf >= 14:
         o.append(("offense", pf / 2.6, th(pf), "IN POINTS SCORED", dict(n=ordinal(pf))))
@@ -140,44 +175,56 @@ def facts(F, t, foe):
         o.append(("close", 3 + len(close), f"{len(close)} LOSS{'ES' if len(close) > 1 else ''}", "BY 3 POINTS OR LESS", dict(n=["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"][len(close)])))
     m = max(r["g"], key=lambda g: g[3])
     if m[0] != w[0]:
-        o.append(("most", m[3] / 6, f"{m[3]} POINTS", f"ALLOWED IN WEEK {m[0]}", dict(who=who(m[1]), n=m[3], w=m[0])))
+        o.append(("most", m[3] / 6, f"{m[3]} POINTS", f"ALLOWED IN WEEK {m[0]}", dict(who=who(m[1]), n=m[3], w=m[0], wk=m[0])))
     z = min(r["g"], key=lambda g: g[2])
     if z[2] <= 17 and z[0] != w[0]:
-        o.append(("dud", (20 - z[2]) / 2.5, f"{z[2]} POINTS", f"SCORED IN WEEK {z[0]}", dict(n=z[2] or "zero", w=z[0])))
+        o.append(("dud", (20 - z[2]) / 2.5, f"{z[2]} POINTS", f"SCORED IN WEEK {z[0]}", dict(n=z[2] or "zero", w=z[0], wk=z[0])))
     lost = [g for g in r["g"] if g[1] == foe and g[2] < g[3]]
     if lost and len(lost) * 2 > sum(g[1] == foe for g in r["g"]) and lost[-1][0] not in (w[0], m[0]):
         g = max(lost, key=lambda g: g[3] - g[2])
-        o.append(("h2h", 11 + (g[3] - g[2]) / 4, f"{g[2]}-{g[3]}", f"WEEK {g[0]} VS. {NICK[foe].upper()}", dict(w=g[0], a=g[3], b=g[2] or "nothing")))
+        o.append(("h2h", 11 + (g[3] - g[2]) / 4, f"{g[2]}-{g[3]}", f"WEEK {g[0]} VS. {NICK[foe].upper()}", dict(w=g[0], a=g[3], b=g[2] or "nothing", wk=g[0])))
     return sorted(o, key=lambda x: -x[1])
 
 
-def verse(got, rnd, told):
-    """four lines from two facts: [(line, fact)]"""
+def two(fs):
+    """the best fact and the next one that isn't about the same game"""
+    return fs[:1] + [x for x in fs[1:] if x[4].get("wk") is None or x[4]["wk"] != fs[0][4].get("wk")][:1]
+
+
+def verse(got, rnd, told, used=()):
+    """four lines from two facts: [(line, fact)]. The rhyme that was used longest ago goes first."""
     out = []
     for f in got:
         left = [r for r in RHYMES[f[0]] if r not in told] or RHYMES[f[0]]
         if f[4].get("one"):                                               # "won 1 games"
-            left = RHYMES["badloss"][1:]
-        r = rnd.choice(left); told.add(r)
+            left = [r for r in left if "won {n} games" not in r]
+        if f[0] == "record" and not (f[4]["rec"].endswith(" and 1")):       # that one only rhymes with "and 1"
+            left = [r for r in left if "better run" not in r]
+        key = lambda r: r.split("|")[1][:28]; ago = lambda r: max((i for i, u in enumerate(used) if u == key(r)), default=-1)
+        rnd.shuffle(left); r = min(left, key=ago); told.add(r)
         out += [(x[0].upper() + x[1:], f) for x in r.format(**f[4]).split("|")]
     return out
 
 
-def roast(a, b):
-    F = league(); rnd = random.Random(f"{a}{b}{F.get('through_week')}"); A, B = NICK[a], NICK[b]; told = set()
-    got = {b: facts(F, b, a)[:2]}; seen = {x[0] for x in got[b]}
-    mine = facts(F, a, b); got[a] = sorted([x for x in mine if x[0] not in seen] + [x for x in mine if x[0] in seen], key=lambda x: x[0] in seen)[:2]
+def roast(a, b, used=()):
+    """used: what earlier battles used, oldest first: rhymes, and \"DAL:record\" for facts about a team"""
+    used = list(used); F = league(); rnd = random.Random(f"{a}{b}{F.get('through_week')}"); A, B = NICK[a], NICK[b]; told = set()
+    old = lambda t, x: used.count(f"{t}:{x[0]}")                          # facts this team hasn't been roasted for yet come first
+    got = {b: two(sorted(facts(F, b, a), key=lambda x: old(b, x)))}; seen = {x[0] for x in got[b]}
+    got[a] = two(sorted(facts(F, a, b), key=lambda x: (old(a, x), x[0] in seen)))
+    got = {t: sorted(x, key=lambda y: -y[1]) for t, x in got.items()}
     if min(len(x) for x in got.values()) < 2:
         raise RuntimeError(f"not enough roasts for {A} and {B}")
     rap = dict(rap=1)
     out = [L("pair", f"{A} against {B}. Roast battle. Every stat is real.", dict(rap, lines=[A.upper(), "ROAST BATTLE", B.upper()], m=["angry", "angry"]), gap=0)]
     for t, me, other, nm in ((b, "a", "b", A), (a, "b", "a", B)):
-        for k, (ln, f) in enumerate(verse(got[t][::-1], rnd, told)):      # the worst fact goes last
+        for k, (ln, f) in enumerate(verse(got[t][::-1], rnd, told, used)):      # the worst fact goes last
             m = "shocked" if k % 2 == 0 else "disappointed" if k == 3 else "angry"
             out.append(L("roast", ln, dict(rap, band=f"{nm.upper()} GM", big=f[2], label=f[3], on=other, still=k % 2, m=["happy", m] if me == "a" else [m, "happy"]), who=me, gap=0))
         out.append(L("pair", "Oh! Okay. My turn." if me == "a" else "Ouch!", dict(rap, burn=1, lines=["OHHH!"], y=560, m=["happy", "shocked"] if me == "a" else ["shocked", "happy"]), who=other, gap=0))
     out.append(L("pair", f"Who won? Comment {A} or {B}.", dict(rap, lines=["WHO WON?", A.upper(), f"OR {B.upper()}?"], m=["angry", "angry"]), gap=0))
-    return out, (a, b), dict(names=[A, B])
+    keys = [r.split("|")[1][:28] for r in told] + [f"{t}:{x[0]}" for t in got for x in got[t]]
+    return out, (a, b), dict(names=[A, B], keys=keys)
 
 
 # ------------------------------------------------------------------ Who's better?
