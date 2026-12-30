@@ -152,9 +152,14 @@
    "date": "2026-12-29",
    "kind": "roast",
    "key": "DAL-PHI"
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "roast",
+   "key": "KC-LV"
   }
  ],
- "roast_next": 1,
+ "roast_next": 2,
  "roast_used": [
   "You slide right on by like a",
   "The bride saw your team, and",
@@ -179,6 +184,30 @@
   "DAL:defense",
   "DAL:blowout",
   "DAL:streak",
-  "DAL:record"
+  "DAL:record",
+  "You're saved in my phone as ",
+  "You had zero at halftime, no",
+  "You've got ketchup and musta",
+  "With a juice box, a napkin, ",
+  "Your own water boy said he d",
+  "There's room for your lunch ",
+  "They scored while the coach ",
+  "The circus just called, and ",
+  "Your team is the one thing t",
+  "They should get a ring and a",
+  "You look like a magician who",
+  "You've been in three cities ",
+  "He delivers to strangers and",
+  "You tell it so much that it'",
+  "We all saw you pull up, and ",
+  "You'd lose to a scarecrow, y",
+  "LV:h2h",
+  "LV:streak",
+  "LV:record",
+  "LV:blowout",
+  "KC:close",
+  "KC:picks",
+  "KC:most",
+  "KC:blowout"
  ]
 }
