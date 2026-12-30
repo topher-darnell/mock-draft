@@ -63,6 +63,7 @@ CPU_TRADE_NO1_ODDS = 0.35      # when the #1 team picks on its own, the chance a
 
 # Players who said they are going back to school: kept off the 2027 board even if a big-board export still lists them.
 RETURNED = {
+    "Quincy Rhodes Jr.": "2026-12-29: staying at Arkansas for 2027",
     "DJ Vonnahme": "2026-12-22: staying at Iowa for 2027",
     "Zach Lutmer": "2026-12-25: staying at Iowa for 2027",
     "Kade Pieper": "2026-12-25: staying at Iowa for 2027",
