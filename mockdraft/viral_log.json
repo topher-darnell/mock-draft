@@ -157,9 +157,14 @@
    "date": "2026-12-30",
    "kind": "roast",
    "key": "KC-LV"
+  },
+  {
+   "date": "2026-12-31",
+   "kind": "roast",
+   "key": "CHI-GB"
   }
  ],
- "roast_next": 2,
+ "roast_next": 3,
  "roast_used": [
   "You slide right on by like a",
   "The bride saw your team, and",
@@ -208,6 +213,30 @@
   "KC:close",
   "KC:picks",
   "KC:most",
-  "KC:blowout"
+  "KC:blowout",
+  "Their mascot went in, and he",
+  "You can write off his passes",
+  "You smell like a campfire an",
+  "You'd miss a parked car, you",
+  "They left you a tip and a sl",
+  "The ref checked his watch an",
+  "That's older than half of th",
+  "He gives to the needy and wa",
+  "It should run the whole team",
+  "It's got fewer holes than yo",
+  "Your fans bought a piece, an",
+  "To chop up some wood and to ",
+  "They blurred the whole thing",
+  "That kick hit the post, and ",
+  "The hot dog guy left, and he",
+  "One hot dog, two waters, and",
+  "GB:defense",
+  "GB:picks",
+  "GB:most",
+  "GB:blowout",
+  "CHI:picks",
+  "CHI:dud",
+  "CHI:most",
+  "CHI:blowout"
  ]
 }
