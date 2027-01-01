@@ -68,12 +68,73 @@
   const pickOne = (a) => a[Math.floor(RNG() * a.length)];
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+  // ---------- skills: speed, throw power, coverage and the rest ----------
+  // They come from the data file by name, so saved franchises and online leagues show them too, and they move with his rating.
+
+  let SKD = null, SKX = null;            // the file that has the skills, and its index
+  function skillData() {
+    if (SKD) return SKD;
+    if (D && D.skills) SKD = D;
+    else if (D && !skillData.asked) {    // an older league file has none: read them from today's file
+      skillData.asked = true;
+      fetch("franchise-data.json?v=" + (app.dataset.v || "1")).then((r) => r.json()).then((d) => { if (d.skills) SKD = d; }).catch(() => { /* cards just go without */ });
+    }
+    return SKD;
+  }
+  function skillIndex() {
+    if (SKX) return SKX;
+    const by = new Map(), fit = {};
+    for (const r of SKD.players) { const k = `${r[0]}|${r[2]}`; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+    for (const sl in SKD.skills) {       // what players at his spot with his rating usually have, for made-up rookies
+      const l = SKD.players.filter((r) => r[2] === sl), mx = l.reduce((a, r) => a + r[3], 0) / l.length, vx = l.reduce((a, r) => a + (r[3] - mx) ** 2, 0) || 1;
+      fit[sl] = SKD.skills[sl].map((_, i) => { const my = l.reduce((a, r) => a + r[9][i], 0) / l.length; return [mx, my, l.reduce((a, r) => a + (r[3] - mx) * (r[9][i] - my), 0) / vx]; });
+    }
+    return (SKX = { by, fit });
+  }
+  function skillsOf(p) {
+    if (!skillData() || !SKD.skills[p.slot]) return null;
+    const { by, fit } = skillIndex(), names = SKD.skills[p.slot], c = by.get(`${p.name}|${p.slot}`) || [], b = p.school ? null : c.find((r) => r[1] === p.team) || c[0];
+    const old = (a) => Math.max(0, (a || 26) - 28), clamp = (v) => Math.max(40, Math.min(99, Math.round(v)));
+    return names.map((n, i) => {
+      if (b) return [n, clamp(n === "Speed" || n === "Agility" ? b[9][i] - (old(p.age) - old(b[4])) * 0.8 : b[9][i] + p.rating - b[3])];   // speed only fades with age
+      let h = 7; for (const ch of p.name + n) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+      const [mx, my, m] = fit[p.slot][i];
+      return [n, clamp(my + m * (p.rating - mx) + (h % 11) - 5)];
+    });
+  }
+  function skillsHTML(p) {
+    const l = skillsOf(p);
+    return l ? `<dl class="fr-skills">${l.map(([n, v]) => `<div class="${v >= 90 ? "elite" : v >= 80 ? "good" : v < 60 ? "low" : ""}"><dt>${n}</dt><dd>${v}</dd><i aria-hidden="true"><u style="width:${Math.max(4, Math.round((v - 40) / 59 * 100))}%"></u></i></div>`).join("")}</dl>` : "";
+  }
+
+  // tap a player in any list to open his card
+  const CARDS = new Map();
+  const tapCard = (p) => { CARDS.set(p.id, p); return ` data-card="${p.id}" role="button" tabindex="0"`; };
+  function openCard(p, from) {
+    const act = from.closest("li") && from.closest("li").querySelector("button:not(:disabled)"), el = document.createElement("div");
+    el.innerHTML = `<div class="fh-sheet-bg"></div><div class="fh-sheet" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+      <div class="fh-sheet-top">${ovrBox(p.rating)}<div><b>${esc(p.name)}</b><span>${pos(p.slot)} ${esc(p.school || (p.team === "Rookie" ? "" : p.team) || "")}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span></div><button class="fh-x-btn" aria-label="Close">✕</button></div>
+      ${skillsHTML(p)}
+      ${p.line ? `<p class="in-note">${esc(p.line)}</p>` : ""}
+      ${act && act.textContent.trim() ? `<div class="bz-buttons"><button class="start">${esc(act.textContent.trim())}</button></div>` : ""}
+    </div>`;
+    const key = (e) => { if (e.key === "Escape") shut(); }, shut = () => { el.remove(); document.removeEventListener("keydown", key); if (from.isConnected) from.focus({ preventScroll: true }); };
+    document.addEventListener("keydown", key);
+    el.querySelector(".fh-sheet-bg").addEventListener("click", shut);
+    el.querySelector(".fh-x-btn").addEventListener("click", shut);
+    if (el.querySelector(".start")) el.querySelector(".start").addEventListener("click", () => { shut(); act.click(); });
+    document.body.appendChild(el);
+    el.querySelector(".fh-x-btn").focus({ preventScroll: true });
+  }
+  app.addEventListener("click", (e) => { const t = e.target.closest("[data-card]"), p = t && CARDS.get(Number(t.dataset.card)); if (p) openCard(p, t); });
+  app.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-card]")) { e.preventDefault(); e.target.click(); } });
+
   // ---------- load ----------
 
   if (LEAGUE) setTimeout(() => bootOnline(), 0);
   else fetch("franchise-data.json?v=" + (app.dataset.v || "1"))
     .then((r) => r.json())
-    .then((data) => { D = data; document.body.classList.add("fr-page"); showMenu(); })
+    .then((data) => { D = data; skillData(); document.body.classList.add("fr-page"); showMenu(); })
     .catch(() => { app.innerHTML = `<p class="pg-text">Couldn't load the player list. Check your connection and refresh.</p>`; });
 
   // ---------- saving: the whole franchise lives on this device ----------
@@ -463,7 +524,7 @@
         ${list.map((p) => `
           <li class="fr-row">
             <span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>
-            <span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
+            <span class="fr-who"${tapCard(p)}><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} ${p.team}${p.age ? ` · Age ${p.age}` : ""} · ${potTag(p)}</span><span class="fr-money">${deal(p)}</span><span>${esc(p.line)}</span></span>
             ${canAfford(me, p) ? `<button class="fr-draft" data-id="${p.id}"${myTurn ? "" : " disabled"}>Draft</button>` : `<span class="fr-nocap">Over<br>cap</span>`}
           </li>`).join("")}
       </ol>` : view === "suggest" ? suggestHTML() : view === "board" ? boardHTML() : teamsHTML()}`}
@@ -532,7 +593,7 @@
       <ol class="fr-board fr-suggest">${top.map((x, i) => `
         <li class="fr-row${i === 0 ? " top" : ""}">
           <span class="fr-ovr${x.p.rating >= 90 ? " elite" : x.p.rating >= 80 ? " good" : ""}">${x.p.rating}</span>
-          <span class="fr-who"><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}${rkTag(x.p)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
+          <span class="fr-who"${tapCard(x.p)}><b>${i === 0 ? "★ " : ""}${esc(x.p.name)}${rkTag(x.p)}</b><span>${pos(x.p.slot)} ${x.p.team}${x.p.age ? ` · Age ${x.p.age}` : ""} · ${potTag(x.p)}</span><span class="fr-money">${deal(x.p)}</span><span class="fr-why">${x.why.slice(0, 2).map(esc).join(" · ") || "Solid value here"}</span></span>
           <button class="fr-draft" data-id="${x.p.id}"${!LEAGUE || (teamAt(pickNo) === me && !ON.busy) ? "" : " disabled"}>Draft</button>
         </li>`).join("")}</ol>`;
   }
@@ -579,13 +640,13 @@
       const mine = r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]);
       for (let i = 0; i < D.slots[s]; i++) {
         const p = mine[i];
-        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname">${esc(p.name)}<i>${p.rookieYear === year ? `<em class="fr-rkmini">Rookie</em> · ` : ""}${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
+        rows.push(`<li class="${p ? "" : "empty"}"><span class="fr-slot">${pos(s)}</span>${p ? `<span class="fr-lname"${tapCard(p)}>${esc(p.name)}<i>${p.rookieYear === year ? `<em class="fr-rkmini">Rookie</em> · ` : ""}${p.age ? `Age ${p.age} · ` : ""}Pot ${p.pot} · ${p.expiring ? "Contract up" : money(p.sal)}</i></span><span class="fr-ovr small${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span>` : `<span class="fr-lname">-</span>`}</li>`);
       }
     }
     const shown = new Set();
     for (const s of ORDER) r.filter((p) => p.slot === s).sort((a, b) => b.rating - a.rating).slice(0, D.slots[s]).forEach((p) => shown.add(p));
     const b = r.filter((p) => !shown.has(p)).sort((a, c) => c.rating - a.rating);
-    const benchHTML = b.length ? `<h3 class="fr-round">Bench · ${b.length}/${BENCH}</h3><ol class="fr-board fr-bench">${b.map((p) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}</span></span>${opts && opts.release && !p.expiring ? `<button class="fr-letgo fr-release" data-id="${p.id}">Release</button>` : ""}</li>`).join("")}</ol>` : "";
+    const benchHTML = b.length ? `<h3 class="fr-round">Bench · ${b.length}/${BENCH}</h3><ol class="fr-board fr-bench">${b.map((p) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"${tapCard(p)}><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">${p.expiring ? "Contract up" : `${money(p.sal)} · ${p.yrs} yr${p.yrs > 1 ? "s" : ""}`}</span></span>${opts && opts.release && !p.expiring ? `<button class="fr-letgo fr-release" data-id="${p.id}">Release</button>` : ""}</li>`).join("")}</ol>` : "";
     return `<ol class="fr-lineup">${rows.join("")}</ol>${benchHTML}`;
   }
 
@@ -701,7 +762,7 @@
       if (!L) return onlineMsg("That league doesn't exist anymore.");
       if (!L.uids.includes(ON.uid) || L.status === "lobby") return location.replace(`online.html?${L.uids.includes(ON.uid) ? "l" : "join"}=${LEAGUE}`);
       const r = await fetch(`league/${encodeURIComponent(L.dv)}.json`); if (!r.ok) throw new Error("Couldn't load the player list. Check your connection and refresh.");
-      D = await r.json();
+      D = await r.json(); skillData();
       ON.L = L; settings = { cap: L.cap, trade: "normal" };
       withSeed(0, () => setUpDraft(L.m[ON.uid].team));
       order = ON.S.draftOrder(L.seed);
@@ -1941,7 +2002,7 @@
       </div>
       <ol class="fr-board fr-market">${list.map((p) => {
         const n = interest(p);
-        return `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span><span class="fr-why">${n ? `🔥 ${n} other team${n > 1 ? "s" : ""} interested` : "No other team interested yet"}${open[me][p.slot] ? "" : " · would go to your bench"}</span></span>${offerBtns(p)}</li>`;
+        return `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"${tapCard(p)}><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span><span class="fr-money">Asking ${money(p.ask.sal)} · ${p.ask.yrs} yr${p.ask.yrs > 1 ? "s" : ""}</span><span class="fr-why">${n ? `🔥 ${n} other team${n > 1 ? "s" : ""} interested` : "No other team interested yet"}${open[me][p.slot] ? "" : " · would go to your bench"}</span></span>${offerBtns(p)}</li>`;
       }).join("")}</ol>`;
   }
 
@@ -2142,6 +2203,7 @@
         <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${esc(short(owner))}${/s$/.test(short(owner)) ? "'" : "'s"} ${p.slot} #${rosters[owner].filter((x) => x.slot === p.slot).sort((a, b) => b.rating - a.rating).indexOf(p) + 1}</em></div>
       </div>
+      ${skillsHTML(p)}
       ${statsBlock(p)}
       ${canTrade && !p.expiring ? `<div class="bz-buttons"><button class="start" id="fh-trade-for" data-pid="${p.id}" data-team="${owner}">Trade for him</button><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div>`
         : `<div class="bz-buttons"><button class="secondary" data-lteam="${owner}">See the ${esc(short(owner))}</button></div><p class="in-note">${p.expiring ? "His contract is up: he can't be traded right now." : stage === "season" ? "The trade deadline has passed." : "Trades open in the offseason."}</p>`}
@@ -2153,6 +2215,7 @@
         <div><span>Potential</span><b>${p.pot}</b><em>${p.pot - p.rating > 0 ? `+${p.pot - p.rating} to grow` : "Maxed out"}</em></div>
         <div><span>Trade value</span><b>${Math.max(0, Math.round(tradeValue(p)))}</b><em>${p.change ? `${p.change > 0 ? "+" : ""}${p.change} this offseason` : ""}</em></div>
       </div>
+      ${skillsHTML(p)}
       ${statsBlock(p)}
       ${canAct ? `<div class="bz-buttons">${p.expiring ? `<button class="start" data-act="tab:signings">Re-sign or let go</button>` : `<button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button><button class="secondary" id="fh-release" data-pid="${p.id}">Release</button>`}</div>`
         : canTrade ? `<div class="bz-buttons"><button class="start" id="fh-trade-him" data-pid="${p.id}">Trade him</button></div><p class="in-note">Releases open in the offseason.</p>`
@@ -2178,7 +2241,7 @@
   function signingsTab() {
     if (stage !== "offseason") return `<div class="fh-empty">Re-signing and free agency open in the offseason.${stage === "season" ? " Finish the season first." : " Start it from Home."}</div>`;
     const ph = phase();
-    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${yrs(p.ask.yrs)}</span>` : ""}</span>${extra}</li>`;
+    const row = (p, extra) => `<li class="fr-row"><span class="fr-ovr${p.rating >= 90 ? " elite" : p.rating >= 80 ? " good" : ""}">${p.rating}</span><span class="fr-who"${tapCard(p)}><b>${esc(p.name)}${rkTag(p)}</b><span>${pos(p.slot)} Age ${p.age} · ${potTag(p)}</span>${p.ask ? `<span class="fr-money">Asking ${money(p.ask.sal)} · ${yrs(p.ask.yrs)}</span>` : ""}</span>${extra}</li>`;
     if (ph === "contracts") {
       const exp = expiringMine();
       if (!exp.length) return `<div class="fh-empty">No contracts left to decide. Free agency opens after the rookie draft.${LEAGUE ? "" : `<br><br><button class="start" data-act="rookies">Go to the ${year} rookie draft →</button>`}</div>`;
@@ -2605,7 +2668,7 @@
       <ol class="fr-board">${list.map((p) => `
         <li class="fr-row">
           <span class="fr-ovr${p.rating >= 80 ? " good" : ""}">${p.rating}</span>
-          <span class="fr-who"><b>${esc(p.name)}</b><span>${pos(p.slot)} ${esc(p.school)} · Age ${p.age} · ${potTag(p)}</span><span class="fr-why">${wouldStart(p) ? "Would start for you" : `Your ${p.slot}s: ${myStarterAt(p.slot).map((x) => x.rating).join(", ")}`}</span></span>
+          <span class="fr-who"${tapCard(p)}><b>${esc(p.name)}</b><span>${pos(p.slot)} ${esc(p.school)} · Age ${p.age} · ${potTag(p)}</span><span class="fr-why">${wouldStart(p) ? "Would start for you" : `Your ${p.slot}s: ${myStarterAt(p.slot).map((x) => x.rating).join(", ")}`}</span></span>
           ${ok ? `<button class="fr-draft" data-id="${p.id}">Draft</button>` : ""}
         </li>`).join("")}</ol>
       <div class="bz-buttons">

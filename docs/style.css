@@ -3577,6 +3577,22 @@ button.fr-offer:hover { border-color: #F2A93B; }
 .fh-facts b { display: block; font-size: 14px; color: var(--text); margin-top: 2px; }
 .fh-facts em { display: block; font-style: normal; margin-top: 2px; }
 
+.fh-sheet { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; }
+.fr-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; margin: 14px 0 8px; }
+.fr-skills > div { display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; align-items: baseline; }
+.fr-skills dt { font-size: 13px; color: var(--muted); }
+.fr-skills dd { margin: 0; font-size: 15px; font-weight: 800; }
+.fr-skills i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgba(128,140,160,.25); overflow: hidden; }
+.fr-skills u { display: block; height: 100%; border-radius: 3px; background: #8492a6; }
+.fr-skills .good u { background: #3fb56f; }
+.fr-skills .elite u { background: #F2A93B; }
+.fr-skills .elite dd { color: #F2A93B; }
+.fr-skills .low u { background: #d2604f; }
+[data-card] { cursor: pointer; }
+.fr-who[data-card] > b::after, .fr-lname[data-card]::before { content: " ›"; color: var(--muted); font-weight: 400; }
+.fr-lname[data-card]::before { content: "› "; }
+[data-card]:focus-visible { outline: 2px solid #F2A93B; outline-offset: 2px; border-radius: 6px; }
+
 /* trades in the tab */
 .fh-tradebox { margin-top: 10px; }
 .fh-tb-top { display: flex; align-items: center; gap: 10px; }
