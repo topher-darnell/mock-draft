@@ -207,6 +207,43 @@ def player_season(fd, p):
     return s, g, use
 
 
+def by_name_only(keys, now):
+    """name -> (name, old team) for names that one player on the list, and one player in the league, has"""
+    n = defaultdict(list)
+    for k in keys:
+        n[k[0]].append(k)
+    return {a: k[0] for a, k in n.items() if len(k) == 1 and now.get(a) == 1}
+
+
+def add_skills(out):
+    """Adds each player's skills (franchise_skills.csv) to his row, in the order of the names returned for his position.
+    Someone new, or at a new position, gets the usual skills for his overall until Topher rates him."""
+    with open(os.path.join(HERE, "franchise_skills.csv"), newline="", encoding="utf-8") as f:
+        rows_ = list(csv.DictReader(f))
+    cols = [c for c in rows_[0] if c not in ("player", "team", "slot")]
+    names = {s: [c for c in cols if any(r[c] for r in rows_ if r["slot"] == s)] for s in SLOTS}
+    have = {(r["player"], r["team"]): r for r in rows_}
+    now = defaultdict(int)
+    for p in out:
+        now[p[0]] += 1
+    moved, fit, new = by_name_only(have, now), {}, 0
+    find = lambda p: have.get((p[0], p[1])) or have.get(moved.get(p[0]))
+    for s, ns in names.items():
+        pts = [(p[3], find(p)) for p in out if p[2] == s and find(p) and find(p)["slot"] == s]
+        mx = sum(a for a, _ in pts) / len(pts)
+        for c in ns:
+            my = sum(int(r[c]) for _, r in pts) / len(pts)
+            m = sum((a - mx) * (int(r[c]) - my) for a, r in pts) / (sum((a - mx) ** 2 for a, _ in pts) or 1)
+            fit[s, c] = lambda o, mx=mx, my=my, m=m: max(40, min(99, round(my + m * (o - mx))))
+    for p in out:
+        r = find(p)
+        ok = r and r["slot"] == p[2]
+        new += not ok
+        p.append([int(r[c]) if ok else fit[p[2], c](p[3]) for c in names[p[2]]])
+    print(f"  skills: {len(out) - new} players from Topher's sheet, {new} new")
+    return names
+
+
 def main():
     cached = "--cached" in sys.argv
     fetch(cached)
@@ -295,9 +332,14 @@ def main():
         ov = {(r["player"].strip(), r["team"].strip()): r["rating"].strip().lower() for r in rows_}
         ov_pot = {(r["player"].strip(), r["team"].strip()): (r.get("potential") or "").strip() for r in rows_}
         ov_slot = {(r["player"].strip(), r["team"].strip()): (r.get("slot") or "").strip() for r in rows_}
+        now = defaultdict(int)
+        for x in players:
+            now[x["p"]["full_name"]] += 1
+        moved = by_name_only(ov, now)                    # traded or signed somewhere new: his ratings go with him
         keep = []
         for x in players:
             k = (x["p"]["full_name"], TEAM.get(x["p"]["team"], x["p"]["team"]))
+            k = k if k in ov else moved.get(k[0], k)
             v = ov.get(k, "")
             if v == "retired":                         # still on a roster list, but done playing
                 continue
@@ -321,7 +363,7 @@ def main():
         if x["hurt"]:
             line = "Injured · " + line
         exp = int(num(p["years_exp"]) or 0)
-        # [.., potential, years in the league, draft capital 0-1 (1 = first overall, 0 = undrafted)]
+        # [.., potential, years in the league, draft capital 0-1 (1 = first overall, 0 = undrafted), [skills, named in data["skills"]]]
         out.append([p["full_name"], TEAM.get(p["team"], p["team"]), x["slot"], x["rating"], age, line, pot,
                     exp, round(x.get("cap", 0), 2)])
 
@@ -331,7 +373,7 @@ def main():
             sc = [int(r[k]) if r[k].strip().isdigit() else None for k in ("away_score", "home_score")]
             sched.append([int(r["week"]), r["away"], r["home"]] + (sc if None not in sc else []))
 
-    data = {"season": SEASON, "through_week": weeks, "slots": SLOTS, "players": out, "schedule": sched}
+    data = {"season": SEASON, "through_week": weeks, "slots": SLOTS, "skills": add_skills(out), "players": out, "schedule": sched}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
     by = defaultdict(int)

@@ -228,7 +228,7 @@
         <p class="pg-text">Build a team from <b>every active NFL player</b>. Draft 22 starters in 22 rounds against 31 GMs, then play the real ${D.season} schedule. Make the playoffs, win the Super Bowl.</p>
         <ul class="gm-rules">
           <li><b>22 rounds:</b> QB, RB, 3 WR, TE, 2 OT, 3 interior line, 2 edge, 2 DL, 2 LB, 3 CB, 2 S.</li>
-          <li><b>Ratings</b> come from this season's snaps and stats, through week ${D.through_week}.</li>
+          <li><b>Ratings</b> are Big Head GM's own calls for every player.</li>
           <li><b>Snake draft:</b> you pick where your team picks, then the order flips each round.</li>
         </ul>
         ${best ? `<p class="in-note">Your best: <b>${esc(best.text)}</b></p>` : ""}
