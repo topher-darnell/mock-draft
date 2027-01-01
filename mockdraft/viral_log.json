@@ -162,9 +162,14 @@
    "date": "2026-12-31",
    "kind": "roast",
    "key": "CHI-GB"
+  },
+  {
+   "date": "2027-01-01",
+   "kind": "roast",
+   "key": "PIT-BAL"
   }
  ],
- "roast_next": 3,
+ "roast_next": 4,
  "roast_used": [
   "You slide right on by like a",
   "The bride saw your team, and",
@@ -237,6 +242,30 @@
   "CHI:picks",
   "CHI:dud",
   "CHI:most",
-  "CHI:blowout"
+  "CHI:blowout",
+  "You're giving up early, or t",
+  "Your team needs some help, a",
+  "They leave after kickoff, an",
+  "My toddler scores more with ",
+  "You'll sit on your bench and",
+  "You're room-temperature wate",
+  "I asked for your highlights,",
+  "You're buffering now, let me",
+  "I'd write you a sad one and ",
+  "When grandmas play bingo on ",
+  "You need a new season, a mas",
+  "I'm grading your team, and I",
+  "The cleanup crew came with a",
+  "It said 'Nevermore' when it ",
+  "They're {rec}, they lose all",
+  "Come in, take your shoes off",
+  "BAL:defense",
+  "BAL:record",
+  "BAL:blowout",
+  "BAL:streak",
+  "PIT:dud",
+  "PIT:badloss",
+  "PIT:blowout",
+  "PIT:offense"
  ]
 }
