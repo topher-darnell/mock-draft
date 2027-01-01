@@ -29,7 +29,6 @@ week,name,team,roster,report,injury,final,number
 17,Derrick Henry,BAL,ACT,,,1,22
 17,Demarcus Robinson,SF,ACT,,,,11
 17,C.J. Ham,MIN,RET,,,,30
-17,Carson Wentz,MIN,ACT,,,,11
 17,Laquon Treadwell,IND,ACT,,,,13
 17,Dak Prescott,DAL,ACT,,,,4
 17,Hunter Henry,NE,ACT,,,,85
@@ -300,6 +299,7 @@ week,name,team,roster,report,injury,final,number
 16,Eric Gray,IND,TRC,,,,31
 17,Evan Hull,ARI,ACT,,,,26
 17,Tanner McKee,PHI,ACT,,,,16
+17,Zack Kuntz,DAL,DEV,,,,47
 17,Lew Nichols III,PIT,ACT,,,,31
 17,Tyson Bagent,CHI,ACT,,,,17
 17,Zavier Scott,CHI,RES,,Thumb,,30
@@ -315,7 +315,7 @@ week,name,team,roster,report,injury,final,number
 17,Bijan Robinson,ATL,ACT,,Knee,,7
 17,Jaxon Smith-Njigba,SEA,ACT,,Not injury related - resting player,,11
 17,Quentin Johnston,LAC,ACT,,,1,1
-17,Luke Schoonmaker,DAL,ACT,,Ankle,,86
+17,Luke Schoonmaker,DAL,RES,,Ankle,,86
 17,Hendon Hooker,TEN,DEV,,,,16
 17,Kendre Miller,DAL,DEV,,,,31
 17,Tank Bigsby,PHI,ACT,,,,8
@@ -374,7 +374,7 @@ week,name,team,roster,report,injury,final,number
 17,De'Von Achane,MIA,RES,,,,28
 17,Elijah Higgins,ARI,ACT,,,,84
 17,Payne Durham,TB,ACT,,,,87
-17,Jonathan Mingo,DAL,ACT,,Ankle,,18
+17,Jonathan Mingo,DAL,RES,,Ankle,,18
 17,Zay Flowers,BAL,ACT,,,1,4
 17,Sam LaPorta,DET,ACT,,,,87
 17,Michael Mayer,LV,RES,,,,87
@@ -547,6 +547,7 @@ week,name,team,roster,report,injury,final,number
 17,Theo Wease Jr.,LAC,DEV,,,1,82
 17,Chandler Brayboy,NE,DEV,,,,15
 17,Patrick Herbert,LAC,DEV,,,1,81
+17,Eli Pancol,DAL,DEV,,,,86
 17,Coleman Owen,GB,DEV,,,,13
 17,Stephen Gosnell,BUF,DEV,,,,89
 17,Keleki Latu,BUF,ACT,,Thumb,,83
@@ -642,26 +643,27 @@ week,name,team,roster,report,injury,final,number
 17,Cyrus Allen,KC,ACT,,Ankle,1,13
 17,Cole Payton,PHI,ACT,,,,18
 17,Malik Benson,LV,ACT,,,,19
-17,Emmanuel Henderson Jr.,SEA,DEV,,,,84
+17,Emmanuel Henderson Jr.,PHI,ACT,,,,84
 17,Anthony Smith,DAL,DEV,,,,83
 17,Jaren Kanak,TEN,RES,,,,81
 17,Garrett Nussmeier,KC,ACT,,,1,19
 17,Tyren Montgomery,TEN,DEV,,,,19
 17,Camden Brown,DAL,RES,,,,80
 17,Jordan Hudson,DAL,DEV,,,,81
-17,Michael Trigg,DAL,DEV,,,,46
+17,Michael Trigg,DAL,ACT,,,,46
 17,J. Michael Sturdivant,GB,ACT,,,,87
 17,Jeff Caldwell,KC,RES,,,1,8
 17,Omari Evans,KC,DEV,,,1,80
 17,John Michael Gyllenborg,KC,RES,,,1,84
 17,Jaydn Ott,KC,ACT,,,1,34
-16,Jacob De Jesus,SEA,DEV,,,,30
+17,Jacob De Jesus,SEA,DEV,,,,30
 17,Michael Briscoe,MIN,DEV,,,,81
 17,Lance Mason,NE,DEV,,,,45
 17,Joe Fagnano,BAL,ACT,,,1,12
 17,Ty Pezza,BAL,DEV,,,1,84
 17,Octavian Smith,BAL,DEV,,,1,87
 17,Roman Hemby,LV,DEV,,,,37
+17,Corey Rucker,PHI,DEV,,,,32
 17,Emmett Johnson,KC,ACT,,,1,10
 17,Patrick Gurd,LV,DEV,,,,45
 17,Jeremiyah Love,ARI,ACT,,,,4
@@ -789,7 +791,6 @@ week,name,team,roster,report,injury,final,number
 17,Josiah Deguara,SF,DEV,,,,42
 17,Jack Stoll,LAR,ACT,,,,43
 17,Khalil Herbert,ATL,ACT,,,,25
-17,Jerome Ford,ARI,TRD,,,,34
 17,Zach Ertz,PHI,ACT,,,,86
 17,Brandin Cooks,SF,ACT,,,,84
 17,Isaiah Hodgins,PIT,DEV,,,,89
